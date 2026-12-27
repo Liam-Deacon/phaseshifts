@@ -30,12 +30,12 @@
 #                                                                            #
 ##############################################################################
 
-'''
+"""
 Wrapper module for launching main window of GUI
-'''
+"""
 import sys
 
 from phaseshifts.gui.__main__ import main
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main(sys.argv))
