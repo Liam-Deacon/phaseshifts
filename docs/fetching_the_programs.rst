@@ -1,0 +1,239 @@
+.. _fetching_the_programs:
+
+*********************
+Fetching the programs
+*********************
+
+The calculations use the programs of A. Barbieri and M. A. Van Hove, with an atomic program by E. L. Shirley. They are
+not a part of this package. One command gets them from the page of the authors, corrects and compiles them on your
+computer::
+
+  phaseshifts fetch-bvh
+
+``python -m phaseshifts.bvh fetch`` is the same. Nothing is fetched, compiled or changed without this command. For
+EEASiSSS there is another command, see :doc:`eeasisss_package`.
+
+What the command does
+=====================
+
+1. It looks for the compiler. If there is none, it says how to install one, and stops.
+2. It shows the terms and the list of corrections, and asks. The answer is no if you only press Enter. Without a person
+   at the terminal there is no question. If you agree, use ``--yes`` there.
+3. It gets the archive ``phshift2007.zip`` from the `page of the authors
+   <https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html>`_, and checks its SHA-256 sum before it is opened.
+4. It corrects the five programs and compiles them in a new folder which only you can read.
+5. It calculates atoms, a crystal and phase shifts with known answers. Only programs with the right numbers replace an
+   older installation. If anything fails, everything stays as it was.
+
+The terms in short: the use is free, and each user gets the programs from the authors. Do not share the archive, the
+changed files or the programs. Publications must acknowledge the use of the package: *A. Barbieri and M. A. Van Hove,
+private communication*. The corrections are ours and not from the authors. They change results, so check important
+results in another way too.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Option or command
+     - Meaning
+   * - ``--from FILE``
+     - Use an archive which you have already. Only the official file is accepted. This is also the way if the page of
+       the authors does not answer.
+   * - ``--yes``
+     - You have read the terms and agree.
+   * - ``--without NAME``
+     - Leave out a correction. This option can be used more than once.
+   * - ``--with NAME``
+     - Add a change which is off: ``larger-cells`` for more than 40 atoms or 10 types in a cell, or ``precision``. See
+       the table of options below.
+   * - ``--uncorrected``
+     - Compile the untouched programs, only to compare results.
+   * - ``--force``
+     - Build again, for example after an update of the system.
+   * - ``python -m phaseshifts.bvh status``
+     - Show the folder, the corrections, the compiler, and the result of the test.
+   * - ``python -m phaseshifts.bvh corrections``
+     - Show the names of the corrections.
+   * - ``python -m phaseshifts.bvh remove``
+     - Delete the programs and the archive. Your own files in this folder stay.
+
+The programs are in ``~/Library/Application Support/phaseshifts/bvh`` (macOS), ``~/.local/share/phaseshifts/bvh``
+(Linux) or ``%LOCALAPPDATA%\phaseshifts\bvh`` (Windows). The environment variable ``PHASESHIFTS_BVH_DIR`` names another
+folder. ``FC`` names the compiler, if it is not ``gfortran``. Only GNU Fortran is supported.
+
+In Python
+=========
+
+.. code-block:: python
+
+   from phaseshifts import bvh
+
+   bvh.installed()                        # what is installed, or None
+   bvh.fetch(yes=True)                    # the same as the command with --yes
+   zero = bvh.cavpot("", 0, "atomic.i", "cluster.i", "mufftin.d")
+   for atom in bvh.phsh_rel("mufftin.d"):
+       print(atom.name, atom.energies.shape, atom.phases.shape, atom.corrections)
+
+The files ``atomic.i`` and ``cluster.i`` for tungsten are in the folder ``input_files`` of the examples, see
+:doc:`running`. :doc:`bvh_package` describes them.
+
+``hartfock``, ``cavpot``, ``phsh_cav``, ``phsh_wil`` and ``phsh_rel`` are also in ``phaseshifts.lib.libphsh`` with the
+arguments of the older versions. There the last three return None, as before. Each call starts the program in its own
+process and in a temporary folder. The phases are also NumPy arrays: ``phases`` has a row for each energy and a column
+for each l. ``phsh_rel`` gives the phases of both spins in ``spin_up`` and ``spin_down``. If a program has no result,
+there is a ``ProgramError`` with the reason, and your files stay as they were.
+
+If corrections were left out, each call gives a warning, and all results say it. ``corrections`` has a text like
+"uncorrected" or "without sign", also for the numbers which ``hartfock`` and ``cavpot`` return. The files for the
+densities, the potentials, the phases, the plots and the log have this text in a title line. Only the file with the
+muffin-tin zero has no place for it, because it is one plain number. The
+formats ``viperleed`` and ``none`` of ``phsh`` have no place for it either, and then there is a second warning.
+
+.. _corrections_of_the_programs:
+
+The corrections
+===============
+
+Each correction repairs a fault which makes results wrong or stops the program. We compared the untouched programs with
+an answer which does not come from them: crystals with an exact potential, sums of Ewald for charged atoms, our own
+solutions of the Schroedinger and of the Dirac equation, and values from the literature for helium. The tests in
+``tests/bvh/test_corrections.py`` do this again for each correction. The sizes below are examples. Your structure can
+have a smaller or a larger one.
+
+In the files of the programs we change only what cannot be done from outside. This package has none of their lines, only
+the place, a check sum and the new characters.
+
+.. list-table:: Changes in the files of the programs
+   :header-rows: 1
+   :widths: 18 34 28 20
+
+   * - Name
+     - Fault, and who is affected
+     - Error of the original, and with the correction
+     - Repair
+   * - ``sign``
+     - ``phsh_rel`` makes the parts of a potential attractive which are above the muffin-tin zero. This happens for
+       atoms with a large sphere, on a surface and also in a crystal, above all alkali metals.
+     - Na on Ni(100) with a radius of 3.0 Bohr: 0.87 rad, then 0.002
+     - one operator
+   * - ``spin-mean``
+     - ``phsh_rel`` takes the mean of the phases of both spins, but these are only known up to a multiple of pi. Near
+       pi/2 the mean is wrong. This happens for heavy atoms, often at low energies.
+     - Z = 78: 1.4 rad at single energies, then 0.002
+     - one call of our own routine
+   * - ``neighbour-integral``
+     - The integral over the density and the potential of each neighbour has wrong weights at both ends. All crystals.
+     - 0.012 to 0.18 Ry in the potential, then 0.0008 to 0.0015
+     - one factor and two indices
+   * - ``neighbour-shells``
+     - Only the first 30 shells of neighbours of an atom are used. Large cells without symmetry.
+     - ten types: 0.025 Ry, then 0.0011
+     - four array sizes
+
+Two more changes are off, because they are no repair of a wrong result. ``--with NAME`` adds one. The results have no
+mark if they are missing.
+
+.. list-table:: Options
+   :header-rows: 1
+   :widths: 18 34 28 20
+
+   * - Name
+     - What it changes
+     - Size
+     - How
+   * - ``larger-cells``
+     - The program has space for 40 atoms of 10 types, and overwrites other data in the memory behind them. Without this
+       option a larger cell is an error with the command which you need. With it 1000 atoms of 99 types are possible.
+     - 80 atoms: 0.0008 Ry. The untouched program has 0.2 Ry, NaN or a crash. Smaller cells do not change at all.
+     - two array sizes
+   * - ``precision``
+     - ``phsh1`` adds hundreds of atoms with single precision. This option uses double precision.
+     - only the last digits. ``phsh_rel`` changes by up to 0.0006 rad and ``phsh_cav`` by up to 0.0018. For Ni in a
+       crystal like NiO the error of ``phsh_cav`` is 0.0045 rad, and 0.0028 with this option.
+     - an option of the compiler
+
+.. list-table:: Corrections from outside, the programs are not changed
+   :header-rows: 1
+   :widths: 18 34 28 20
+
+   * - Name
+     - Fault, and who is affected
+     - Error of the original, and with the correction
+     - What we do
+   * - ``muffin-tin-zero``
+     - The mean between the spheres is wrong if a sphere reaches over a side of the cell, if an atom is outside of the
+       cell, or if the cell is oblique. ``nh`` = 10 is also too coarse.
+     - 0.011 Ry for a simple cell, 0.08 to 0.33 for a sphere over the upper side, 1.8 for a very oblique cell. Then
+       below 0.001
+     - our own mean over 64 000 points for ``nh`` = 10
+   * - ``cell``
+     - Atoms are missing around a site if the vectors of the cell are oblique, or if a site is far outside.
+     - 0.11 to 0.9 Ry, then 0.001
+     - the same crystal with its shortest vectors
+   * - ``density``
+     - Each atom has up to 0.002 electrons too few or too many on the mesh of the program. Hundreds of neighbours add
+       up.
+     - 0.0055 Ry for a heavy atom, then 0.0015
+     - a density with exactly Z electrons
+   * - ``madelung``
+     - The potential of charged atoms (with a valence) is only right for the first type. The arrays end at five types.
+     - rock salt: 5.7 Ry for the second type, with eight types without any meaning. Then 0.0014
+     - our own sum of Ewald
+   * - ``sphere-radius``
+     - ``phsh_rel`` ends the sphere at the last point of the potential in the file, not at the muffin-tin radius. The
+       points are fixed, so the sphere is up to 3.0 % too small or 4.5 % too large. All elements, except for the few
+       radii which are a point.
+     - Re with 2.6 Bohr in a slab with its own zero: 0.080 rad at 20 eV. Au, W and Pb with 1.4 to 1.7 Bohr: up to
+       0.15 rad. Most other atoms: 0.001 to 0.05 rad. Then below 0.0001, and a resonance is right within 0.0003 eV
+     - the mesh of the program moves up by less than one step, so its last point is the radius in the file, and it gets
+       the potential at these points. The start of its mesh was also 0.0004 % beside that of ``phsh1``, which moved a
+       resonance by 0.001 eV. Four own lines are enough for this, and they only move the mesh for input of this package.
+       The table of ``phsh1`` ends before the radius for about a quarter of the atoms. ``cavpot`` adds one point to it,
+       with the next value of ``phsh1`` above the radius, so the potential is known up to the radius. A radius behind
+       the end of the table in a file is an error. Without the own lines a part of the sphere must be calculated
+       outside of the program with a second solution of the Dirac equation
+   * - ``radius-on-mesh``
+     - ``phsh_cav`` divides by zero if the radius is one of its mesh points, for example 2.0138 or 2.1170.
+     - 1.6 rad without an error, then below 0.02 like for a radius beside it
+     - a radius which is smaller by 0.000001
+   * - ``long-tables``
+     - ``phsh_wil`` reads 200 points, so it loses the potential behind 3.158 Bohr radii.
+     - 0.012 rad for a radius of 4.0, then 0.003
+     - every second point near the nucleus
+   * - ``mixing``
+     - ``hartfock`` stops too early with a mixing ratio near 1.
+     - mean radius of He wrong by 0.5 %, then 0.002 %
+     - 0.5 instead of a larger ratio
+
+Limits of the programs
+======================
+
+There is an error with the reason and no result for more than 250 energies in ``phsh_rel`` (the program stops there
+without a message), for a density which does not belong to the element, for a sphere with another atom inside, for a
+level without a solution, and for a second calculation in the same input file.
+
+A radius which does not belong to the potential in the file is also an error.
+
+Outside of the sphere ``phsh_rel`` uses the wave number of an electron without relativity, as many LEED programs do.
+With the relativistic one a phase differs by up to 0.002 rad at 300 eV.
+
+The points of ``phsh_rel`` are too far apart for a large sphere at a high energy. The error is 0.002 rad for a radius of
+4.1 Bohr radii at 600 eV, but 0.013 rad for 3.35 and 0.07 rad for 4.1 at 1500 eV.
+
+.. note:: ``cavpot`` takes a positive valence in the cluster file as additional electrons of the atom. The usual sign of
+   ions, for example +2 for Ni and -2 for O, is the opposite one. This is how the program was made, so the files keep
+   it. The command line, the tags and the classes of this package use the usual sign, and change it when they write or
+   read the file. There is a warning for each file with valences which is not from this package.
+
+If there is no compiler
+=======================
+
+=========  ==========================================================
+macOS      ``brew install gcc``
+Debian     ``sudo apt install gfortran``
+Fedora     ``sudo dnf install gcc-gfortran``
+Windows    MSYS2 with ``pacman -S mingw-w64-ucrt-x86_64-gcc-fortran``
+Conda      ``conda install -c conda-forge gfortran``
+=========  ==========================================================
+
+Everything else in this package works without the programs.

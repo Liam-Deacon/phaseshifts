@@ -1,0 +1,81 @@
+# AGENTS.md
+
+## Build, Lint, and Test Commands
+
+- **Install dependencies:** `pip install -e '.[dev,test,input]'`
+- **Best practices:**
+  Always use a Python virtual environment (venv, conda, etc.) for development and installs.
+  Prefer `uv` for managing virtual environments & packages.
+- **Never:**
+  Use `--break-system-packages` or install packages into the system Python unless absolutely necessary and explicitly confirmed by user. This prevents system breakage and ensures reproducible builds.
+- **Run all tests:** `pytest tests/ --verbose`. The tests which need the programs of Barbieri and Van Hove are
+  skipped if the programs are not installed. With `PHASESHIFTS_REQUIRE_PROGRAMS=1` they are errors.
+- **Run a single test:** `pytest tests/test_phshift2007.py::test_e2e`
+- **Lint:** `flake8 . --max-line-length=120`
+- **Build wheel:** `make wheel`
+- **Build all:** `make build`
+- **Check the archives:** `make check-archives`, see `tools/check_archives.py`
+- **Clean artifacts:** `make clean`
+- **Docker build:** `make docker`
+- **Test coverage:** `pytest --cov=phaseshifts`
+
+## Documentation Build Notes
+
+- **Documentation is generated using Sphinx**. All source files are in the `docs/` directory.
+- **Build HTML docs:**
+  Run `make html` from the `docs/` directory. Output will be in `docs/_build/html`.
+- **Build PDF docs:**
+  Run `make latexpdf` from the `docs/` directory. Output will be in `docs/_build/latex`.
+- **Clean build artifacts:**
+  Run `make clean` in `docs/` to remove all generated files.
+- **Other formats:**
+  The `docs/Makefile` supports many targets (see `make help`), including `epub`, `man`, `text`, `json`, etc.
+- **Prerequisites:**
+  Sphinx must be installed (`pip install sphinx`). If `sphinx-build` is not found, follow the error message in the Makefile to install or set your PATH.
+- **Troubleshooting:**
+  If you see "The 'sphinx-build' command was not found", ensure Sphinx is installed and available in your PATH.
+- **Advanced usage:**
+  See `docs/Makefile` for all supported build targets and options.
+
+## Documentation Tests
+
+- **Test documentation build:**
+  Run `pytest tests/test_docs_build.py` to verify that documentation builds successfully.
+- The test will run `make html` in the `docs/` directory and check for the output in `docs/_build/html/index.html`.
+- If Sphinx is not installed, the test will be skipped.
+- If the build fails, the test will fail and print the error output.
+- This helps ensure documentation is always buildable and up-to-date.
+
+## Code Style Guidelines
+
+- **Imports:** Use absolute imports; group stdlib, third-party, and local imports separately.
+- **Formatting:** Follow PEP8; max line length 120 (flake8 config).
+- **Types:** Use type hints where possible, especially for public APIs.
+- **Naming:** Use snake_case for functions/variables, PascalCase for classes.
+- **Error Handling:** Prefer explicit exceptions; use custom exceptions for CLI errors.
+- **Tests:** Place in the `tests/` directory; use `pytest` or `unittest`.
+- **Docstrings:** Use NumPy or Google style for functions/classes.
+- **Compatibility:** Support Python 3.8 and later with only NumPy. Every public name of the older versions is in
+  `tests/old_interface.txt`, and `tests/test_compatibility.py` checks it.
+- **Pre-commit:** Use flake8 and pytest for linting and testing before commits.
+
+## The programs of Barbieri and Van Hove, and EEASiSSS
+
+- The calculations use programs of other authors. They are not a part of this repository, everybody gets them from the authors. Never
+  add their code, their comments, their guide, a translation of them or a program made from them, and do not quote them
+  in a commit message. `ORIGIN.md` says where each file is from.
+- The command `phaseshifts fetch-bvh` fetches the official package on the computer of the user. Nothing is fetched at
+  an installation or at an import, and never in the CI.
+- `phaseshifts.bvh` starts these programs. The rest of the package uses only the functions of this module.
+- `phaseshifts.eeasisss` does the same for EEASiSSS of 2021. The user saves its file by hand, because the publisher
+  does not allow programs to fetch it. The other version of EEASiSSS is used only through an installed ViPErLEED. Always
+  say which version made a result.
+- Tests without the programs take the recorded results of `tests/stand_in.py`.
+- Correct numbers come first. Write down each correction which changes a result in the `ChangeLog`, with its size.
+
+## Agentic Coding Guidelines
+
+- Always run lint and tests after code changes.
+- Prefer small, incremental commits with clear messages.
+- If modifying build/test infra, update this file.
+- If Cursor or Copilot rules are added, include them here.

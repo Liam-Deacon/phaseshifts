@@ -1,0 +1,15 @@
+C*********************************************************************
+C atorb input file: atorb_H.txt.
+C*********************************************************************
+i
+1 1000                         ! atomic number, points of the radial grid
+d
+1                              ! relativistic: 1 yes, 0 no
+x
+0.d0                           ! exchange: 0.d0 Hartree-Fock, 1.d0 LDA, -a X-alpha with the factor a
+a
+0 1 0.5 0.0005 100             ! frozen levels, levels, mixing, tolerance, ech
+ 1 0 0  -0.5 1     1.00000000  ! quantum numbers n l m -j s, electrons
+w
+at_H.i
+q

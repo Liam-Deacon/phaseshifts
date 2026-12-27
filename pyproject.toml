@@ -1,0 +1,123 @@
+[project]
+name = "phaseshifts"
+description = "Python interface to the phase shift programs of Barbieri and Van Hove, for LEED and XPD modelling"
+authors = [{ name = "Liam Deacon", email = "liam.m.deacon@gmail.com" }]
+license = "MIT AND BSD-3-Clause AND CC-BY-SA-3.0"
+license-files = ["LICENSE.txt", "LICENSE-THIRD-PARTY.txt"]
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = ["numpy"]
+keywords = ["phaseshifts", "atomic scattering", "muffin-tin", "diffraction"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dynamic = ["version"]
+
+[project.urls]
+Homepage = "https://github.com/Liam-Deacon/phaseshifts"
+Documentation = "https://phaseshifts.readthedocs.io"
+Changes = "https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html"
+
+[project.scripts]
+phaseshifts = "phaseshifts.cli:main"
+phsh = "phaseshifts.phsh:main"
+"phsh.py" = "phaseshifts.phsh:main"
+
+[project.optional-dependencies]
+atorb = ["mendeleev", "elementy", "periodictable", "pydantic; python_version >= '3.9'"]
+gui = ["six", "qtpy", "pyside6", "pyqtgraph"]
+dev = ["black", "isort", "pre-commit", "ruff", "build"]
+test = ["pytest>=8.2", "pytest-cov", "scipy", "pyyaml>=6.0", "jsonschema>=4.0"]
+docs = ["sphinx>=7,<8", "sphinx_rtd_theme", "numpydoc", "ipykernel", "myst-parser>=2,<3"]
+input = ["pyyaml>=6.0", "jsonschema>=4.0"]
+viperleed = ["viperleed>=0.14.1"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "phaseshifts/__init__.py"
+
+# tools/check_archives.py checks what is in both archives
+[tool.hatch.build.targets.wheel]
+packages = ["phaseshifts"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/phaseshifts",
+    "/tests",
+    "/tools",
+    "/docs",
+    "/notebooks",
+    "/ChangeLog",
+    "/LICENSE.txt",
+    "/LICENSE-THIRD-PARTY.txt",
+    "/ORIGIN.md",
+    "/README.md",
+    "/phaseshifts.png",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.2"
+addopts = "-ra"
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["phaseshifts"]
+omit = ["phaseshifts/gui/*", "phaseshifts/contrib/*"]
+
+[tool.mypy]
+python_version = "3.9"
+ignore_missing_imports = true
+follow_imports = "skip"
+show_column_numbers = true
+exclude = [
+    # GUI has optional dependencies (qtpy, wx, six)
+    "phaseshifts/gui/",
+    # Validation uses optional pydantic dependency
+    "phaseshifts/validation/",
+]
+
+[tool.pyright]
+pythonVersion = "3.8"
+typeCheckingMode = "basic"
+include = ["phaseshifts"]
+exclude = [
+    "phaseshifts/gui/**",          # GUI code has optional dependencies (qtpy, wx)
+    "phaseshifts/validation/**",   # Pydantic validation with complex types
+]
+# Ignore missing imports for optional dependencies
+reportMissingImports = "warning"
+reportMissingTypeStubs = false
+# Allow some flexibility for legacy code
+reportAttributeAccessIssue = "warning"
+reportOptionalMemberAccess = "warning"
+reportOptionalSubscript = "warning"
+reportOptionalIterable = "warning"
+reportPossiblyUnboundVariable = "warning"
+reportArgumentType = "warning"
+# Additional settings to reduce noise on legacy code
+reportUndefinedVariable = "warning"
+reportCallIssue = "warning"
+reportOperatorIssue = "warning"
+reportInvalidTypeForm = "warning"
+reportAssignmentType = "warning"
+
+[tool.pylint]
+disable = "C0114, C0115, C0116"
+max-line-length = 120
+
+[tool.ruff]
+target-version = "py38" # 3.8 is minimum
+line-length = 120
+
+[tool.black]
+line-length = 120

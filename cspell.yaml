@@ -1,0 +1,32 @@
+---
+language: en
+dictionaries:
+  - python
+  - softwareTerms
+words:
+  - atorb
+  - cavpot
+  - conphas
+  - phaseshifts
+  - libphsh
+  - mufpot
+  - phsh
+  - phshift
+  # people
+  - Barbieri
+  # acronyms
+  - CLEED
+  - EEAS
+  - LEED
+  - LEEDPACK
+  - SATLEED
+  # python
+  - elementy
+  - periodictable
+  - hatchling
+  - numpydoc
+  # file exts
+  - .bmin
+  - .pmin
+  # other terms
+  - autogen

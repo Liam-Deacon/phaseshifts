@@ -1,0 +1,100 @@
+import argparse
+import runpy
+import sys
+from phaseshifts import phsh
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="phaseshifts",
+        description="Phase shifts and atomic orbital library generator CLI.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=False)
+
+    # phsh subcommand (default)
+    phsh_parser = subparsers.add_parser(
+        "phsh",
+        help="Generate phase shifts (default)",
+        add_help=False,  # We'll let phsh.py handle its own help
+    )
+    phsh_parser.add_argument("phsh_args", nargs=argparse.REMAINDER)
+
+    # atorb subcommand
+    atorb_parser = subparsers.add_parser("atorb", help="Generate atomic orbital input files for all known elements")
+    atorb_parser.add_argument(
+        "--output-dir",
+        type=str,
+        default="./atorb_lib",
+        help="Directory to write all generated atorb input files",
+    )
+    atorb_parser.add_argument(
+        "--rel",
+        action="store_true",
+        default=False,
+        help="Use relativistic calculation (default: False)",
+    )
+    atorb_parser.add_argument("--ngrid", type=int, default=1000, help="Number of grid points (default: 1000)")
+    atorb_parser.add_argument(
+        "--method",
+        type=str,
+        default="HF",
+        help="Exchange-correlation method (default: HF)",
+    )
+
+    # fetch-bvh subcommand, its options are those of "python -m phaseshifts.bvh fetch"
+    subparsers.add_parser(
+        "fetch-bvh",
+        help="Fetch and compile the programs of Barbieri and Van Hove, which the calculations need. "
+        "It shows their terms and asks first",
+        add_help=False,
+    )
+
+    # fetch-eeasisss subcommand, its options are those of "python -m phaseshifts.eeasisss fetch"
+    subparsers.add_parser(
+        "fetch-eeasisss",
+        help="Say how to get EEASiSSS of 2021, and compile it with --from FILE. It shows the terms and asks first",
+        add_help=False,
+    )
+
+    # Default to phsh if no subcommand is given. Forward its arguments unchanged,
+    # because argparse moves a leading option such as "-b" behind the other arguments.
+    argv = sys.argv[1:]
+    if not argv or argv[0] == "phsh" or (argv[0].startswith("-") and argv[0] not in ("-h", "--help")):
+        sys.argv = ["phsh.py"] + (argv[1:] if argv[:1] == ["phsh"] else argv)
+        return phsh.main()
+
+    programs = {"fetch-bvh": "phaseshifts.bvh", "fetch-eeasisss": "phaseshifts.eeasisss"}
+    if argv[0] in programs:
+        sys.argv = ["phaseshifts", "fetch"] + argv[1:]
+        runpy.run_module(programs[argv[0]], run_name="__main__", alter_sys=False)
+        return 0
+
+    args, _ = parser.parse_known_args()
+
+    if args.command == "atorb":
+        import os
+
+        os.makedirs(args.output_dir, exist_ok=True)
+        from phaseshifts.atorb import elements_dict, Atorb
+
+        generated = []
+        for symbol in elements_dict:
+            try:
+                filename = Atorb.gen_input(
+                    symbol,
+                    rel=args.rel,
+                    ngrid=args.ngrid,
+                    method=args.method,
+                    filename=os.path.join(args.output_dir, f"atorb_{symbol}.txt"),
+                    output=os.path.join(args.output_dir, f"at_{symbol}.i"),
+                )
+                print(f"Generated: {filename}")
+                generated.append(filename)
+            except Exception as e:
+                print(f"Failed to generate for {symbol}: {e}", file=sys.stderr)
+        print(f"\nGenerated {len(generated)} atorb input files in {args.output_dir}")
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

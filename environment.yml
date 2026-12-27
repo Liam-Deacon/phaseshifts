@@ -1,0 +1,9 @@
+---
+name: phaseshifts
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy
+  # only for the command "phaseshifts fetch-bvh", which compiles the programs of Barbieri and Van Hove
+  - gfortran

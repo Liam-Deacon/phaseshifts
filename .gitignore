@@ -1,0 +1,43 @@
+*venv*/
+*.eggs/
+build/
+dist/
+phaseshifts.egg-info/
+
+# cache
+*.pyc
+**/__pycache__
+
+# built binary objects
+*.so
+*.exe
+*.DLL
+*.pyd
+bin/phsh*
+
+# files of some tests
+/atorb_*.txt
+
+# log files
+*.log
+
+# docs
+docs/_build/
+
+# the old programs must not be in this repository
+*.f
+*.for
+*.f90
+**/psprog*
+**/phshift2007/
+**/phshift2007.zip
+**/phshift2007.txt
+
+# testing
+.coverage
+**/coverage.xml
+htmlcov/
+
+# other
+monkeytype.sqlite3
+.hypothesis/**/charmap.json.gz

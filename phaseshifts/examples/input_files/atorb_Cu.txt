@@ -1,0 +1,24 @@
+C*********************************************************************
+C atorb input file: atorb_Cu.txt.
+C*********************************************************************
+i
+29 1000                        ! atomic number, points of the radial grid
+d
+1                              ! relativistic: 1 yes, 0 no
+x
+0.d0                           ! exchange: 0.d0 Hartree-Fock, 1.d0 LDA, -a X-alpha with the factor a
+a
+0 10 0.5 0.0005 100            ! frozen levels, levels, mixing, tolerance, ech
+ 1 0 0  -0.5 1     2.00000000  ! quantum numbers n l m -j s, electrons
+ 2 0 0  -0.5 1     2.00000000  ! quantum numbers n l m -j s, electrons
+ 2 1 1  -0.5 1     2.00000000  ! quantum numbers n l m -j s, electrons
+ 2 1 1  -1.5 1     4.00000000  ! quantum numbers n l m -j s, electrons
+ 3 0 0  -0.5 1     2.00000000  ! quantum numbers n l m -j s, electrons
+ 3 1 1  -0.5 1     2.00000000  ! quantum numbers n l m -j s, electrons
+ 3 1 1  -1.5 1     4.00000000  ! quantum numbers n l m -j s, electrons
+ 3 2 2  -1.5 1     4.00000000  ! quantum numbers n l m -j s, electrons
+ 3 2 2  -2.5 1     6.00000000  ! quantum numbers n l m -j s, electrons
+ 4 0 0  -0.5 1     1.00000000  ! quantum numbers n l m -j s, electrons
+w
+at_Cu.i
+q

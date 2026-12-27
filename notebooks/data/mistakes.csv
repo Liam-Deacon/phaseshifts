@@ -1,0 +1,8 @@
+mistake,message,solution
+A file is missing or has another name,Fortran runtime error: Cannot open file 'cluster.i': No such file or directory,"Copy it into the folder. Look at the exact name, also at the ending .txt which some editors add."
+atomic.i has fewer atoms than cluster.i,Fortran runtime error: End of file,"Add the density once for each kind of atom, also if two kinds are the same element."
+A number without a decimal point (radius 2 instead of 2.0),"no message, zero -2.9228 Rydberg","Always write the point. Without it the last four digits are decimals, so 2 is read as 0.0002."
+A line which is moved by four columns (the program reads the radius 2.0),"no message, zero -1.4817 Rydberg","Eight columns for each number, four for each whole number. Use the function of section 3.2."
+"Radius of 3 Bohr, the spheres overlap","no message, zero -1.2395 Rydberg",Compare the sum of two radii with the distance of the atoms.
+mufftin.d is made for another program,Fortran runtime error: Bad value during integer read,"Give the right form of the output in cluster.i: 2 for phsh2rel, 1 for phsh2wil, 0 for phsh2cav."
+The name of the density file is too long,"no message, the file is called nickel_ato",Use at most ten characters.

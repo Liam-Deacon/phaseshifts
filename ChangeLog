@@ -1,0 +1,375 @@
+CHANGES IN VERSION 1.0.0
+========================
+
+LD/2026-12-27:
+
+  Phase shifts from the versions 0.1.2-dev to 0.1.9 are wrong, see https://github.com/Liam-Deacon/phaseshifts/issues/1.
+  Please calculate them again. The next section of this file has the list of all faults with their size.
+  docs/changes_in_version_1.rst says what stays, what is different and what to do. docs/choosing.rst compares the ways
+  to phase shifts and says which one to take.
+
+  The programs of A. Barbieri and M. A. Van Hove are not a part of this package any more. Their authors ask that
+  everybody gets them from their page, https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html.
+  - "phaseshifts fetch-bvh" shows their terms, asks, gets the official archive, corrects known faults, compiles the
+    programs and tests them. Nothing is fetched or compiled without this command. If a calculation needs the programs
+    and they are not there, the message has this command.
+  - After it the old commands, options, scripts and input files work as before. The five functions of
+    phaseshifts.lib.libphsh, the module phaseshifts.phshift2007 and the module phaseshifts.conphas have the same names
+    and arguments. tests/old_interface.txt has 507 names of the old versions, and each of them is tested.
+  - The package is pure Python (3.8 or newer) and needs only NumPy. There is no Fortran, no C and no CMake in it. The
+    MIT License is only for this package. ORIGIN.md says where each file is from.
+  - Not offered any more: the other routines of the library, their translations into Python (lib/hartfock.py and
+    lib/phsh.py), the native EEASiSSS library with hf.py and eeasisss.py, and the calculator for the browser. The
+    calculator returns with version 2.0. The use of an old name gives an error with the reason.
+  - "--backend viperleed" starts an installed ViPErLEED as its own program, with files. Before, this did not work with
+    ViPErLEED 0.15.0.
+  - "--backend eeasisss --backend-mode native" uses EEASiSSS of 2021 by J. Rundgren, from the supplement of an article.
+    "phaseshifts fetch-eeasisss" says how to get the file, corrects two faults, compiles and tests it. The option
+    --backend-mode is new. The mode "native" of the older versions never gave phase shifts, because it called another
+    routine of the library. Corrected faults of the program (see docs/eeasisss_package.rst):
+    - self-energy: a wrong sign between the points of a table. Up to 0.35 eV in the potential between the spheres and
+      0.03 rad.
+    - radii: the program chooses the radii of the spheres with random numbers, so each run had others. Two runs for Cu
+      differed by up to 0.60 rad. This package takes the largest radii with one common potential, which is our choice.
+    ViPErLEED has the version of 2006 with other numbers, so each result says which version made it. Without a mode
+    "--backend eeasisss" takes ViPErLEED if it is installed and there is a slab file, as before.
+  - Examples from the official archive and from other packages are replaced by own ones.
+
+  Results which are different from the section below, because the programs are now the official ones with corrections
+  and not the changed copy of the older versions:
+  - Impossible input is an error with the reason. The older versions wrote nan, an empty file or a wrong number, for
+    example for an element without a solution in the atomic calculation, or for spheres which overlap completely.
+  - The log files *_info.txt and *_inpdat.txt have the lines of the official program. All other files have the same
+    format.
+  - If a calculation ends with an error, the result files of an earlier run stay as they are. Before, some were empty.
+    All names are checked before the calculation. A result which is a folder or a read-only file is an error, and then
+    no other result is new either.
+  - The file atorb_<element>.txt in the current folder is only written if it is not there. If it has other input, for
+    example because you edited it, it stays as it is, and one line says so. phsh never used an edited file, but it
+    replaced it. The calculation does not read this file. It is only for you.
+  - Densities can be calculated in several threads, also for one element with different options. Before, the current
+    folder of the program changed for this time, and files could get into the wrong folder. It still changes for an own
+    function which is given as "subroutine", because such a function writes its result into the current folder. So two
+    of these calls wait for each other.
+  - Not changed: model.py takes 0.529 Angstrom for one Bohr, as before, and not 0.529177. With the better value the phase
+    shifts of the example Cu on Ni(111) change by at most 0.0006 rad.
+  - CLEEDInputValidator.validate does not change the file. Before, it wrote a "#" before most of its lines.
+  - The official program has room for 40 atoms in 10 groups and does not check this. A larger cell is an error now which
+    names the command for more room, "phaseshifts fetch-bvh --with larger-cells" (1000 atoms in 99 groups).
+  - The official program calculates the potential with single precision, the older versions had double precision. This
+    changes phase shifts by up to 0.0006 rad (phsh_rel) or 0.0018 rad (phsh_cav). "--with precision" gives the digits.
+    Near a narrow resonance a phase changes more, because the resonance moves by about 0.003 eV. An example is 0.016 rad
+    for Pb at 3.5 eV in a sphere of 1.4 Bohr.
+  - The potential of charged atoms (with a valence) was still wrong, near the nucleus by up to 0.016 Ry, and between the
+    spheres by about 0.6 Ry for each electron of a cell with a charge. Phases changed by up to 0.006 rad in the tests.
+  - phsh_rel ended the sphere at a point of its mesh, 3.0 % below to 4.5 % above the muffin-tin radius, in all versions.
+    It ends at the radius now. This changes the phases by 0.001 to 0.05 rad for most atoms, by 0.08 rad for Re in a slab
+    with its own zero, and by up to 0.15 rad for Au, W and Pb with spheres of 1.4 to 1.7 Bohr. The table of the program
+    ends before the radius for about a quarter of the atoms. It has one more point then, so that the potential is known
+    up to the radius. A radius behind the end of the table in a file is an error. If the file is from an older version,
+    please calculate the potential again.
+
+  Results which are different because of faults in this package:
+  - Ions had the wrong sign. The program adds electrons for a positive valence, but the tags (Ni_+2, O_-2), the lines
+    "ox:", "val:" and "phs:", Atom.valence and the structured input have the usual sign. So O_-2 had two electrons less
+    than neutral oxygen, not two more. The phase shifts of NiO change by up to 1.57 rad. The sign is changed now when a
+    cluster file (cluster*.i) is written or read. These files keep the sign of the program. There is a warning for such
+    a file with valences if it is not from this package.
+  - Some charges had no effect, and there was no message: a line "ox: dir/Ni 2" for the atoms "pb: dir/Ni", lines in a
+    slab file which has another base name than the bulk file (they were only used for the slab), and the field "valence"
+    of an atom in JSON or YAML. A line "phs: Ni valence 2" was an error in a file without an atom Ni. They are used now,
+    and a charge is for all atoms with its name in both files. Two different charges for one name, or a charge for a
+    name without an atom, are errors.
+  - A cluster file which was read with MTZ_model.load_from_file and written again with gen_input had another crystal, in
+    all versions. For NiO with a = 3 Angstroms the vectors and positions were divided by 3, and the radii by 0.529. The
+    model has all lengths in Angstroms now, as its documentation says for a and the radii. If your script reads the
+    vectors, positions or radii of such a model, it gets Angstroms and not units of a or Bohr radii. The command phsh
+    does not write a file which it read, so its results had no such fault.
+  - Two runs of phsh at the same time could give each other's phase shifts without an error, because their intermediate
+    files had the same names in the temporary folder of the system. Of 12 runs with two structures 3 were right, 7 had
+    an error, and 2 gave the phases of the other structure. Each run has its own folder now. It is deleted at the end,
+    and stays after an error. With -t DIR the files stay in this folder, and a second run in it at the same time is an
+    error. If you used a script with parallel runs, please calculate these phase shifts again.
+
+  Faults in the module conphas, which joins the phase shifts and writes the files. It is written new:
+  - The file for ViPErLEED had blanks between its columns. ViPErLEED reads fixed columns, so it got other numbers, for
+    example 50.58 for 0.5829. If the phases are positive, ViPErLEED 0.15.0 gives no message. With many negative
+    phases it stops with an error. This concerns "--format viperleed" of the development version at GitHub since
+    7 December 2025. No release had this format. Calculate such files again.
+  - ViPErLEED cannot read a file with lmax = 0, with only one energy or with more than 999 input files. These are errors
+    for this format now.
+  - A jump by 2 pi was changed only by pi, so a jump by pi was left.
+  - With "cleed" and more than one input file, the phases of all sites were in one file, and the number of energies in the
+    header was the sum over all files. CLEED reads only the first site from a file and does not say so, so this is an
+    error now. Use one Conphas for each input file. The command phsh does this, so its files do not have this fault.
+  - Only the first 250 energies were used, without a message.
+  - A missing input file was left out without a message. This is an error now.
+  - Input files with different energies are an error now, and also a table which is not complete, has too many numbers, or
+    has NaN or stars in place of a number. The output file of an earlier run stays as it is then.
+  - Conphas.read_datafile had a fixed name of a file. It reads the file which is given now.
+  - A format which is not known gives a warning with the possible names. The file has no header, as before.
+  - Conphas(lmax=...) can be more than 18, as with set_lmax. The table limits it.
+  - Conphas.split_phasout and Conphas.calculate do not replace an input file, this is an error now. split_phasout checks
+    all names before it writes the first table, so a wrong name changes no file.
+  - If a correction of the programs is switched off, the title of each table says so, for example "(not corrected:
+    sign)". The first line of the files for CLEED and a comment in the files for plots say it too. The files for
+    ViPErLEED and those without a header have no place for it, so there is a warning.
+  - The first line of a file for CLEED has at most 200 characters, with at most 20 for the name of the user. CLEED reads
+    255, and takes the rest of a longer line for the first energy.
+
+  Other faults:
+  - phsh_cav, phsh_wil and phsh_rel in phaseshifts.lib.libphsh return None, as in the older versions. The functions in
+    phaseshifts.bvh return the phase shifts.
+  - The report about the muffin-tin zero in the details of cavpot has new headings and units.
+  - phsh_cav and phsh_wil calculated only the first calculation in a file, without a message. This is an error now.
+  - An input file could be replaced by a result with the same name: hartfock with an input file "fort.10" and the
+    command v, Atorb with an output of the same name, and MTZ_model.gen_atomic and calculate_MTZ. All names are checked
+    before the first file is written now, and this is an error.
+  - The work folder of "phsh -t DIR" is locked with a file .phsh-lock, which is deleted at the end. It is an error before
+    the calculation if this file cannot be made or has content.
+  - MTZ_model.calculate_MTZ writes the copy of an old result (<name>.bak) only after the calculation, so the old result
+    stays after an error. Without atomic_file it ended with an UnboundLocalError. It makes the densities now, and checks
+    their names (<name>_atomic.i) too.
+  - Two results with one file, for example Ni.phs as a link to Cu.phs, are an error before the calculation. Before, both
+    had the numbers of one atom. If one of several results cannot be written, all old ones are still there.
+  - Fortran files and other files in the folder of phaseshifts.phshift2007 were replaced, also edited ones. A file with
+    another content is an error now, and nothing is written.
+  - Atorb.gen_conf_file() ended with an error for a name without a folder, also for its default hf.conf.
+  - If an input or configuration file, or a file in YAML, could not be written completely, the old one was lost.
+  - "phsh -f viperleed" wrote one file for each atom type, but ViPErLEED needs all in one file. It is PHASESHIFTS, in
+    addition to the single files.
+  - "phsh -t DIR" did not use a folder which was not there. It makes the folder now.
+  - If the phase shifts could not be copied to their folder, there was only a message. It is an error now.
+  - The five examples cluster_Au_r3xr3_* had a cell which was larger than the (r3xr3) cell of Au(111) by a third. The
+    vectors are corrected. The muffin-tin zero of one example is -0.116 Ry now instead of -0.098 Ry.
+  - The cell of cluster_Re_bulk.i was 0.6 % too low, so its layers did not have equal distances.
+  - In these five examples, in clusterAu111_Cl.i and in cluster_Au_slab.i the second gold layer had two atoms on wrong
+    sites, 1.67 Angstroms from their neighbours. The phase shifts of this layer were wrong by up to 1.5 rad.
+  - "python -m phaseshifts.phshift2007 --action unzip" ended with a NameError.
+  - "phsh --backend viperleed --store DIR" could write into DIR/DIR. The result is DIR/PHASESHIFTS now.
+  - The window with the periodic table did not start with Python 3.
+  - phaseshifts.io.CleedpyYamlAdapter was always None, because of the order of two imports.
+  - The documentation named a paper of 1979 about these programs which does not exist. The authors ask for the citation
+    "A. Barbieri and M. A. Van Hove, private communication".
+  - A line "pb: dir/Ni.phs" for CLEED had the unknown element Niphs. The ending is not a part of the element now.
+  - "phsh -i slab.inp" as in version 0.1.8 works again, with a message about the new name of the option, -s.
+
+CHANGES SINCE VERSION 0.1.9 (A PART OF VERSION 1.0.0)
+=====================================================
+
+This list was made for a repaired copy of the programs, which was never released. Version 1.0 corrects the official
+programs on the computer of the user instead. docs/fetching_the_programs.rst has the list of these corrections. The
+examples r7hcp.inp, atomic_C2Rh.i and atomic_Ni1x7.i, which are named here, are not in version 1.0.
+
+LD/unreleased:
+
+  Many faults changed the calculated phase shifts without a message. Phase shifts from older versions should be
+  calculated again. The faults are listed here with their size and with the persons who are affected.
+
+  If nothing else is said, a fault is in every version in git: in the first commit (15th September 2014, 0.1.5-dev)
+  and in v0.1.7, v0.1.8 and v0.1.9. The sizes are from single examples, other structures can have larger errors.
+  "Original" means the programs phsh0, phsh1 and phsh2 of Barbieri and Van Hove.
+
+  Faults which are also in the original programs. The results differ from them on purpose now. This table has the
+  largest change by this list (20 to 600 eV, l = 0 to 10), compared with commit 968a91a, which does not have it:
+
+    Example                                         Phases     Bulk muffin-tin zero
+    examples/CLEED/nicu/Ni111_Cu.inp (only Ni)      0.031 rad  0.046 Ry
+    Cu on Ni(111) in tests/test_phsh_end_to_end.py  0.034 rad  0.046 Ry
+    examples/CLEED/rubenz/r7hcp.inp                 0.010 rad  0.009 Ry
+    Re(0001) in tests/Re0001                        0.067 rad  0.091 Ry
+
+  - The muffin-tin zero depended on the cell and on the sites which describe the crystal, because mtz did not use all
+    atoms. Ni(111) gave -1.50 Ry with the heights 0, -2 and -4 Angstroms and -1.89 Ry with -2, -4 and -6. W(110) with
+    a = 3.165 and the radius 1.30 Angstroms gave -1.65 to about -3 Ry if all atoms are moved by up to half a cell. Now
+    it is the sum over all atoms, -1.46 Ry for Ni and -1.63 Ry for W. Affects all models.
+  - The muffin-tin zero was a mean over the points of a regular grid in the cell. The result depended on the vectors
+    and on the length of the cell, by 0.10 Ry for ten cubic cells of Ni (3.5238 Angstroms) in a row. Now the cell is
+    described by its shortest vectors and cut into about 64 nh^3 boxes (default nh = 10) with one random point in
+    each. The points are the same on every computer. In tests with Ni and W, with sheared cells and up to 97 cells in
+    a row, the error was at most 0.0006 Ry. The file *_info.txt has an estimate of it. "phs: nh 20" in the bulk file
+    uses eight times more points.
+  - The mean of the potential and of the density of a neighbour over a sphere around the atom was wrong, because the
+    routine sumax had wrong weights at the ends of the integral. The potential of Cu on Ni(111) was wrong by 1.7 Ry at
+    0.01 Bohr, by up to 0.08 Ry from 0.12 Bohr and by up to 0.01 Ry near the edge of the sphere. For Re the errors
+    were 0.46, 0.034 and 0.006 Ry. Affects all models, by 0.003 to 0.006 rad in the examples.
+  - phsh1 used single precision (up to 0.003 Ry and 0.002 rad in the examples).
+  - The charge of the atoms was too small by up to 0.0017 electrons (elements up to Es, default radial mesh), so the
+    sum over all atoms did not converge. Affects all models (0.005 to 0.014 rad in the examples). There is a warning
+    if a coarse mesh loses more than 0.01 electrons.
+  - A density of an ion or of another element was used without a message. It is an error now if the number of
+    electrons or the nuclear charge in the file is not the one of the cluster file. The density after the command "p"
+    of hartfock has only the valence electrons, so it is refused too. Calculate the neutral atom without this command.
+  - The potential of an atom had only the nearest 30 shells of neighbours. A shell was counted for each atom type, so
+    the phases depended on the number of types. For Al with 32 types they changed by up to 0.036 rad at 20 eV. In the
+    four examples the change is 0.0001 rad.
+  - phsh_rel made all values of the potential negative. Near the edge of a sphere it can be above the muffin-tin zero.
+    The phases were wrong by up to 0.021 rad for Cu on Ni(111), and by up to 0.87 rad for Na on Ni(100). Atoms with a
+    large sphere are affected most, above all alkali metals.
+  - phsh_rel could use the wrong branch for the first energy of a range. For l = 1 of Re the phase was 0.58 rad with a
+    range from 90 eV. The right value is -1.51 rad. The four examples are not affected.
+  - phsh_rel could make the mean of the two spins with the wrong branch. The phases of Pb and Bi (l = 1) were wrong by
+    up to 1.05 rad and those of Re and W (l = 2) by up to 1.26 rad at some energies between 2.5 and 6 eV. The four
+    examples start at 20 eV and are not affected.
+  - Neighbours were missing if the third vector is oblique (10 of 87 for the primitive cell of Cu(711)), if the
+    vectors in the surface plane are very oblique (0.07 rad for Cu(111) with a2 + 8 a1 instead of a2), or if a site is
+    many cells away from the others (0.085 rad for Cu on Ni(111) with Cu 30 cells away).
+  - The Madelung correction of charged atoms was wrong for all atom types except the first, often zero, because an
+    array had another size in the subroutine. For rock salt NiO (a = 4.18, radii 1.22 and 0.85 Angstroms, charges 1
+    and -1, zero of -1 Ry) the phases of O were wrong by up to 0.59 rad. The correction was also wrong for more than
+    five atom types, and for oblique vectors (0.04 rad for Ni in NiO with a2 + 2 a1 instead of a2). Only affects
+    models with valences.
+  - A density in the form of Clementi ended at the first radius where it is almost zero, also at a node or near the
+    nucleus. For a hydrogen atom with a tight first term the phases changed by up to 0.09 rad. With a node the
+    muffin-tin zero was 0. With IPRINT = 1 the density of the other formats was cut in the same way.
+  - Some input gave wrong results without a message and is an error now: nh = 0 with more than one atom type, frozen
+    core levels of hartfock which are not known, and a mixing ratio of hartfock which is not between 0 and 1.
+  - hartfock stopped too early with a mixing ratio near 1, because it used only a part of the change of the levels.
+    For He with the ratio 0.99 the largest density was 1.724 instead of 1.733. The default of 0.5 is not affected.
+  - hartfock did not end if the calculation of an atom does not converge. It is an error after 1000 / ratio further
+    steps now (at most one million).
+  - hartfock wrote "*****" for the number of protons of elements from Fm, so the muffin-tin program could not read the
+    density.
+
+  The faults from here on come from the conversion of the programs to a library and from the Python code. The limit of
+  250 energies is also in the original phsh2.
+
+  Relativistic phase shifts (phsh_rel, the default):
+  - All phases except l = 1 were calculated with the Bessel functions of l = 1 (sbfit). The error is up to pi/2.
+  - The muffin-tin potential had too few neighbours for the second and all later atom types (nbr). Affects all
+    models with two or more atom types, also with phsh_cav and phsh_wil.
+  - The last three grid points of the atomic orbitals were not defined (augment). The result depended on the memory
+    of the computer, and some calculations did not end. Affects all methods.
+  - Elements without a solution in the atomic calculation gave NaN or a wrong density. With the default input these
+    are Sc, Y, La, Ce, Pr, Nd, Pm, Sm, Gd, Lu, Hf, Ac, Pa, U, Np, Pu, Am, Cm, Lr and Rf. This is an error now. For Hf
+    and Rf it comes after about 20 seconds. Another input can have a solution.
+  - The energy range was used for the first atom type only, the others had 20 to 300 eV. This is also true without
+    --range, because the default is 20 to 600 eV.
+  - A range with more than 250 energies ended after 250 energies, but the header had the full number. "--range 20
+    600 1" ended at 269 eV. This is an error now, as is a range with energies up to zero (all phases were pi/2),
+    with the end below the start, or with a step below 0.003 eV, because the phase files have the energies in Hartree
+    with four decimals.
+
+  Models from CLEED files (*.bul, *.inp). With Python 3 the vectors were not read at all and the potential was NaN.
+  In addition:
+  - Only one atom of each type was used. The muffin-tin zero of bulk Ni(111) was -0.52 Ry instead of -1.46 Ry.
+    This also affects all models which are written with MTZ_model.gen_input.
+  - The superstructure matrix was ignored. For the example r7hcp.inp the cell was (1x1), with one Ru and one C atom.
+    The cell comes from the bulk file now (m1, m2 or b1, b2), as in CLEED. A matrix in the overlayer file which
+    describes another lattice is an error, and so are numbers in m1 and m2 which are not integers (within 0.0001).
+  - Names in capital letters or without a colon ("M1:", "m1 2 0") were ignored. CLEED reads them.
+  - The distance of the repeated slabs depended on the height of the slab and on the lattice constant. The empty space
+    was 5.26 Angstroms for r7hcp.inp and 11.4 Angstroms for Ni111_Cu.inp. Now it is 10 Angstroms. A line
+    "phs: c <length>" in the overlayer file gives the repeat length instead. The height was also wrong for a slab with
+    all atoms below z = 0.
+  - "a3:" and "pb:" lines in an overlayer file and "po:" lines in a bulk file were used, but CLEED ignores them.
+  - A bulk file without "a3:" was calculated as a slab. This is an error now.
+  - The valence in a name such as O_2- had the wrong sign (+2). It changes the potential of charged atoms.
+  - The documented lines "phs:" and "ox:" had no effect or stopped with an error, only "nh" and "exchange" worked.
+  - A line "alpha:", "exchange:" or "exc:" with the value 0, with a comment or without a number was ignored, and 0.72
+    was used. The value nan gave pi/2 or -pi/2 for all phases. The value must be finite and not negative now.
+  - The highest l of a phase shift came from the bulk or from the slab, different from run to run, if both files had
+    another value for the same name. Now "lmax:" and "ox:" lines in the overlayer file are used for the atoms of the
+    slab and so for the phase files. The atoms of the bulk have the values of the bulk file.
+  - Lines with impossible values are errors now: a1 or a2 with a part along z, lmax not between 1 and 18 (the default
+    method calculates up to 12), valences, coordinates and "phs:" values which are not finite, and a radius which is
+    not above zero.
+
+  Models from cluster files:
+  - The order of the atom types came from a Python set, so an atom could get the density of another element (Cu with
+    the density of Ni), different from run to run. Affects models with two or more atom types.
+  - Two atom types with the same tag got one phase file, and in cluster files also one density for both.
+  - An existing file at_X.i in the folder for temporary files was used without a check. It is an error now if it is
+    not a density of this element. The configuration of the atom is not checked.
+  - A bulk, slab or structured input file could be replaced by an output file, for example at_Ni.i, cluster_bulk.i or
+    cluster_phasout.i. This is an error now, before anything is written, also with --atorbs-only. In addition the
+    program compares the input files at the end. If one is different, its original content is saved in a new file
+    beside it (*.original) and there is an error. Nothing is written into the changed file, because the user can have
+    edited it.
+  - Sites below -10 times the lattice constant did not fit into the cluster file, and the program could stop
+    with an error. Such sites are moved into the cell.
+  - The four decimals of the cluster file change the crystal for very oblique vectors, for example by 0.016 Ry for the
+    shortest vectors of Cu(59 1 1). MTZ_model.gen_input uses a smaller unit of length for such a cell now. If this is
+    not sufficient, for example for a2 + 450 a1, it is an error.
+  - Files with an element name such as GOLDxxx (ten of the examples) stopped with a KeyError. The number of protons is
+    used now.
+  - cluster_pseudoNi.i, cluster_Ni_1x7_on_W.i, atomic_C2Rh.i and atomic_Ni1x7.i in examples/input_files could not be
+    read. A tag, the columns, three lines of text and eight line breaks are corrected, but no number.
+
+  Other methods and options:
+  - phsh_cav (nform = 0) wrote no phases to the phase file. In the file for the plots almost all phases of a Re slab
+    were wrong, by up to 1.57 rad (modulo pi).
+  - phsh_wil (nform = 1) calculated one energy only, or stopped with an error. Some phases were not continuous, they
+    were wrong by pi. If the input ended too early it wrote phases for the potential before.
+  - hartfock used the option "u" without a line for it, if there was a 1 or a 2 in the memory by chance. It gives one
+    potential to adjacent levels with the same n and l (and the same spin with the value 1). After another calculation
+    in the same process the density of W could change by 0.06 % and its muffin-tin zero by 0.0007 Ry.
+  - hartfock used the core polarisation (command "c") and the pseudopotential of the atom before in the same process.
+    The density for an Al pseudopotential changed by up to 4 % after a calculation with "c". This could not happen in
+    a new process, and the Python functions do not write these commands. The files of the command "g" stayed open, so
+    the next calculation wrote into them.
+  - hartfock used the radial mesh or a level of the atom before, or did not end, if a command came before the line "i"
+    or needs a level which does not exist. This is an error now.
+  - phsh_cav gave pi/2 for all phases and energies if the four decimals of the muffin-tin radius are those of a point
+    of the radial mesh, for example 2.1170 Bohr radii. This is about one of 1000 radii, but none with two decimals in
+    Angstroms, so the default radii are not affected. This fault is also in the original.
+  - phsh_wil used the number of atom types, the potential, the energies or the phases of the calculation before if
+    they were missing in its input. This is an error now. The phases of a ninth atom type replaced those of the first.
+  - The file of phsh_rel for the plots had phases of the calculation before if the highest l is below 7.
+  - phsh_cav and phsh_wil left the phase file of an earlier run in place if they had no result, and closed the output
+    of the library, so the next calculation wrote a file "fort.6" into the current folder.
+  - cavpot with given potentials instead of densities (format POTE) ignored the output format of the cluster file and
+    wrote values from the memory as energy shift and muffin-tin zero.
+  - hartfock with local exchange (abs(alfa) >= 0.001), open levels with spin, or empty levels had a wrong potential.
+    The total energy of Al with local exchange was -328.217 instead of -241.308 Hartree. The default input is not
+    affected.
+  - The pseudopotential of hartfock (command "p") was only made for the levels up to the first s level.
+  - The default input of the atomic calculation could not be written for elements after Rn.
+
+  Only in the development version after v0.1.9, never in a release:
+  - phsh --input (JSON or YAML) used the height of the bulk cell for the slab, so an atom could be on the image of
+    another atom. It did not repeat the bulk layers in a superstructure, it ignored the energy range of the file, the
+    valence and the highest l in names such as Cu_1+_lmax5, and it used atomic radii, which overlap. It now gives the
+    same phases as CLEED files if the model and all options are the same. The energies cover the range of the file
+    and the optical potential, also with the four decimals of the phase files. A superstructure matrix with missing
+    numbers is an error, and so is a maximum_angular_momentum which is not between 1 and 18.
+  - PhaseshiftFactory and BVHWrapper could mix the atom types and used the energy range for the first type only.
+  - The points for the muffin-tin zero depended on the order of the atom types (0.02 Ry for a cell with Ni and O) and
+    did not fill some cells. Simple cubic Ni was wrong by 0.13 Ry for one sheared cell and by 0.05 Ry for 64 cells.
+  - The library for Python 3.8 had the wrong precision for ten routines, for example sumax. A call from Python with
+    arrays could stop the process. The calculation of phase shifts was not affected.
+
+  New checks:
+  - There is a warning if the phases of the two spins differ by more than pi/4, as at a narrow resonance. The phase
+    files have their mean, which is not defined near a difference of pi/2 and can jump there. In simple cubic cells
+    (edge 2.90 and radius 1.30 Angstroms) only Ds, Rg and Cn of 92 elements had this above 20 eV, up to 37.5 eV.
+  - A muffin-tin radius which is not on the radial mesh, for example 0, is an error. It stopped the process.
+  - Two atoms closer than 1 Angstrom (0.5 Angstroms with hydrogen), with all periodic images, are an error.
+  - There is a warning if muffin-tin spheres overlap by more than 0.02 Angstroms.
+  - There is a warning if the sum of the valences in a unit cell is not zero (more than 0.00005 for each atom). The
+    phases of a charged slab depend on the empty space between the slabs. For Cu with the valence 2 on Ni(111) they
+    changed by more than 1.5 rad between the repeat lengths 15 and 25 Angstroms.
+  - There is a warning for "rm:" lines. The radius in them was never used and is still not used. The calculation uses
+    the covalent radius. Another radius can be given with "phs: <phase_shift> radius <radius>".
+
+CHANGES IN VERSION 0.1.5
+========================
+
+LD/2014-09-04:
+  - Fixed bug when generating phase shifts with multiple atoms of one element with different tags and coordinates.
+  - Updated setup.py dependencies to accept wide range of numpy and scipy versions (avoiding compiling from source when using pip).
+  - Added more printing when generating phase shifts in verbose mode.
+
+CHANGES IN VERSION 0.1.4
+========================
+
+LD/2014-07-04:
+  - Attempted fix for copying files using '/cygdrive' style paths when executing script from native Windows Python.
+  - Fixed '-g' command line option so that it no longer requires a surplus argument.
+  - Phase shift specific lmax values can be specified using '<name>_<oxidation>_lmax<int>'
+    in phase shift <tag> or else add lines with 'lmax: <tag> <int>' in *.bul or *.inp files.
+  - Added 'curve' format e.g. (X Y ...) for easy plotting of phase shifts.
+LD/2014-07-07:
+  - Added custom energy range with '--range <initial_energy>,<energy_step>,<final_energy>'
+  	or have an input line 'erg: <initial_energy> <energy_step> <final_energy>' in *.bul or
+  	*.inp files.

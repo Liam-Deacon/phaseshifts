@@ -1,0 +1,3 @@
+# Everything that the notebooks fetch, build or calculate. The old programs must never be committed.
+work/
+.ipynb_checkpoints/

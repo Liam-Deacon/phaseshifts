@@ -1,0 +1,17 @@
+# Ni(111), bulk. Lattice constant 3.52 Angstrom. Written for this package.
+c: Ni(111)
+a1:       1.2445  -2.1556   0.0000
+a2:       1.2445   2.1556   0.0000
+a3:       0.0000   0.0000  -6.0968
+m1:  1. 0.
+m2:  0. 1.
+vr:   -10.00
+vi:     4.00
+# three layers
+pb: Ni_metal  0.0000   0.0000   0.0000  dr3 0.030 0.030 0.030
+pb: Ni_metal  1.2445  -0.7185  -2.0323  dr3 0.030 0.030 0.030
+pb: Ni_metal  1.2445   0.7185  -4.0646  dr3 0.030 0.030 0.030
+ei: 60.
+ef: 300.
+es: 4.
+lm: 8

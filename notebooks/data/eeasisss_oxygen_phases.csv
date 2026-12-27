@@ -1,0 +1,1675 @@
+program,version,input_sha256,element,energy_eV,l,spin,phase_rad
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,0,mean,1.52150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,1,mean,-0.95220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,2,mean,0.02330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,3,mean,0.00080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,4,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,14.9989,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,0,mean,1.35620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,1,mean,-0.98800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,2,mean,0.04450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,3,mean,0.00210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,4,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,20.0004,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,0,mean,1.22340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,1,mean,-1.03050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,2,mean,0.07190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,3,mean,0.00420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,4,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,24.9991,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,0,mean,1.11250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,1,mean,-1.07160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,2,mean,0.10450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,3,mean,0.00720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,4,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,30.0006,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,0,mean,1.01720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,1,mean,-1.10930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,2,mean,0.14090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,3,mean,0.01110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,4,mean,0.00080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,34.9993,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,0,mean,0.93100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,1,mean,-1.14650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,2,mean,0.17600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,3,mean,0.01550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,4,mean,0.00120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,5,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,40.0007,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,0,mean,0.85640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,1,mean,-1.17780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,2,mean,0.21570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,3,mean,0.02150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,4,mean,0.00190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,5,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,44.9995,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,0,mean,0.79940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,1,mean,-1.19370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,2,mean,0.27170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,3,mean,0.03150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,4,mean,0.00320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,5,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,50.0009,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,0,mean,0.75190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,1,mean,-1.20280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,2,mean,0.33370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,3,mean,0.04400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,4,mean,0.00500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,5,mean,0.00050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,54.9997,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,0,mean,0.70670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,1,mean,-1.21250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,2,mean,0.39010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,3,mean,0.05710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,4,mean,0.00710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,5,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,6,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,60.0011,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,0,mean,0.66390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,1,mean,-1.22240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,2,mean,0.44070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,3,mean,0.07080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,4,mean,0.00960
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,5,mean,0.00100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,6,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,64.9998,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,0,mean,0.62380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,1,mean,-1.23180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,2,mean,0.48660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,3,mean,0.08540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,4,mean,0.01240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,5,mean,0.00140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,6,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,70.0013,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,0,mean,0.58580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,1,mean,-1.24120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,2,mean,0.52690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,3,mean,0.10040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,4,mean,0.01550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,5,mean,0.00190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,6,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,75.0000,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,0,mean,0.54970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,1,mean,-1.25050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,2,mean,0.56210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,3,mean,0.11570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,4,mean,0.01910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,5,mean,0.00250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,6,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,79.9988,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,0,mean,0.51540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,1,mean,-1.25960
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,2,mean,0.59280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,3,mean,0.13120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,4,mean,0.02300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,5,mean,0.00320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,6,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,85.0002,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,0,mean,0.48270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,1,mean,-1.26860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,2,mean,0.61940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,3,mean,0.14660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,4,mean,0.02720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,5,mean,0.00400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,6,mean,0.00050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,89.9989,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,0,mean,0.45140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,1,mean,-1.27760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,2,mean,0.64250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,3,mean,0.16190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,4,mean,0.03180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,5,mean,0.00500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,6,mean,0.00060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,7,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,95.0004,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,0,mean,0.42140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,1,mean,-1.28660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,2,mean,0.66260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,3,mean,0.17700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,4,mean,0.03670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,5,mean,0.00600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,6,mean,0.00080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,7,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,99.9991,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,0,mean,0.39250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,1,mean,-1.29550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,2,mean,0.68030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,3,mean,0.19180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,4,mean,0.04190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,5,mean,0.00730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,6,mean,0.00100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,7,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,105.0006,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,0,mean,0.36480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,1,mean,-1.30430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,2,mean,0.69580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,3,mean,0.20610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,4,mean,0.04740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,5,mean,0.00860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,6,mean,0.00120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,7,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,109.9993,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,0,mean,0.33790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,1,mean,-1.31310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,2,mean,0.70950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,3,mean,0.21990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,4,mean,0.05310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,5,mean,0.01010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,6,mean,0.00150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,7,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,115.0008,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,0,mean,0.31200
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,1,mean,-1.32190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,2,mean,0.72160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,3,mean,0.23320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,4,mean,0.05890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,5,mean,0.01180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,6,mean,0.00180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,7,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,119.9995,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,0,mean,0.28690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,1,mean,-1.33060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,2,mean,0.73230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,3,mean,0.24580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,4,mean,0.06490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,5,mean,0.01350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,6,mean,0.00220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,7,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,125.0009,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,0,mean,0.26250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,1,mean,-1.33920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,2,mean,0.74180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,3,mean,0.25790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,4,mean,0.07110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,5,mean,0.01550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,6,mean,0.00270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,7,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,129.9997,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,0,mean,0.23880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,1,mean,-1.34780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,2,mean,0.75030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,3,mean,0.26940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,4,mean,0.07740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,5,mean,0.01760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,6,mean,0.00310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,7,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,135.0011,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,0,mean,0.21570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,1,mean,-1.35620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,2,mean,0.75790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,3,mean,0.28020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,4,mean,0.08380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,5,mean,0.01980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,6,mean,0.00370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,7,mean,0.00050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,139.9999,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,0,mean,0.19320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,1,mean,-1.36470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,2,mean,0.76480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,3,mean,0.29050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,4,mean,0.09020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,5,mean,0.02210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,6,mean,0.00430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,7,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,144.9986,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,0,mean,0.17120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,1,mean,-1.37300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,2,mean,0.77100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,3,mean,0.30020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,4,mean,0.09660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,5,mean,0.02460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,6,mean,0.00500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,7,mean,0.00080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,150.0000,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,0,mean,0.14970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,1,mean,-1.38130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,2,mean,0.77670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,3,mean,0.30930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,4,mean,0.10290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,5,mean,0.02720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,6,mean,0.00570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,7,mean,0.00090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,154.9988,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,0,mean,0.12860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,1,mean,-1.38950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,2,mean,0.78190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,3,mean,0.31800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,4,mean,0.10930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,5,mean,0.02990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,6,mean,0.00650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,7,mean,0.00110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,160.0002,8,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,0,mean,0.10810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,1,mean,-1.39760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,2,mean,0.78670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,3,mean,0.32610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,4,mean,0.11560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,5,mean,0.03280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,6,mean,0.00740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,7,mean,0.00130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,164.9990,8,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,0,mean,0.08800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,1,mean,-1.40560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,2,mean,0.79120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,3,mean,0.33390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,4,mean,0.12190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,5,mean,0.03570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,6,mean,0.00830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,7,mean,0.00150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,170.0004,8,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,0,mean,0.06840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,1,mean,-1.41340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,2,mean,0.79530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,3,mean,0.34130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,4,mean,0.12800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,5,mean,0.03880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,6,mean,0.00930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,7,mean,0.00180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,174.9991,8,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,0,mean,0.04930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,1,mean,-1.42120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,2,mean,0.79920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,3,mean,0.34820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,4,mean,0.13410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,5,mean,0.04190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,6,mean,0.01040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,7,mean,0.00210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,180.0006,8,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,0,mean,0.03060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,1,mean,-1.42880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,2,mean,0.80280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,3,mean,0.35480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,4,mean,0.14000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,5,mean,0.04510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,6,mean,0.01150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,7,mean,0.00240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,184.9993,8,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,0,mean,0.01230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,1,mean,-1.43620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,2,mean,0.80620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,3,mean,0.36110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,4,mean,0.14580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,5,mean,0.04830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,6,mean,0.01270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,7,mean,0.00270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,190.0008,8,mean,0.00050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,0,mean,-0.00560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,1,mean,-1.44350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,2,mean,0.80930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,3,mean,0.36700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,4,mean,0.15140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,5,mean,0.05160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,6,mean,0.01400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,7,mean,0.00300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,194.9995,8,mean,0.00050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,0,mean,-0.02300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,1,mean,-1.45070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,2,mean,0.81220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,3,mean,0.37270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,4,mean,0.15690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,5,mean,0.05490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,6,mean,0.01530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,7,mean,0.00340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,200.0010,8,mean,0.00060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,0,mean,-0.04000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,1,mean,-1.45770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,2,mean,0.81500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,3,mean,0.37810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,4,mean,0.16220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,5,mean,0.05820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,6,mean,0.01670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,7,mean,0.00380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,204.9997,8,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,0,mean,-0.05660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,1,mean,-1.46450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,2,mean,0.81760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,3,mean,0.38330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,4,mean,0.16740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,5,mean,0.06160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,6,mean,0.01820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,7,mean,0.00430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,210.0012,8,mean,0.00080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,0,mean,-0.07270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,1,mean,-1.47120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,2,mean,0.82000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,3,mean,0.38830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,4,mean,0.17240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,5,mean,0.06500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,6,mean,0.01970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,7,mean,0.00480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,214.9999,8,mean,0.00090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,0,mean,-0.08850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,1,mean,-1.47770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,2,mean,0.82220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,3,mean,0.39310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,4,mean,0.17730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,5,mean,0.06840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,6,mean,0.02130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,7,mean,0.00530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,219.9986,8,mean,0.00110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,0,mean,-0.10400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,1,mean,-1.48410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,2,mean,0.82430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,3,mean,0.39770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,4,mean,0.18200
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,5,mean,0.07180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,6,mean,0.02290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,7,mean,0.00590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,225.0001,8,mean,0.00120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,0,mean,-0.11920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,1,mean,-1.49040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,2,mean,0.82610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,3,mean,0.40210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,4,mean,0.18660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,5,mean,0.07510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,6,mean,0.02460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,7,mean,0.00640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,229.9988,8,mean,0.00140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,0,mean,-0.13400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,1,mean,-1.49660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,2,mean,0.82780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,3,mean,0.40630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,4,mean,0.19090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,5,mean,0.07840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,6,mean,0.02630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,7,mean,0.00700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,235.0003,8,mean,0.00150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,0,mean,-0.14860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,1,mean,-1.50270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,2,mean,0.82940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,3,mean,0.41040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,4,mean,0.19520
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,5,mean,0.08170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,6,mean,0.02800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,7,mean,0.00770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,239.9990,8,mean,0.00170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,0,mean,-0.16280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,1,mean,-1.50860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,2,mean,0.83090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,3,mean,0.41430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,4,mean,0.19930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,5,mean,0.08500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,6,mean,0.02980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,7,mean,0.00840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,245.0004,8,mean,0.00190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,0,mean,-0.17670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,1,mean,-1.51440
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,2,mean,0.83220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,3,mean,0.41820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,4,mean,0.20330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,5,mean,0.08820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,6,mean,0.03160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,7,mean,0.00910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,249.9992,8,mean,0.00210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,0,mean,-0.19020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,1,mean,-1.52000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,2,mean,0.83350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,3,mean,0.42200
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,4,mean,0.20720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,5,mean,0.09150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,6,mean,0.03350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,7,mean,0.00990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,255.0006,8,mean,0.00230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,0,mean,-0.20350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,1,mean,-1.52550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,2,mean,0.83470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,3,mean,0.42560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,4,mean,0.21100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,5,mean,0.09470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,6,mean,0.03540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,7,mean,0.01070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,259.9994,8,mean,0.00260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,0,mean,-0.21650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,1,mean,-1.53090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,2,mean,0.83580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,3,mean,0.42920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,4,mean,0.21470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,5,mean,0.09780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,6,mean,0.03730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,7,mean,0.01150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,265.0008,8,mean,0.00290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,0,mean,-0.22930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,1,mean,-1.53630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,2,mean,0.83670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,3,mean,0.43260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,4,mean,0.21820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,5,mean,0.10090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,6,mean,0.03920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,7,mean,0.01240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,269.9995,8,mean,0.00310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,0,mean,-0.24190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,1,mean,-1.54150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,2,mean,0.83760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,3,mean,0.43590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,4,mean,0.22170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,5,mean,0.10390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,6,mean,0.04120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,7,mean,0.01330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,275.0010,8,mean,0.00340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,0,mean,-0.25420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,1,mean,-1.54670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,2,mean,0.83840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,3,mean,0.43910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,4,mean,0.22500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,5,mean,0.10680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,6,mean,0.04310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,7,mean,0.01420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,279.9997,8,mean,0.00380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,0,mean,-0.26630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,1,mean,-1.55180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,2,mean,0.83910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,3,mean,0.44220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,4,mean,0.22830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,5,mean,0.10970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,6,mean,0.04510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,7,mean,0.01510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,285.0012,8,mean,0.00410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,0,mean,-0.27810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,1,mean,-1.55680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,2,mean,0.83980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,3,mean,0.44520
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,4,mean,0.23140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,5,mean,0.11260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,6,mean,0.04710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,7,mean,0.01610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,289.9999,8,mean,0.00450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,0,mean,-0.28980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,1,mean,-1.56170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,2,mean,0.84040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,3,mean,0.44820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,4,mean,0.23460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,5,mean,0.11540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,6,mean,0.04910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,7,mean,0.01710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,294.9986,8,mean,0.00480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,0,mean,-0.30120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,1,mean,-1.56650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,2,mean,0.84090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,3,mean,0.45110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,4,mean,0.23760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,5,mean,0.11820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,6,mean,0.05110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,7,mean,0.01820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,300.0001,8,mean,0.00530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,0,mean,-0.31240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,1,mean,-1.57120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,2,mean,0.84150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,3,mean,0.45390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,4,mean,0.24060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,5,mean,0.12090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,6,mean,0.05320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,7,mean,0.01930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,304.9988,8,mean,0.00570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,0,mean,-0.32340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,1,mean,-1.57590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,2,mean,0.84190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,3,mean,0.45660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,4,mean,0.24360
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,5,mean,0.12360
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,6,mean,0.05520
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,7,mean,0.02040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,310.0003,8,mean,0.00610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,0,mean,-0.33430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,1,mean,-1.58050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,2,mean,0.84230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,3,mean,0.45920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,4,mean,0.24640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,5,mean,0.12620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,6,mean,0.05720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,7,mean,0.02150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,314.9990,8,mean,0.00660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,0,mean,-0.34500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,1,mean,-1.58510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,2,mean,0.84270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,3,mean,0.46180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,4,mean,0.24920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,5,mean,0.12870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,6,mean,0.05920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,7,mean,0.02270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,O,320.0005,8,mean,0.00710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,0,mean,-0.49810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,1,mean,-0.04870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,2,mean,-0.24840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,3,mean,0.00490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,4,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,14.9989,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,0,mean,-0.60990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,1,mean,-0.07260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,2,mean,-0.23550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,3,mean,0.01250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,4,mean,0.00060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,20.0004,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,0,mean,-0.72200
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,1,mean,-0.10860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,2,mean,-0.23790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,3,mean,0.02450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,4,mean,0.00160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,5,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,24.9991,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,0,mean,-0.82760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,1,mean,-0.15040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,2,mean,-0.23970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,3,mean,0.04160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,4,mean,0.00310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,5,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,30.0006,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,0,mean,-0.92840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,1,mean,-0.19800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,2,mean,-0.24050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,3,mean,0.06330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,4,mean,0.00550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,5,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,34.9993,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,0,mean,-1.02670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,1,mean,-0.25210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,2,mean,-0.24270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,3,mean,0.08810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,4,mean,0.00850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,5,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,40.0007,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,0,mean,-1.10220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,1,mean,-0.28550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,2,mean,-0.22500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,3,mean,0.12860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,4,mean,0.01450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,5,mean,0.00150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,6,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,44.9995,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,0,mean,-1.17930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,1,mean,-0.33150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,2,mean,-0.22270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,3,mean,0.16120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,4,mean,0.01870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,5,mean,0.00190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,6,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,50.0009,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,0,mean,-1.23030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,1,mean,-0.34900
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,2,mean,-0.18680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,3,mean,0.22310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,4,mean,0.02920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,5,mean,0.00350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,6,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,54.9997,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,0,mean,-1.28730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,1,mean,-0.37860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,2,mean,-0.16170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,3,mean,0.28390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,4,mean,0.04090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,5,mean,0.00540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,6,mean,0.00060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,60.0011,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,0,mean,-1.35590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,1,mean,-0.42650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,2,mean,-0.16210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,3,mean,0.32490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,4,mean,0.04810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,5,mean,0.00650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,6,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,7,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,64.9998,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,0,mean,-1.40380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,1,mean,-0.45190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,2,mean,-0.13230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,3,mean,0.40030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,4,mean,0.06690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,5,mean,0.01020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,6,mean,0.00130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,7,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,70.0013,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,0,mean,-1.45790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,1,mean,-0.48750
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,2,mean,-0.12000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,3,mean,0.45980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,4,mean,0.08290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,5,mean,0.01360
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,6,mean,0.00180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,7,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,75.0000,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,0,mean,-1.51450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,1,mean,-0.52850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,2,mean,-0.11850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,3,mean,0.50880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,4,mean,0.09760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,5,mean,0.01700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,6,mean,0.00240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,7,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,79.9988,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,0,mean,-1.56610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,1,mean,-0.56550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,2,mean,-0.11460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,3,mean,0.55990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,4,mean,0.11500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,5,mean,0.02130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,6,mean,0.00320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,7,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,85.0002,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,0,mean,-1.61510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,1,mean,-0.60070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,2,mean,-0.11130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,3,mean,0.60910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,4,mean,0.13340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,5,mean,0.02620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,6,mean,0.00420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,7,mean,0.00050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,89.9989,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,0,mean,-1.66300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,1,mean,-0.63590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,2,mean,-0.11120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,3,mean,0.65350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,4,mean,0.15210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,5,mean,0.03150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,6,mean,0.00540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,7,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,95.0004,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,0,mean,-1.70880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,1,mean,-0.67010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,2,mean,-0.11240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,3,mean,0.69480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,4,mean,0.17140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,5,mean,0.03750
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,6,mean,0.00680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,7,mean,0.00100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,99.9991,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,0,mean,-1.75260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,1,mean,-0.70290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,2,mean,-0.11420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,3,mean,0.73370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,4,mean,0.19130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,5,mean,0.04420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,6,mean,0.00840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,7,mean,0.00130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,105.0006,8,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,0,mean,-1.79510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,1,mean,-0.73500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,2,mean,-0.11720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,3,mean,0.76930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,4,mean,0.21060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,5,mean,0.05090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,6,mean,0.01010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,7,mean,0.00160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,109.9993,8,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,0,mean,-1.83670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,1,mean,-0.76670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,2,mean,-0.12170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,3,mean,0.80150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,4,mean,0.22900
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,5,mean,0.05770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,6,mean,0.01190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,7,mean,0.00200
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,115.0008,8,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,0,mean,-1.87690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,1,mean,-0.79750
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,2,mean,-0.12680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,3,mean,0.83140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,4,mean,0.24710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,5,mean,0.06490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,6,mean,0.01390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,7,mean,0.00240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,119.9995,8,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,0,mean,-1.91530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,1,mean,-0.82690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,2,mean,-0.13160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,3,mean,0.86010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,4,mean,0.26540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,5,mean,0.07290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,6,mean,0.01640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,7,mean,0.00300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,125.0009,8,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,0,mean,-1.95140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,1,mean,-0.85420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,2,mean,-0.13560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,3,mean,0.88840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,4,mean,0.28460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,5,mean,0.08220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,6,mean,0.01960
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,7,mean,0.00380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,129.9997,8,mean,0.00060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,0,mean,-1.98530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,1,mean,-0.87970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,2,mean,-0.13860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,3,mean,0.91660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,4,mean,0.30450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,5,mean,0.09270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,6,mean,0.02340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,7,mean,0.00480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,135.0011,8,mean,0.00080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,0,mean,-2.01770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,1,mean,-0.90400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,2,mean,-0.14130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,3,mean,0.94390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,4,mean,0.32420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,5,mean,0.10380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,6,mean,0.02760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,7,mean,0.00600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,139.9999,8,mean,0.00110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,0,mean,-2.04940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,1,mean,-0.92770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,2,mean,-0.14420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,3,mean,0.96980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,4,mean,0.34310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,5,mean,0.11480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,6,mean,0.03210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,7,mean,0.00730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,144.9986,8,mean,0.00130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,0,mean,-2.08090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,1,mean,-0.95150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,2,mean,-0.14820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,3,mean,0.99370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,4,mean,0.36030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,5,mean,0.12520
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,6,mean,0.03640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,7,mean,0.00860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,150.0000,8,mean,0.00160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,0,mean,-2.11220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,1,mean,-0.97550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,2,mean,-0.15280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,3,mean,1.01570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,4,mean,0.37590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,5,mean,0.13510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,6,mean,0.04070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,7,mean,0.01000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,154.9988,8,mean,0.00200
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,0,mean,-2.14330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,1,mean,-0.99930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,2,mean,-0.15800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,3,mean,1.03620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,4,mean,0.39030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,5,mean,0.14450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,6,mean,0.04510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,7,mean,0.01140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,160.0002,8,mean,0.00240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,0,mean,-2.17350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,1,mean,-1.02260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,2,mean,-0.16320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,3,mean,1.05590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,4,mean,0.40400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,5,mean,0.15380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,6,mean,0.04970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,7,mean,0.01310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,164.9990,8,mean,0.00280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,0,mean,-2.20280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,1,mean,-1.04500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,2,mean,-0.16800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,3,mean,1.07500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,4,mean,0.41760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,5,mean,0.16330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,6,mean,0.05460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,7,mean,0.01490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,170.0004,8,mean,0.00330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,0,mean,-2.23120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,1,mean,-1.06660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,2,mean,-0.17260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,3,mean,1.09380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,4,mean,0.43090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,5,mean,0.17290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,6,mean,0.05980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,7,mean,0.01690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,174.9991,8,mean,0.00390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,0,mean,-2.25870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,1,mean,-1.08760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,2,mean,-0.17700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,3,mean,1.11190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,4,mean,0.44390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,5,mean,0.18250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,6,mean,0.06520
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,7,mean,0.01910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,180.0006,8,mean,0.00450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,0,mean,-2.28560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,1,mean,-1.10820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,2,mean,-0.18150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,3,mean,1.12930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,4,mean,0.45650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,5,mean,0.19180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,6,mean,0.07060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,7,mean,0.02140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,184.9993,8,mean,0.00520
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,0,mean,-2.31220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,1,mean,-1.12860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,2,mean,-0.18620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,3,mean,1.14570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,4,mean,0.46850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,5,mean,0.20070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,6,mean,0.07600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,7,mean,0.02370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,190.0008,8,mean,0.00600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,0,mean,-2.33830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,1,mean,-1.14870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,2,mean,-0.19110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,3,mean,1.16120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,4,mean,0.47990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,5,mean,0.20920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,6,mean,0.08140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,7,mean,0.02610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,194.9995,8,mean,0.00680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,0,mean,-2.36390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,1,mean,-1.16850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,2,mean,-0.19610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,3,mean,1.17590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,4,mean,0.49100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,5,mean,0.21750
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,6,mean,0.08670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,7,mean,0.02870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,200.0010,8,mean,0.00770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,0,mean,-2.38890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,1,mean,-1.18780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,2,mean,-0.20100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,3,mean,1.19010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,4,mean,0.50180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,5,mean,0.22560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,6,mean,0.09230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,7,mean,0.03140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,204.9997,8,mean,0.00860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,0,mean,-2.41350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,1,mean,-1.20670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,2,mean,-0.20580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,3,mean,1.20370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,4,mean,0.51250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,5,mean,0.23360
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,6,mean,0.09790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,7,mean,0.03420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,210.0012,8,mean,0.00970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,0,mean,-2.43730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,1,mean,-1.22510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,2,mean,-0.21060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,3,mean,1.21690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,4,mean,0.52300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,5,mean,0.24160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,6,mean,0.10350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,7,mean,0.03720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,214.9999,8,mean,0.01090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,0,mean,-2.46070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,1,mean,-1.24310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,2,mean,-0.21530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,3,mean,1.22960
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,4,mean,0.53330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,5,mean,0.24930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,6,mean,0.10910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,7,mean,0.04030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,219.9986,8,mean,0.01220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,0,mean,-2.48370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,1,mean,-1.26100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,2,mean,-0.22010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,3,mean,1.24160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,4,mean,0.54330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,5,mean,0.25670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,6,mean,0.11460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,7,mean,0.04350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,225.0001,8,mean,0.01350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,0,mean,-2.50640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,1,mean,-1.27860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,2,mean,-0.22500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,3,mean,1.25300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,4,mean,0.55290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,5,mean,0.26380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,6,mean,0.11990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,7,mean,0.04660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,229.9988,8,mean,0.01480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,0,mean,-2.52870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,1,mean,-1.29600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,2,mean,-0.23010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,3,mean,1.26380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,4,mean,0.56230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,5,mean,0.27070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,6,mean,0.12510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,7,mean,0.04970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,235.0003,8,mean,0.01620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,0,mean,-2.55060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,1,mean,-1.31300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,2,mean,-0.23510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,3,mean,1.27420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,4,mean,0.57140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,5,mean,0.27730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,6,mean,0.13020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,7,mean,0.05290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,239.9990,8,mean,0.01770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,0,mean,-2.57200
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,1,mean,-1.32970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,2,mean,-0.24000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,3,mean,1.28420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,4,mean,0.58050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,5,mean,0.28400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,6,mean,0.13540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,7,mean,0.05620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,245.0004,8,mean,0.01930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,0,mean,-2.59290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,1,mean,-1.34590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,2,mean,-0.24470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,3,mean,1.29410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,4,mean,0.58950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,5,mean,0.29060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,6,mean,0.14070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,7,mean,0.05970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,249.9992,8,mean,0.02100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,0,mean,-2.61330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,1,mean,-1.36170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,2,mean,-0.24930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,3,mean,1.30370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,4,mean,0.59850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,5,mean,0.29720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,6,mean,0.14600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,7,mean,0.06340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,255.0006,8,mean,0.02290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,0,mean,-2.63330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,1,mean,-1.37730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,2,mean,-0.25380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,3,mean,1.31300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,4,mean,0.60740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,5,mean,0.30370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,6,mean,0.15120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,7,mean,0.06710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,259.9994,8,mean,0.02480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,0,mean,-2.65300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,1,mean,-1.39260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,2,mean,-0.25840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,3,mean,1.32190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,4,mean,0.61590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,5,mean,0.31000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,6,mean,0.15620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,7,mean,0.07070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,265.0008,8,mean,0.02670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,0,mean,-2.67260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,1,mean,-1.40790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,2,mean,-0.26320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,3,mean,1.33030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,4,mean,0.62410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,5,mean,0.31600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,6,mean,0.16090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,7,mean,0.07410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,269.9995,8,mean,0.02870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,0,mean,-2.69190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,1,mean,-1.42300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,2,mean,-0.26800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,3,mean,1.33820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,4,mean,0.63190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,5,mean,0.32180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,6,mean,0.16550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,7,mean,0.07750
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,275.0010,8,mean,0.03060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,0,mean,-2.71080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,1,mean,-1.43790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,2,mean,-0.27280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,3,mean,1.34590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,4,mean,0.63960
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,5,mean,0.32750
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,6,mean,0.16990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,7,mean,0.08080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,279.9997,8,mean,0.03250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,0,mean,-2.72950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,1,mean,-1.45250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,2,mean,-0.27760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,3,mean,1.35330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,4,mean,0.64710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,5,mean,0.33310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,6,mean,0.17430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,7,mean,0.08410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,285.0012,8,mean,0.03450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,0,mean,-2.74780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,1,mean,-1.46680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,2,mean,-0.28220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,3,mean,1.36060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,4,mean,0.65450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,5,mean,0.33870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,6,mean,0.17860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,7,mean,0.08750
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,289.9999,8,mean,0.03660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,0,mean,-2.76570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,1,mean,-1.48080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,2,mean,-0.28670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,3,mean,1.36770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,4,mean,0.66180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,5,mean,0.34430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,6,mean,0.18300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,7,mean,0.09090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,294.9986,8,mean,0.03880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,0,mean,-2.78330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,1,mean,-1.49450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,2,mean,-0.29110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,3,mean,1.37460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,4,mean,0.66900
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,5,mean,0.34990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,6,mean,0.18730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,7,mean,0.09440
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,300.0001,8,mean,0.04110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,0,mean,-2.80060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,1,mean,-1.50800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,2,mean,-0.29540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,3,mean,1.38140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,4,mean,0.67610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,5,mean,0.35540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,6,mean,0.19150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,7,mean,0.09780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,304.9988,8,mean,0.04340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,0,mean,-2.81760
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,1,mean,-1.52130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,2,mean,-0.29970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,3,mean,1.38790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,4,mean,0.68290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,5,mean,0.36070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,6,mean,0.19560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,7,mean,0.10120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,310.0003,8,mean,0.04570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,0,mean,-2.83440
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,1,mean,-1.53440
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,2,mean,-0.30400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,3,mean,1.39420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,4,mean,0.68960
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,5,mean,0.36610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,6,mean,0.19970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,7,mean,0.10450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,314.9990,8,mean,0.04800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,0,mean,-2.85100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,1,mean,-1.54740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,2,mean,-0.30820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,3,mean,1.40020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,4,mean,0.69610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,5,mean,0.37130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,6,mean,0.20370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,7,mean,0.10770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni surface,320.0005,8,mean,0.05030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,0,mean,-0.49790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,1,mean,-0.04950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,2,mean,-0.25050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,3,mean,0.00490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,4,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,14.9989,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,0,mean,-0.60840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,1,mean,-0.07240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,2,mean,-0.23670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,3,mean,0.01240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,4,mean,0.00060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,5,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,20.0004,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,0,mean,-0.72150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,1,mean,-0.10910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,2,mean,-0.23970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,3,mean,0.02420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,4,mean,0.00150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,5,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,24.9991,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,0,mean,-0.82630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,1,mean,-0.14980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,2,mean,-0.24110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,3,mean,0.04140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,4,mean,0.00310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,5,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,30.0006,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,0,mean,-0.92710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,1,mean,-0.19710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,2,mean,-0.24150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,3,mean,0.06330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,4,mean,0.00550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,5,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,34.9993,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,0,mean,-1.02650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,1,mean,-0.25190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,2,mean,-0.24380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,3,mean,0.08830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,4,mean,0.00850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,5,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,6,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,40.0007,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,0,mean,-1.10090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,1,mean,-0.28490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,2,mean,-0.22770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,3,mean,0.12680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,4,mean,0.01390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,5,mean,0.00130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,6,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,44.9995,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,0,mean,-1.17890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,1,mean,-0.33150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,2,mean,-0.22470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,3,mean,0.16020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,4,mean,0.01830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,5,mean,0.00190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,6,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,50.0009,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,0,mean,-1.22990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,1,mean,-0.34880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,2,mean,-0.18890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,3,mean,0.22160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,4,mean,0.02850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,5,mean,0.00330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,6,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,54.9997,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,0,mean,-1.28640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,1,mean,-0.37740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,2,mean,-0.16230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,3,mean,0.28340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,4,mean,0.04010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,5,mean,0.00510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,6,mean,0.00050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,7,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,60.0011,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,0,mean,-1.35600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,1,mean,-0.42650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,2,mean,-0.16360
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,3,mean,0.32390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,4,mean,0.04740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,5,mean,0.00630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,6,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,7,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,64.9998,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,0,mean,-1.40400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,1,mean,-0.45150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,2,mean,-0.13320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,3,mean,0.39950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,4,mean,0.06560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,5,mean,0.00980
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,6,mean,0.00120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,7,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,70.0013,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,0,mean,-1.45810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,1,mean,-0.48710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,2,mean,-0.12020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,3,mean,0.45970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,4,mean,0.08160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,5,mean,0.01300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,6,mean,0.00170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,7,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,75.0000,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,0,mean,-1.51480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,1,mean,-0.52820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,2,mean,-0.11840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,3,mean,0.50940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,4,mean,0.09660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,5,mean,0.01650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,6,mean,0.00230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,7,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,79.9988,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,0,mean,-1.56650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,1,mean,-0.56510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,2,mean,-0.11400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,3,mean,0.56110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,4,mean,0.11420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,5,mean,0.02080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,6,mean,0.00310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,7,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,85.0002,8,mean,0.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,0,mean,-1.61550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,1,mean,-0.60040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,2,mean,-0.11060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,3,mean,0.61070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,4,mean,0.13290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,5,mean,0.02560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,6,mean,0.00400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,7,mean,0.00050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,89.9989,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,0,mean,-1.66340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,1,mean,-0.63590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,2,mean,-0.11050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,3,mean,0.65500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,4,mean,0.15170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,5,mean,0.03090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,6,mean,0.00520
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,7,mean,0.00070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,95.0004,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,0,mean,-1.70950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,1,mean,-0.67040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,2,mean,-0.11200
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,3,mean,0.69610
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,4,mean,0.17110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,5,mean,0.03690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,6,mean,0.00650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,7,mean,0.00090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,99.9991,8,mean,0.00010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,0,mean,-1.75330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,1,mean,-0.70330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,2,mean,-0.11390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,3,mean,0.73470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,4,mean,0.19110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,5,mean,0.04360
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,6,mean,0.00820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,7,mean,0.00120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,105.0006,8,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,0,mean,-1.79580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,1,mean,-0.73540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,2,mean,-0.11700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,3,mean,0.77020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,4,mean,0.21070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,5,mean,0.05040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,6,mean,0.00990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,7,mean,0.00160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,109.9993,8,mean,0.00020
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,0,mean,-1.83730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,1,mean,-0.76710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,2,mean,-0.12150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,3,mean,0.80240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,4,mean,0.22940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,5,mean,0.05730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,6,mean,0.01170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,7,mean,0.00190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,115.0008,8,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,0,mean,-1.87740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,1,mean,-0.79790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,2,mean,-0.12650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,3,mean,0.83220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,4,mean,0.24780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,5,mean,0.06460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,6,mean,0.01370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,7,mean,0.00240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,119.9995,8,mean,0.00030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,0,mean,-1.91570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,1,mean,-0.82720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,2,mean,-0.13150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,3,mean,0.86070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,4,mean,0.26640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,5,mean,0.07280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,6,mean,0.01630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,7,mean,0.00290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,125.0009,8,mean,0.00040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,0,mean,-1.95180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,1,mean,-0.85470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,2,mean,-0.13570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,3,mean,0.88860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,4,mean,0.28560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,5,mean,0.08210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,6,mean,0.01930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,7,mean,0.00370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,129.9997,8,mean,0.00060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,0,mean,-1.98590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,1,mean,-0.88050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,2,mean,-0.13920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,3,mean,0.91630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,4,mean,0.30540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,5,mean,0.09240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,6,mean,0.02300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,7,mean,0.00460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,135.0011,8,mean,0.00080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,0,mean,-2.01850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,1,mean,-0.90500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,2,mean,-0.14220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,3,mean,0.94310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,4,mean,0.32500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,5,mean,0.10320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,6,mean,0.02700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,7,mean,0.00570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,139.9999,8,mean,0.00100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,0,mean,-2.05030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,1,mean,-0.92890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,2,mean,-0.14550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,3,mean,0.96870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,4,mean,0.34370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,5,mean,0.11420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,6,mean,0.03130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,7,mean,0.00690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,144.9986,8,mean,0.00120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,0,mean,-2.08170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,1,mean,-0.95270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,2,mean,-0.14940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,3,mean,0.99250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,4,mean,0.36100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,5,mean,0.12470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,6,mean,0.03560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,7,mean,0.00820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,150.0000,8,mean,0.00150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,0,mean,-2.11290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,1,mean,-0.97650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,2,mean,-0.15400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,3,mean,1.01450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,4,mean,0.37670
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,5,mean,0.13470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,6,mean,0.04000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,7,mean,0.00960
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,154.9988,8,mean,0.00190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,0,mean,-2.14370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,1,mean,-1.00000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,2,mean,-0.15890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,3,mean,1.03530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,4,mean,0.39120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,5,mean,0.14450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,6,mean,0.04450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,7,mean,0.01110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,160.0002,8,mean,0.00220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,0,mean,-2.17380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,1,mean,-1.02300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,2,mean,-0.16390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,3,mean,1.05520
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,4,mean,0.40510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,5,mean,0.15410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,6,mean,0.04920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,7,mean,0.01270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,164.9990,8,mean,0.00270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,0,mean,-2.20290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,1,mean,-1.04530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,2,mean,-0.16870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,3,mean,1.07440
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,4,mean,0.41860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,5,mean,0.16380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,6,mean,0.05420
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,7,mean,0.01450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,170.0004,8,mean,0.00310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,0,mean,-2.23120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,1,mean,-1.06690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,2,mean,-0.17330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,3,mean,1.09320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,4,mean,0.43190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,5,mean,0.17350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,6,mean,0.05940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,7,mean,0.01650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,174.9991,8,mean,0.00370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,0,mean,-2.25880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,1,mean,-1.08800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,2,mean,-0.17770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,3,mean,1.11130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,4,mean,0.44470
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,5,mean,0.18300
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,6,mean,0.06480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,7,mean,0.01860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,180.0006,8,mean,0.00430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,0,mean,-2.28580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,1,mean,-1.10860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,2,mean,-0.18220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,3,mean,1.12870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,4,mean,0.45710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,5,mean,0.19240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,6,mean,0.07030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,7,mean,0.02090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,184.9993,8,mean,0.00500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,0,mean,-2.31230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,1,mean,-1.12890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,2,mean,-0.18680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,3,mean,1.14510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,4,mean,0.46900
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,5,mean,0.20140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,6,mean,0.07580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,7,mean,0.02330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,190.0008,8,mean,0.00580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,0,mean,-2.33830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,1,mean,-1.14890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,2,mean,-0.19160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,3,mean,1.16080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,4,mean,0.48040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,5,mean,0.21010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,6,mean,0.08130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,7,mean,0.02570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,194.9995,8,mean,0.00660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,0,mean,-2.36380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,1,mean,-1.16850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,2,mean,-0.19640
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,3,mean,1.17580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,4,mean,0.49150
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,5,mean,0.21860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,6,mean,0.08680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,7,mean,0.02830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,200.0010,8,mean,0.00750
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,0,mean,-2.38880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,1,mean,-1.18770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,2,mean,-0.20120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,3,mean,1.19010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,4,mean,0.50230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,5,mean,0.22680
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,6,mean,0.09250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,7,mean,0.03110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,204.9997,8,mean,0.00850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,0,mean,-2.41320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,1,mean,-1.20650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,2,mean,-0.20590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,3,mean,1.20380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,4,mean,0.51290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,5,mean,0.23490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,6,mean,0.09810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,7,mean,0.03400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,210.0012,8,mean,0.00950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,0,mean,-2.43710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,1,mean,-1.22500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,2,mean,-0.21060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,3,mean,1.21710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,4,mean,0.52330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,5,mean,0.24270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,6,mean,0.10390
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,7,mean,0.03700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,214.9999,8,mean,0.01070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,0,mean,-2.46060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,1,mean,-1.24310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,2,mean,-0.21540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,3,mean,1.22970
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,4,mean,0.53350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,5,mean,0.25040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,6,mean,0.10950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,7,mean,0.04010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,219.9986,8,mean,0.01190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,0,mean,-2.48370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,1,mean,-1.26100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,2,mean,-0.22030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,3,mean,1.24160
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,4,mean,0.54330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,5,mean,0.25770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,6,mean,0.11500
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,7,mean,0.04320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,225.0001,8,mean,0.01320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,0,mean,-2.50650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,1,mean,-1.27870
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,2,mean,-0.22530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,3,mean,1.25280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,4,mean,0.55270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,5,mean,0.26460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,6,mean,0.12030
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,7,mean,0.04620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,229.9988,8,mean,0.01450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,0,mean,-2.52890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,1,mean,-1.29620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,2,mean,-0.23040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,3,mean,1.26350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,4,mean,0.56190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,5,mean,0.27130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,6,mean,0.12540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,7,mean,0.04930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,235.0003,8,mean,0.01580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,0,mean,-2.55090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,1,mean,-1.31330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,2,mean,-0.23550
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,3,mean,1.27370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,4,mean,0.57090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,5,mean,0.27790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,6,mean,0.13060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,7,mean,0.05250
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,239.9990,8,mean,0.01720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,0,mean,-2.57230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,1,mean,-1.33000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,2,mean,-0.24050
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,3,mean,1.28380
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,4,mean,0.58000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,5,mean,0.28450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,6,mean,0.13580
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,7,mean,0.05590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,245.0004,8,mean,0.01890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,0,mean,-2.59320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,1,mean,-1.34620
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,2,mean,-0.24510
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,3,mean,1.29370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,4,mean,0.58920
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,5,mean,0.29110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,6,mean,0.14120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,7,mean,0.05950
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,249.9992,8,mean,0.02060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,0,mean,-2.61350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,1,mean,-1.36190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,2,mean,-0.24960
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,3,mean,1.30340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,4,mean,0.59830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,5,mean,0.29780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,6,mean,0.14660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,7,mean,0.06330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,255.0006,8,mean,0.02260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,0,mean,-2.63340
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,1,mean,-1.37740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,2,mean,-0.25400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,3,mean,1.31280
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,4,mean,0.60730
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,5,mean,0.30430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,6,mean,0.15190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,7,mean,0.06720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,259.9994,8,mean,0.02460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,0,mean,-2.65310
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,1,mean,-1.39270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,2,mean,-0.25860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,3,mean,1.32170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,4,mean,0.61600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,5,mean,0.31060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,6,mean,0.15700
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,7,mean,0.07090
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,265.0008,8,mean,0.02660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,0,mean,-2.67270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,1,mean,-1.40800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,2,mean,-0.26330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,3,mean,1.33000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,4,mean,0.62410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,5,mean,0.31660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,6,mean,0.16180
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,7,mean,0.07440
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,269.9995,8,mean,0.02850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,0,mean,-2.69210
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,1,mean,-1.42320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,2,mean,-0.26830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,3,mean,1.33790
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,4,mean,0.63190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,5,mean,0.32220
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,6,mean,0.16630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,7,mean,0.07770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,275.0010,8,mean,0.03040
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,0,mean,-2.71120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,1,mean,-1.43820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,2,mean,-0.27320
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,3,mean,1.34540
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,4,mean,0.63940
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,5,mean,0.32780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,6,mean,0.17060
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,7,mean,0.08100
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,279.9997,8,mean,0.03230
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,0,mean,-2.72990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,1,mean,-1.45290
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,2,mean,-0.27800
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,3,mean,1.35270
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,4,mean,0.64690
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,5,mean,0.33330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,6,mean,0.17490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,7,mean,0.08430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,285.0012,8,mean,0.03430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,0,mean,-2.74820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,1,mean,-1.46720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,2,mean,-0.28260
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,3,mean,1.36000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,4,mean,0.65430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,5,mean,0.33890
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,6,mean,0.17930
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,7,mean,0.08780
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,289.9999,8,mean,0.03650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,0,mean,-2.76600
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,1,mean,-1.48110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,2,mean,-0.28710
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,3,mean,1.36720
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,4,mean,0.66170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,5,mean,0.34450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,6,mean,0.18370
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,7,mean,0.09130
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,294.9986,8,mean,0.03880
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,0,mean,-2.78350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,1,mean,-1.49480
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,2,mean,-0.29140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,3,mean,1.37430
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,4,mean,0.66910
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,5,mean,0.35010
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,6,mean,0.18810
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,7,mean,0.09490
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,300.0001,8,mean,0.04110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,0,mean,-2.80080
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,1,mean,-1.50820
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,2,mean,-0.29560
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,3,mean,1.38110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,4,mean,0.67630
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,5,mean,0.35570
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,6,mean,0.19240
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,7,mean,0.09850
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,304.9988,8,mean,0.04350
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,0,mean,-2.81770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,1,mean,-1.52140
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,2,mean,-0.29990
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,3,mean,1.38770
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,4,mean,0.68330
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,5,mean,0.36120
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,6,mean,0.19660
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,7,mean,0.10190
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,310.0003,8,mean,0.04590
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,0,mean,-2.83450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,1,mean,-1.53450
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,2,mean,-0.30410
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,3,mean,1.39400
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,4,mean,0.69000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,5,mean,0.36650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,6,mean,0.20070
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,7,mean,0.10530
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,314.9990,8,mean,0.04830
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,0,mean,-2.85110
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,1,mean,-1.54740
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,2,mean,-0.30840
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,3,mean,1.40000
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,4,mean,0.69650
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,5,mean,0.37170
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,6,mean,0.20460
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,7,mean,0.10860
+EEASiSSS,viperleed 0.15.0,9f9be54240bfef36,Ni inside,320.0005,8,mean,0.05060

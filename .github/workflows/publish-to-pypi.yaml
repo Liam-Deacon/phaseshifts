@@ -1,0 +1,38 @@
+# A release, started by hand. Without "publish" it only makes and checks both archives.
+name: Publish Package
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version in phaseshifts/__init__.py, typed again
+        required: true
+      publish:
+        description: Upload the archives to PyPI
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/test-package.yml
+
+  publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write # trusted publishing, there is no password
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          name: dist
+          path: dist
+      - name: The archives have the version which was typed
+        run: test -f "dist/phaseshifts-${VERSION}-py3-none-any.whl" && test -f "dist/phaseshifts-${VERSION}.tar.gz"
+        env:
+          VERSION: ${{ inputs.version }}
+      - if: ${{ inputs.publish }}
+        uses: pypa/gh-action-pypi-publish@release/v1

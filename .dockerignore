@@ -1,0 +1,23 @@
+# general
+build/
+builddir/
+dist/
+doc/
+docs/
+tests/
+
+# local virtualenvs
+.venv*/
+venv*/
+
+# compiled objects
+*.so
+*.pyd
+*.whl
+
+# cache
+*.pyc
+**/__pycache__
+
+# other
+Dockerfile

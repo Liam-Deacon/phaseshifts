@@ -1,0 +1,49 @@
+Files of other authors in this package
+
+The licence MIT in LICENSE.txt is for the work of Liam Deacon. These files have the licences of their authors.
+ORIGIN.md has the origin of all files.
+
+The phase shift programs of A. Barbieri and M. A. Van Hove, EEASiSSS of J. Rundgren and ViPErLEED are not in this
+package.
+
+
+phaseshifts/elements.py (with changes by Liam Deacon) and phaseshifts/gui/elements_gui.py
+------------------------------------------------------------------------------------------
+
+Copyright (c) 2005-2013, Christoph Gohlke
+Copyright (c) 2014, Liam Deacon
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright
+  notice, this list of conditions and the following disclaimer.
+* Redistributions in binary form must reproduce the above copyright
+  notice, this list of conditions and the following disclaimer in the
+  documentation and/or other materials provided with the distribution.
+* Neither the name of the copyright holders nor the names of any
+  contributors may be used to endorse or promote products derived
+  from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED.  IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+
+Icons in phaseshifts/gui/res
+----------------------------
+
+The files with a size in the name (such as cog_32x32.png), clock.svg, export.svg and import.svg are from the icons
+"Iconic" by P.J. Onori, https://github.com/somerandomdude/Iconic, some of them with changes of the colour or the shape.
+Licence: Creative Commons Attribution-ShareAlike 3.0 United States,
+http://creativecommons.org/licenses/by-sa/3.0/us/. The changed icons have the same licence.
+phaseshifts/gui/res/README.txt names the icons which were made for this package.

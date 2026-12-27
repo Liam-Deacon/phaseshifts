@@ -1,0 +1,511 @@
+# The public names of phaseshifts 0.1.8, of the last development version before 1.0 and of its repair.
+# A program made this list from the source. The names of phaseshifts.lib.libphsh are those of the compiled library.
+# Each line: level (see test_compatibility.py), name, arguments. " | " is between the arguments of different versions.
+# "value" is a name without arguments, or one of level 4 whose arguments are not listed here.
+1 phaseshifts.VERSION value
+1 phaseshifts.atorb.Atorb class
+1 phaseshifts.atorb.Atorb.__init__ (self, **kwargs) | (self, ngrid=, rel=, exchange=, relic=, mixing_SCF=, tolerance=, xnum=, ifil=, **kwargs)
+1 phaseshifts.atorb.Atorb.calculate_Q_density (**kwargs)
+1 phaseshifts.atorb.Atorb.exchange (self, exchange)
+1 phaseshifts.atorb.Atorb.gen_conf_file (self, conf_file=)
+1 phaseshifts.atorb.Atorb.gen_input (element, **kwargs)
+1 phaseshifts.atorb.Atorb.get_conf_parameters (self, conf_file=)
+1 phaseshifts.atorb.Atorb.get_quantum_info (shell)
+1 phaseshifts.atorb.Atorb.mixing_SCF (self, mixing)
+1 phaseshifts.atorb.Atorb.ngrid (self, ngrid)
+1 phaseshifts.atorb.Atorb.rel (self, rel)
+1 phaseshifts.atorb.Atorb.relic (self, relic)
+1 phaseshifts.atorb.Atorb.replace_core_config (electron_config)
+1 phaseshifts.atorb.Atorb.tolerance (self, tolerance)
+1 phaseshifts.atorb.Atorb.update_config (self, conf)
+1 phaseshifts.atorb.Atorb.validate_input_file (input_path)
+1 phaseshifts.atorb.Atorb.xnum (self, xnum)
+1 phaseshifts.atorb.EEASiSSSAtorb class
+1 phaseshifts.atorb.EEASiSSSAtorb.__init__ (self, ifil=, **kwargs)
+4 phaseshifts.atorb.EEASiSSSAtorb.calculate_Q_density (elements=, atorb_input=, output_dir=, **kwargs)
+1 phaseshifts.atorb.EEASiSSSAtorb.gen_conf_file (self, conf_file=)
+1 phaseshifts.atorb.EEASiSSSAtorb.gen_input (elements=, atorb_file=, **kwargs)
+1 phaseshifts.atorb.EEASiSSSAtorb.get_conf_parameters (self, conf_file=)
+1 phaseshifts.atorb.EEASiSSSAtorb.ifil (self, ifil)
+4 phaseshifts.atorb.eeasisss_hartfock (input_file)
+1 phaseshifts.atorb.elements_dict value
+1 phaseshifts.atorb.find_density (symbol, folder)
+1 phaseshifts.atorb.get_electron_config (element_obj)
+1 phaseshifts.atorb.get_element (element, backend=)
+1 phaseshifts.atorb.get_substr_positions (string, substring=)
+1 phaseshifts.backends.ALIASES value
+1 phaseshifts.backends.BVHBackend class
+1 phaseshifts.backends.BVHBackend.autogen_from_input (self, bulk_file, slab_file, tmp_dir=, **kwargs)
+1 phaseshifts.backends.BackendError class
+1 phaseshifts.backends.DEFAULT_BACKENDS value
+1 phaseshifts.backends.EEASISSS_VIPERLEED_REQUIRED value
+2 phaseshifts.backends.EEASiSSSBackend class
+2 phaseshifts.backends.EEASiSSSBackend.__init__ (self, mode=, **kwargs)
+2 phaseshifts.backends.EEASiSSSBackend.autogen_from_input (self, bulk_file, slab_file, tmp_dir=, **kwargs)
+1 phaseshifts.backends.PhaseShiftBackend class
+1 phaseshifts.backends.PhaseShiftBackend.__init__ (self, **kwargs)
+1 phaseshifts.backends.PhaseShiftBackend.autogen_from_input (self, bulk_file, slab_file, tmp_dir=, **kwargs)
+1 phaseshifts.backends.get_backend (name, registry=, aliases=)
+1 phaseshifts.backends.register_backend (name, backend_cls, registry=)
+1 phaseshifts.cli.main.main ()
+2 phaseshifts.conphas.Conphas class
+2 phaseshifts.conphas.Conphas.__init__ (self, input_files=, output_file=, formatting=, lmax=, **kwargs) | (self, input_files=, output_file=, formatting=, lmax=, v0_params=, **kwargs)
+2 phaseshifts.conphas.Conphas.calculate (self)
+2 phaseshifts.conphas.Conphas.load_data (self, filename)
+2 phaseshifts.conphas.Conphas.read_datafile (self, filename)
+2 phaseshifts.conphas.Conphas.set_format (self, formatting=)
+2 phaseshifts.conphas.Conphas.set_input_files (self, input_files=)
+2 phaseshifts.conphas.Conphas.set_lmax (self, lmax)
+2 phaseshifts.conphas.Conphas.set_output_file (self, output_file)
+2 phaseshifts.conphas.Conphas.split_phasout (filename, output_filenames=)
+2 phaseshifts.conphas.HARTREE value
+2 phaseshifts.conphas.VERBOSE value
+4 phaseshifts.contrib.xmlrpc_urllib2_transport.ProxyTransport class
+4 phaseshifts.contrib.xmlrpc_urllib2_transport.ProxyTransport.parse_response (self, file)
+4 phaseshifts.contrib.xmlrpc_urllib2_transport.ProxyTransport.request (self, host, handler, request_body, verbose)
+4 phaseshifts.contrib.xmlrpc_urllib2_transport.checkProxySetting ()
+4 phaseshifts.contrib.xmlrpc_urllib2_transport.test ()
+1 phaseshifts.elements.BLOCKS value
+1 phaseshifts.elements.ELEMENTS value
+1 phaseshifts.elements.Element class
+1 phaseshifts.elements.Element.__init__ (self, number, symbol, name, **kwargs)
+1 phaseshifts.elements.Element.description (self)
+1 phaseshifts.elements.Element.eleconfig_dict (self)
+1 phaseshifts.elements.Element.eleshells (self)
+1 phaseshifts.elements.Element.exactmass (self)
+1 phaseshifts.elements.Element.neutrons (self)
+1 phaseshifts.elements.Element.nominalmass (self)
+1 phaseshifts.elements.Element.validate (self)
+1 phaseshifts.elements.ElementsDict class
+1 phaseshifts.elements.ElementsDict.__init__ (self, *elements)
+1 phaseshifts.elements.GROUPS value
+1 phaseshifts.elements.Isotope class
+1 phaseshifts.elements.Isotope.__init__ (self, mass=, abundance=, massnumber=)
+1 phaseshifts.elements.PERIODS value
+1 phaseshifts.elements.SERIES value
+1 phaseshifts.elements.lazyattr class
+1 phaseshifts.elements.lazyattr.__init__ (self, func)
+1 phaseshifts.elements.sqlite_script ()
+1 phaseshifts.elements.word_wrap (text, linelen=, indent=, joinstr=)
+1 phaseshifts.factories.PhaseshiftFactory class
+1 phaseshifts.factories.PhaseshiftFactory.__init__ (self, backend, **kwargs)
+1 phaseshifts.factories.PhaseshiftFactory.create_atorb_files (self)
+1 phaseshifts.factories.PhaseshiftFactory.get_phase_shift_files (self)
+1 phaseshifts.gui.ImportDialog.ImportDialog class
+1 phaseshifts.gui.ImportDialog.ImportDialog.__init__ (self, parent=, model=)
+1 phaseshifts.gui.ImportDialog.ImportDialog.buttonPress (self, button)
+1 phaseshifts.gui.ImportDialog.ImportDialog.initUi (self)
+1 phaseshifts.gui.MainWindow.MainWindow class
+1 phaseshifts.gui.MainWindow.MainWindow.__init__ (self, parent=)
+1 phaseshifts.gui.MainWindow.MainWindow.about (self)
+1 phaseshifts.gui.MainWindow.MainWindow.aboutQt (self)
+1 phaseshifts.gui.MainWindow.MainWindow.changeMainTab (self)
+1 phaseshifts.gui.MainWindow.MainWindow.changeModelView (self)
+1 phaseshifts.gui.MainWindow.MainWindow.contactDeveloper (self)
+1 phaseshifts.gui.MainWindow.MainWindow.exportModel (self)
+1 phaseshifts.gui.MainWindow.MainWindow.getChildItemHandle (self, obj, name=)
+1 phaseshifts.gui.MainWindow.MainWindow.getChildItemsDict (self, obj)
+1 phaseshifts.gui.MainWindow.MainWindow.getInputFile (self, startpath=, model=)
+1 phaseshifts.gui.MainWindow.MainWindow.getUpdate (self)
+1 phaseshifts.gui.MainWindow.MainWindow.help (self)
+1 phaseshifts.gui.MainWindow.MainWindow.importDialog (self)
+1 phaseshifts.gui.MainWindow.MainWindow.importModel (self)
+1 phaseshifts.gui.MainWindow.MainWindow.init (self)
+1 phaseshifts.gui.MainWindow.MainWindow.initUi (self)
+1 phaseshifts.gui.MainWindow.MainWindow.modelBuilderDialog (self)
+1 phaseshifts.gui.MainWindow.MainWindow.parseInput (self)
+1 phaseshifts.gui.MainWindow.MainWindow.settingsDialog (self)
+1 phaseshifts.gui.MainWindow.MainWindow.updateModelUi (self, model=)
+1 phaseshifts.gui.MainWindow.MainWindow.updateSettings (self)
+3 phaseshifts.gui.MainWindow.main (argv=)
+1 phaseshifts.gui.PeriodicTable.ELEMENTS_DICT value
+1 phaseshifts.gui.PeriodicTable.PeriodicTableDialog class
+1 phaseshifts.gui.PeriodicTable.PeriodicTableDialog.__init__ (self, parent=, toggle=)
+1 phaseshifts.gui.PeriodicTable.PeriodicTableDialog.buttonClick (self)
+1 phaseshifts.gui.PeriodicTable.PeriodicTableDialog.closeEvent (self, evnt) | (self, event)
+1 phaseshifts.gui.PeriodicTable.PeriodicTableDialog.initUi (self)
+3 phaseshifts.gui.PeriodicTable.determineGuiFrontend ()
+3 phaseshifts.gui.PeriodicTable.elements_dict value
+3 phaseshifts.gui.PeriodicTable.main ()
+1 phaseshifts.gui.SettingsDialog.ERROR_LOADING_CONFIG value
+1 phaseshifts.gui.SettingsDialog.ERROR_TITLE value
+1 phaseshifts.gui.SettingsDialog.SettingsDialog class
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.__init__ (self, parent=)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.adjustSettings (self, button)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.applySettings (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.getLogPath (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.getWritePath (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.initUi (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.loadConfig (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.resetSettings (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.saveConfig (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateAlpha (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateDeleteFiles (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateEch (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateExchange (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateFormat (self, formatting=)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateGrid (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateLogPath (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateLogging (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateMethod (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateMixing (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateNh (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updatePhaseMethod (self, method=)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateRelativistic (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateRelic (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateTolerence (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateWriteFiles (self)
+1 phaseshifts.gui.SettingsDialog.SettingsDialog.updateWritePath (self)
+1 phaseshifts.gui.SettingsDialog.UNABLE_CREATE_DIR value
+1 phaseshifts.gui.UpdateDialog.UpdateDialog class
+1 phaseshifts.gui.UpdateDialog.UpdateDialog.__init__ (self, parent=, package=, server=, proxy=)
+1 phaseshifts.gui.UpdateDialog.UpdateDialog.doUpdate (self)
+1 phaseshifts.gui.UpdateDialog.UpdateDialog.initUi (self)
+1 phaseshifts.gui.UpdateDialog.UpdateDialog.updateUi (self)
+1 phaseshifts.gui.__main__.get_parser ()
+1 phaseshifts.gui.__main__.main (argv=)
+1 phaseshifts.gui.elements_gui.BORDER value
+1 phaseshifts.gui.elements_gui.COLORS value
+1 phaseshifts.gui.elements_gui.DecriptionPanel class
+1 phaseshifts.gui.elements_gui.DecriptionPanel.SetSelection (self, select)
+1 phaseshifts.gui.elements_gui.DecriptionPanel.__init__ (self, *args, **kwds)
+1 phaseshifts.gui.elements_gui.DetailsPanel class
+1 phaseshifts.gui.elements_gui.DetailsPanel.OnSelect (self, evt)
+1 phaseshifts.gui.elements_gui.DetailsPanel.OnSelectName (self, evt)
+1 phaseshifts.gui.elements_gui.DetailsPanel.OnSelectSymbol (self, evt)
+1 phaseshifts.gui.elements_gui.DetailsPanel.SetSelection (self, select)
+1 phaseshifts.gui.elements_gui.DetailsPanel.__init__ (self, *args, **kwds)
+1 phaseshifts.gui.elements_gui.DisclosureCtrl class
+1 phaseshifts.gui.elements_gui.DisclosureCtrl.DoGetBestSize (self)
+1 phaseshifts.gui.elements_gui.DisclosureCtrl.DrawLabel (self, dc, width, height, center=)
+1 phaseshifts.gui.elements_gui.DisclosureCtrl.Notify (self)
+1 phaseshifts.gui.elements_gui.DisclosureCtrl.OnEraseBackground (self, event)
+1 phaseshifts.gui.elements_gui.DisclosureCtrl.OnPaint (self, event)
+1 phaseshifts.gui.elements_gui.DisclosureCtrl.__init__ (self, parent, winid, label, *args, **kwds)
+1 phaseshifts.gui.elements_gui.EVT_ELE_CHANGED value
+1 phaseshifts.gui.elements_gui.ElementButton class
+1 phaseshifts.gui.elements_gui.ElementButton.DrawLabel (self, dc, width, height)
+1 phaseshifts.gui.elements_gui.ElementButton.OnEraseBackground (self, event)
+1 phaseshifts.gui.elements_gui.ElementButton.OnPaint (self, event)
+1 phaseshifts.gui.elements_gui.ElementButton.SetButtonColour (self, color)
+1 phaseshifts.gui.elements_gui.ElementButton.__init__ (self, *args, **kwds)
+1 phaseshifts.gui.elements_gui.ElementPanel class
+1 phaseshifts.gui.elements_gui.ElementPanel.SetSelection (self, select)
+1 phaseshifts.gui.elements_gui.ElementPanel.__init__ (self, *args, **kwds)
+1 phaseshifts.gui.elements_gui.LabeledCtrl class
+1 phaseshifts.gui.elements_gui.LabeledCtrl.__init__ (self, parent, control, label, unit=, space=, *args, **kwds)
+1 phaseshifts.gui.elements_gui.MainApp class
+1 phaseshifts.gui.elements_gui.MainApp.OnInit (self)
+1 phaseshifts.gui.elements_gui.MainFrame class
+1 phaseshifts.gui.elements_gui.MainFrame.ApplyLayout (self, show=)
+1 phaseshifts.gui.elements_gui.MainFrame.OnAbout (self, evt)
+1 phaseshifts.gui.elements_gui.MainFrame.OnCopy (self, evt)
+1 phaseshifts.gui.elements_gui.MainFrame.OnDetails (self, evt)
+1 phaseshifts.gui.elements_gui.MainFrame.OnEraseBackground (self, event)
+1 phaseshifts.gui.elements_gui.MainFrame.OnExit (self, evt)
+1 phaseshifts.gui.elements_gui.MainFrame.OnSelect (self, evt)
+1 phaseshifts.gui.elements_gui.MainFrame.OnWebElements (self, evt)
+1 phaseshifts.gui.elements_gui.MainFrame.OnWebsite (self, evt)
+1 phaseshifts.gui.elements_gui.MainFrame.OnWikipedia (self, evt)
+1 phaseshifts.gui.elements_gui.MainFrame.SetSelection (self, select)
+1 phaseshifts.gui.elements_gui.MainFrame.__init__ (self, *args, **kwds)
+1 phaseshifts.gui.elements_gui.PeriodicPanel class
+1 phaseshifts.gui.elements_gui.PeriodicPanel.AddCtrl (self, ctrl, pos=)
+1 phaseshifts.gui.elements_gui.PeriodicPanel.OnSelect (self, evt)
+1 phaseshifts.gui.elements_gui.PeriodicPanel.OnTimer (self, evt)
+1 phaseshifts.gui.elements_gui.PeriodicPanel.SetSelection (self, select)
+1 phaseshifts.gui.elements_gui.PeriodicPanel.__init__ (self, *args, **kwds)
+1 phaseshifts.gui.elements_gui.SPACER value
+1 phaseshifts.gui.elements_gui.SelectionEvent class
+1 phaseshifts.gui.elements_gui.SelectionEvent.GetSelection (self)
+1 phaseshifts.gui.elements_gui.SelectionEvent.SetSelection (self, select)
+1 phaseshifts.gui.elements_gui.SelectionEvent.__init__ (self, evtType, winid, sel)
+1 phaseshifts.gui.elements_gui.StaticFancyText class
+1 phaseshifts.gui.elements_gui.StaticFancyText.SetLabel (self, label)
+1 phaseshifts.gui.elements_gui.pteEVT_ELE_CHANGED value
+2 phaseshifts.gui.res_rc.RESOURCES value
+2 phaseshifts.gui.res_rc.qCleanupResources ()
+2 phaseshifts.gui.res_rc.qInitResources ()
+2 phaseshifts.gui.res_rc.qt_resource_data value
+2 phaseshifts.gui.res_rc.qt_resource_name value
+2 phaseshifts.gui.res_rc.qt_resource_struct value
+1 phaseshifts.gui.settings.Settings class
+1 phaseshifts.gui.settings.Settings.__init__ (self, grid=, mixing=, tolerence=, ech=, relic=, atorb_exchange=, relativistic_atorb=, write_files=, delete_files_after_use=, filepath=, mufpot_exchange=, mufpot_nh=, phsh_method=, phsh_format=, logfile=, logging=, **kwargs)
+1 phaseshifts.gui.settings.Settings.update (self, **kwargs)
+1 phaseshifts.io.IOAdapter class
+1 phaseshifts.io.IOAdapter.from_model (self, model)
+1 phaseshifts.io.IOAdapter.read (self, path)
+1 phaseshifts.io.IOAdapter.to_model (self, data)
+1 phaseshifts.io.IOAdapter.write (self, model, path)
+1 phaseshifts.io.cleedpy_yaml.CleedpyYamlAdapter class
+1 phaseshifts.io.cleedpy_yaml.CleedpyYamlAdapter.from_model (self, model)
+1 phaseshifts.io.cleedpy_yaml.CleedpyYamlAdapter.read (self, path)
+1 phaseshifts.io.cleedpy_yaml.CleedpyYamlAdapter.to_model (self, data)
+1 phaseshifts.io.cleedpy_yaml.CleedpyYamlAdapter.write (self, model, path)
+1 phaseshifts.io.model.AtomParameters class
+1 phaseshifts.io.model.AtomParameters.__init__ (self, phase_file, position, vibrational_displacement)
+1 phaseshifts.io.model.AtomParameters.to_dict (self)
+1 phaseshifts.io.model.EnergyRange class
+1 phaseshifts.io.model.EnergyRange.__init__ (self, initial, final, step)
+1 phaseshifts.io.model.EnergyRange.to_dict (self)
+1 phaseshifts.io.model.InputParameters class
+1 phaseshifts.io.model.InputParameters.__init__ (self, system_name, unit_cell, superstructure_matrix, overlayers, bulk_layers, minimum_radius, energy_range, optical_potential=, polar_incidence_angle=, azimuthal_incidence_angle=, epsilon=, maximum_angular_momentum=, sample_temperature=)
+1 phaseshifts.io.model.InputParameters.to_dict (self)
+1 phaseshifts.io.model.Position class
+1 phaseshifts.io.model.Position.__init__ (self, x, y, z)
+1 phaseshifts.io.model.Position.to_dict (self)
+1 phaseshifts.io.model.SuperstructureMatrix class
+1 phaseshifts.io.model.SuperstructureMatrix.__init__ (self, m1, m2)
+1 phaseshifts.io.model.SuperstructureMatrix.to_dict (self)
+1 phaseshifts.io.model.UnitCell class
+1 phaseshifts.io.model.UnitCell.__init__ (self, a1, a2, a3)
+1 phaseshifts.io.model.UnitCell.to_dict (self)
+1 phaseshifts.leed.CLEEDInputValidator class
+1 phaseshifts.leed.CLEEDInputValidator.is_cleed_file (filename)
+1 phaseshifts.leed.CLEEDInputValidator.validate (self, filename, aoi=)
+3 phaseshifts.leed.CLEED_validator class
+3 phaseshifts.leed.CLEED_validator.is_CLEED_file (filename)
+3 phaseshifts.leed.CLEED_validator.validate (self, filename, aoi=)
+1 phaseshifts.leed.CSearch class
+1 phaseshifts.leed.CSearch.__init__ (self, model_name, leed_command=)
+1 phaseshifts.leed.CSearch.getIteration (self, iteration)
+1 phaseshifts.leed.CSearch.getRFactor (self, iteration)
+1 phaseshifts.leed.CSearch.getTimeStamp (self, iteration)
+1 phaseshifts.leed.CSearch.setModel (self, name)
+1 phaseshifts.leed.Converter class
+1 phaseshifts.leed.Converter.cleedpy_to_inputs (filename, tmp_dir=, yaml_loader=, **kwargs) | (filename, tmp_dir=, yaml_loader=, check=, **kwargs)
+1 phaseshifts.leed.Converter.import_CLEED (filename, **kwargs)
+1 phaseshifts.leed.Converter.import_cleedpy_input (filename, superstructure=, yaml_loader=, **kwargs)
+4 phaseshifts.lib.EEASiSSS.EEASiSSS.eeasisss value
+4 phaseshifts.lib.EEASiSSS.EEASiSSS.main value
+4 phaseshifts.lib.EEASiSSS.hf.DEBUG value
+4 phaseshifts.lib.EEASiSSS.hf.PROFILE value
+4 phaseshifts.lib.EEASiSSS.hf.TEST_RUN value
+4 phaseshifts.lib.EEASiSSS.hf.main value
+4 phaseshifts.lib._distutils_compat.ensure_distutils value
+4 phaseshifts.lib._f2py_shim.main value
+4 phaseshifts.lib._fortran_lib.FORTRAN_LIBS value
+4 phaseshifts.lib._fortran_lib.LIBPHSH_MODULE value
+4 phaseshifts.lib._fortran_lib.compile_f2py_shared_library value
+4 phaseshifts.lib._fortran_lib.find_shared_library_path value
+4 phaseshifts.lib._fortran_lib.is_module_importable value
+4 phaseshifts.lib._fortran_lib.print_package_tree value
+4 phaseshifts.lib.hartfock.IntegContext value
+4 phaseshifts.lib.hartfock.IntegContext.__init__ value
+4 phaseshifts.lib.hartfock.SetqmmContext value
+4 phaseshifts.lib.hartfock.SetqmmContext.__init__ value
+4 phaseshifts.lib.hartfock.abinitio value
+4 phaseshifts.lib.hartfock.atsolve value
+4 phaseshifts.lib.hartfock.augment value
+4 phaseshifts.lib.hartfock.clebschgordan value
+4 phaseshifts.lib.hartfock.elsolve value
+4 phaseshifts.lib.hartfock.exchcorr value
+4 phaseshifts.lib.hartfock.file value
+4 phaseshifts.lib.hartfock.fitx0 value
+4 phaseshifts.lib.hartfock.fourier value
+4 phaseshifts.lib.hartfock.get_input value
+4 phaseshifts.lib.hartfock.getillls value
+4 phaseshifts.lib.hartfock.getpot value
+4 phaseshifts.lib.hartfock.hartfock value
+4 phaseshifts.lib.hartfock.hartfock.__init__ value
+4 phaseshifts.lib.hartfock.hb value
+4 phaseshifts.lib.hartfock.hfdisk value
+4 phaseshifts.lib.hartfock.initiali value
+4 phaseshifts.lib.hartfock.integ value
+4 phaseshifts.lib.hartfock.parabreg value
+4 phaseshifts.lib.hartfock.pseudize value
+4 phaseshifts.lib.hartfock.pseudo value
+4 phaseshifts.lib.hartfock.raw_input value
+4 phaseshifts.lib.hartfock.setgrid value
+4 phaseshifts.lib.hartfock.setqmm value
+4 phaseshifts.lib.hartfock.test value
+4 phaseshifts.lib.helpers.split_ab.split_ab value
+4 phaseshifts.lib.libphsh.abinitio value
+4 phaseshifts.lib.libphsh.atsolve value
+4 phaseshifts.lib.libphsh.augment value
+4 phaseshifts.lib.libphsh.calcbf value
+2 phaseshifts.lib.libphsh.cavpot (mtz_string, slab_flag, atomic_file, cluster_file, mufftin_file, output_file, info_file)
+4 phaseshifts.lib.libphsh.charge value
+4 phaseshifts.lib.libphsh.chgrid value
+4 phaseshifts.lib.libphsh.clebschgordan value
+4 phaseshifts.lib.libphsh.clemin value
+4 phaseshifts.lib.libphsh.cm16 value
+4 phaseshifts.lib.libphsh.cm5 value
+4 phaseshifts.lib.libphsh.cmrv value
+4 phaseshifts.lib.libphsh.distance value
+4 phaseshifts.lib.libphsh.dlgkap value
+4 phaseshifts.lib.libphsh.elsolve value
+4 phaseshifts.lib.libphsh.exchcorr value
+4 phaseshifts.lib.libphsh.f12 value
+4 phaseshifts.lib.libphsh.f44 value
+4 phaseshifts.lib.libphsh.f45 value
+4 phaseshifts.lib.libphsh.fitx0 value
+4 phaseshifts.lib.libphsh.fourier value
+4 phaseshifts.lib.libphsh.getillls value
+4 phaseshifts.lib.libphsh.getpot value
+2 phaseshifts.lib.libphsh.hartfock (input_file)
+4 phaseshifts.lib.libphsh.hb value
+4 phaseshifts.lib.libphsh.hfdisk value
+4 phaseshifts.lib.libphsh.hfstat value
+4 phaseshifts.lib.libphsh.hsin value
+4 phaseshifts.lib.libphsh.images value
+4 phaseshifts.lib.libphsh.initiali value
+4 phaseshifts.lib.libphsh.integ value
+4 phaseshifts.lib.libphsh.mad value
+4 phaseshifts.lib.libphsh.mtz value
+4 phaseshifts.lib.libphsh.mtzm value
+4 phaseshifts.lib.libphsh.mtzsum value
+4 phaseshifts.lib.libphsh.nbr value
+4 phaseshifts.lib.libphsh.overlp value
+4 phaseshifts.lib.libphsh.parabreg value
+2 phaseshifts.lib.libphsh.phsh_cav (mufftin_file, phasout_file, dataph_file, zph_file)
+2 phaseshifts.lib.libphsh.phsh_rel (mufftin_file, phasout_file, dataph_file, inpdat_file)
+2 phaseshifts.lib.libphsh.phsh_wil (mufftin_file, phasout_file, dataph_file, zph_file)
+4 phaseshifts.lib.libphsh.poison value
+4 phaseshifts.lib.libphsh.ps value
+4 phaseshifts.lib.libphsh.pseudize value
+4 phaseshifts.lib.libphsh.pseudo value
+4 phaseshifts.lib.libphsh.radfun value
+4 phaseshifts.lib.libphsh.rela value
+4 phaseshifts.lib.libphsh.s10 value
+4 phaseshifts.lib.libphsh.s16 value
+4 phaseshifts.lib.libphsh.s41 value
+4 phaseshifts.lib.libphsh.s5 value
+4 phaseshifts.lib.libphsh.sbfit value
+4 phaseshifts.lib.libphsh.setgrid value
+4 phaseshifts.lib.libphsh.setqmm value
+4 phaseshifts.lib.libphsh.sumax value
+4 phaseshifts.lib.libphsh.unifrm value
+4 phaseshifts.lib.libphsh.wf value
+4 phaseshifts.lib.libphsh.wk_cav value
+4 phaseshifts.lib.libphsh.z value
+4 phaseshifts.lib.libphsh.zzzz value
+4 phaseshifts.lib.phsh.calcbf value
+4 phaseshifts.lib.phsh.dlgkap value
+4 phaseshifts.lib.phsh.f12 value
+4 phaseshifts.lib.phsh.f44 value
+4 phaseshifts.lib.phsh.f45 value
+4 phaseshifts.lib.phsh.phsh_cav value
+4 phaseshifts.lib.phsh.phsh_rel value
+4 phaseshifts.lib.phsh.phsh_wil value
+4 phaseshifts.lib.phsh.ps value
+4 phaseshifts.lib.phsh.s10 value
+4 phaseshifts.lib.phsh.s16 value
+4 phaseshifts.lib.phsh.s41 value
+4 phaseshifts.lib.phsh.s5 value
+4 phaseshifts.lib.phsh.sbfit value
+4 phaseshifts.lib.phsh.slices value
+1 phaseshifts.model.Atom class
+1 phaseshifts.model.Atom.__init__ (self, element, coordinates=, **kwargs)
+1 phaseshifts.model.Atom.set_coordinates (self, coordinates)
+1 phaseshifts.model.Atom.set_mufftin_radius (self, radius)
+1 phaseshifts.model.Atom.set_valence (self, valency)
+1 phaseshifts.model.CoordinatesError class
+1 phaseshifts.model.CoordinatesError.__init__ (self, msg)
+1 phaseshifts.model.MTZ_model class
+1 phaseshifts.model.MTZ_model.__init__ (self, unitcell, atoms, **kwargs)
+1 phaseshifts.model.MTZ_model.calculate_MTZ (self, mtz_string=, **kwargs)
+1 phaseshifts.model.MTZ_model.create_atorbs (self, **kwargs)
+1 phaseshifts.model.MTZ_model.gen_atomic (self, **kwargs)
+1 phaseshifts.model.MTZ_model.gen_input (self, **kwargs)
+1 phaseshifts.model.MTZ_model.get_MTZ (self, filename)
+1 phaseshifts.model.MTZ_model.get_elements (self)
+1 phaseshifts.model.MTZ_model.give_warnings (info_file)
+1 phaseshifts.model.MTZ_model.load_from_file (self, filename)
+1 phaseshifts.model.MTZ_model.set_exchange (self, alpha)
+1 phaseshifts.model.MTZ_model.set_nform (self, nform)
+1 phaseshifts.model.MTZ_model.set_nh (self, nh)
+1 phaseshifts.model.MTZ_model.set_slab_c (self, c)
+1 phaseshifts.model.Model class
+1 phaseshifts.model.Model.__init__ (self, unitcell, atoms, **kwargs)
+1 phaseshifts.model.Model.add_atom (self, element, position, **kwargs)
+1 phaseshifts.model.Model.atoms (self, atoms)
+1 phaseshifts.model.Model.check_coordinates (self)
+1 phaseshifts.model.Model.elements (self)
+1 phaseshifts.model.Model.label_types (self)
+1 phaseshifts.model.Model.name (self, name)
+1 phaseshifts.model.Model.set_atoms (self, atoms)
+1 phaseshifts.model.Model.set_unitcell (self, unitcell)
+1 phaseshifts.model.Model.unique_atoms (self)
+1 phaseshifts.model.Unitcell class
+1 phaseshifts.model.Unitcell.__init__ (self, a, c, matrix_3x3, **kwargs)
+1 phaseshifts.model.Unitcell.set_a (self, a)
+1 phaseshifts.model.Unitcell.set_alpha (self, alpha)
+1 phaseshifts.model.Unitcell.set_beta (self, beta)
+1 phaseshifts.model.Unitcell.set_c (self, c)
+1 phaseshifts.model.Unitcell.set_gamma (self, gamma)
+1 phaseshifts.model.Unitcell.set_vectors (self, m3x3)
+1 phaseshifts.model.check_cluster_file (filename)
+1 phaseshifts.model.lmax_from_tag (tag)
+1 phaseshifts.phsh.BMTZ_SUFFIX value
+1 phaseshifts.phsh.CLIError class
+1 phaseshifts.phsh.CLIError.__init__ (self, msg)
+1 phaseshifts.phsh.MAX_ENERGIES value
+1 phaseshifts.phsh.MAX_L value
+1 phaseshifts.phsh.MUFFTIN_SUFFIX value
+1 phaseshifts.phsh.Wrapper class
+1 phaseshifts.phsh.Wrapper.__init__ (self, **kwargs)
+1 phaseshifts.phsh.Wrapper.autogen_from_input (bulk_file, slab_file, tmp_dir=, model_name=, **kwargs)
+1 phaseshifts.phsh.main (argv=)
+1 phaseshifts.phsh.required_length (nmin, nmax)
+4 phaseshifts.phshift2007.BASE_GFORTRAN_FLAGS value
+4 phaseshifts.phshift2007.COMPILER_FLAGS value
+4 phaseshifts.phshift2007.COVERAGE_ENV_VAR value
+4 phaseshifts.phshift2007.COVERAGE_FLAGS value
+1 phaseshifts.phshift2007.DEFAULT_DIRPATH value
+1 phaseshifts.phshift2007.PHSHIFT2007_DOWNLOAD_URL value
+4 phaseshifts.phshift2007.WINDOWS_INCOMPATIBLE_FLAGS value
+2 phaseshifts.phshift2007.compile_phshift2007 (dirpath=)
+2 phaseshifts.phshift2007.do_action (action, output_dirpath=)
+2 phaseshifts.phshift2007.download_phshift2007 (dirpath=)
+2 phaseshifts.phshift2007.extract_phshift2007 (dirpath=)
+2 phaseshifts.phshift2007.get_parser ()
+2 phaseshifts.phshift2007.main (argv=)
+2 phaseshifts.phshift2007.unzip_phshift2007 (zipfile_path, dirpath=)
+2 phaseshifts.settings.COMPILE_MISSING value
+1 phaseshifts.settings.DEBUG value
+1 phaseshifts.settings.PROFILE value
+1 phaseshifts.settings.TESTRUN value
+1 phaseshifts.settings.load_bool_env_var (var_name, default=)
+1 phaseshifts.tools.debye.CLIError class
+1 phaseshifts.tools.debye.CLIError.__init__ (self, msg)
+1 phaseshifts.tools.debye.Debye_Waller class
+1 phaseshifts.tools.debye.Debye_Waller.debye_waller_factor (self)
+1 phaseshifts.tools.debye.main (argv=)
+4 phaseshifts.tools.post_cibuildwheel_check.FORTRAN_WRAPPER_BASENAME value
+4 phaseshifts.tools.post_cibuildwheel_check.PACKAGE_IMPORT_NAME value
+4 phaseshifts.tools.post_cibuildwheel_check.has_fortran_wrapper (wheel_path)
+4 phaseshifts.tools.post_cibuildwheel_check.is_binary_wheel (wheel_path)
+4 phaseshifts.tools.post_cibuildwheel_check.main ()
+4 phaseshifts.tools.post_cibuildwheel_check.run_checked (args)
+4 phaseshifts.tools.post_cibuildwheel_check.run_in_venv (wheel_path, import_names)
+1 phaseshifts.utils.FileUtils class
+1 phaseshifts.utils.FileUtils.copy_files (files, dst, verbose=)
+1 phaseshifts.utils.FileUtils.expand_filepath (path)
+1 phaseshifts.utils.expand_filepath (path)
+1 phaseshifts.utils.find_file (path)
+1 phaseshifts.utils.same_file (first, second)
+1 phaseshifts.validation.atorb.AtorbElectron class
+1 phaseshifts.validation.atorb.AtorbElectron.ensure_valid (self)
+1 phaseshifts.validation.atorb.AtorbInputModel class
+1 phaseshifts.validation.atorb.AtorbInputModel.ensure_valid (self)
+1 phaseshifts.validation.atorb.ValidationError class
+1 phaseshifts.validation.atorb.coerce_model (model_cls, data)
+1 phaseshifts.validation.atorb.format_orbital_line (orbital)
+1 phaseshifts.validation.atorb.parse_relic (value)
+1 phaseshifts.validation.atorb.read_atorb_records (filename)
+1 phaseshifts.validation.atorb.render_atorb_file (model, filename, file_handle=)
+1 phaseshifts.validation.atorb.validate_atorb_file (filename)
+4 phaseshifts.wasm.get_dist_dir ()
+1 phaseshifts.wrappers.BVHWrapper class
+1 phaseshifts.wrappers.BVHWrapper.__init__ (self, **kwargs)
+1 phaseshifts.wrappers.BVHWrapper.autogen_atorbs (self, elements=, output_dir=)
+1 phaseshifts.wrappers.BVHWrapper.autogen_from_input (self, bulk_file, slab_file, tmp_dir=, model_name=, lmax=, verbose=, **kwargs)
+1 phaseshifts.wrappers.EEASiSSSWrapper class
+1 phaseshifts.wrappers.EEASiSSSWrapper.__init__ (self, **kwargs)
+4 phaseshifts.wrappers.EEASiSSSWrapper.autogen_atorbs (self, elements=, output_dir=)
+4 phaseshifts.wrappers.EEASiSSSWrapper.autogen_from_input (self, bulk_file, slab_file, tmp_dir=, model_name=, lmax=, verbose=, **kwargs)
+4 phaseshifts.wrappers.EEASiSSSWrapper.calculate_Q_density (elements, output_dir=)
+1 phaseshifts.wrappers.Wrapper class
+1 phaseshifts.wrappers.Wrapper.autogen_atorbs (self, elements=, output_dir=)
+1 phaseshifts.wrappers.Wrapper.autogen_from_input (self, bulk_file, slab_file, tmp_dir=, model_name=, lmax=, verbose=, **kwargs)
