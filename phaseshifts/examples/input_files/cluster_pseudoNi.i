@@ -1,7 +1,7 @@
 One layer of Ni on W(110)
   5.1612                         # a lattice parameter distance in Bohr radii
   0.8165  0.5774  0.0000         # vectors of the unit cell in units of a
-  0.8165 -0.5774  0.0000         
+  0.8165 -0.5774  0.0000
   0.0000  0.0000 20.0000         # the last one gives the height of the cell
    3                             # groups of equivalent atoms
 Tungsten A1                      # element, name tag
