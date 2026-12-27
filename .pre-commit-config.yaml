@@ -1,4 +1,9 @@
 ---
+# The service pre-commit.ci only reports. It does not commit to the branch of a pull request.
+ci:
+  autofix_prs: false
+# Each character matters in the input and the results of the programs, and in the files which the tests compare.
+exclude: '^(notebooks/data/|phaseshifts/examples/|docs/extra/|tests/.*(?<!\.py)$)'
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
