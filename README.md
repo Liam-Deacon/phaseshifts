@@ -274,15 +274,15 @@ phaseshifts fetch-bvh
 
 This is best in a new environment, as in the [first steps](#first-steps). Optional parts:
 
-| Command | For |
-|---|---|
-| `pip install "phaseshifts[viperleed]"` | EEASiSSS of 2006 through ViPErLEED |
-| `pip install "phaseshifts[input]"` | structured input files (YAML or JSON) and their check |
-| `pip install "phaseshifts[atorb]"` | more helpers for elements in `atorb` |
-| `pip install "phaseshifts[gui]"` | the graphical program (Qt) |
-| `pip install "phaseshifts[docs]"` | to build the documentation |
-| `pip install "phaseshifts[test]"` | to run the tests |
-| `pip install "phaseshifts[dev]"` | tools for development |
+| Command                                | For                                                   |
+| -------------------------------------- | ----------------------------------------------------- |
+| `pip install "phaseshifts[viperleed]"` | EEASiSSS of 2006 through ViPErLEED                    |
+| `pip install "phaseshifts[input]"`     | structured input files (YAML or JSON) and their check |
+| `pip install "phaseshifts[atorb]"`     | more helpers for elements in `atorb`                  |
+| `pip install "phaseshifts[gui]"`       | the graphical program (Qt)                            |
+| `pip install "phaseshifts[docs]"`      | to build the documentation                            |
+| `pip install "phaseshifts[test]"`      | to run the tests                                      |
+| `pip install "phaseshifts[dev]"`       | tools for development                                 |
 
 For development, get the repository and install it in its own environment (here with `uv`, on Linux and macOS):
 

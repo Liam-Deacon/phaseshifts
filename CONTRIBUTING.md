@@ -68,7 +68,7 @@ Please make sure your contribution meets these requirements before submitting:
     enforced.
 - Do not add code or text of the programs of Barbieri and Van Hove or of
   EEASiSSS. They are the work of other authors, and everybody gets them from the authors. `make
-  check-archives` looks for copies, and `ORIGIN.md` says where each file is
+check-archives` looks for copies, and `ORIGIN.md` says where each file is
   from.
 - Run lint and tests as appropriate for your changes:
   - `flake8 . --max-line-length=120`
