@@ -1,7 +1,7 @@
 Re(0001)
   5.2156                         # a lattice parameter distance in Bohr radii
   0.5000  0.8660  0.0000         # vectors of the unit cell in units of a
-  0.5000 -0.8660  0.0000
+  0.5000 -0.8660  0.0000         
   0.0000  0.0000  1.6144         # the last one gives the height of the cell
    2                             # groups of equivalent atoms
 Rhenium A                        # element, name tag
