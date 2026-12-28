@@ -284,7 +284,9 @@ def run_wrapper(folder, monkeypatch, nform, second_tag="A2", wrapper=Wrapper, he
     monkeypatch.chdir(folder)
     monkeypatch.delenv("CLEED_PHASE", raising=False)
     (folder / "tmp").mkdir()
-    shutil.copy(os.path.join(RE_DIR, "at_Re.i"), str(folder / "tmp" / "at_Re.i"))
+    with open(os.path.join(RE_DIR, "atomic_Re.i")) as handle:  # twice the density for the recorded phases
+        text = handle.read()
+        (folder / "tmp" / "at_Re.i").write_text(text[: len(text) // 2])
     with open(os.path.join(RE_DIR, "cluster_Re_slab.i")) as handle:
         text = handle.read().replace("Rhenium A2", "Rhenium " + second_tag).replace("20.0000", height)
         (folder / "slab.i").write_text("\n   {}\n".format(nform).join(text.rsplit("\n   2\n", 1)))
@@ -1535,13 +1537,44 @@ def test_hartfock_makes_a_pseudopotential_for_all_valence_levels(tmp_path, monke
 
 
 @pytest.mark.needs_programs
-@pytest.mark.parametrize("element", ["Sc", "Gd"])
-def test_atomic_calculation_without_solution_is_an_error(tmp_path, monkeypatch, element):
-    """The original program stops for these elements. The library wrote NaN (Sc) or a wrong density (Gd)."""
+@pytest.mark.parametrize("element, mean_radius", [("Sc", 1.01965), ("Gd", 0.70486)])
+def test_elements_with_one_outer_d_electron(tmp_path, monkeypatch, element, mean_radius):
+    """
+    The original program stops for these elements, because the d electron repels itself. So it had no solution in all
+    versions up to 1.0.0. The mean radii of all electrons are from our own independent Hartree-Fock program.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    filename = Atorb.calculate_Q_density(element=element)
+
+    with open(filename) as handle:
+        ends = handle.read().replace("D", "E").splitlines()[3]
+    first, last = float(ends[:15]), float(ends[15:30])
+    weights = [  # the points have equal steps in ln r
+        (radius, radius * density)
+        for index, density in enumerate(read_density(filename), 1)
+        for radius in [first * (last / first) ** (index / 1000.0)]
+    ]
+    found = sum(radius * weight for radius, weight in weights) / sum(weight for _, weight in weights)
+    assert found == pytest.approx(mean_radius, rel=5e-4)
+
+
+def write_oxide_ion(filename):
+    """Write the input for O with two more electrons. It is bound only in a crystal, not as a free ion."""
+    with open(Atorb.gen_input("O", filename=filename)) as handle:
+        text = handle.read()
+    with open(filename, "w") as handle:
+        handle.write(text.replace("1.33333333", "2.00000000").replace("2.66666667", "4.00000000"))
+    return filename
+
+
+@pytest.mark.needs_programs
+def test_atomic_calculation_without_solution_is_an_error(tmp_path, monkeypatch):
+    """The library wrote NaN or a wrong density."""
     monkeypatch.chdir(tmp_path)
 
     with pytest.raises(RuntimeError, match="no solution for one of the levels"):
-        Atorb.calculate_Q_density(element=element, output_dir=str(tmp_path / "out"))
+        Atorb.calculate_Q_density(input=write_oxide_ion("atorb_O"), output_dir=str(tmp_path / "out"))
 
     assert list((tmp_path / "out").iterdir()) == []
 
@@ -1564,13 +1597,13 @@ def test_atomic_calculation_without_convergence_is_an_error(tmp_path):
 @pytest.mark.needs_programs
 def test_failed_atomic_calculation_keeps_an_existing_density(tmp_path):
     """The existing file was removed before the calculation."""
-    (tmp_path / "at_Sc.i").write_text("density of an earlier calculation")
+    (tmp_path / "at_O.i").write_text("density of an earlier calculation")
 
     with pytest.raises(RuntimeError, match="no solution for one of the levels"):
-        Atorb.calculate_Q_density(element="Sc", filename=str(tmp_path / "atorb_Sc.txt"), output_dir=str(tmp_path))
+        Atorb.calculate_Q_density(input=write_oxide_ion(str(tmp_path / "atorb_O.txt")), output_dir=str(tmp_path))
 
-    assert (tmp_path / "at_Sc.i").read_text() == "density of an earlier calculation"
-    assert sorted(path.name for path in tmp_path.iterdir()) == ["at_Sc.i", "atorb_Sc.txt"]
+    assert (tmp_path / "at_O.i").read_text() == "density of an earlier calculation"
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["at_O.i", "atorb_O.txt"]
 
 
 @pytest.mark.usefixtures("programs")

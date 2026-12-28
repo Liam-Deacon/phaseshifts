@@ -24,11 +24,11 @@ The programs are called ``phsh0`` (density of an atom), ``phsh1`` (potential), `
 ``phsh3``, is not compiled, because :py:mod:`phaseshifts.conphas` does it.
 
 .. warning:: The programs in this folder have only the corrections which are made in the Fortran files: ``sign``,
-   ``spin-mean``, ``neighbour-integral`` and ``neighbour-shells``. They do not have ``density``, ``cell``,
-   ``muffin-tin-zero``, ``madelung``, ``sphere-radius``, ``radius-on-mesh``, ``long-tables`` and ``mixing``, because
-   the functions of :py:mod:`phaseshifts.bvh` make these before and after they start a program. The programs alone also
-   do not check their input. So their results can be different from those of this package, for example by 0.05 rad for a
-   surface.
+   ``spin-mean``, ``neighbour-integral``, ``neighbour-shells`` and ``open-shells``. They do not have ``density``,
+   ``cell``, ``muffin-tin-zero``, ``madelung``, ``sphere-radius``, ``radius-on-mesh``, ``long-tables`` and ``mixing``,
+   because the functions of :py:mod:`phaseshifts.bvh` make these before and after they start a program. The programs
+   alone also do not check their input. So their results can be different from those of this package, for example by
+   0.05 rad for a surface.
    See :doc:`fetching_the_programs` for the size of each fault.
 
 Please do not give them or the archive to others. The authors ask

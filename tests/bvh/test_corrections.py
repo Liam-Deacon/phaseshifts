@@ -5,6 +5,7 @@ Every test compares three builds with an independent answer from solvers.py or f
 corrections, without the one of the test, and the untouched programs.
 """
 
+import re
 import subprocess
 import warnings
 
@@ -403,6 +404,129 @@ def test_mixing(three, tmp_path, ratio):
     good, without, original = three("mixing", calculate)
     assert good < 1e-4
     assert ratio == 0.3 or without > 1e-3 and original > 1e-3
+
+
+CORES = {2: "1s2", 10: "1s2 2s2 2p6", 18: "1s2 2s2 2p6 3s2 3p6"}
+CORES[54] = CORES[18] + " 3d10 4s2 4p6 4d10 5s2 5p6"
+
+
+def levels(text):
+    """Return the lines "n l m j s q" for shells like 2p4, with both j as in the input files of this package."""
+    result = []
+    for n, letter, q in re.findall(r"(\d)(\w)([\d.]+)", text):
+        l = "spdf".index(letter)
+        for j, states in ((l - 0.5, 2 * l), (l + 0.5, 2 * l + 2)):
+            if states:
+                result.append("%s %i 0 %.1f 1 %.8f" % (n, l, -j, float(q) * states / (4 * l + 2)))
+    return result
+
+
+def free_atom(charge, lines, exchange=0.0, points=1000, relativistic=0):
+    """Return the total energy, the levels and the density of an atom. The energy is infinite without a solution."""
+    text = ["i", "%i %i" % (charge, points), "d", "%i" % relativistic, "x", "%.1f" % exchange, "a"]
+    text += ["0 %i 0.3 0.000001 100" % len(lines)] + lines + ["w", "density", "q", ""]
+    results, output = run._calculate(programs.require(), "phsh0.for", {"atorb": "\n".join(text)})
+    energy = [re.search(r"-\d+\.\d{6}", line).group() for line in output if "TOTAL ENERGY" in line]
+    if not energy:
+        return np.inf, None, None
+    return float(energy[0]), [float(line.split()[-1]) for line in output if "/2" in line], results["density"]
+
+
+# The energies of single terms are the limits of Bunge, Barrientos and Bunge, At. Data Nucl. Data Tables 53, 113 (1993),
+# with the outer level. One electron or one hole in a shell has only one term. The others are the means of all terms
+# from table I of J. B. Mann, LA-3690, Los Alamos (1967), which has seven digits in Rydberg.
+@pytest.mark.parametrize(
+    "charge, core, outer, right, level",
+    [
+        (3, 2, "2s1", -7.432726924, -0.196323),
+        (5, 2, "2s2 2p1", -24.52906069, -0.309856),
+        (9, 2, "2s2 2p5", -99.40934928, -0.730018),
+        (13, 10, "3s2 3p1", -241.8767070, -0.209951),
+        (17, 10, "3s2 3p5", -459.4820719, -0.506400),
+        (21, 18, "4s2 3d1", -759.7357123, None),
+        (29, 18, "3d10 4s1", -1638.963723, -0.238481),
+        (6, 2, "2s2 2p2", -75.31940 / 2, None),
+        (7, 2, "2s2 2p3", -108.5923 / 2, None),
+        (8, 2, "2s2 2p4", -149.5384 / 2, None),
+        (22, 18, "4s2 3d2", -1696.740 / 2, None),
+        (26, 18, "4s2 3d6", -2524.582 / 2, None),
+        (28, 18, "4s2 3d8", -3013.632 / 2, None),
+        (59, 54, "6s2 4f3", -17842.13 / 2, None),
+    ],
+)
+def test_open_shells(three, charge, core, outer, right, level):
+    """Each electron in a partly filled shell also repelled itself. Known: energies of the Hartree-Fock limit."""
+    lines = levels(CORES[core] + " " + outer)
+    points = 4000 if charge < 30 else 1000
+    good, without, original = three("open-shells", lambda: free_atom(charge, lines, points=points)[:2])
+    assert abs(good[0] / right - 1) < (1e-6 if charge < 30 else 5e-6)
+    assert level is None or abs(good[1][-1] - level) < 2e-4
+    for energy, _ in (without, original):
+        assert energy - right > 0.03
+
+
+def test_part_of_an_electron(installed):
+    """
+    The energy is a straight line between whole numbers of electrons, and a part of one electron is alone.
+
+    The electrons of these ions do not disturb each other much, so their orbitals are the same for each number.
+    """
+    for shell, last in (("1s", 2), ("2p", 6), ("3d", 6)):
+        energies = [free_atom(80, levels(shell + "%.1f" % (half / 2.0)))[0] for half in range(1, 2 * last + 1)]
+        whole = [0.0] + energies[1::2]
+        for half, before, after in zip(energies[::2], whole, whole[1:]):
+            assert abs(half - (before + after) / 2) < 0.03
+        # the energy of one pair. With q (q - 1) / 2 pairs the half numbers would be wrong by one eighth of it
+        assert whole[2] - 2 * whole[1] > 4
+
+
+@pytest.mark.parametrize("shares", [(3.2, 4.8), (3.19999999, 4.8), (3.2, 4.80000001), (2.66666667, 5.33333333)])
+def test_rounding_of_a_whole_number(installed, shares):
+    """The part of the pairs is found with the whole number below q. A rounding error of q must not be a jump."""
+    core = levels(CORES[18] + " 4s2")
+    right = free_atom(28, core + ["3 2 0 -2.5 1 8.0"])[0]
+    found = free_atom(28, core + ["3 2 0 -%.1f 1 %.8f" % line for line in zip((1.5, 2.5), shares)])[0]
+    assert abs(found - right) < 5e-5
+
+
+@pytest.mark.parametrize(
+    "electrons, ways",
+    [
+        # one electron: also without the minus sign, where the program has never let it repel itself
+        (1, ["2 1 0 0.5 1 0.3333|2 1 0 1.5 1 0.6667", "2 1 0 1.5 1 1.0", "2 1 0 -1.5 1 1.0", "2 1 0 -0.5 1 1.0"]),
+        # one line for both j or only one j, up and down in own lines, and without the minus sign. There the first line
+        # has less than one electron, so the program takes it as a single orbital and the second one as a mean
+        (2, ["2 1 0 -1.0 1 2.0", "2 1 0 -0.5 1 2.0", "2 1 0 -1.5 1 1.0|2 1 0 -1.5 -1 1.0"]),
+        (2, ["2 1 0 0.5 1 0.6667|2 1 0 1.5 1 1.3333", "2 1 0 1.5 1 1.3333|2 1 0 0.5 1 0.6667"]),
+    ],
+)
+def test_other_input_for_the_same_shell(installed, electrons, ways):
+    core = levels("1s2 2s2")
+    right = free_atom(4 + electrons, core + levels("2p%i" % electrons))[0]
+    for way in ways:
+        assert abs(free_atom(4 + electrons, core + way.split("|"))[0] - right) < 1e-5
+
+
+@pytest.mark.parametrize(
+    "charge, lines, exchange",
+    [
+        (18, levels(CORES[18]), 0.0),  # full shells
+        (54, levels(CORES[54]), 0.0),
+        (18, [line.replace("-", "") for line in levels(CORES[18])], 0.0),
+        # A local exchange is made for a potential which has the electron itself, so nothing is missing there
+        (13, levels(CORES[10] + " 3s2 3p1"), 1.0),
+        (26, levels(CORES[18] + " 4s2 3d6"), -0.7),
+        (6, levels("1s2 2s2") + ["2 1 0 0.5 1 0.6667", "2 1 0 1.5 1 1.3333"], 1.0),
+        # single orbitals, nitrogen with three equal spins
+        (7, levels("1s2 2s2") + ["2 1 %i 1.5 1 1.0" % m for m in (1, 0, -1)], 0.0),
+    ],
+)
+@pytest.mark.parametrize("relativistic", [0, 1])
+def test_open_shells_do_not_change_other_atoms(three, charge, lines, exchange, relativistic):
+    """All digits are equal."""
+    options = {"exchange": exchange, "relativistic": relativistic}
+    good, without, original = three("open-shells", lambda: free_atom(charge, lines, **options))
+    assert good == without == original and good[2]
 
 
 def test_larger_cells(builds, tmp_path, monkeypatch):

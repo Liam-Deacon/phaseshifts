@@ -75,8 +75,8 @@ class Builds:
         return self._make("without " + name, without=[name])
 
     def like_version_019(self):
-        """It had double precision, and phsh_rel ended at the last point of the potential."""
-        return self._make("old", without=["sphere-radius"], extra=["precision"])
+        """Double precision, spheres which ended at a point of the mesh, and electrons which repel themselves."""
+        return self._make("old", without=["sphere-radius", "open-shells"], extra=["precision"])
 
     def extra(self, name):
         return self._make("with " + name, extra=[name])

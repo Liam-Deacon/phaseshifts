@@ -75,7 +75,7 @@ copyright = "2013-{}, Liam Deacon".format(datetime.date.today().year)
 # built documents.
 #
 # The full version.
-release = getattr(phaseshifts, "__version__", None) or "1.0.0"
+release = getattr(phaseshifts, "__version__", None) or "1.0.1"
 # The short X.Y version.
 version = ".".join(release.split(".")[:2])
 

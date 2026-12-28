@@ -96,7 +96,7 @@ The corrections
 
 Each correction repairs a fault which makes results wrong or stops the program. We compared the untouched programs with
 an answer which does not come from them: crystals with an exact potential, sums of Ewald for charged atoms, our own
-solutions of the Schroedinger and of the Dirac equation, and values from the literature for helium. The tests in
+solutions of the Schroedinger and of the Dirac equation, and values from the literature for atoms. The tests in
 ``tests/bvh/test_corrections.py`` do this again for each correction. The sizes below are examples. Your structure can
 have a smaller or a larger one.
 
@@ -129,6 +129,12 @@ the place, a check sum and the new characters.
      - Only the first 30 shells of neighbours of an atom are used. Large cells without symmetry.
      - ten types: 0.025 Ry, then 0.0011
      - four array sizes
+   * - ``open-shells``
+     - In ``hartfock`` each electron of a partly filled shell also repels itself, so the atom is too large. All elements
+       which do not have only full shells. This correction is new in version 1.0.1, see :ref:`open_shells`.
+     - outer level of Al: -0.031 Hartree, then -0.2096. The right value is -0.2094. Phases: up to 0.16 rad in a crystal
+       and up to 0.4 rad for atoms on a surface, then 0.003
+     - one factor at two places, and our own routine for it
 
 Two more changes are off, because they are no repair of a wrong result. ``--with NAME`` adds one. The results have no
 mark if they are missing.
@@ -204,6 +210,60 @@ mark if they are missing.
      - ``hartfock`` stops too early with a mixing ratio near 1.
      - mean radius of He wrong by 0.5 %, then 0.002 %
      - 0.5 instead of a larger ratio
+
+.. _open_shells:
+
+Open shells
+===========
+
+A shell with q electrons has q (q - 1) / 2 pairs, but the program takes q\ :sup:`2` / 2. In a full shell the exchange
+removes the electron with itself. In a partly filled one a part of it stays. With the correction all pairs of a shell
+with the same n and l have the factor N (q - 1) / (q (N - 1)), where N = 4 l + 2 is the number of places. This is the
+average of the configuration, as in the tables of J. B. Mann, LA-3690, Los Alamos (1967).
+
+.. list-table:: Energy of the outer level in Hartree, without relativity
+   :header-rows: 1
+   :widths: 16 28 28 28
+
+   * - Atom
+     - Untouched program
+     - With the correction
+     - Right value
+   * - H, 1s\ :sup:`1`
+     - -0.2295
+     - -0.5000
+     - -0.5000
+   * - B, 2p\ :sup:`1`
+     - -0.0385
+     - -0.3098
+     - -0.3099
+   * - F, 2p\ :sup:`5`
+     - -0.6224
+     - -0.7299
+     - -0.7300
+   * - Al, 3p\ :sup:`1`
+     - -0.0312
+     - -0.2099
+     - -0.2100
+   * - Cu, 4s\ :sup:`1`
+     - -0.1135
+     - -0.2385
+     - -0.2385
+
+The right value of H is exact. The others are from C. F. Bunge, J. A. Barrientos and A. V. Bunge, At. Data Nucl. Data
+Tables 53, 113 (1993).
+
+- Full shells do not change in any digit.
+- Lines for both j, for both spins, or for a part of the electrons are one shell if n and l are the same. It does not
+  matter if only one j is given.
+- Between whole numbers of electrons the number of pairs is a straight line. One electron or a part of it has no pair.
+- Single orbitals, which have at most one electron and j without the minus sign, do not change. There the program has
+  always been right. If the shell also has a line with a minus sign or with more than one electron, all of it is a mean.
+- A calculation with a local exchange (a number behind ``x`` which is not 0) does not change, because this exchange is
+  made for a potential which contains the electron itself. EEASiSSS of 2021 uses such densities.
+
+Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now. U
+still has none. The calculation does not converge, and after about a minute there is an error which says so.
 
 Limits of the programs
 ======================

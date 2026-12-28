@@ -4,6 +4,50 @@
 Changes in version 1
 ********************
 
+Version 1.0.1
+=============
+
+**The numbers are different for all elements with a partly filled shell.** In the calculation of an atom each electron
+of such a shell also repelled itself, so the atom was too large. This fault is in the original program and in all
+versions of this package up to 1.0.0. The new correction ``open-shells`` repairs it. See :ref:`open_shells` for the
+details.
+
+Programs which were built with version 1.0.0 are not used any more. Each calculation stops with a message until you
+type this again::
+
+  phaseshifts fetch-bvh
+
+It takes the archive which is already on your computer. If you use the files from
+``python -m phaseshifts.phshift2007``, make them again too.
+
+**Delete old densities.** ``phsh -t DIR`` uses the files ``at_*.i`` which are in this folder. Files from an older
+version have the fault, and nothing in them shows it.
+
+.. list-table:: Largest change of a phase for l = 0 to 8 and 20 to 300 eV
+   :header-rows: 1
+   :widths: 34 66
+
+   * - Where
+     - Size in rad
+   * - Crystals
+     - Ti, V, Cr, TiC and TiN 0.12 to 0.16. Fe and Mn 0.07 to 0.08. Co, Nb, Mo, Ta and W 0.05, also O in MgO and NiO.
+       Ni, Si and Cl 0.03 to 0.04. Cu, Al, Na, K, Pt, Au and Pb below 0.01
+   * - Atoms on a surface of Ni, with the muffin-tin zero of the bulk
+     - K 0.44. C 0.20, N 0.16, Al 0.15, Na 0.12 and Cu 0.11. H, O and S 0.08. Cl 0.06
+
+These are single examples, and the largest changes are near 20 eV. From 100 eV on they are at most 0.06 in the crystals
+and 0.09 on a surface. The mean potential between the spheres changes by up to 7 eV, for Al. A LEED program usually
+fits it. But on a surface the potential of each atom moves against the one of the bulk, and no fit of one number
+repairs this.
+
+We compared the new phases with those for densities of our own Hartree-Fock program, which has no line in common with
+the original one. They differ by at most 0.003 rad, for W.
+
+These results do not change: atoms with full shells only, such as Mg, Ca, Zn, Pd and the noble gases, and densities
+with a local exchange. So EEASiSSS of 2021 is not concerned, because its densities have a local exchange.
+
+Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now.
+
 In short
 ========
 
@@ -97,7 +141,7 @@ All sizes are from single examples. Other structures can have larger differences
      - ``nform`` 0 and 1
 
 These faults are also in the original programs. ``phaseshifts fetch-bvh`` corrects them, so the results differ from
-those of the originals on purpose:
+those of the originals on purpose. `Version 1.0.1`_ corrects one more:
 
 .. list-table::
    :header-rows: 1

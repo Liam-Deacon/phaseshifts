@@ -245,7 +245,13 @@ def test_record_and_another_choice(folder, archive, no_network, monkeypatch):
     assert bvh.installed()["build"] == second["build"]
     # newer corrections ask for a new build with the same choice
     monkeypatch.setattr(corrections, "FLAGS", corrections.FLAGS + ["-O1"])
-    with pytest.raises(bvh.ProgramsNotInstalled, match="phaseshifts fetch-bvh --without sign"):
+    with pytest.raises(bvh.ProgramsNotInstalled, match="phaseshifts fetch-bvh --without sign$"):
+        programs.require()
+    # a correction which the build does not know was not left out by the user
+    record = json.loads((folder / programs.RECORD_NAME).read_text())
+    record["corrections"].remove("open-shells")
+    (folder / programs.RECORD_NAME).write_text(json.dumps(record))
+    with pytest.raises(bvh.ProgramsNotInstalled, match="phaseshifts fetch-bvh --without sign$"):
         programs.require()
     with pytest.raises(bvh.FetchError, match="no correction 'sing'"):
         bvh.fetch(yes=True, without=["sing"], show=lambda text: None)

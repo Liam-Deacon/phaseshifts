@@ -39,6 +39,10 @@ not have the second command. [First steps](#first-steps) has all commands up to 
 > input files work as before.
 > [Changes in version 1](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html) says what stays,
 > what is different and what to do.
+>
+> **Version 1.0.1 changes the numbers again** for all elements with a partly filled shell, by up to 0.2 rad and in one
+> example by 0.4 rad. It corrects one more fault of the original programs. After the update type
+> `phaseshifts fetch-bvh` again.
 
 The aim of this package is to both automate and simplify the generation of
 phase shift files in a manner that is easy for the computational hitch-hiker,
@@ -497,7 +501,7 @@ ask for it, and tell the version of this package:
 
 ```raw
 The phase shifts were calculated with the Barbieri/Van Hove phase shift package
-(A. Barbieri and M. A. Van Hove, private communication), through the Python package phaseshifts 1.0.0.
+(A. Barbieri and M. A. Van Hove, private communication), through the Python package phaseshifts 1.0.1.
 ```
 
 **Warranty:** This software is provided without warranty of any kind. Please compare your results with an

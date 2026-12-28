@@ -34,6 +34,8 @@ Lines = namedtuple("Lines", "program line check new")
 Correction = namedtuple("Correction", "name summary edits default")
 Correction.__new__.__defaults__ = (True,)
 
+_SHARE = "      IF (NO(I).EQ.NO(J).AND.LI.EQ.LJ) COEFF=COEFF*SHARE(I)"
+
 CORRECTIONS = [
     Correction(
         "sign",
@@ -109,6 +111,17 @@ CORRECTIONS = [
     Correction("long-tables", "phsh2wil: use the whole potential if the radius is above 3.158 Bohr radii", []),
     Correction("mixing", "phsh0: use the mixing ratio 0.5 for a larger one, which can stop too early", []),
     Correction(
+        "open-shells",
+        "phsh0: an electron in a partly filled shell does not repel itself (Hartree-Fock)",
+        [
+            Lines("phsh0.for", 347, "ae01bae0ba39ed68", ["      DIMENSION SHARE(IORBS)"]),
+            Lines("phsh0.for", 356, "5badf77b53c8771d", ["      CALL PSHELL(NEL,NO,NL,XNJ,OCC,ALFA,SHARE)"]),
+            # the potential of the electrons, and the exchange
+            Lines("phsh0.for", 396, "a9e4494f32dcf947", [_SHARE]),
+            Lines("phsh0.for", 468, "a9e4494f32dcf947", [_SHARE]),
+        ],
+    ),
+    Correction(
         "larger-cells",
         "phsh1: space for 1000 atoms of 99 types in the cell, not only for 40 atoms of 10 types",
         [
@@ -125,8 +138,37 @@ CORRECTIONS = [
     ),
 ]
 
-# our own routine for the correction "spin-mean", compiled beside phsh2rel
+# our own routines for the corrections "open-shells" and "spin-mean", compiled beside the programs
 OWN_FORTRAN = {
+    "phsh0.for": """\
+! Our own routine, not a part of the official programs.
+! A shell with q electrons has q (q - 1) / 2 pairs. The program takes q q / 2. Its exchange is a mean over all states of
+! the shell, and removes the electron itself only from a full one. "share" is the right part of these pairs for each
+! level: 1 for a full shell, 0 for one electron or less. Between whole numbers the number of pairs is a straight line.
+subroutine pshell(nel, no, nl, xnj, occ, alfa, share)
+  implicit none
+  integer, intent(in) :: nel, no(nel), nl(nel)
+  double precision, intent(in) :: occ(nel), alfa
+  double precision, intent(inout) :: xnj(nel)
+  double precision, intent(out) :: share(nel)
+  double precision :: electrons, whole, states
+  logical :: shell(nel)
+  integer :: k
+  share = 1
+  if (abs(alfa) >= 0.001d0) return  ! a local exchange is made for a potential with the electron itself
+  do k = 1, nel
+    shell = no == no(k) .and. nl == nl(k)
+    electrons = sum(occ, shell)
+    ! single orbitals do not repel themselves in the program
+    if (electrons <= 0 .or. .not. any(shell .and. (xnj < 0 .or. occ > 1))) cycle
+    ! a shell with one mean in it is a mean. The program knows it by the sign of j
+    where (shell) xnj = -max(abs(xnj), 0.01d0)
+    whole = aint(electrons)
+    states = 4*nl(k) + 2
+    share(k) = states*whole*(2*electrons - whole - 1)/((states - 1)*electrons**2)  ! exactly 1 for a full shell
+  end do
+end subroutine pshell
+""",
     "phsh2rel.for": """\
 ! Our own routine, not a part of the official programs.
 ! The phases of both spins are known modulo pi. Move "down" next to "up", and note both for the Python side.
@@ -142,7 +184,7 @@ subroutine psspin(down, up, l)
   down = real(down - pi*anint((dble(down) - dble(up))/pi))
   write(77, '(i4,2f14.8)') l, down, up
 end subroutine psspin
-"""
+""",
 }
 
 

@@ -192,6 +192,13 @@ def _options(names, kind=_THIS):
     return ["--without " + name for name in _left_out(names, kind)] + ["--with " + name for name in extra]
 
 
+def _same_choice(record, kind=_THIS):
+    """Return the names for a new build with the choice of the user. A correction which is new was not left out."""
+    used, left_out = record["corrections"], record.get("left_out", [])
+    names = [c.name for c in kind.corrections.CORRECTIONS if c.name in used or c.default and c.name not in left_out]
+    return names if used else []
+
+
 def require(kind=_THIS):
     """Return the record of the installation. Raise ProgramsNotInstalled with the command if there is none."""
     folder = programs_folder(kind)
@@ -202,7 +209,7 @@ def require(kind=_THIS):
         raise ProgramsNotInstalled(
             "The phase shift programs in '%s' were built with other corrections than those of this version of "
             "phaseshifts. To build them again, type:\n  %s"
-            % (folder, " ".join([kind.FETCH_COMMAND] + _options(record["corrections"], kind)))
+            % (folder, " ".join([kind.FETCH_COMMAND] + _options(_same_choice(record, kind), kind)))
         )
     return record
 
