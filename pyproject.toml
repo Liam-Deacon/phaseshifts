@@ -69,6 +69,7 @@ include = [
     "/LICENSE-THIRD-PARTY.txt",
     "/ORIGIN.md",
     "/README.md",
+    "/tutorial.ipynb",
     "/phaseshifts.png",
 ]
 
