@@ -1015,6 +1015,18 @@ class MTZ_model(Model):
         self._densities = {output_file: [str(name) for name in files]}  # for the messages about them
         return output_file
 
+    def _sources(self, atomic_file):
+        """Return the files from which gen_atomic made this one, or nothing if one of them is different now."""
+        files = getattr(self, "_densities", {}).get(atomic_file, [])
+        try:
+            texts = []
+            for name in [atomic_file] + files:
+                with open(name) as handle:
+                    texts.append(handle.read())
+        except (IOError, ValueError):
+            return []
+        return files if texts[0] == "".join(texts[1:]) else []
+
     def get_MTZ(self, filename):
         """Retrieves muffin-tin potential from file"""
         try:
@@ -1097,7 +1109,7 @@ class MTZ_model(Model):
         place = tempfile.mkdtemp(prefix="phaseshifts-")
         try:
             new_files = [os.path.join(place, name) for name in ("mufftin.d", "mtz.i", "info.txt")]
-            files = getattr(self, "_densities", {}).get(atomic_file)
+            files = self._sources(atomic_file)
             names = {"_densities": files} if files else {}
             mtz = libphsh.cavpot(mtz_string, int(slab), atomic_file, cluster_file, *new_files, **names)
             copies = [(new, name) for new, name in zip(new_files, outputs) if os.path.isfile(new)]

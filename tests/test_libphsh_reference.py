@@ -768,7 +768,7 @@ def test_an_old_density_in_the_folder_is_named(tmp_path, monkeypatch, nform):
 
 
 @pytest.mark.needs_programs
-def test_the_potential_names_old_densities_of_other_functions(tmp_path):
+def test_the_potential_names_old_densities_of_other_functions(tmp_path, monkeypatch):
     """autogen_atorbs and create_atorbs return an old file without a message, but nothing else reads these files."""
     (tmp_path / "Atorb").mkdir()
     old, cluster = str(tmp_path / "Atorb" / "at_Re.i"), str(tmp_path / "cluster.i")
@@ -784,6 +784,12 @@ def test_the_potential_names_old_densities_of_other_functions(tmp_path):
     joined = mtz_model.gen_atomic(input_files=files.values(), output_file=str(tmp_path / "joined.i"))
     with pytest.warns(UserWarning, match=message):
         mtz_model.calculate_MTZ(cluster_file=cluster, atomic_file=joined, output_file=str(tmp_path / "two.bmtz"))
+    # the user makes the density again, but the old one is still in the joined file, which is the one to replace
+    monkeypatch.chdir(tmp_path)
+    Atorb.calculate_Q_density(element="Re", output_dir=str(tmp_path / "Atorb"))
+    with pytest.warns(UserWarning, match=message.replace(re.escape(old), re.escape(joined))) as caught:
+        mtz_model.calculate_MTZ(cluster_file=cluster, atomic_file=joined, output_file=str(tmp_path / "two.bmtz"))
+    assert len(caught) == 1 and mtz_model.mtz.corrections == "open-shells not certain: joined.i"
 
 
 @pytest.mark.usefixtures("programs")
@@ -1638,6 +1644,19 @@ def test_atomic_calculation_without_convergence_is_an_error(tmp_path):
     assert "for example 1010 and not 1000" in message and "ngrid=1010 for Atorb.calculate_Q_density" in message
     assert "--tmpdir" in message and "A larger tolerance than -1 can also help" in message
     assert os.listdir(str(tmp_path)) == ["atorb_He"]
+
+
+@pytest.mark.needs_programs
+def test_later_commands_are_not_rounds(tmp_path, monkeypatch):
+    """The lines of the command f, which looks for a radius, were counted as rounds. He with 13 of them was an error."""
+    monkeypatch.chdir(tmp_path)
+    alone = run_hartfock(tmp_path, HELIUM.format(levels=HELIUM_LEVELS.format(ratio=0.5)))
+    radius = "\nf\n1 {}\n1 1 0\n0.6"  # the potential of a core, the level, and the energy which it must get
+    levels = HELIUM_LEVELS.format(ratio=0.5)
+
+    assert run_hartfock(tmp_path, HELIUM.format(levels=levels + 13 * radius.format("1.0"))) == alone
+    with pytest.raises(RuntimeError, match="The command 'f' of the atomic program finds no radius"):
+        run_hartfock(tmp_path, HELIUM.format(levels=levels + radius.format("0.0")))
 
 
 @pytest.mark.needs_programs

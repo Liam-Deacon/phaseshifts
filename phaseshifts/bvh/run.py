@@ -27,8 +27,8 @@ TIME_LIMIT = 1800  # seconds for one run of a program
 HARTREE_EV = 27.21  # the value in the programs
 MAX_ENERGIES, MAX_L, MAX_RADII = 250, 17, 340  # of the relativistic program
 OPEN_SHELLS = "open-shells"
-# Atoms need up to 74 rounds, those which only settle with the correction "moving-nodes" up to 368, and all of them about
-# 11 / ratio for a small mixing ratio
+# Atoms need up to 74 rounds, those which only settle with the correction "moving-nodes" up to 368, and all of them
+# about 11 / ratio for a small mixing ratio
 ROUNDS = 500
 NOTE = "(phsh0 with %s)" % OPEN_SHELLS  # in line 2 of a density
 NOT_CERTAIN = OPEN_SHELLS + " not certain"
@@ -298,15 +298,20 @@ def _input_error(error, path):
 
 def _limit_of_rounds(task):
     """Return a function which gets each line of phsh0, and stops it if the atom does not settle."""
-    state = {"calculation": -1, "rounds": 0}
+    state = {"calculation": -1, "rounds": 0, "settled": True}
 
     def watch(line):
         # the program writes a line with the largest change and the energy after each round, and has no limit
         if "N L M J S OCC" in line:
-            state["calculation"] += 1
-            state["rounds"] = 0
-        elif task.calculations and re.match(r"^\s*[-+\d.*NaINfity]+\s+[-+\d.*NaINfity]+\s*$", line):
+            state.update(calculation=state["calculation"] + 1, rounds=0, settled=False)
+        elif "TOTAL ENERGY" in line or "PLEASE ENTER" in line:
+            state.update(rounds=0, settled=True)  # the atom is ready. Each later command has its own count
+        elif re.match(r"^\s*[-+\d.*NaINfity]+\s+[-+\d.*NaINfity]+\s*$", line):
             state["rounds"] += 1
+            if state["settled"]:
+                if state["rounds"] > ROUNDS:  # it halves an interval, which needs about 40 lines
+                    raise ProgramError("The command 'f' of the atomic program finds no radius.", atom.NO_CONVERGENCE)
+                return
             ratio, points, tolerance = task.calculations[state["calculation"]]
             if state["rounds"] > max(ROUNDS, min(100 / ratio, 1e6)):
                 raise atom.not_settled(state["rounds"], points, tolerance)
