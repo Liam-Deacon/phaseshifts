@@ -322,7 +322,7 @@ class ElementsDict(Mapping):
     def __getitem__(self, key):
         try:
             return self._dict[key]
-        except KeyError:
+        except (KeyError, TypeError):  # a slice has a hash only since Python 3.12
             try:
                 start, stop, step = key.indices(len(self._list))
                 return self._list[slice(start - 1, stop - 1, step)]

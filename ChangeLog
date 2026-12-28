@@ -12,6 +12,7 @@ LD/2026-12-28:
   - The windows can open and save a settings file. Before, saving made a folder with this name, and a file was never
     read.
   - The description of the element Cn, and so elements.sqlite_script(), ended with a RecursionError.
+  - ELEMENTS[1:4] works before Python 3.12 too. It was a TypeError.
   - Element.validate() raises a ValueError for a wrong place in the table. It was an AssertionError, and nothing with
     "python -O".
   - Atorb.update_config() had no effect and Atorb.get_conf_parameters() returned a list. A file hf.conf in the usual
