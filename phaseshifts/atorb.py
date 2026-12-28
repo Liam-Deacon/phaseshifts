@@ -263,6 +263,8 @@ def get_element(element, backend: Optional[ElementBackendType] = None):
     LookupError
         If the element cannot be found in any available backend.
     """
+    if isinstance(element, elements.Element):
+        return element
     if element in elements.ELEMENTS:
         return elements.ELEMENTS[element]
     tables = []
@@ -416,7 +418,7 @@ class Atorb:
         # set private data members
         self.ngrid = ngrid if isinstance(ngrid, int) else 1000
         self.rel = rel if isinstance(rel, bool) else True
-        self.exchange = exchange if isinstance(exchange, float) or isinstance(exchange, int) else 0.0
+        self.exchange = exchange if isinstance(exchange, (float, int)) else 0.0
         self.relic = relic
         self.mixing_SCF = mixing_SCF if isinstance(mixing_SCF, float) else 0.05
         self.tolerance = tolerance if isinstance(tolerance, float) else 0.0005
@@ -442,10 +444,8 @@ class Atorb:
         ngrid : int
             Number of points in the radial grid.
         """
-        try:
+        with contextlib.suppress(ValueError):
             self._ngrid = abs(int(ngrid))
-        except ValueError:
-            pass
 
     @property
     def rel(self):
@@ -476,10 +476,8 @@ class Atorb:
             calculation method, where :code:`0.0` = Hartee-Fock,
             :code:`1.0` = LDA or :code:`<float>` = -alpha .
         """
-        try:
+        with contextlib.suppress(ValueError):
             self._exchange = float(exchange)
-        except ValueError:
-            pass
 
     @property
     def tolerance(self):
@@ -496,10 +494,8 @@ class Atorb:
         tolerance : float
             The eigenvalue tolerance value to set to.
         """
-        try:
+        with contextlib.suppress(ValueError):
             self._tolerance = float(tolerance)
-        except ValueError:
-            pass
 
     @property
     def relic(self):
@@ -526,10 +522,8 @@ class Atorb:
     @mixing_SCF.setter
     def mixing_SCF(self, mixing):
         """Sets the self-consisting field value"""
-        try:
-            self._mixing_SCF = mixing
-        except ValueError:
-            pass
+        with contextlib.suppress(ValueError):
+            self._mixing_SCF = float(mixing)
 
     @property
     def xnum(self):
@@ -546,10 +540,8 @@ class Atorb:
         xnum : float
             ???
         """
-        try:
+        with contextlib.suppress(ValueError):
             self._xnum = float(xnum)
-        except ValueError:
-            pass
 
     def gen_conf_file(self, conf_file="hf.conf"):
         """
@@ -600,12 +592,13 @@ class Atorb:
         ValueError if ``conf`` is neither a str or dict instance.
         """
         if isinstance(conf, str):
-            if os.path.isfile(conf):
-                self.__dict__.update(self._get_conf_parameters(conf))
-        elif isinstance(conf, dict):
-            self.__dict__.update(conf)
-        else:
-            raise ValueError("conf argument '{}' is neither a " "str or dict instance".format(conf))
+            conf = self._get_conf_parameters(conf) if os.path.isfile(conf) else {}
+        elif not isinstance(conf, dict):
+            raise ValueError("conf argument '{}' is neither a str or dict instance".format(conf))
+        for name, value in conf.items():
+            if name == "rel" and isinstance(value, str):
+                value = value.lower() in ("rel", "true", "yes", "on", "1")
+            setattr(self, "mixing_SCF" if name == "mixing_scf" else name, value)  # the file has small letters
 
     def _get_conf_lookup_dirs(self):
         """
@@ -621,7 +614,7 @@ class Atorb:
         """
         filenames = [
             os.path.join(directory, "hf.conf")
-            for directory in [self.atlib, self.userhome, self.datalib, os.path.curdir]
+            for directory in [self.atlib, os.path.dirname(self.userhome), self.datalib, os.path.curdir]
         ]
         return [os.path.abspath(expand_filepath(f)) for f in filenames]
 
@@ -650,9 +643,10 @@ class Atorb:
         conf_file = expand_filepath(conf_file)
 
         config = ConfigParser()
-        config.read([conf_file] + self._get_conf_lookup_dirs())
+        if not config.read(conf_file):
+            config.read(self._get_conf_lookup_dirs())
 
-        return config.items("DEFAULT")
+        return dict(config.items("DEFAULT"))
 
     def get_conf_parameters(self, conf_file="hf.conf"):
         """
@@ -779,31 +773,7 @@ class Atorb:
         }
         core = electron_config.split()[0]
 
-        if core in cores:
-            config = electron_config.replace(core, cores.get(core))
-        else:
-            config = electron_config
-        return config
-
-    def _gen_input(self, element, conf_file=None):
-        if conf_file is not None:
-            self.update_config(self.get_conf_parameters(conf_file))
-
-        Atorb.gen_input(
-            element,
-            ngrid=self.ngrid,
-            rel=self.rel,
-            exchange_method=self.exchange,
-            relic=self.relic,
-            mixing_SCF=self.mixing_SCF,
-            tolerance=self.tolerance,
-            xnum=self.xnum,
-            atorb_file=(self.__dict__["atorb_file"] if "atorb_file" in self.__dict__ else None),
-            output=(self.__dict__["output"] if "output" in self.__dict__ else None),
-            header=(self.__dict__["header"] if "header" in self.__dict__ else None),
-            ifil=(0 if "ifil" not in self.__dict__ else int(self.__dict__["ifil"])),
-            fmt=("vht" if "fmt" not in self.__dict__ else self.__dict__["fmt"]),
-        )
+        return electron_config.replace(core, cores.get(core, core))
 
     @staticmethod
     def gen_input(element, **kwargs):
@@ -1228,10 +1198,8 @@ class EEASiSSSAtorb(Atorb):
         """
         Sets whether to read :code:`vpert` array from :file:`vvalence`
         """
-        try:
+        with contextlib.suppress(ValueError):
             self._ifil = int(ifil)
-        except ValueError:
-            pass
 
     def gen_conf_file(
         self,
@@ -1291,39 +1259,16 @@ class EEASiSSSAtorb(Atorb):
         conf_file = expand_filepath(conf_file)
 
         config = ConfigParser()
-        config.read([conf_file] + self._get_conf_lookup_dirs())
+        if not config.read(conf_file):
+            config.read(self._get_conf_lookup_dirs())
 
-        conf_dict = {}
-        conf_dict.update(config.items("DEFAULT"))
-        conf_dict.update(config.items("EEASiSSS"))
-        return conf_dict
+        return dict(config.items("EEASiSSS" if config.has_section("EEASiSSS") else "DEFAULT"))
 
     def get_conf_parameters(self, conf_file="~/atlib/hf.conf"):
         """
         Public wrapper to read EEASiSSS-specific configuration parameters.
         """
         return self._get_conf_parameters(conf_file)
-
-    def _gen_input(self, element, conf_file=None):
-        """Internal bound version of :py:meth:`EEEASiSSSAtorb.gen_input`"""
-        if conf_file is not None:
-            self.update_config(self.get_conf_parameters(conf_file))
-
-        EEASiSSSAtorb.gen_input(
-            element,
-            ngrid=self.ngrid,
-            rel=self.rel,
-            exchange_method=self.exchange,
-            relic=self.relic,
-            mixing_SCF=self.mixing_SCF,
-            tolerance=self.tolerance,
-            xnum=self.xnum,
-            ifil=self.ifil,
-            atorb_file=self.__dict__.get("atorb_file", "inputA"),
-            output=(self.__dict__["output"] if "output" in self.__dict__ else None),
-            header=(self.__dict__["header"] if "header" in self.__dict__ else None),
-            fmt=("eeasisss" if "fmt" not in self.__dict__ else self.__dict__["fmt"]),
-        )
 
     @staticmethod
     def gen_input(elements=None, atorb_file="inputA", **kwargs):
@@ -1394,7 +1339,7 @@ class EEASiSSSAtorb(Atorb):
         try:
             kwargs.pop("fmt", None)
             # generate buffer string of input for each element
-            for element in set(elements):
+            for element in dict.fromkeys(elements):  # each one once, in the order of the caller
                 Atorb.gen_input(element, atorb_file=io, fmt="eeasisss", **kwargs)
             # write buffered string to disk
             write_text(atorb_file, io.getvalue())

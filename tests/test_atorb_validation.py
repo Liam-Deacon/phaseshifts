@@ -3,7 +3,8 @@ from configparser import ConfigParser
 
 import pytest
 
-from phaseshifts.atorb import Atorb, get_substr_positions, validate_atorb_file
+from phaseshifts.atorb import Atorb, EEASiSSSAtorb, get_substr_positions, validate_atorb_file
+from phaseshifts.elements import ELEMENTS
 from phaseshifts.validation.atorb import (
     AtorbElectron,
     AtorbInputModel,
@@ -417,3 +418,30 @@ def test_validate_input_file_rejects_real_relic(tmp_path):
 
     with pytest.raises(ValueError, match="Unable to parse SCF parameters"):
         validate_atorb_file(input_file)
+
+
+@pytest.mark.parametrize("kind", [Atorb, EEASiSSSAtorb])
+def test_settings_from_a_file(kind, tmp_path, monkeypatch):
+    """They had no effect, and a file with the usual name replaced the values of the given file."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(kind, "atlib", str(tmp_path))
+    kind(ngrid=300, relic=2).gen_conf_file("hf.conf")
+    saved = {"ngrid": 500, "rel": False, "exchange": 1.0, "relic": 1, "mixing_SCF": 0.3, "tolerance": 0.001, "xnum": 50}
+    kind(**saved).gen_conf_file("own.conf")
+    for name in ("own.conf", kind(**saved).get_conf_parameters("own.conf"), saved):
+        settings = kind()
+        settings.update_config(name)
+        assert {name: getattr(settings, name) for name in saved} == saved
+    assert kind().get_conf_parameters("missing.conf")["ngrid"] == "300"
+    settings.update_config("missing.conf")
+    assert settings.ngrid == 500
+    with pytest.raises(ValueError, match="neither a str or dict"):
+        settings.update_config(None)
+
+
+def test_input_for_several_elements(tmp_path):
+    """The order was another one each time, and the objects of the table of elements were not known."""
+    names = ["Hydrogen", ELEMENTS["C"], 8, "Hydrogen", "Fe", "Cu", "Pt"]
+    path = EEASiSSSAtorb.gen_input(names, atorb_file=str(tmp_path / "inputA"))
+    lines = open(path).read().splitlines()
+    assert [lines[i + 1] for i, line in enumerate(lines) if line == "i"] == ["H", "C", "O", "Fe", "Cu", "Pt"]
