@@ -23,7 +23,7 @@ LD/2026-12-28:
   - Element.validate() raises an ElementError with a text for a wrong place in the table. It was an AssertionError
     without a text, and nothing with "python -O". The new error is an AssertionError and a ValueError.
   - Atorb.update_config() had no effect. Now a wrong value for relic is a ValueError, and other wrong values change
-    nothing. mixing_SCF is a number now, also if it is given as a text.
+    nothing. The attribute mixing_SCF is always a number now. It kept each text, also a wrong one, and None.
   - Atorb.get_conf_parameters(): a file hf.conf in the usual folders replaced the values of the file which was given.
     For EEASiSSSAtorb a file without its own section was a NoSectionError. No calculation used these settings.
   - atorb.get_element() accepts the names mendeleev and periodictable for the libraries with the elements after Cn. The
