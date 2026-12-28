@@ -332,7 +332,7 @@ def _download(command, timeout=30, total=120):
                 if time.time() > end:
                     raise FetchError("The page of the authors is too slow. Try again later. " + _by_hand(command))
     except (OSError, ValueError, http.client.HTTPException) as error:  # OSError has all errors of the network
-        raise FetchError("The page of the authors does not answer: %s.\n%s" % (error, _by_hand(command)))
+        raise FetchError("The page of the authors does not answer: %s.\n%s" % (error, _by_hand(command))) from error
 
 
 def _read_archive(path):
@@ -343,7 +343,7 @@ def _read_archive(path):
         with open(path, "rb") as handle:
             return handle.read(ARCHIVE_LIMIT + 1)
     except OSError as error:
-        raise FetchError("The archive cannot be read: %s" % error)
+        raise FetchError("The archive cannot be read: %s" % error) from error
 
 
 def split_archive(data, command=FETCH_COMMAND):
@@ -387,7 +387,7 @@ def find_compiler(command=FETCH_COMMAND):
     try:
         lines = run_process([path] + parts[1:] + ["--version"], None, timeout=60)
     except (OSError, ProcessFailed) as error:
-        raise FetchError("The compiler '%s' does not run: %s" % (path, error))
+        raise FetchError("The compiler '%s' does not run: %s" % (path, error)) from error
     if not any("GNU Fortran" in line for line in lines[:3]):
         raise FetchError(
             "'%s' is not GNU Fortran. These programs were only tested with gfortran. Set FC to it or unset it." % path
@@ -435,7 +435,7 @@ def _compile(compiler, build, sources):
                 if len(static) == 1:
                     raise FetchError(
                         "The compiler could not build %s:\n  %s" % (program, "\n  ".join(error.lines[-15:]))
-                    )
+                    ) from error
                 del static[0]
         used[program] = options
     return used
@@ -628,7 +628,7 @@ def fetch(source=None, yes=False, uncorrected=False, without=(), force=False, sh
             _delete_builds(folder, record["build"], kind)
             record["folder"] = os.path.join(folder, record["build"])
     except OSError as error:
-        raise FetchError("The programs could not be installed in '%s': %s" % (folder, error))
+        raise FetchError("The programs could not be installed in '%s': %s" % (folder, error)) from error
     show("The programs are ready. To see what is installed: python -m %s status" % kind.MODULE)
     return record
 
@@ -678,7 +678,7 @@ def _install(folder, data, names, compiler, compiler_version, command, show, kin
                 "The new programs do not give the right numbers, so they were deleted: %s\n"
                 "Please report this at https://github.com/Liam-Deacon/phaseshifts/issues with the line '%s'."
                 % (error, compiler_version)
-            )
+            ) from error
         show("  " + record["test"])
         new = os.path.join(build, kind.RECORD_NAME)
         with io.open(new, "w", encoding="utf-8") as handle:
@@ -707,7 +707,7 @@ def remove(show=print, kind=_THIS):
             lock = os.path.join(folder, kind.LOCK_NAME)
             left = [n for n in os.listdir(folder) if n != kind.LOCK_NAME or os.path.getsize(lock)]
     except OSError as error:
-        raise FetchError("The programs in '%s' could not be deleted: %s" % (folder, error))
+        raise FetchError("The programs in '%s' could not be deleted: %s" % (folder, error)) from error
     show("The programs in %s are deleted." % folder)
     if left:
         show("These files are still there: %s" % ", ".join(sorted(left)))

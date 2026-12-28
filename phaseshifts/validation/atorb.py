@@ -61,8 +61,8 @@ def parse_relic(value):
     """Return relic as an integer, the number of frozen core levels. Accepts whole numbers such as 0, 0.0 and '0.0'."""
     try:
         number = float(value)
-    except (TypeError, ValueError):
-        raise ValidationError("relic must be a whole number, not {0!r}".format(value))
+    except (TypeError, ValueError) as err:
+        raise ValidationError("relic must be a whole number, not {0!r}".format(value)) from err
     if number < 0 or number % 1 != 0:  # also not true for infinity and NaN
         raise ValidationError("relic must be a whole number, not {0!r}".format(value))
     return int(number)
@@ -251,6 +251,7 @@ def _validate_comment_spacing(raw_line, line_no):
                 line_no, raw_line.rstrip()
             ),
             UserWarning,
+            stacklevel=2,
         )
 
 
@@ -442,9 +443,9 @@ def _parse_z_nr(line):
 
         return [int(tok) for tok in line.split()[:2]]
 
-    except (ValueError, IndexError):
+    except (ValueError, IndexError) as err:
 
-        raise ValueError("Unable to parse Z and NR from line: {0}".format(line))
+        raise ValueError("Unable to parse Z and NR from line: {0}".format(line)) from err
 
 
 def _parse_rel(line):
@@ -454,9 +455,9 @@ def _parse_rel(line):
 
         return int(line.split()[0])
 
-    except (ValueError, IndexError):
+    except (ValueError, IndexError) as err:
 
-        raise ValueError("Unable to parse relativistic flag from line: {0}".format(line))
+        raise ValueError("Unable to parse relativistic flag from line: {0}".format(line)) from err
 
 
 def _parse_scf_params(line):
@@ -474,9 +475,9 @@ def _parse_scf_params(line):
             int(parts[4]),
         )
 
-    except (ValueError, IndexError):
+    except (ValueError, IndexError) as err:
 
-        raise ValueError("Unable to parse SCF parameters from line: {0}".format(line))
+        raise ValueError("Unable to parse SCF parameters from line: {0}".format(line)) from err
 
 
 def _parse_orbitals(lines, start_cursor, nlevels):
@@ -509,9 +510,9 @@ def _parse_orbitals(lines, start_cursor, nlevels):
                 }
             )
 
-        except Exception:
+        except Exception as err:
 
-            raise ValueError("Unable to parse orbital entry on line {0}: {1}".format(line_idx + 1, lines[line_idx]))
+            raise ValueError("Unable to parse orbital entry on line {0}: {1}".format(line_idx + 1, lines[line_idx])) from err
 
     return orbitals
 

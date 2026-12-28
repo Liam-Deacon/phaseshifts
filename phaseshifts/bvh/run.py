@@ -168,7 +168,7 @@ def _start(record, program, folder, answer="", watch=None, arguments=(), kind=pr
         if current:
             return _start(current, program, folder, answer, watch, arguments, kind)
         name = os.path.splitext(program)[0]
-        raise ProgramError("%s has no result: %s." % (name, _reason(error)), 1, error.lines[-20:])
+        raise ProgramError("%s has no result: %s." % (name, _reason(error)), 1, error.lines[-20:]) from error
     except OSError as error:
         current = _built_again(record, command[0], kind)
         if current:
@@ -176,7 +176,7 @@ def _start(record, program, folder, answer="", watch=None, arguments=(), kind=pr
         raise programs.ProgramsNotInstalled(
             "The program '%s' does not start: %s.\nIt was built on %s. To build it again, type:\n  %s --force"
             % (command[0], error, record.get("system"), kind.FETCH_COMMAND)
-        )
+        ) from error
 
 
 def _built_again(record, executable, kind=programs):
@@ -417,7 +417,7 @@ def cavpot(
     except ProgramError:
         raise
     except ValueError as error:
-        raise ProgramError(str(error))
+        raise ProgramError(str(error)) from error
     log = _finish_log(log, mark, task.warnings, None)  # on the screen and in the log
     # nothing reads the space behind the 16 letters of a name, or behind the end of a namelist
     names = [start - 3 for start, _ in _tables(potential.split("\n"), task.crystal.form, len(task.crystal.names))]
@@ -811,7 +811,7 @@ def phsh_rel(mufftin_file, phasout_file=None, dataph_file=None, inpdat_file=None
     try:
         blocks, text = _check_relativistic(source, path, "sphere-radius" in record["corrections"])
     except ValueError as error:
-        raise _input_error(error, path)
+        raise _input_error(error, path) from error
     mark = _mark(record, source=source)
     phases, plot, log, others = _run_phases(record, "phsh2rel.for", text, path, ["phasout", "dataph.d", "inpdat"])
     tables = _phase_tables(phases, [(block["lmax"] + 1, block["count"]) for block in blocks])
@@ -947,7 +947,7 @@ def phsh_cav(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _
         blocks = _read_cavendish(source, path)
         text = _check_cavendish(source, blocks, "radius-on-mesh" in record["corrections"])
     except ValueError as error:
-        raise _input_error(error, path)
+        raise _input_error(error, path) from error
     mark = _mark(record, source=source)
     phases, plot, log, _ = _run_phases(record, "phsh2cav.for", text, path, ["phasout", "dataph.d", "zph.o"])
     tables = _phase_tables(phases, [(12, 45)] * len(blocks))
@@ -1090,7 +1090,7 @@ def phsh_wil(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _
         settings, blocks = _read_williams(source, path)
         texts = [_shorten(block) if "long-tables" in record["corrections"] else block[1] for block in blocks]
     except ValueError as error:
-        raise _input_error(error, path)
+        raise _input_error(error, path) from error
     mark = _mark(record, source=source)
     parts = []
     for start in range(0, len(blocks), 8):

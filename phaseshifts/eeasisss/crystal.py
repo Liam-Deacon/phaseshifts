@@ -48,8 +48,8 @@ class _Lines:
         words = re.split(r"[\s,]+", self.text())
         try:
             return [kind(re.sub("[dD]", "e", words[index])) for index in range(count)]
-        except (ValueError, IndexError):
-            raise ProgramError("line %i needs %s, but it is '%s'" % (self.next, meaning, self.lines[self.next - 1]))
+        except (ValueError, IndexError) as err:
+            raise ProgramError("line %i needs %s, but it is '%s'" % (self.next, meaning, self.lines[self.next - 1])) from err
 
     def letter(self, allowed, meaning):
         value = self.text().lstrip("'\"")[:1]

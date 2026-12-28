@@ -3,10 +3,11 @@
 import copy
 import doctest
 import sqlite3
+from types import SimpleNamespace
 
 import pytest
 
-from phaseshifts import elements
+from phaseshifts import atorb, elements
 from phaseshifts.elements import ELEMENTS
 
 
@@ -45,3 +46,25 @@ def test_unknown_element():
     with pytest.raises(KeyError, match="Xx"):
         ELEMENTS["Xx"]
     assert [element.symbol for element in ELEMENTS[1:4]] == ["H", "He", "Li"]
+
+
+@pytest.mark.parametrize("backend", ["mendeleev", "elementy", "periodictable", None])
+def test_other_tables_have_the_elements_after_cn(monkeypatch, backend):
+    """Two of the names had a mistake, so these libraries were never used, and the search in one was wrong."""
+    own = SimpleNamespace(protons=113, symbol="Nh", name="Nihonium", econf="[Rn] 5f14 6d10 7s2 7p1")
+    lower = SimpleNamespace(number=113, symbol="Nh", name="nihonium")
+    monkeypatch.setattr(atorb, "mendeleev", SimpleNamespace(get_all_elements=lambda: [own]))
+    monkeypatch.setattr(atorb, "elementy", SimpleNamespace(PeriodicTable=lambda: SimpleNamespace(elements=[own])))
+    monkeypatch.setattr(atorb, "periodictable", SimpleNamespace(elements=[lower]))
+    for name in (113, "Nh", "Nihonium"):
+        assert atorb.get_element(name, backend) is (lower if backend == "periodictable" else own)
+    assert atorb.get_element("Cu", backend) is ELEMENTS["Cu"]
+    with pytest.raises(LookupError, match="Unable to match element Xx"):
+        atorb.get_element("Xx", backend)
+
+
+def test_no_other_table(monkeypatch):
+    for name in ("mendeleev", "elementy", "periodictable"):
+        monkeypatch.setattr(atorb, name, None)
+    with pytest.raises(LookupError, match="Unable to match element Nh"):
+        atorb.get_element("Nh")

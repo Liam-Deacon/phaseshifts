@@ -211,11 +211,11 @@ class WorkFolder(str):
             try:
                 with open(os.open(path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)) as handle:
                     self.made = os.fstat(handle.fileno())
-            except FileExistsError:  # from a run which is still going, or which was killed
+            except FileExistsError as err:  # from a run which is still going, or which was killed
                 with contextlib.suppress(FileNotFoundError):
                     status = os.lstat(path)
                     if not stat.S_ISREG(status.st_mode) or status.st_size:
-                        raise RuntimeError("'%s' is not from phsh, so it stays. Use another folder" % path)
+                        raise RuntimeError("'%s' is not from phsh, so it stays. Use another folder" % path) from err
             except PermissionError:
                 if os.name != "nt" or not wait:
                     raise

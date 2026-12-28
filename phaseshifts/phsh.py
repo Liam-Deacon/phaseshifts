@@ -495,8 +495,8 @@ class Wrapper(object):
                 phasout_files = Conphas.split_phasout(filename=phasout_filepath, output_filenames=phasout_files)
                 phsh_files.extend(Wrapper._remove_pi_jumps(phasout_files, phaseshifts, out_format, lmax_dict))
 
-        except AttributeError:
-            raise AttributeError("MTZ_model has no NFORM (0-2) specified!")
+        except AttributeError as err:
+            raise AttributeError("MTZ_model has no NFORM (0-2) specified!") from err
 
         return phsh_files
 
@@ -635,13 +635,10 @@ class CLIError(Exception):
     """Generic exception to raise and log different fatal errors."""
 
     def __init__(self, msg):
-        super(CLIError).__init__(type(self))
+        super().__init__(msg)
         self.msg = "E: %s" % msg
 
     def __str__(self):
-        return self.msg
-
-    def __unicode__(self):
         return self.msg
 
 
@@ -1037,12 +1034,7 @@ def _run(argv, inputs):
             args.input, args.slab = None, args.input
         inputs.add(args.input, args.bulk, args.slab, args.backend_params)
 
-        verbose = 0
-        try:
-            verbose = args.verbose
-        except AttributeError:
-            pass
-
+        verbose = args.verbose
         if verbose and len(unknown) > 0:
             for arg in unknown:
                 sys.stderr.write("phsh - warning: Unknown option '%s'\n" % arg)
@@ -1102,7 +1094,7 @@ def _run(argv, inputs):
                     args.input, tmp_dir=args.tmpdir, check=check_structured_input
                 )
             except ImportError as exc:
-                raise CLIError(str(exc))
+                raise CLIError(str(exc)) from exc
             args.bulk = bulk_file
             args.slab = slab_file
             if metadata.get("maximum_angular_momentum") and args.lmax is None:
@@ -1272,11 +1264,8 @@ if __name__ == "__main__":
 
         profile_filename = "wrapper_profile.txt"
         cProfile.run("main()", profile_filename)
-        statsfile = open("profile_stats.txt", "wb")
-        p = pstats.Stats(profile_filename, stream=statsfile)
-        stats = p.strip_dirs().sort_stats("cumulative")
-        stats.print_stats()
-        statsfile.close()
+        with open("profile_stats.txt", "w") as statsfile:
+            pstats.Stats(profile_filename, stream=statsfile).strip_dirs().sort_stats("cumulative").print_stats()
         sys.exit(0)
 
     sys.exit(main())

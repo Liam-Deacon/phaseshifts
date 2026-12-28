@@ -169,7 +169,7 @@ def _run_native_eeasisss(parameters_file, workdir, output_file, verbose=False, f
     try:
         eeasisss.programs.require()
     except eeasisss.ProgramsNotInstalled as error:
-        raise BackendError(str(error))
+        raise BackendError(str(error)) from error
     if not os.path.isfile(parameters_file):
         raise BackendError("There is no input file '{}' for EEASiSSS.".format(parameters_file))
     output_path = os.path.join(workdir, output_file)
@@ -178,13 +178,13 @@ def _run_native_eeasisss(parameters_file, workdir, output_file, verbose=False, f
     try:
         result = eeasisss.calculate(parameters_file, output_path if formatting[:5] == "viper" else None, log_path)
     except (eeasisss.ProgramError, ValueError) as error:
-        raise BackendError(str(error))
+        raise BackendError(str(error)) from error
     paths = [output_path]
     if formatting[:5] != "viper":
         try:
             paths = eeasisss.run.write_phases(result, os.path.dirname(output_path), formatting, [parameters_file])
         except ValueError as error:
-            raise BackendError(str(error))
+            raise BackendError(str(error)) from error
     print("Phase shifts of {} (not of the version in ViPErLEED): '{}'".format(result.program, "', '".join(paths)))
     if formatting[:5] == "viper":
         print("Order of the atoms: {}".format(eeasisss.run.order(result.atoms)))

@@ -520,3 +520,57 @@ def test_add_atom_uses_the_other_values():
     mtz_model = empty_model()
     mtz_model.add_atom("Ni", [0.0, 0.0, 1.0], radius=1.1, valence=2)
     assert [(a.tag, a.coordinates, a.radius, a.valence) for a in mtz_model.atoms] == [("Ni", [0.0, 0.0, 1.0], 1.1, 2)]
+
+
+def test_atoms_without_coordinates_do_not_share_them():
+    first, second = model.Atom("Cu"), model.Atom("Ni")
+    first.coordinates[2] = 1.8
+    assert second.coordinates == model.Atom("Cu").coordinates == [0.0, 0.0, 0.0]
+
+
+def test_equal_cells_and_models():
+    """They were compared with an atom, so they were never equal."""
+
+    def cell(height=3.6, **kwargs):
+        return model.Unitcell(3.6, height, [[3.6, 0, 0], [0, 3.6, 0], [0, 0, height]], **kwargs)
+
+    def crystal(x=1.8, element="Cu", height=3.6):
+        return model.MTZ_model(cell(height), [model.Atom("Cu"), model.Atom(element, [x, 1.8, 0.0])])
+
+    assert cell() == cell() and hash(cell()) == hash(cell()) and not cell() != cell()
+    assert cell() != cell(3.7) and cell() != cell(gamma=120.0) and cell() != "cell"
+    assert crystal() == crystal() and hash(crystal()) == hash(crystal())
+    for other in (crystal(x=0.0), crystal(element="Ni"), crystal(height=3.7), cell(), model.Atom("Cu")):
+        assert crystal() != other
+
+
+def test_number_of_atom_types_in_the_input_file(tmp_path):
+    """None stopped with an error, because the method for the number has another name."""
+    atoms = [model.Atom("Cu"), model.Atom("Cu", [1.8, 1.8, 0.0]), model.Atom("Ni", [0.0, 0.0, 1.8])]
+    crystal = model.MTZ_model(model.Unitcell(3.6, 3.6, [[3.6, 0, 0], [0, 3.6, 0], [0, 0, 3.6]]), atoms)
+    texts = []
+    for number, options in enumerate(({}, {"nineq_atoms": None}, {"nineq_atoms": 2})):
+        crystal.gen_input(filename=str(tmp_path / ("%i.i" % number)), **options)
+        texts.append((tmp_path / ("%i.i" % number)).read_text())
+    assert texts[0] == texts[1] == texts[2]
+    assert texts[0].splitlines()[5].split() == "2 # groups of equivalent atoms".split()
+
+
+def test_messages_name_the_file_and_the_cause(tmp_path):
+    crystal = model.MTZ_model(model.Unitcell(1, 1, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), atoms=[])
+    with pytest.raises(IOError, match="cannot read '.*missing'") as error:
+        crystal.get_MTZ(str(tmp_path / "missing"))
+    assert isinstance(error.value.__cause__, FileNotFoundError)
+    (tmp_path / "bad.i").write_text("title\nx\n")
+    with pytest.raises(ValueError, match="malformatted input in '.*bad.i'") as error:
+        crystal.load_from_file(str(tmp_path / "bad.i"))
+    assert "'x'" in str(error.value.__cause__)
+
+
+def test_a_warning_shows_the_line_of_the_caller(tmp_path):
+    atoms = [model.Atom("Cu", radius=1.5), model.Atom("Cu", [1.8, 1.8, 0.0], radius=1.5)]
+    crystal = model.MTZ_model(model.Unitcell(3.6, 3.6, [[3.6, 0, 0], [0, 3.6, 0], [0, 0, 3.6]]), atoms)
+    crystal.gen_input(filename=str(tmp_path / "cluster.i"))
+    with pytest.warns(UserWarning, match="overlap") as warned:
+        model.check_cluster_file(str(tmp_path / "cluster.i"))
+    assert warned[0].filename == __file__

@@ -157,7 +157,7 @@ def run(record):
     except TestFailed:
         raise
     except Exception as error:  # each error means that the programs cannot be used
-        raise TestFailed("%s: %s" % (type(error).__name__, error))
+        raise TestFailed("%s: %s" % (type(error).__name__, error)) from error
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     atoms = 4 if "open-shells" in record["corrections"] else 3

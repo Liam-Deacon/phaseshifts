@@ -62,30 +62,18 @@ import re
 import shutil
 import sys
 import threading
-from configparser import ConfigParser
 from collections import OrderedDict
+from configparser import ConfigParser
 from functools import partial
+from io import StringIO
 from tempfile import mkdtemp
-
-try:
-    from io import StringIO
-except ImportError:  # pragma: no cover
-    # => python 2.7 fallback
-    from StringIO import StringIO  # type: ignore
+from typing import Literal, Optional
 
 from phaseshifts import elements as elements_module
 from phaseshifts._compat import not_offered
 from phaseshifts.utils import expand_filepath, replace_file, replace_files, write_text
 
-# TODO: Clean this up when the project officially drops support for Python 2.7
-try:
-    from typing import Optional  # noqa: F401
-    from typing_extensions import Literal
-
-    ElementBackendType = Literal["mendeleev", "elementy", "periodictable"]
-except ModuleNotFoundError:
-    # we are likely on an old version of python
-    ElementBackendType = str  # type: ignore
+ElementBackendType = Literal["mendeleev", "elementy", "periodictable"]
 
 try:
     import periodictable  # type: ignore [import-untyped]
@@ -249,7 +237,7 @@ elements_dict = OrderedDict(
 )
 
 
-def get_element(element, backend=None):  # type: (str, Optional[ElementBackendType]) -> object
+def get_element(element, backend: Optional[ElementBackendType] = None):
     """
     Retrieve an element object from the specified chemical data backend.
 
@@ -277,24 +265,21 @@ def get_element(element, backend=None):  # type: (str, Optional[ElementBackendTy
     LookupError
         If the element cannot be found in any available backend.
     """
-    ele_obj = elements.ELEMENTS.get(element)
-    if mendeleev and not ele_obj and backend in ("mandeleev", None):
-        elements_data = mendeleev.get_all_elements()
-        elements_data = {e.protons: e for e in elements_data}
-        elements_data.update({e.symbol: e for e in elements_data})
-        elements_data.update({e.name: e for e in elements_data})
-        ele_obj = elements_data.get(element)
-    if elementy and not ele_obj and backend in ("elementy", None):
-        periodic_table = elementy.PeriodicTable()
-        elements_data = {e.protons: e for e in periodic_table.elements}
-        elements_data.update({e.symbol: e for e in periodic_table.elements})
-        elements_data.update({e.name: e for e in periodic_table.elements})
-        ele_obj = elements_data.get(element)
-    if periodictable and not ele_obj and backend in ("periodtable", None):
-        ele_obj = getattr(periodictable, element, None) or getattr(periodictable, str(element).lower())
-    if ele_obj is None:
-        raise LookupError("Unable to match element {}".format(element))
-    return ele_obj
+    if element in elements.ELEMENTS:
+        return elements.ELEMENTS[element]
+    tables = []
+    if mendeleev and backend in ("mendeleev", None):
+        tables.append(mendeleev.get_all_elements())
+    if elementy and backend in ("elementy", None):
+        tables.append(elementy.PeriodicTable().elements)
+    if periodictable and backend in ("periodictable", None):
+        tables.append(periodictable.elements)
+    for table in tables:
+        for entry in table:
+            number = entry.number if hasattr(entry, "number") else entry.protons
+            if element in (number, entry.symbol, entry.name, entry.name.title()):
+                return entry
+    raise LookupError("Unable to match element {}".format(element))
 
 
 def get_electron_config(element_obj):

@@ -38,10 +38,6 @@ shift calculation package.
 
 """
 
-from __future__ import print_function
-from __future__ import division
-
-import errno
 import io
 import os
 import re
@@ -77,7 +73,7 @@ class Atom(object):
     calculations.
     """
 
-    def __init__(self, element, coordinates=[0.0, 0.0, 0.0], **kwargs):
+    def __init__(self, element, coordinates=None, **kwargs):
         """
         Constructor for Atom class.
 
@@ -87,7 +83,7 @@ class Atom(object):
         element : str or int
             This is either the elemental symbol, name or atomic number.
         coordinates : list[float, float, float] or ndarray
-            The position x, y, z in Angstroms.
+            The position x, y, z in Angstroms (default: the origin).
         tag : str, optional
             Add a name tag to this element (useful if dealing with multiple
             atoms of the same element in a given model). Default is the
@@ -105,7 +101,7 @@ class Atom(object):
         """
         self.element = elements.ELEMENTS[element]
         self.coordinates = None  # dummy
-        self.set_coordinates(coordinates)
+        self.set_coordinates([0.0, 0.0, 0.0] if coordinates is None else coordinates)
         self.name = self.element.name.title()
         self.tag = self.element.symbol.title()
         self.Z = self.element.protons
@@ -120,10 +116,6 @@ class Atom(object):
     # checks whether two atoms are of the same type, i.e. have the same name, tag, radius and valence as in the hash
     def __eq__(self, other):
         return isinstance(other, Atom) and repr(self) == repr(other)
-
-    # needed for Python 2
-    def __ne__(self, other):
-        return not self.__eq__(other)
 
     # reprinting of Atom object
     def __repr__(self):
@@ -202,22 +194,9 @@ class Unitcell(object):
         # Update additional information
         self.__dict__.update(kwargs)
 
-    # checks if two class instances are equal w.r.t. name, radius & valence
+    # checks whether two cells have the same lengths, angles and basis vectors, as in the hash
     def __eq__(self, other):
-        if isinstance(other, Atom):
-            return (
-                self.a == other.a
-                and self.c == other.c
-                and self.alpha == other.alpha
-                and self.beta == other.beta
-                and self.gamma == other.gamma
-            )
-        else:
-            return False
-
-    # checks if two class instances are not equal w.r.t. name, radius & valence
-    def __neq__(self, other):
-        return not self.__eq__(other)
+        return isinstance(other, Unitcell) and repr(self) == repr(other)
 
     # reprinting of class object
     def __repr__(self):
@@ -297,13 +276,10 @@ class CoordinatesError(Exception):
     """Coordinate exception to raise and log duplicate coordinates."""
 
     def __init__(self, msg):
-        super(CoordinatesError).__init__(type(self))
+        super().__init__(msg)
         self.msg = "CoordinatesError: %s" % msg
 
     def __str__(self):
-        return self.msg
-
-    def __unicode__(self):
         return self.msg
 
 
@@ -329,16 +305,13 @@ class Model(object):
         self.set_unitcell(unitcell)
         self.__dict__.update(kwargs)
 
-    # checks if two models are equal
+    # checks whether two models have the same unit cell with the same atoms at the same positions
     def __eq__(self, other):
-        if isinstance(other, Atom):
-            return self.atoms == other.atoms and self.unitcell == other.unitcell
-        else:
-            return False
-
-    # checks if two models are not equal
-    def __neq__(self, other):
-        return not self.__eq__(other)
+        return (
+            isinstance(other, Model)
+            and repr(self) == repr(other)
+            and all(list(atom.coordinates) == list(twin.coordinates) for atom, twin in zip(self.atoms, other.atoms))
+        )
 
     # reprinting of Atom object
     def __repr__(self):
@@ -622,7 +595,8 @@ def check_cluster_file(filename):
     if abs(charge) > 5e-5 * len(cluster.atoms) + 1e-9:  # not for valences which are rounded to four decimals
         warnings.warn(
             "The charge of the unit cell in '%s' is %+.4f, but the unit cell must be neutral. The phase shifts of a "
-            "charged slab depend on the empty space between the slabs" % (filename, charge)
+            "charged slab depend on the empty space between the slabs" % (filename, charge),
+            stacklevel=2,
         )
     inverse = np.linalg.inv(cell)
     overlaps = {}
@@ -644,7 +618,8 @@ def check_cluster_file(filename):
     if overlaps:
         warnings.warn(
             "The muffin-tin spheres in '%s' overlap: %s"
-            % (filename, ", ".join("%s by %.2f Angstroms" % overlap for overlap in sorted(overlaps.items())))
+            % (filename, ", ".join("%s by %.2f Angstroms" % overlap for overlap in sorted(overlaps.items()))),
+            stacklevel=2,
         )
 
 
@@ -748,7 +723,7 @@ class MTZ_model(Model):
                 elif nform in ["0", "1", "2"]:
                     self.nform = int(nform)
         except Exception as exc:
-            raise TypeError(str(exc))  # pylint: disable=raise-missing-from
+            raise TypeError(str(exc)) from exc
 
     def set_slab_c(self, c):
         """Set the maximum height of the slab in Angstroms.
@@ -838,11 +813,11 @@ class MTZ_model(Model):
                 self.set_exchange(f.readline().split("#")[0].split()[0])
                 self.set_nh(f.readline().split("#")[0].split()[0])
 
-        except IOError:
-            raise IOError("cannot read '%s'" % filename)
+        except IOError as err:
+            raise IOError("cannot read '%s'" % filename) from err
 
-        except ValueError:
-            raise ValueError("malformatted input in '%s'" % filename)
+        except ValueError as err:
+            raise ValueError("malformatted input in '%s'" % filename) from err
 
         for atom in self.atoms:  # the file has no other place for this number
             if lmax_from_tag(atom.tag):
@@ -879,7 +854,7 @@ class MTZ_model(Model):
         self._load_input_file(filename)
         with io.open(filename, encoding="latin-1") as f:
             for message in libphsh.crystal.sign_warning(f.read(), [atom.valence for atom in self.atoms]):
-                warnings.warn(message)
+                warnings.warn(message, stacklevel=2)
 
     def create_atorbs(self, **kwargs):
         """
@@ -920,14 +895,7 @@ class MTZ_model(Model):
 
         # generate input files for atomic orbitals and charge densities
         for element in set([str(atom.element.symbol) for atom in self.atoms]):
-            if not os.path.isdir(os.path.join(output_dir, "Atorb")):
-                try:
-                    os.makedirs(os.path.join(output_dir, "Atorb"))
-                except OSError as e:
-                    # Only ignore "directory already exists" errors, re-raise others
-                    if e.errno != getattr(errno, "EEXIST", 17):
-                        raise
-
+            os.makedirs(os.path.join(output_dir, "Atorb"), exist_ok=True)
             atorb_file = os.path.join(output_dir, "Atorb", "atorb_%s.i" % element)
             if not os.path.isfile(atorb_file):  # create new atorb input file
                 atorb_file = atorb.Atorb.gen_input(element, filename=atorb_file)
@@ -1032,8 +1000,8 @@ class MTZ_model(Model):
         try:
             with open(filename, "r") as f:
                 self.mtz = float([line for line in f][0])  # read first line
-        except IOError:
-            raise IOError
+        except IOError as err:
+            raise IOError("cannot read '%s'" % filename) from err
 
     def calculate_MTZ(self, mtz_string="", **kwargs):
         """
@@ -1136,7 +1104,7 @@ class MTZ_model(Model):
         for message in messages:
             if message.startswith("ERROR: "):
                 raise ValueError(message[7:])
-            warnings.warn(message[9:])
+            warnings.warn(message[9:], stacklevel=2)
 
     def gen_input(self, **kwargs):
         """
@@ -1272,115 +1240,39 @@ class MTZ_model(Model):
                 + "# the last one gives the height of the cell\n"
             )
 
-            # TODO: better nineq_atoms prediction
-            try:
-                nineq_atoms = int(kwargs["nineq_atoms"])
-            except TypeError:
-                nineq_atoms = self.nineq_atoms()[0]
-            except KeyError:
-                nineq_atoms = len(set(self.atoms))
+            nineq_atoms = kwargs.get("nineq_atoms")
+            nineq_atoms = len(set(self.atoms)) if nineq_atoms is None else int(nineq_atoms)
+            f.write(str("%4i" % nineq_atoms).ljust(33) + "# groups of equivalent atoms\n")
 
-            tags = []
-
-            # check to see if nineq_atoms is estimated in code
-            if isinstance(nineq_atoms, tuple):
-                f.write(str("%4i" % nineq_atoms[0]).ljust(33) + "# groups of equivalent atoms\n")
-
-                # now loop through each inequivalent atom and add to file
-                elements_dict = nineq_atoms[1]
-                for element in elements_dict:
-                    atoms = elements_dict.get(element)["atom_list"]
-
-                    # Loop through each inequivalent atom type
-                    for ineq_atom in set(atoms):
-                        # get list of atoms of this type
-                        # i.e. same element, radius & valence
-                        ineq_atoms = [atom for atom in atoms if atom == ineq_atom]
-                        ineq_tags = {atom.tag for atom in ineq_atoms if atom.tag not in tags}
-
-                        # select first unused tag from list
-                        for tag in ineq_tags:
-                            if tag not in tags:
-                                ineq_atom.tag = tag
-                                break
-
-                        # avoid duplicate tags for different atoms
-                        while ineq_atom.tag in tags:
-                            number = "".join([ch for ch in ineq_atom.tag if ch.isdigit()])
-                            try:
-                                number = int(number)
-                                number += 1
-                            except ValueError:
-                                number = 1
-                            ineq_atom.tag = (
-                                "".join([ch for ch in ineq_atom.tag if ch.isalpha() or ch in ["_", "-", "+"]])
-                                + "_"
-                                + str(number)
-                            )
-
-                        f.write(
-                            "{0} {1}".format(ineq_atom.element.name.capitalize(), ineq_atom.tag).ljust(33)
-                            + "# element, name tag\n"
+            for atom in self.unique_atoms:
+                equal_atoms = [other for other in self.atoms if other == atom]
+                f.write(
+                    "{0} {1}".format(atom.element.name.capitalize(), atom.tag).ljust(33) + "# element, name tag\n"
+                )
+                f.write(
+                    str(
+                        "%4i %s %7.4f %7.4f"
+                        % (
+                            len(equal_atoms),
+                            _format_charge(atom.Z),
+                            0.0 - atom.valence,
+                            atom.radius / 0.529,
                         )
-                        f.write(
-                            str(
-                                "%4i %s %7.4f %7.4f"
-                                % (
-                                    len(ineq_atoms),
-                                    _format_charge(ineq_atom.Z),
-                                    0.0 - ineq_atom.valence,
-                                    ineq_atom.radius / 0.529,
-                                )
-                            ).ljust(33)
-                            + _numbers_comment(ineq_atom)
-                        )
-
-                        # write each inequivalent atom list to file
-                        for atom in ineq_atoms:
-                            f.write(
-                                str(
-                                    " %7.4f %7.4f %7.4f"
-                                    % (
-                                        atom.coordinates[0] / a,
-                                        atom.coordinates[1] / a,
-                                        atom.coordinates[2] / a,
-                                    )
-                                ).ljust(33)
-                                + "# position in units of a\n"
-                            )
-
-            else:  # assume each element is an inequivalent atom
-                f.write(str("%4i" % nineq_atoms).ljust(33) + "# groups of equivalent atoms\n")
-
-                for atom in self.unique_atoms:
-                    equal_atoms = [other for other in self.atoms if other == atom]
-                    f.write(
-                        "{0} {1}".format(atom.element.name.capitalize(), atom.tag).ljust(33) + "# element, name tag\n"
-                    )
+                    ).ljust(33)
+                    + _numbers_comment(atom)
+                )
+                for equal_atom in equal_atoms:
                     f.write(
                         str(
-                            "%4i %s %7.4f %7.4f"
+                            " %7.4f %7.4f %7.4f"
                             % (
-                                len(equal_atoms),
-                                _format_charge(atom.Z),
-                                0.0 - atom.valence,
-                                atom.radius / 0.529,
+                                equal_atom.coordinates[0] / a,
+                                equal_atom.coordinates[1] / a,
+                                equal_atom.coordinates[2] / a,
                             )
                         ).ljust(33)
-                        + _numbers_comment(atom)
+                        + "# position in units of a\n"
                     )
-                    for equal_atom in equal_atoms:
-                        f.write(
-                            str(
-                                " %7.4f %7.4f %7.4f"
-                                % (
-                                    equal_atom.coordinates[0] / a,
-                                    equal_atom.coordinates[1] / a,
-                                    equal_atom.coordinates[2] / a,
-                                )
-                            ).ljust(33)
-                            + "# position in units of a\n"
-                        )
 
             f.write(str("%4i" % self.nform).ljust(33) + "# nform: 2 rel, 1 wil, 0 cav\n")
             f.write(str(" %7.4f" % self.exchange).ljust(33) + "# alpha of the exchange\n")

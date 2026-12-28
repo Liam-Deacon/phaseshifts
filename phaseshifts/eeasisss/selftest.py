@@ -58,7 +58,7 @@ def run(record):
     except TestFailed:
         raise
     except Exception as error:  # each error means that the program cannot be used
-        raise TestFailed("%s: %s" % (type(error).__name__, error))
+        raise TestFailed("%s: %s" % (type(error).__name__, error)) from error
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     return "right answers for %i phases of 2 atoms. Largest errors: %.5f rad, %.4f eV" % (phases.size, largest, error)

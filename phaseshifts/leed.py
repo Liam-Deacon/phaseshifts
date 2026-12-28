@@ -165,7 +165,7 @@ class CLEEDInputValidator:
                 except ValueError as error:
                     raise ValueError(
                         "'%s' in line %i of '%s' is not valid: %s" % (line.strip(), number, filename, error)
-                    )
+                    ) from error
                 if key == "po" and filetype not in ["surface", "parameter"]:
                     sys.stderr.write("warning: line %i of a %s file is not used\n" % (number, filetype))
 
@@ -425,8 +425,8 @@ class Converter:
         for line in [line for line in lines if line.startswith(("alpha:", "exchange:", "exc:"))][:1]:
             try:
                 alpha = float(line.split(":")[1].split("#")[0].split()[0])
-            except (ValueError, IndexError):
-                raise ValueError("'%s' in '%s' has no number for the exchange term" % (line.strip(), filename))
+            except (ValueError, IndexError) as err:
+                raise ValueError("'%s' in '%s' has no number for the exchange term" % (line.strip(), filename)) from err
 
         # unit cell
         # CLEED ignores a3 in an overlayer file
@@ -466,8 +466,8 @@ class Converter:
             for radius in minimum_radii:  # only a check, these radii are not used (there is a warning below)
                 tag, value = (t(s) for t, s in zip((str, float), radius.split()[:2]))
 
-        except ValueError:
-            raise ValueError("'rm: %s' is not valid, it needs a phase shift and a radius" % radius)
+        except ValueError as err:
+            raise ValueError("'rm: %s' is not valid, it needs a phase shift and a radius" % radius) from err
 
         # try to get lmax values for each phaseshift type
         try:
@@ -481,8 +481,8 @@ class Converter:
                     raise ValueError
                 lmax_dict[Converter._phase_name(tag)] = value
 
-        except ValueError:
-            raise ValueError("'lmax: %s' is not valid, it needs a phase shift and a number from 1 to 18" % lmax_str)
+        except ValueError as err:
+            raise ValueError("'lmax: %s' is not valid, it needs a phase shift and a number from 1 to 18" % lmax_str) from err
 
         files = [
             (filename, lines, "pb:" if is_bulk else "po:"),
@@ -500,8 +500,8 @@ class Converter:
             try:
                 id_str, x, y, z = (t(s) for t, s in zip((str, float, float, float), overlayer_atom.split()))
 
-            except ValueError:
-                raise ValueError("'po: %s' is not valid, it needs a phase shift and three coordinates" % overlayer_atom)
+            except ValueError as err:
+                raise ValueError("'po: %s' is not valid, it needs a phase shift and three coordinates" % overlayer_atom) from err
 
             # extract further information from id string
             id_str = os.path.basename(os.path.expanduser(os.path.expandvars(id_str)))  # ensure path not included
@@ -568,8 +568,8 @@ class Converter:
                 if element not in ELEMENTS:
                     raise NameError("Unknown element '%s' from phase shift name" "'%s'" % (element, id_str))
 
-            except ValueError:
-                raise ValueError("'pb: %s' is not valid, it needs a phase shift and three coordinates" % bulk_atom)
+            except ValueError as err:
+                raise ValueError("'pb: %s' is not valid, it needs a phase shift and three coordinates" % bulk_atom) from err
 
             # try to determine oxidation state from string
             oxidation = charges.get(Converter._phase_name(id_str), Converter._valence_from_tag(id_str))
@@ -654,17 +654,18 @@ class Converter:
                         mtz_model.set_nform(int(value))
                     else:
                         raise ValueError
-            except ValueError:
+            except ValueError as err:
                 raise ValueError(
                     "'phs:%s' in '%s' has an unknown phase shift, name or value" % (line.rstrip(), filename)
-                )
+                ) from err
 
         for line in [line for line in all_lines if line.startswith("rm:")]:
             tag, value = line.split(":", 1)[1].split()[:2]
             tags = [atom.tag for atom in atoms if Converter._phase_name(atom.tag) == Converter._phase_name(tag)]
             for radius in {atom.radius for atom in atoms if atom.tag in tags}:
                 warnings.warn(
-                    "The radius in 'rm: %s %s' is not used, the calculation uses %.2f Angstroms" % (tag, value, radius)
+                    "The radius in 'rm: %s %s' is not used, the calculation uses %.2f Angstroms" % (tag, value, radius),
+                    stacklevel=2,
                 )
 
         return mtz_model  # converted muffin-tin potential model
@@ -759,8 +760,8 @@ class Converter:
                     numbers = [float(number) for number in line[2:].replace(":", "").split("#")[0].split()[:3]]
                     if len(numbers) < (3 if name == "a3" else 2):
                         raise ValueError
-                except ValueError:
-                    raise ValueError("'%s' is not a valid basis vector" % line.replace("\n", ""))
+                except ValueError as err:
+                    raise ValueError("'%s' is not a valid basis vector" % line.replace("\n", "")) from err
                 vectors[name] = (numbers + [0.0])[:3]  # CLEED does not need z = 0
                 if name in ("a1", "a2") and vectors[name][2] != 0.0:
                     raise ValueError("%s in '%s' is not parallel to the surface, z must be 0" % (name, filename))
@@ -827,7 +828,7 @@ class Converter:
                 )
                 if matrix and matrix != (bulk_matrix or identity):
                     raise ValueError(message)
-                warnings.warn(message + ", the one of the bulk file is used")
+                warnings.warn(message + ", the one of the bulk file is used", stacklevel=2)
         return cell
 
     @staticmethod
@@ -857,8 +858,8 @@ class Converter:
         # fallback: try JSON parsing even if extension not json
         try:
             return json.loads(content)
-        except ValueError:
-            raise ImportError("PyYAML is required to read YAML input. Install pyyaml or provide JSON.")
+        except ValueError as err:
+            raise ImportError("PyYAML is required to read YAML input. Install pyyaml or provide JSON.") from err
 
     @staticmethod
     def _validate_structured_input(data):
@@ -867,6 +868,7 @@ class Converter:
             warnings.warn(
                 "jsonschema not installed; skipping structured input validation.",
                 RuntimeWarning,
+                stacklevel=2,
             )
             return
         try:

@@ -78,7 +78,7 @@ class Reader:
         try:
             return fields(line, *formats)
         except ValueError as error:
-            raise ValueError("line %i of '%s': %s" % (self.number, self.name, error))
+            raise ValueError("line %i of '%s': %s" % (self.number, self.name, error)) from error
 
     def table(self, number, columns, form):
         """Return numbers which fill lines with the given number of columns."""
