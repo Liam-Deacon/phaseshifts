@@ -2,25 +2,21 @@
 
 All versions of phaseshifts, the newest first. The form is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-| You have a result from     | Calculate again?                                                                         | Read                                             |
-| -------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1.0.1 or newer             | No                                                                                       |                                                  |
-| 1.0.0                      | Yes, if one atom of the structure has a partly filled shell                              | [1.0.1](#101---2026-12-28)                       |
-| 0.1.2-dev to 0.1.9         | **Yes, always.** [Issue 1](https://github.com/Liam-Deacon/phaseshifts/issues/1) says why | [1.0.0](#100---2026-12-27)                       |
-| 0.1.0-dev, 0.1.1-dev       | Yes. The two largest faults are not in them, but those of the original programs are      | [Before version 1](#versions-before-1)           |
-| You do not know with which | The files can show it                                                                    | [How to see the version of a file][file-version] |
+| You have a result from     | Calculate again?                                                                                     | Read                                             |
+| -------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 1.0.1 or newer             | No. But yes, if you gave it a density `at_*.i` or a potential from an older version                  | [Old densities][old-densities]                   |
+| 1.0.0                      | Yes, if one atom of the structure has a partly filled shell. In two rare cases also with full shells | [1.0.1](#101---2026-12-28)                       |
+| 0.1.2-dev to 0.1.9         | **Yes, always.** [Issue 1](https://github.com/Liam-Deacon/phaseshifts/issues/1) says why             | [1.0.0](#100---2026-12-27)                       |
+| 0.1.0-dev, 0.1.1-dev       | Yes. The two largest faults came with 0.1.2-dev, but those of the original programs are in them      | [Before version 1](#versions-before-1)           |
+| You do not know with which | The files can show it                                                                                | [How to see the version of a file][file-version] |
 
-Do you still use a version below 1? [The page for the upgrade][upgrade] starts with a table "I used this, now I type that".
+Do you still use a version below 1? [The page for the upgrade][upgrade] has a recipe to copy, and a table "I used this, now I type that".
 
-## [Unreleased]
-
-Nothing yet.
-
-## [1.1.0] - 2026-12-28
+## [1.1.0] - not released yet
 
 A version for people who read, check or extend the code: complete descriptions, complete types, and small repairs outside of the calculations. If you only calculate phase shifts, you do not notice it.
 
-> **Do I have to calculate again?** No. No phase shift, density or potential changes. You do not have to type `phaseshifts fetch-bvh` again if you did it with version 1.0.1.
+> **Do I have to calculate again?** No. No phase shift, density or potential changes, compared with version 1.0.1. You do not have to type `phaseshifts fetch-bvh` again if you did it with version 1.0.1.
 
 ### Breaking changes
 
@@ -58,21 +54,23 @@ A version for people who read, check or extend the code: complete descriptions, 
 
 One more fault of the original program for atoms is corrected. It matters for everybody whose structure has an atom with a partly filled shell, and these are most elements.
 
-> **Do I have to calculate again?** Yes, if one atom of your structure has a partly filled shell and its density is from `phsh0` (`phsh`, `hartfock`) with the exchange of Hartree and Fock, the default. Then calculate **all** atoms of this structure again. This is for all versions up to 1.0.0.
+> **Do I have to calculate again?** This is for all versions up to 1.0.0, and for the default exchange of Hartree and Fock in `phsh0` (`phsh`, `hartfock`). **Yes**, if
 >
-> - Crystals: up to 0.17 rad (Ti in TiN), 0.15 (Cr), 0.07 (Fe), 0.03 (Ni), below 0.01 (Cu, Al).
-> - Atoms on Ni(100): up to 0.42 rad (Cr), 0.27 (K), 0.20 (C), 0.08 (Na, O), mostly near 20 eV. From 50 eV on up to 0.14 rad.
-> - These are examples and not upper limits. [The table with the geometry][open-shells] has more of them.
+> - one atom of your structure has a partly filled shell. Then calculate **all** atoms of this structure again. In our examples the phases change by up to 0.17 rad in a crystal and 0.42 rad for an atom on a surface. These are not upper limits, see [the table][open-shells].
+> - it has an ion with a heavy nucleus and very few electrons, also with full shells.
+> - you wrote an input file for `hartfock` in which an atom has a smaller mesh than one before it, also with full shells. In 1.0.0, He behind Zn had -3.546288 and not -2.861761 Hartree.
 >
-> **No**, if all atoms have only full shells (Mg, Ca, Zn, Pd, noble gases) or if the density has a local exchange. A structure which was already fitted with a free inner potential often stays: in ten examples its distances changed by at most 0.006 Angstrom.
+> **Make the old densities `at_*.i` and the old potentials again too.** If you give them to the new version, the result has the old fault, by up to 0.11 rad for Cu on Ni(111). There is only a warning and a note in the title, and the exit status is 0. For an old potential there is no warning.
+>
+> **No**, for all other structures with only full shells (Mg, Ca, Zn, Pd, noble gases) and for densities with a local exchange. A structure which was already fitted with a free inner potential often stays: in ten examples its distances changed by at most 0.006 Angstrom.
 
 ### Breaking changes
 
-| Before                                                | Now                                                                                                                                                                           | What to do                                                |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| Programs which version 1.0.0 built                    | Each calculation is an error: "The phase shift programs in '...' were built with other corrections than those of this version of phaseshifts. To build them again, type: ..." | `phaseshifts fetch-bvh`, once                             |
-| Old densities `at_*.i` in the folder of `phsh -t DIR` | They are used, with a warning: "The density of Cu in '...' does not say if it has the correction open-shells." The results have a note in a title line                        | Delete those of an older `phsh0`                          |
-| `hartfock` stopped after 1000 / ratio rounds          | It stops after 500 rounds, or 100 / ratio for a ratio below 0.2. The message says what helps                                                                                  | Another number of points (`ngrid`), or a larger tolerance |
+| Before                                                | Now                                                                                                                                                                              | What to do                                                |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Programs which version 1.0.0 built                    | Each calculation is an error: "The phase shift programs in '...' were built with other corrections than those of this version of phaseshifts. To build them again, type: ..."    | `phaseshifts fetch-bvh`, once                             |
+| Old densities `at_*.i` in the folder of `phsh -t DIR` | They are used, with a warning: "The density of Cu in '...' does not say if it has the correction open-shells." The results have a note in a title line, and the exit status is 0 | Delete those of an older `phsh0`, and the old potentials  |
+| `hartfock` stopped after 1000 / ratio rounds          | It stops after 500 rounds, or 100 / ratio for a ratio below 0.2. The message says what helps                                                                                     | Another number of points (`ngrid`), or a larger tolerance |
 
 ### Added
 
@@ -89,8 +87,8 @@ One more fault of the original program for atoms is corrected. It matters for ev
 ### Fixed
 
 - Atoms, `open-shells`: each electron of a partly filled shell also repelled itself, so the atom was too large.
-- Atoms, `old-tail`: a wave function kept old values behind its end. Calculate again for a heavy nucleus with very few electrons, or for an own input in which an atom has fewer points than one before it. [Details][settling].
-- Atoms, `moving-nodes`: the calculation of U never ended, also not that of a few others on some meshes.
+- Atoms, `old-tail`: a wave function kept old values behind its end, also those of the atom before it in the same input. [Details][settling].
+- Atoms, `moving-nodes`: some heavy atoms did not settle. With the default input `phsh0` of our build of 1.0.0 needed 627 rounds for Ra, and it stopped for U and Lr with "MIXING TOO STRONG" and without a density. Version 1.0.1 needs 111, 115 and 135 rounds. This depends on the build and on the mesh.
 - Files: the warning about an old density names the joined file of `MTZ_model.gen_atomic` if a density was replaced after it.
 - Installation: the message for older programs is `phaseshifts fetch-bvh`, without `--without` and the name of a new correction.
 
@@ -119,24 +117,30 @@ These are the most important ones. [The page for the upgrade][upgrade] has all o
 
 #### Command line
 
-| Before (0.1)                                          | Now                                                                                         | What to do                     |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------ |
-| `phsh.py -i slab.inp -b bulk.bul`                     | It works, and says `phsh: -i was the option for the slab file in version 0.1.8, use -s now` | `phsh -s slab.inp -b bulk.bul` |
-| A wrong input ended with a traceback and the status 1 | One line and the status 2: `phsh: 'filename 'slab.i' not found'`                            | Test for "not 0" in a script   |
-| Intermediate files stayed in the temporary folder     | Each run has its own folder, which is deleted at the end                                    | `phsh -t DIR` keeps them       |
-| `--range 20 600 1` ended at 269 eV without a message  | `The energy range 20 to 600 eV in steps of 1 eV has 581 energies, the maximum is 250.`      | A larger step, or two runs     |
-| Impossible input gave `nan`, an empty or a wrong file | An error with the reason, and the old results stay                                          | Correct the input              |
+| Before (0.1)                                          | Now                                                                                                                                             | What to do                         |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| `phsh.py -i slab.inp -b bulk.bul`                     | It works, and says `phsh: -i was the option for the slab file in version 0.1.8, use -s now`                                                     | `phsh -s slab.inp -b bulk.bul`     |
+| A wrong input ended with a traceback and the status 1 | Mostly one line and the status 2: `phsh: 'filename 'slab.i' not found'`. A cell which does not fit still ends with a traceback and the status 1 | Test for any status which is not 0 |
+| Intermediate files stayed in the temporary folder     | Each run has its own folder, which is deleted at the end                                                                                        | `phsh -t DIR` keeps them           |
+| `--range 20 600 1` ended at 269 eV without a message  | `The energy range 20 to 600 eV in steps of 1 eV has 581 energies, the maximum is 250.`                                                          | Step 4, or three runs              |
+| Impossible input gave `nan`, an empty or a wrong file | An error with the reason, and the old results stay                                                                                              | Correct the input                  |
 
 #### Python interface
 
-| Before (0.1)                                                                                       | Now                                                                                             | What to do                                         |
-| -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `Atorb.calculate_Q_density(output_dir="atoms")` left Python in the folder `atoms`                  | The current folder stays. `gen_atomic(input_dir=".")` after it does not find the files          | `gen_atomic(input_dir="atoms")`                    |
-| `libphsh.sbfit` and 47 other inner routines                                                        | `NotOffered: phaseshifts.lib.libphsh.sbfit is not offered since version 1.0. ...`               | `bvh.phsh_rel(...)` and the other four functions   |
-| `libphsh.hartfock()` returned `None`, and `cavpot()` returned the zero of the bulk also for a slab | They return 0, and the slab's own zero                                                          | Keep the number of the bulk call                   |
-| `from phaseshifts.phsh import CLEED_validator`                                                     | An error, only `phaseshifts.leed` has this name                                                 | `from phaseshifts.leed import CLEEDInputValidator` |
-| A model from `load_from_file` had units of a and Bohr radii                                        | All lengths are in Angstroms                                                                    | Take out your own factors                          |
-| `Conphas` joined several inputs into one file for CLEED                                            | `ValueError: CLEED reads one site from a file and does not use the phases of a second one. ...` | One `Conphas` for each input                       |
+| Before (0.1)                                                                                       | Now                                                                                    | What to do                                             |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `model.create_atorbs(output_dir="atoms")` left Python in the folder of the densities               | The current folder stays. `gen_atomic(input_dir=".")` after it does not find the files | `gen_atomic(input_dir="atoms/Atorb")`                  |
+| `libphsh.sbfit` and 47 other inner routines                                                        | `NotOffered: phaseshifts.lib.libphsh.sbfit is not offered since version 1.0. ...`      | `bvh.phsh_rel(...)` and the other four functions       |
+| `libphsh.hartfock()` returned `None`, and `cavpot()` returned the zero of the bulk also for a slab | They return 0, and the slab's own zero                                                 | Keep the number of the bulk call                       |
+| `from phaseshifts.phsh import CLEED_validator`                                                     | An error, only `phaseshifts.leed` has this name                                        | `from phaseshifts.leed import CLEEDInputValidator`     |
+| A model from `load_from_file` had units of a and Bohr radii                                        | All lengths are in Angstroms                                                           | Take out your own factors                              |
+| `Conphas` joined several inputs into one file for CLEED                                            | `ValueError: CLEED reads one site from a file ...`                                     | One `Conphas` for each input                           |
+| `Conphas.load_data` gave the numbers of the file, for `phsh_cav` `(1.0, 0.25, 45, 12)` in Hartree  | `(27.21, 6.8025, 45, 11)`: always eV, and the highest l counted from 0                 | Take out your own factor 27.21                         |
+| `Conphas(lmax=7.9)` took 7, and a table could have `2.0E+01`                                       | `ValueError` for both                                                                  | `lmax=7`, and `20.0`                                   |
+| Two atoms with other tags were equal, `Atom("Ni", tag="a") == Atom("Ni", tag="b")`                 | They are different, also for `atom in list`                                            | Compare `atom.name`                                    |
+| `phsh_rel`, `phsh_cav` and `phsh_wil` in `phaseshifts.phsh` returned `None`                        | They return the phase shifts                                                           | Nothing, or use them                                   |
+| `phaseshifts.lib.is_module_importable` and `phaseshifts.lib.settings`                              | `NotOffered`, and an `AttributeError`                                                  | `importlib.util.find_spec`, and `phaseshifts.settings` |
+| `PHASESHIFTS_DEBUG` and `PHASESHIFTS_PROFILE` worked in the installed `phsh.py` of 0.1.8           | Only in `python -m phaseshifts.phsh`, the profile since 1.1.0                          | `phsh -v`                                              |
 
 #### Input and output files
 
@@ -150,7 +154,7 @@ These are the most important ones. [The page for the upgrade][upgrade] has all o
 ### Added
 
 - Installation: `phaseshifts fetch-bvh` shows the terms, asks, gets the official archive, corrects it, compiles it and tests it. [What it corrects](https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html).
-- Installation: `phaseshifts fetch-eeasisss` does the same for EEASiSSS of 2021 by J. Rundgren. [What it corrects](https://phaseshifts.readthedocs.io/en/latest/eeasisss_package.html).
+- Installation: `phaseshifts fetch-eeasisss --from FILE` compiles EEASiSSS of 2021 by J. Rundgren. You save this file by hand from the page of the publisher, which does not allow programs to fetch it. Without `--from` the command says where it is. [What it corrects](https://phaseshifts.readthedocs.io/en/latest/eeasisss_package.html).
 - Command line: `--input` for JSON and YAML, `--backend`, `--backend-mode`, `--backend-params`, `--backend-workdir`, `--package`, `--atorbs-only`, and the formats `viperleed` and `none`.
 - Command line: `phsh`, `phsh.py` and `phaseshifts` are all installed. Version 0.1.8 had only `phsh.py`, and 0.1.9 only `phaseshifts`.
 - Crystals: larger cells with `phaseshifts fetch-bvh --with larger-cells`, up to 1000 atoms of 99 types.
@@ -174,7 +178,7 @@ These are the most important ones. [The page for the upgrade][upgrade] has all o
 
 - The Fortran source and the compiled library, and the translations `phaseshifts.lib.hartfock` and `phaseshifts.lib.phsh`. The five functions `hartfock`, `cavpot`, `phsh_cav`, `phsh_wil` and `phsh_rel` stay.
 - The build at the first import, with `PHASESHIFTS_COMPILE_MISSING`.
-- Examples from the official archive and from other packages. Most have an own example with the same name.
+- 13 examples from the official archive, for Rh and for molecules on Ni and Rh, and `examples/CLEED/rubenz`. The others are made new, with the same names. The icon and resource files for Windows, and two files of `phaseshifts.gui`, are also gone. [The list with all names](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#files-which-are-not-in-the-package-any-more).
 - `phaseshifts.contrib.xmlrpc_urllib2_transport`, which needed Python 2.
 
 ### Fixed
@@ -225,12 +229,12 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 | Original program: wrong weights in the integral over a neighbour     | yes          | yes          | yes   | yes   | yes            | no    | no              |
 | Original program: an electron of a partly filled shell repels itself | yes          | yes          | yes   | yes   | yes            | yes   | no              |
 
-[Unreleased]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.1.0...HEAD
-[1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...v1.1.0
+[1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...HEAD
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
 [upgrade]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html
 [faults]: https://phaseshifts.readthedocs.io/en/latest/corrected_faults.html
 [file-version]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#with-which-version-was-a-file-made
-[open-shells]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#version-1-0-1
+[old-densities]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#old-densities-and-potentials
+[open-shells]: https://phaseshifts.readthedocs.io/en/latest/corrected_faults.html#the-corrections-of-version-1-0-1
 [settling]: https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html#atoms-which-do-not-settle

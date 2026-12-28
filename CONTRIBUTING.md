@@ -105,10 +105,10 @@ pytest tests/ --verbose
 ## A New Release
 
 1. Change `__version__` in `phaseshifts/__init__.py`.
-2. In `CHANGELOG.md`, give the section "Unreleased" the number and the date, fill
-   the box "Do I have to calculate again?", and start a new empty section. Add the
-   link for the comparison at the end. A test checks that the version has a
-   section.
+2. In `CHANGELOG.md`, the section of this version has the heading "not released
+   yet". Put the date there, and write `v1.1.0` in place of `HEAD` in its link at
+   the end. Look at the box "Do I have to calculate again?". A test checks the
+   versions, the dates and the links.
 3. Start the workflow "Publish Package" with this version.
 4. Use the section of the changelog as the text of the release at GitHub. For
    example for 1.1.0:
@@ -118,6 +118,10 @@ pytest tests/ --verbose
    ```
 
    This prints the section and the addresses of its links.
+
+5. For the first change after it, start a new section `## [Unreleased]`, with a
+   link which compares the new version with `HEAD`. When the next number is
+   certain, write it in place of "Unreleased", with "not released yet".
 
 ## Getting Help
 
