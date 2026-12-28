@@ -89,6 +89,9 @@ densities, the potentials, the phases, the plots and the log have this text in a
 muffin-tin zero has no place for it, because it is one plain number. The
 formats ``viperleed`` and ``none`` of ``phsh`` have no place for it either, and then there is a second warning.
 
+The same is done for a density which was calculated without all corrections, or which has no note about ``open-shells``
+in its second line. It can be from an older version, see :ref:`changes_in_version_1`.
+
 .. _corrections_of_the_programs:
 
 The corrections
@@ -132,8 +135,9 @@ the place, a check sum and the new characters.
    * - ``open-shells``
      - In ``hartfock`` each electron of a partly filled shell also repels itself, so the atom is too large. All elements
        which do not have only full shells. This correction is new in version 1.0.1, see :ref:`open_shells`.
-     - outer level of Al: -0.031 Hartree, then -0.2096. The right value is -0.2094. Phases: up to 0.16 rad in a crystal
-       and up to 0.4 rad for atoms on a surface, then 0.003
+     - outer level of Al without relativity: -0.031 Hartree, then -0.2099. The right value is -0.2100. Phases with
+       relativity: 0.15 rad for Cr and 0.42 rad for Cr on Ni(100), then 0.002. These are examples, not upper limits, see
+       :ref:`changes_in_version_1`
      - one factor at two places, and our own routine for it
 
 Two more changes are off, because they are no repair of a wrong result. ``--with NAME`` adds one. The results have no
@@ -257,8 +261,12 @@ Tables 53, 113 (1993).
 - Lines for both j, for both spins, or for a part of the electrons are one shell if n and l are the same. It does not
   matter if only one j is given.
 - Between whole numbers of electrons the number of pairs is a straight line. One electron or a part of it has no pair.
-- Single orbitals, which have at most one electron and j without the minus sign, do not change. There the program has
-  always been right. If the shell also has a line with a minus sign or with more than one electron, all of it is a mean.
+- Single orbitals, which have at most one electron and j without the minus sign, do not change. The program is right for
+  them if each orbital has one whole electron. A part of an electron still repels itself there: two orbitals of H with
+  opposite spins and half an electron each have -0.358 Hartree together, not -0.5. So give a part of an electron with a
+  minus sign before j. Then it belongs to the mean of the shell, and this mean is right.
+- If a shell has a line with a minus sign or with more than one electron, all of it is a mean. A line without electrons
+  changes nothing.
 - A calculation with a local exchange (a number behind ``x`` which is not 0) does not change, because this exchange is
   made for a potential which contains the electron itself. EEASiSSS of 2021 uses such densities.
 

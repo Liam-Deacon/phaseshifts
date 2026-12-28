@@ -3,18 +3,22 @@ CHANGES IN VERSION 1.0.1
 
 LD/2026-12-28:
 
-  The numbers are different for all elements with a partly filled shell. The fault is in the original program and in all
+  If one atom of your structure has a partly filled shell and its density is from phsh0 with the exchange of Hartree
+  and Fock (the default), calculate all atoms of the structure again. The fault is in the original program and in all
   versions of this package up to 1.0.0. Type "phaseshifts fetch-bvh" again after the update. Until then each calculation
-  is an error which says so. Delete old densities at_*.i in a folder which you use with "phsh -t", because they have the
-  fault and phsh takes them.
+  is an error which says so. Delete old densities at_*.i in a folder which you use with "phsh -t".
   - New correction "open-shells": hartfock (phsh0) counted q * q pairs of electrons in a shell with q electrons and not
-    q * (q - 1). So an electron in a partly filled shell also repelled itself, and the atom was too large. Largest change
-    of a phase for l = 0 to 8 and 20 to 300 eV:
-    - crystals: 0.12 to 0.16 rad for Ti, V and Cr, 0.08 for Fe, 0.05 for W and for O in MgO, 0.04 for Ni, and below 0.01
-      for Cu, Al, Na and K. The mean potential between the spheres changes by up to 7 eV (Al).
-    - atoms on Ni with the zero of the bulk: 0.44 rad for K, 0.20 for C, 0.16 for N, 0.15 for Al, 0.12 for Na, 0.11 for
-      Cu and 0.08 for H, O and S.
-    Atoms with full shells only, single orbitals (j without the minus sign) and local exchange do not change at all.
+    q * (q - 1). So an electron in a partly filled shell also repelled itself, and the atom was too large. Examples for
+    the largest change of a phase, l = 0 to 8, 20 to 300 eV, with relativity. They are not upper limits:
+    - crystals: 0.17 rad for Ti in TiN, 0.15 for Cr, 0.08 for Eu, 0.07 for Fe, 0.05 for O in MgO, 0.03 for Ni and for Pd
+      in PdH, and below 0.01 for Cu and Al. The mean potential between the spheres changes by up to 7 eV (Al).
+    - atoms on Ni(100) with the zero of the bulk: 0.42 rad for Cr, 0.27 for K, 0.25 for Rb, 0.24 for Cs, 0.20 for C,
+      0.11 for Al and 0.08 for Na and O. From 50 eV on up to 0.14 rad. It is much more if spheres overlap.
+    docs/changes_in_version_1.rst has the geometry of these examples.
+    Structures with full shells only, single orbitals (j without the minus sign) and local exchange do not change.
+  - A density has a note about its program in the second line. If it has none, or if a correction is missing in it,
+    there is a warning, and the results say it in a title line. This is also so for a density from another source.
+  - phaseshifts.phshift2007 does not copy programs which an older version built. It names all missing corrections.
   - Sc, Y, La, Ce, Pr, Nd, Pm, Sm, Gd, Lu, Hf, Ac, Pa, Np, Pu, Am, Cm, Lr and Rf have a solution now with the default
     input. U does not converge, and the error comes after about a minute.
   - The test of new programs also calculates boron.

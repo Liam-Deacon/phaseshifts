@@ -40,9 +40,10 @@ not have the second command. [First steps](#first-steps) has all commands up to 
 > [Changes in version 1](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html) says what stays,
 > what is different and what to do.
 >
-> **Version 1.0.1 changes the numbers again** for all elements with a partly filled shell, by up to 0.2 rad and in one
-> example by 0.4 rad. It corrects one more fault of the original programs. After the update type
-> `phaseshifts fetch-bvh` again.
+> **Version 1.0.1 changes the numbers again.** If one atom of your structure has a partly filled shell, calculate all
+> phase shifts of the structure again. It corrects one more fault of the original programs. In our examples the phases
+> change by up to 0.17 rad in crystals and by up to about 0.5 rad for atoms on a surface, and these are not upper
+> limits. After the update type `phaseshifts fetch-bvh` again, and delete old densities (`at_*.i`).
 
 The aim of this package is to both automate and simplify the generation of
 phase shift files in a manner that is easy for the computational hitch-hiker,

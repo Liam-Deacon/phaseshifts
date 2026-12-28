@@ -7,10 +7,18 @@ Changes in version 1
 Version 1.0.1
 =============
 
-**The numbers are different for all elements with a partly filled shell.** In the calculation of an atom each electron
-of such a shell also repelled itself, so the atom was too large. This fault is in the original program and in all
-versions of this package up to 1.0.0. The new correction ``open-shells`` repairs it. See :ref:`open_shells` for the
-details.
+**Calculate again if one atom of your structure has a partly filled shell**, and its density is from ``phsh0``
+(``hartfock``, or the command ``phsh``) with the exchange of Hartree and Fock, which is the default. Calculate all atoms
+of the structure again, also those with full shells, because the potential of an atom contains the one of its
+neighbours. Pd has only full shells, but in PdH its phases change by 0.03 rad.
+
+In the calculation of an atom each electron of a partly filled shell also repelled itself, so the atom was too large.
+This fault is in the original program and in all versions of this package up to 1.0.0. The new correction
+``open-shells`` repairs it. See :ref:`open_shells` for the details.
+
+These results do not change: structures in which all atoms have only full shells, such as Mg, Ca, Zn, Pd and the noble
+gases, and densities with a local exchange. So EEASiSSS of 2021 is not concerned, because its densities have a local
+exchange.
 
 Programs which were built with version 1.0.0 are not used any more. Each calculation stops with a message until you
 type this again::
@@ -20,31 +28,121 @@ type this again::
 It takes the archive which is already on your computer. If you use the files from
 ``python -m phaseshifts.phshift2007``, make them again too.
 
-**Delete old densities.** ``phsh -t DIR`` uses the files ``at_*.i`` which are in this folder. Files from an older
-version have the fault, and nothing in them shows it.
+**Delete old densities.** ``phsh -t DIR`` uses the files ``at_*.i`` which are in this folder, and ``cavpot`` takes each
+density which you give. A new file has the note ``(phsh0 with open-shells)`` in its second line. For a file without this
+note there is a warning with its name, and the results have the text ``(not certain: open-shells. Delete at_Cu.i if from
+phsh0)`` in a title line. A density from another source can stay, but it gets the same text. The formats ``viperleed``
+and ``none`` have no place for it.
 
-.. list-table:: Largest change of a phase for l = 0 to 8 and 20 to 300 eV
+The next table has examples. **They are not upper limits.** The phases of adsorbed atoms change by up to 0.4 or
+0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can be
+much more: 1.1 rad for Cs atoms with a radius of 4.2 Bohr which are only 3.52 Angstrom apart.
+
+.. list-table:: Change of the phases for l = 0 to 8 and 20 to 300 eV in rad, with relativity
    :header-rows: 1
-   :widths: 34 66
+   :widths: 40 24 12 12 12
 
-   * - Where
-     - Size in rad
-   * - Crystals
-     - Ti, V, Cr, TiC and TiN 0.12 to 0.16. Fe and Mn 0.07 to 0.08. Co, Nb, Mo, Ta and W 0.05, also O in MgO and NiO.
-       Ni, Si and Cl 0.03 to 0.04. Cu, Al, Na, K, Pt, Au and Pb below 0.01
-   * - Atoms on a surface of Ni, with the muffin-tin zero of the bulk
-     - K 0.44. C 0.20, N 0.16, Al 0.15, Na 0.12 and Cu 0.11. H, O and S 0.08. Cl 0.06
+   * - Example
+     - Radius in Bohr
+     - Largest
+     - Largest from 50 eV
+     - Root mean square
+   * - Ti in TiN, 4.24 Angstrom
+     - 2.40, N 1.55
+     - 0.165
+     - 0.063
+     - 0.028
+   * - Cr, bcc, 2.885 Angstrom
+     - 2.34
+     - 0.147
+     - 0.062
+     - 0.027
+   * - Eu, bcc, 4.582 Angstrom
+     - 3.71
+     - 0.082
+     - 0.081
+     - 0.037
+   * - Fe, bcc, 2.866 Angstrom
+     - 2.32
+     - 0.070
+     - 0.057
+     - 0.025
+   * - O in MgO, 4.212 Angstrom
+     - 2.03, Mg 1.88
+     - 0.053
+     - 0.041
+     - 0.017
+   * - Ni, fcc, 3.524 Angstrom
+     - 2.33
+     - 0.033
+     - 0.031
+     - 0.013
+   * - Pd in PdH, 4.09 Angstrom
+     - 2.60, H 1.20
+     - 0.031
+     - 0.031
+     - 0.009
+   * - Cu, fcc, 3.615 Angstrom
+     - 2.39
+     - 0.008
+     - 0.006
+     - 0.003
+   * - Al, fcc, 4.05 Angstrom
+     - 2.68
+     - 0.006
+     - 0.005
+     - 0.002
+   * - Cr on Ni(100), height 1.75 Angstrom
+     - 2.30
+     - 0.42
+     - 0.14
+     - 0.070
+   * - K on Ni(100), height 2.68 Angstrom
+     - 3.70
+     - 0.27
+     - 0.09
+     - 0.038
+   * - Rb on Ni(100), height 2.90 Angstrom
+     - 3.90
+     - 0.25
+     - 0.09
+     - 0.040
+   * - Cs on Ni(100), height 3.00 Angstrom
+     - 4.20
+     - 0.24
+     - 0.10
+     - 0.045
+   * - C on Ni(100), height 0.20 Angstrom
+     - 1.05
+     - 0.20
+     - 0.07
+     - 0.024
+   * - Al on Ni(100), height 1.70 Angstrom
+     - 2.30
+     - 0.11
+     - 0.09
+     - 0.033
+   * - Na on Ni(100), height 2.23 Angstrom
+     - 3.00
+     - 0.08
+     - 0.07
+     - 0.027
+   * - O on Ni(100), height 0.77 Angstrom
+     - 1.30
+     - 0.08
+     - 0.04
+     - 0.018
 
-These are single examples, and the largest changes are near 20 eV. From 100 eV on they are at most 0.06 in the crystals
-and 0.09 on a surface. The mean potential between the spheres changes by up to 7 eV, for Al. A LEED program usually
-fits it. But on a surface the potential of each atom moves against the one of the bulk, and no fit of one number
-repairs this.
+The largest change is at 20 to 25 eV for most of them. On Ni(100) one atom is in each p(2x2) cell, above the hollow
+place on both sides of five layers of Ni with a radius of 2.30 Bohr. No spheres overlap, and the muffin-tin zero is the
+one of the bulk. The phases of the Ni atoms at the surface change by 0.04 to 0.07 rad there.
+
+The mean potential between the spheres changes by up to 7 eV, for Al. A LEED program usually fits it. But on a surface
+the potential of each atom moves against the one of the bulk, and no fit of one number repairs this.
 
 We compared the new phases with those for densities of our own Hartree-Fock program, which has no line in common with
-the original one. They differ by at most 0.003 rad, for W.
-
-These results do not change: atoms with full shells only, such as Mg, Ca, Zn, Pd and the noble gases, and densities
-with a local exchange. So EEASiSSS of 2021 is not concerned, because its densities have a local exchange.
+the original one. They differ by at most 0.006 rad, for Cs on Ni(100), and by at most 0.003 rad for the other examples
+which we compared.
 
 Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now.
 
