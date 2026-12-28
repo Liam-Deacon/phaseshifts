@@ -15,11 +15,13 @@ type now, what broke, and how to compare with an old result.
    * - You have
      - Read
    * - a version below 1
-     - `I used this, now I type that`_, and then one of the three examples
+     - `A recipe for an old script`_, and then `I used this, now I type that`_
    * - version 1.0.0
      - :ref:`version_1_0_1`, and type ``phaseshifts fetch-bvh`` again
-   * - version 1.0.1
+   * - version 1.0.1, with new densities and new potentials
      - nothing. Version 1.1.0 changes no result, see :doc:`changelog`
+   * - version 1.0.1, and you used an old density ``at_*.i`` or an old potential with it
+     - :ref:`old_densities`
    * - an old result, and no idea with which version it was made
      - `With which version was a file made?`_
    * - a script which stopped with ``NotOffered``
@@ -31,14 +33,15 @@ The short list of all versions is the :doc:`changelog`. The complete list of fau
 Upgrade in three steps
 ======================
 
-1. Type this in the environment which has the old version, and please type the number too. Then ``pip`` does not keep the
-   old version::
+1. Make a new environment with Python 3.9 or newer. The old one stays, so you can still compare::
 
+     python3 -m venv new-phaseshifts
+     source new-phaseshifts/bin/activate
      pip install "phaseshifts>=1.0.1"
 
-   You need Python 3.9 or newer.
+   On Windows the second line is ``new-phaseshifts\Scripts\activate``.
 
-2. Get the programs. This needs a Fortran compiler, see :doc:`fetching_the_programs`::
+2. Get the programs, once. This needs a Fortran compiler, see :doc:`fetching_the_programs`::
 
      phaseshifts fetch-bvh
 
@@ -49,8 +52,40 @@ Upgrade in three steps
 
      phsh --version
 
-   If a command is still the old one, type ``hash -r``, because some shells remember where it was. If there is a warning
-   about an old library which was compiled at an import, delete the file with this name. ``pip`` does not know it.
+If you update the old environment in place of a new one, type the number as above, because ``pip`` keeps the old version
+without it. If a command is still the old one then, type ``hash -r``, because some shells remember where it was. If there
+is a warning about an old library which was compiled at an import, delete the file with this name. ``pip`` does not know
+it.
+
+A recipe for an old script
+==========================
+
+A script from 2015, with 0.1.5-dev, had a line like this one:
+
+.. code-block:: bash
+
+   phsh.py -b Ni111_Cu.bul -i Ni111_Cu.inp -r 20 600 5
+
+After the three steps above, put these lines in its place. The two input files are those of `Three examples, before and
+now`_:
+
+.. code-block:: bash
+
+   mkdir new-results                                   # an empty folder, without old densities and potentials
+   cp Ni111_Cu.bul Ni111_Cu.inp new-results
+   cd new-results
+   phsh -b Ni111_Cu.bul -s Ni111_Cu.inp -r 20 600 5 -t files || exit 1
+   head -n 1 *.phs                                     # must not say "not corrected" or "not certain"
+
+Then look at three things:
+
+- ``files/Ni111_Cu_bulk.i`` and ``files/Ni111_Cu_slab.i`` have all atoms and the right charges. If you had changed the sign
+  of a charge, because the old version had it wrong, change it back.
+- Do not copy ``at_*.i`` or ``*_mufftin.d`` from the old folder. They have the old faults.
+- If the script sets ``CLEED_PHASE``, give it a new folder too. The results go there, and replace files with the same names.
+
+A script in Python needs the same three steps and a new folder. The next table and the worked examples show which names
+have changed.
 
 I used this, now I type that
 ============================
@@ -69,8 +104,8 @@ I used this, now I type that
      - ``phsh -s slab.inp -b bulk.bul``
      - ``phsh.py`` and ``-i slab.inp`` still work
    * - ``phsh.py ... -r 20 600 1``
-     - ``phsh ... -r 20 600 3``, or two runs
-     - at most 250 energies
+     - ``phsh ... -r 20 600 4``, or three runs, for example 20 to 260, 261 to 500 and 501 to 600
+     - these are 581 energies, and at most 250 are possible. With a step of 4 there are 146, and 600 is the last one
    * - ``phsh.py ... -l 15``
      - ``phsh ... -l 12``
      - 15 ended with an ``IndexError``. Now a message names the limit
@@ -93,8 +128,27 @@ I used this, now I type that
      - ``bvh.phsh_rel("mufftin.d")`` for the whole calculation
      - the old names give ``NotOffered``
    * - ``model.create_atorbs(output_dir="atoms")``, then ``model.gen_atomic(input_dir=".")``
-     - ``model.gen_atomic(input_dir="atoms")``
-     - the current folder does not change any more
+     - ``model.gen_atomic(input_dir="atoms/Atorb")``
+     - the current folder does not change any more. The densities are in the folder ``Atorb``, as before
+   * - ``Conphas().load_data("Ni.ph")`` for a table of ``phsh_cav``, with (1.0, 0.25, 45, 12) at the beginning
+     - the same call gives (27.21, 6.8025, 45, 11)
+     - the energies are in eV for all methods, and the last number is the highest l, counted from 0. Take out your own
+       factor 27.21
+   * - ``lmax=7.9``, or a table with ``2.0E+01``
+     - ``lmax=7``, and ``20.0``
+     - both are a ``ValueError`` now. Before, 7.9 was cut to 7
+   * - ``Atom("Ni", tag="bulk") == Atom("Ni", tag="top")``, which was true
+     - compare ``atom.name``, ``radius`` and ``valence``
+     - the tag counts too, also for ``atom in list``
+   * - ``phsh_rel``, ``phsh_cav``, ``phsh_wil`` from ``phaseshifts.phsh``
+     - the same
+     - they return the phase shifts, and before they returned None
+   * - ``PHASESHIFTS_DEBUG`` or ``PHASESHIFTS_PROFILE`` with the installed ``phsh.py`` of 0.1.8
+     - ``phsh -v``, and ``python -m phaseshifts.phsh`` for the profile
+     - the installed command does not use them. They work with ``python -m phaseshifts.phsh``, the profile since 1.1.0
+   * - ``phaseshifts.lib.settings``
+     - ``phaseshifts.settings``
+     - the first one is an ``AttributeError``
    * - ``CLEED_validator`` from ``phaseshifts.phsh``
      - ``from phaseshifts.leed import CLEEDInputValidator``
      - the old name in ``phaseshifts.leed`` works, with a hint
@@ -349,7 +403,7 @@ Python 2.7 on Windows, where they were mostly tested according to the old docume
    * - ``python -m phaseshifts.phshift2007 --action unzip``
      - no such module
      - ``UnboundLocalError``
-     - works
+     - works after ``--action download`` with the same folder. Without it ``FileNotFoundError``
 
 The README of the old versions also named ``Wrapper.autogen_from_inputs``. No version has a function with this name.
 
@@ -358,19 +412,22 @@ How to repeat an old result
 
 There is no option which brings the wrong numbers back. You can do two things.
 
-**Compare with the untouched programs of the authors.** Compile them in a second folder, so that your right programs stay:
+**Compare with the untouched programs of the authors.** Compile them in a second folder, so that your right programs stay,
+and write their results into an own folder, so that your right results stay too:
 
 .. code-block:: bash
 
-   export PHASESHIFTS_BVH_DIR="$PWD/uncorrected"
+   export PHASESHIFTS_BVH_DIR="$PWD/uncorrected-programs"
+   export CLEED_PHASE="$PWD/uncorrected-results"
    phaseshifts fetch-bvh --uncorrected
    phsh -s Ni111_Cu.inp -b Ni111_Cu.bul
-   unset PHASESHIFTS_BVH_DIR
+   unset PHASESHIFTS_BVH_DIR CLEED_PHASE
 
-On Windows use ``set`` in place of ``export``. Each result says what it is. The example gives ``Bulk MTZ = -1.506985``,
-which is also the number of 0.1.8 and 0.1.9 for this crystal (-1.506984), and the first line of ``Cu_top.phs`` ends
-with ``(not corrected)``. The phases are not those of 0.1.8, because the largest faults were in this package and not in the
-original programs.
+Without ``CLEED_PHASE`` the new files replace ``Cu_top.phs`` and ``Ni_metal.phs`` in the current folder. ``phsh`` makes the
+folder if it is missing. On Windows use ``set`` in place of ``export``. Each result says what it is. The example gives
+``Bulk MTZ = -1.506985``, which is also the number of 0.1.8 and 0.1.9 for this crystal (-1.506984), and the first line of
+``uncorrected-results/Cu_top.phs`` ends with ``(not corrected)``. The phases are not those of 0.1.8, because the largest
+faults were in this package and not in the original programs.
 
 **Run the old version itself**, in its own environment and only to compare:
 
@@ -463,8 +520,12 @@ package never fetches or compiles anything by itself.
 Results which are different
 ===========================
 
-This is a short list. All sizes are from single examples, and other structures can have larger differences. The page
-:doc:`corrected_faults` has all faults.
+This is a short list. The page :doc:`corrected_faults` has all faults and their sizes. The sizes are from single examples,
+and other structures can have larger differences.
+
+These faults came from this package: from the conversion of the programs to a library, and from the Python code. The
+original programs do not have them. The first two are the largest ones, and the first one is in every calculation with
+the default method.
 
 .. list-table::
    :header-rows: 1
@@ -480,7 +541,7 @@ This is a short list. All sizes are from single examples, and other structures c
      - depends on the crystal
      - all models with two or more types
    * - Ions had the wrong sign. An atom with the tag ``O_-2`` had two electrons less than neutral oxygen
-     - up to 1.57 rad for NiO, on average 0.8 to 1.0 rad
+     - up to 1.57 rad for NiO
      - all models with charges in the tags or in the lines ``ox:``, ``val:`` and ``phs:``
    * - Only one atom of each type was used in models from CLEED files
      - 0.94 Ry in the muffin-tin zero of Ni(111)
@@ -495,38 +556,10 @@ This is a short list. All sizes are from single examples, and other structures c
      - no usable result
      - ``nform`` 0 and 1
 
-These faults are also in the original programs. ``phaseshifts fetch-bvh`` corrects them, so the results differ from
-those of the originals on purpose. :ref:`version_1_0_1` corrects one more:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 50 20 30
-
-   * - Fault in the original programs
-     - Size
-     - Affects
-   * - The muffin-tin zero depended on the choice of the cell and of the sites
-     - 0.046 Ry and 0.03 rad for Cu on Ni(111), 0.091 Ry and 0.07 rad for Re(0001)
-     - all models
-   * - Wrong weights at the ends of the integral over a neighbour
-     - 0.003 to 0.006 rad
-     - all models
-   * - The charge of the atoms was too small by up to 0.0017 electrons
-     - 0.005 to 0.014 rad
-     - all models
-   * - The sign of a potential above the muffin-tin zero was changed
-     - up to 0.87 rad for Na on Ni(100), 0.021 rad for Cu on Ni(111)
-     - ``phsh_rel``, atoms with a large sphere, above all alkali metals
-   * - The mean of both spins could be made with different branches
-     - up to 1.26 rad at a few energies
-     - ``phsh_rel`` below 6 eV
-   * - The potential of charged atoms was wrong for all types except the first
-     - up to 0.59 rad
-     - models with valences
-   * - The sphere ended at a point of the mesh, 3.0 % below to 4.5 % above the muffin-tin radius
-     - 0.001 to 0.05 rad for most atoms, 0.08 rad for a slab of Re with its own zero, up to 0.15 rad for Au, W and Pb
-       with small spheres
-     - ``phsh_rel``, all elements
+The original programs have faults too. ``phaseshifts fetch-bvh`` corrects them, so the results differ from those of the
+originals on purpose. For Cu on Ni(111) all of them together change the phases by up to 0.034 rad. The largest single one is
+the sign of a potential above the muffin-tin zero in ``phsh_rel``, with up to 0.87 rad for Na on Ni(100). See
+:ref:`faults_original` for the list, and :ref:`version_1_0_1` for the one which was corrected last.
 
 If you changed the sign of the charges in your input to get the right ions, change it back. Files with the name
 ``cluster*.i`` keep the sign of the program, a positive number is the number of added electrons. When this package reads
@@ -555,23 +588,25 @@ neighbours. Pd has only full shells, but in PdH its phases change by 0.03 rad.
 
 In the calculation of an atom each electron of a partly filled shell also repelled itself, so the atom was too large.
 This fault is in the original program and in all versions of this package up to 1.0.0. The new correction
-``open-shells`` repairs it. See :ref:`open_shells` for the details.
+``open-shells`` repairs it, see :ref:`open_shells`. The phases change by up to 0.17 rad in the crystals and by up to
+0.42 rad for the atoms on surfaces which we tried. :ref:`faults_1_0_1` has the table, and it is no upper limit.
+
+**Calculate also these two again, with full shells too**, because an old wave function stayed in the memory
+(``old-tail``):
+
+- an ion with a heavy nucleus and very few electrons, where the energy could be wrong by hundreds of Hartree,
+- an own input file for ``hartfock`` in which an atom has a smaller mesh than one before it. In 1.0.0, He with 500 points
+  behind Zn with 1000 points had -3.546288 and not -2.861761 Hartree. ``phsh`` and ``Atorb`` write one file for each
+  atom, so they do not have this fault.
 
 These results do not change: structures in which all atoms have only full shells, such as Mg, Ca, Zn, Pd and the noble
-gases, and densities with a local exchange. So EEASiSSS of 2021 is not concerned, because its densities have a local
-exchange.
+gases, except for the two cases above, and densities with a local exchange. So EEASiSSS of 2021 is not concerned, because
+its densities have a local exchange.
 
-**A structure which is already fitted** often stays as it is. We calculated intensities with the new phases for ten
-surfaces and fitted them with the old phases: Cu, Fe, Cr, MgO and NiO (100), O on Ni(100) and Ni(111), Cu and K on
-Ni(111), and Na on Ni(100), with 1500 to 2200 eV of data in 5 to 10 beams. With a free inner potential the distances
-changed by at most 0.006 Angstrom, and usual error bars are 0.009 to 0.025 Angstrom. The R factor of Pendry at the
-minimum was at most 0.027. So a structure of these kinds does not have to be determined again. Look at it again if the
-inner potential was not fitted (0.02 Angstrom for Cu(100)), if only low energies were used (0.012 Angstrom for Na with
-20 to 160 eV), or if a conclusion depends on less than about 0.01 Angstrom. New calculations should always use the new
-densities. We did not test 4d, 5d and 4f metals, semiconductors, molecules, the choice between adsorption sites and
-fitted vibrations. All this is only about this fault. The faults which version 1.0 corrected are larger, for example up
-to 1.57 rad in the relativistic phases of older versions of this package, and up to 0.87 rad from the sign of the
-potential in ``phsh_rel``. For them the advice stays: calculate again, see :ref:`different_results`.
+**A structure which is already fitted** often stays as it is. In ten examples its distances changed by at most
+0.006 Angstrom, if the inner potential was fitted too. :ref:`faults_1_0_1` says what we tried and what not. New calculations
+should always use the new densities. This is only about the fault with the partly filled shells. The faults which version
+1.0.0 corrected are larger, so for them the advice stays: calculate again, see :ref:`different_results`.
 
 Programs which were built with version 1.0.0 are not used any more. Each calculation stops with a message until you
 type this again::
@@ -581,133 +616,39 @@ type this again::
 It takes the archive which is already on your computer. If you use the files from
 ``python -m phaseshifts.phshift2007``, make them again too.
 
-**Delete old densities**, if they are from ``phsh0`` of a version before 1.0.1. ``phsh -t DIR`` uses the files
-``at_*.i`` which are in this folder, and ``cavpot`` takes each density which you give. A new file has the note ``(phsh0 with
-open-shells)`` in its second line. For a file without this note there is a warning with its name, and the results have
-the text ``(open-shells not certain: at_Cu.i)`` in a title line. This is also so if only the density of the bulk is old.
-A density from another source, or from the programs of ``phaseshifts.phshift2007``, can stay, but it gets the same text,
-because these do not write the note. The formats ``viperleed`` and ``none`` have no place for it. An old potential
-(``mufftin.d``) has no such warning, so make it again too. If ``cavpot`` gets the zero of the bulk as a plain number,
-for example from a file, the results for the slab do not say that the bulk was old.
+.. _old_densities:
 
-**Two more corrections of** ``phsh0`` are no reason to calculate neutral atoms again. The phases of Cu change by at
-most 0.0003 rad, and those of Ni, W and Au by less than 0.000001 rad. ``old-tail`` clears old values behind the end of a
-wave function. Calculate again if you have a heavy nucleus with very few electrons, where the energy could be wrong by
-hundreds of Hartree, or an input file of your own in which an atom has fewer points than an atom before it.
-``moving-nodes`` ends the calculation of U and of some other atoms, which had no result before. An atom which still does
-not settle is an error after 500 rounds, and the message says what helps. See :ref:`settling`.
+Old densities and potentials
+----------------------------
 
-The next table has examples for ``open-shells``. **They are not upper limits.** The phases of adsorbed atoms change by
-up to 0.4 or 0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can
-be much more: 1.1 rad for Cs atoms with a radius of 4.2 Bohr which are only 3.52 Angstrom apart.
+**A new version does not repair an old file.** If you gave a density ``at_*.i`` or a potential ``*_mufftin.d`` of an older
+version to version 1.0.1 or 1.1.0, the result has the old fault. There is no error, and the exit status is 0. We
+calculated Cu on Ni(111) of `Three examples, before and now`_ with the densities of 1.0.0 in the folder of ``-t``: the
+phases are wrong by up to 0.11 rad for Cu and 0.06 rad for Ni.
 
-.. list-table:: Change of the phases for l = 0 to 8 and 20 to 300 eV in rad, with relativity
-   :header-rows: 1
-   :widths: 40 24 12 12 12
+So make old densities and old potentials again, and then the phase shifts. These signs help:
 
-   * - Example
-     - Radius in Bohr
-     - Largest
-     - Largest from 50 eV
-     - Root mean square
-   * - Ti in TiN, 4.24 Angstrom
-     - 2.40, N 1.55
-     - 0.165
-     - 0.063
-     - 0.028
-   * - Cr, bcc, 2.885 Angstrom
-     - 2.34
-     - 0.147
-     - 0.062
-     - 0.027
-   * - Eu, bcc, 4.582 Angstrom
-     - 3.71
-     - 0.082
-     - 0.081
-     - 0.037
-   * - Fe, bcc, 2.866 Angstrom
-     - 2.32
-     - 0.070
-     - 0.057
-     - 0.025
-   * - O in MgO, 4.212 Angstrom
-     - 2.03, Mg 1.88
-     - 0.053
-     - 0.041
-     - 0.017
-   * - Ni, fcc, 3.524 Angstrom
-     - 2.33
-     - 0.033
-     - 0.031
-     - 0.013
-   * - Pd in PdH, 4.09 Angstrom
-     - 2.60, H 1.20
-     - 0.031
-     - 0.031
-     - 0.009
-   * - Cu, fcc, 3.615 Angstrom
-     - 2.39
-     - 0.008
-     - 0.006
-     - 0.003
-   * - Al, fcc, 4.05 Angstrom
-     - 2.68
-     - 0.006
-     - 0.005
-     - 0.002
-   * - Cr on Ni(100), height 1.75 Angstrom
-     - 2.30
-     - 0.42
-     - 0.14
-     - 0.070
-   * - K on Ni(100), height 2.68 Angstrom
-     - 3.70
-     - 0.27
-     - 0.09
-     - 0.038
-   * - Rb on Ni(100), height 2.90 Angstrom
-     - 3.90
-     - 0.25
-     - 0.09
-     - 0.040
-   * - Cs on Ni(100), height 3.00 Angstrom
-     - 4.20
-     - 0.24
-     - 0.10
-     - 0.045
-   * - C on Ni(100), height 0.20 Angstrom
-     - 1.05
-     - 0.20
-     - 0.07
-     - 0.024
-   * - Al on Ni(100), height 1.70 Angstrom
-     - 2.30
-     - 0.11
-     - 0.09
-     - 0.033
-   * - Na on Ni(100), height 2.23 Angstrom
-     - 3.00
-     - 0.08
-     - 0.07
-     - 0.027
-   * - O on Ni(100), height 0.77 Angstrom
-     - 1.30
-     - 0.08
-     - 0.04
-     - 0.018
+- ``phsh -t DIR`` uses the files ``at_*.i`` which are in this folder, and ``cavpot`` takes each density which you give. A
+  new one has the note ``(phsh0 with open-shells)`` in its second line.
+- For a density without this note there is a warning with its name, and the results have the text ``(open-shells not
+  certain: at_Cu.i)`` in a title line. This is also so if only the density of the bulk is old. The formats ``viperleed``
+  and ``none`` have no place for it.
+- A density from another source, or from the programs of ``phaseshifts.phshift2007``, can stay, but it gets the same
+  text, because these do not write the note.
+- **There is no warning for an old potential.** If ``cavpot`` gets the zero of the bulk as a plain number, for example from
+  a file, the results for the slab do not say that the bulk was old.
 
-The largest change is at 20 to 25 eV for most of them. On Ni(100) one atom is in each p(2x2) cell, above the hollow
-place on both sides of five layers of Ni with a radius of 2.30 Bohr. No spheres overlap, and the muffin-tin zero is the
-one of the bulk. The phases of the Ni atoms at the surface change by 0.03 to 0.07 rad there.
+Atoms which had no density
+--------------------------
 
-The mean potential between the spheres changes by up to 7 eV, for Al. A LEED program usually fits it. But on a surface
-the potential of each atom moves against the one of the bulk, and no fit of one number repairs this.
+Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now. The
+correction ``moving-nodes`` helps atoms which did not settle. With the default input ``phsh0`` of our build of 1.0.0
+needed 627 rounds for Ra, and it stopped for U and Lr without a density. Version 1.0.1 needs 111, 115 and 135 rounds.
+This depends on the build and on the mesh. An atom which still does not settle is an error after 500 rounds, and the
+message says what helps, see :ref:`settling`.
 
-We compared the new phases with those for densities of our own Hartree-Fock program, which has no line in common with
-the original one. They differ by at most 0.006 rad, for Cs on Ni(100), and by at most 0.003 rad for the other examples
-which we compared.
-
-Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now.
+You do not have to calculate neutral atoms again because of ``old-tail`` and ``moving-nodes``. The phases of Cu change by
+at most 0.0003 rad, and those of Ni, W and Au by less than 0.000001 rad.
 
 Names with a change inside
 ==========================
@@ -737,7 +678,7 @@ These have the same name, arguments, results and files as before, but another pr
      - They start an installed ViPErLEED as its own program, with files. See :doc:`eeasisss_package`.
    * - ``--backend eeasisss`` without ViPErLEED or without ``--slab``, and
        ``phaseshifts.backends.EEASiSSSBackend(mode="native")``
-     - They use EEASiSSS of 2021, after ``phaseshifts fetch-eeasisss``. This is another version than the one in
+     - They use EEASiSSS of 2021, after ``phaseshifts fetch-eeasisss --from FILE``. This is another version than the one in
        ViPErLEED. The older versions of this package had this mode, but it never gave phase shifts. The option
        ``--backend-mode`` is new.
    * - ``phaseshifts.settings.COMPILE_MISSING``
@@ -758,7 +699,9 @@ These have the same name, arguments, results and files as before, but another pr
    * - ``Atorb.gen_input`` with a name which is no element
      - It is a ``LookupError`` with the name. Before, it was an ``AttributeError`` of the package ``periodictable``.
    * - ``phsh`` with a wrong input
-     - One line on the screen and the exit status 2. Before, it was a traceback and the exit status 1.
+     - Mostly one line on the screen and the exit status 2. Before, it was a traceback and the exit status 1. This is still
+       so for a unit cell which does not fit, for example a wrong matrix. So a script must test for any status which is
+       not 0, and not for 2.
    * - Files for people: ``atorb_*.txt``, ``cluster*.i`` and ``*.cur``
      - The numbers have the same places, but the comments behind them have other words. The title of a ``curve`` file has
        only the name of the file, and its lines have no blank at the end.
@@ -848,8 +791,10 @@ The modules can still be imported. The use of a name is the error ``NotOffered``
        ``helpers`` in ``phaseshifts.lib``, and the names of the compiler options in ``phaseshifts.phshift2007``
      - Nothing is compiled at an installation or an import. ``phaseshifts.bvh.installed()`` has the compiler and
        its options.
-   * - ``FORTRAN_LIBS``, ``LIBPHSH_MODULE`` and ``compile_f2py_shared_library`` in ``phaseshifts.lib``
-     - The package has no Fortran. Type ``phaseshifts fetch-bvh``.
+   * - ``FORTRAN_LIBS``, ``LIBPHSH_MODULE``, ``compile_f2py_shared_library`` and ``is_module_importable`` in
+       ``phaseshifts.lib``
+     - The package has no Fortran. Type ``phaseshifts fetch-bvh``. For the last one use ``importlib.util.find_spec`` of
+       Python.
    * - ``phaseshifts.tools.post_cibuildwheel_check``
      - It checked compiled wheels, and the package has none any more. ``tools/check_archives.py`` in the repository
        checks what is in the archives.
@@ -866,6 +811,7 @@ nothing:
 
 * ``CLEED_validator`` in ``phaseshifts.phsh``. Take ``CLEEDInputValidator`` from ``phaseshifts.leed``.
 * ``function_not_implemented`` in ``phaseshifts.phsh``.
+* ``settings`` in ``phaseshifts.lib``. Take ``phaseshifts.settings``.
 * Functions of Python and NumPy which the modules imported, for example ``phaseshifts.conphas.loadtxt`` or
   ``phaseshifts.leed.glob``. Import them from their own module.
 
@@ -883,15 +829,18 @@ Before and now:
 Files which are not in the package any more
 ===========================================
 
-* The examples for Rh(111) and for some molecules on Ni, Rh and W, because they came with the original programs. The
+* The examples for Rh(111) and for some molecules on Ni and Rh, because they came with the original programs:
+  ``at_O_2.i``, ``at_Rh.i``, ``atorb_Rh.txt``, ``atomic_C2Rh.i``, ``atomic_C6Ni6.i``, ``atomic_CONi.i``, ``atomic_Ni1x7.i``,
+  ``atomic_Rh.i``, ``cluster_C2Rh.i``, ``cluster_C6Ni6.i``, ``cluster_Cl_Rh.i``, ``cluster_CONi_.i`` and ``cluster_Rh.i``. The
   other examples have the same names as before and are made new by ``phaseshifts/examples/make_input_files.py``. Seven
   examples with gold had two atoms of the second layer on wrong sites. If you used ``cluster_Au_slab.i``,
   ``clusterAu111_Cl.i`` or ``cluster_Au_r3xr3_*`` as the start for an own file, please check the second layer. In
   ``cluster_Re_bulk.i`` the cell was 0.6 % too low, so its layers did not have equal distances.
 * ``examples/CLEED/rubenz``, which belongs to CLEED. There is a new example ``examples/CLEED/nicu``.
 * Tables of the NIST which no program used.
-* The Fortran source ``libphsh.f`` and its compiled library, and the icon and resource files for Windows in
-  ``phaseshifts/res``.
+* The Fortran source ``libphsh.f`` and its compiled library, and the original source in ``phaseshifts/lib/.phsh.orig``.
+* The icon and resource files for Windows, ``phaseshifts.ico``, ``.rc``, ``.rc.in``, ``.res`` and ``update.bat`` in
+  ``phaseshifts/res/windows``, and ``res.bat`` and ``res/Qt_32x32.png`` in ``phaseshifts/gui``.
 * The programs for the browser, see :doc:`browser_calculator`.
 
 Why
@@ -916,7 +865,7 @@ For packagers
 
 The wheel is ``py3-none-any`` and needs only NumPy. Please package only this Python part, for example for conda-forge.
 Do not add the programs of Barbieri and Van Hove or EEASiSSS to a package or a container. Each user gets them with
-``phaseshifts fetch-bvh`` and ``phaseshifts fetch-eeasisss``. The authors of these programs do not support this package.
+``phaseshifts fetch-bvh`` and ``phaseshifts fetch-eeasisss --from FILE``. The authors of these programs do not support this package.
 
 .. list-table:: What an installation needs
    :header-rows: 1

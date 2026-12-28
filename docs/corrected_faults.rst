@@ -4,8 +4,7 @@
 All corrected faults, with their size
 *************************************
 
-This is the complete list for version 1.0.0. The faults which came to light later are in :doc:`changelog` and in
-:ref:`version_1_0_1`. For a short answer read :ref:`different_results`. For the corrections which
+This is the complete list for version 1.0.0. :ref:`faults_1_0_1` has those which came to light after it. For a short answer read :ref:`different_results`. For the corrections which
 ``phaseshifts fetch-bvh`` makes in the programs, with their sizes today, read :ref:`corrections_of_the_programs`.
 
 .. list-table:: Where to look
@@ -24,6 +23,8 @@ This is the complete list for version 1.0.0. The faults which came to light late
      - also :ref:`faults_ions`
    * - ``phsh_cav``, ``phsh_wil``, or own input for ``hartfock``
      - also :ref:`faults_other_methods`
+   * - Version 1.0.0, or a density from it
+     - :ref:`faults_1_0_1`
    * - ``Conphas``, or files for ViPErLEED
      - :ref:`faults_conphas`
    * - Several runs at the same time, or a script around ``phsh``
@@ -475,18 +476,16 @@ It joins the phase shifts and writes the files. It is written new in version 1.0
 
    * - Fault, and what happens now
      - Affects
-   * - The file for ViPErLEED had blanks between its columns. ViPErLEED reads fixed columns, so it got other numbers, for
-       example 50.58 for 0.5829. If the phases are positive, ViPErLEED 0.15.0 gives no message. With many negative phases it
-       stops with an error. Calculate such files again
+   * - The file for ViPErLEED had blanks between its columns. This format has columns with a fixed width and no blanks, so
+       the numbers were read at the wrong places, for example 50.58 for 0.5829. Calculate such files again
      - ``--format viperleed`` of the development version since 7th December 2025. No release had this format
-   * - ViPErLEED cannot read a file with lmax = 0, with only one energy or with more than 999 input files. These are errors
-       for this format now
+   * - The format of ViPErLEED needs an lmax of 1 or more, two or more energies, and at most 999 input files. Everything
+       else is an error for this format now
      - the format ``viperleed``
    * - A jump by 2 pi was changed only by pi, so a jump by pi was left
      - all formats
    * - With ``cleed`` and more than one input file, the phases of all sites were in one file, and the number of energies in
-       the header was the sum over all files. CLEED reads only the first site from a file and does not say so, so this is an
-       error now. Use one ``Conphas`` for each input file. The command ``phsh`` does this, so its files do not have this
+       the header was the sum over all files. CLEED reads one site from each file, so this is an error now. Use one ``Conphas`` for each input file. The command ``phsh`` does this, so its files do not have this
        fault
      - own scripts
    * - Only the first 250 energies were used, without a message
@@ -510,7 +509,7 @@ It joins the phase shifts and writes the files. It is written new in version 1.0
        those without a header have no place for it, so there is a warning
      - ``--without`` and ``--uncorrected``
    * - The first line of a file for CLEED has at most 200 characters, with at most 20 for the name of the user. CLEED reads
-       255, and takes the rest of a longer line for the first energy
+       up to 255 characters of this line. Before, a long name could make it longer
      - long names
 
 .. _faults_files:
@@ -589,6 +588,157 @@ Files, commands and Python functions
    * - The documentation named a paper of 1979 about these programs which does not exist. The authors ask for the citation
        "A. Barbieri and M. A. Van Hove, private communication"
      - publications
+
+.. _faults_1_0_1:
+
+The corrections of version 1.0.1
+================================
+
+These three faults are in the original program ``phsh0`` (``hartfock``) and in all versions of this package up to 1.0.0.
+:ref:`version_1_0_1` says who has to calculate again.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 50 25 25
+
+   * - Fault, and what happens now
+     - Size
+     - Affects
+   * - ``open-shells``: each electron of a partly filled shell also repelled itself, so the atom was too large. See
+       :ref:`open_shells`
+     - see the next table
+     - all atoms with a partly filled shell and the exchange of Hartree and Fock, and their neighbours
+   * - ``old-tail``: a wave function kept old values behind its end, also those of the atom before it in the same input
+     - two electrons at Z = 80: 260 Hartree. He with 500 points behind Zn with 1000 points: -3.546288 and not -2.861761
+       Hartree. Neutral atoms: 0.002 Hartree and 0.0003 rad
+     - heavy nuclei with very few electrons, and own input files in which an atom has a smaller mesh than one before it.
+       Atoms with full shells too
+   * - ``moving-nodes``: some atoms did not settle, because the sign of a wave function beside a node changed in each round.
+       With the default input ``phsh0`` of our build of 1.0.0 needed 627 rounds for Ra, and it stopped for U after 50 and
+       for Lr after 14 rounds with ``MIXING TOO STRONG``, the exit status 0 and no density. ``hartfock`` and ``phsh`` made
+       this an error. Version 1.0.1, with all three corrections, needs 111, 115 and 135 rounds
+     - no result
+     - some heavy atoms. Which ones depends on the build and on the mesh. See :ref:`settling`
+
+**The examples for** ``open-shells`` **in the next table are not upper limits.** The phases of adsorbed atoms change by
+up to 0.4 or 0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can
+be much more: 1.1 rad for Cs atoms with a radius of 4.2 Bohr which are only 3.52 Angstrom apart.
+
+.. list-table:: Change of the phases for l = 0 to 8 and 20 to 300 eV in rad, with relativity
+   :header-rows: 1
+   :widths: 40 24 12 12 12
+
+   * - Example
+     - Radius in Bohr
+     - Largest
+     - Largest from 50 eV
+     - Root mean square
+   * - Ti in TiN, 4.24 Angstrom
+     - 2.40, N 1.55
+     - 0.165
+     - 0.063
+     - 0.028
+   * - Cr, bcc, 2.885 Angstrom
+     - 2.34
+     - 0.147
+     - 0.062
+     - 0.027
+   * - Eu, bcc, 4.582 Angstrom
+     - 3.71
+     - 0.082
+     - 0.081
+     - 0.037
+   * - Fe, bcc, 2.866 Angstrom
+     - 2.32
+     - 0.070
+     - 0.057
+     - 0.025
+   * - O in MgO, 4.212 Angstrom
+     - 2.03, Mg 1.88
+     - 0.053
+     - 0.041
+     - 0.017
+   * - Ni, fcc, 3.524 Angstrom
+     - 2.33
+     - 0.033
+     - 0.031
+     - 0.013
+   * - Pd in PdH, 4.09 Angstrom
+     - 2.60, H 1.20
+     - 0.031
+     - 0.031
+     - 0.009
+   * - Cu, fcc, 3.615 Angstrom
+     - 2.39
+     - 0.008
+     - 0.006
+     - 0.003
+   * - Al, fcc, 4.05 Angstrom
+     - 2.68
+     - 0.006
+     - 0.005
+     - 0.002
+   * - Cr on Ni(100), height 1.75 Angstrom
+     - 2.30
+     - 0.42
+     - 0.14
+     - 0.070
+   * - K on Ni(100), height 2.68 Angstrom
+     - 3.70
+     - 0.27
+     - 0.09
+     - 0.038
+   * - Rb on Ni(100), height 2.90 Angstrom
+     - 3.90
+     - 0.25
+     - 0.09
+     - 0.040
+   * - Cs on Ni(100), height 3.00 Angstrom
+     - 4.20
+     - 0.24
+     - 0.10
+     - 0.045
+   * - C on Ni(100), height 0.20 Angstrom
+     - 1.05
+     - 0.20
+     - 0.07
+     - 0.024
+   * - Al on Ni(100), height 1.70 Angstrom
+     - 2.30
+     - 0.11
+     - 0.09
+     - 0.033
+   * - Na on Ni(100), height 2.23 Angstrom
+     - 3.00
+     - 0.08
+     - 0.07
+     - 0.027
+   * - O on Ni(100), height 0.77 Angstrom
+     - 1.30
+     - 0.08
+     - 0.04
+     - 0.018
+
+The largest change is at 20 to 25 eV for most of them. On Ni(100) one atom is in each p(2x2) cell, above the hollow
+place on both sides of five layers of Ni with a radius of 2.30 Bohr. No spheres overlap, and the muffin-tin zero is the
+one of the bulk. The phases of the Ni atoms at the surface change by 0.03 to 0.07 rad there.
+
+The mean potential between the spheres changes by up to 7 eV, for Al. A LEED program usually fits it. But on a surface
+the potential of each atom moves against the one of the bulk, and no fit of one number repairs this.
+
+We compared the new phases with those for densities of our own Hartree-Fock program, which has no line in common with
+the original one. They differ by at most 0.006 rad, for Cs on Ni(100), and by at most 0.003 rad for the other examples
+which we compared.
+
+**A structure which is already fitted** often stays as it is. We calculated intensities with the new phases for ten
+surfaces and fitted them with the old phases: Cu, Fe, Cr, MgO and NiO (100), O on Ni(100) and Ni(111), Cu and K on
+Ni(111), and Na on Ni(100), with 1500 to 2200 eV of data in 5 to 10 beams. With a free inner potential the distances
+changed by at most 0.006 Angstrom, and usual error bars are 0.009 to 0.025 Angstrom. The R factor of Pendry at the
+minimum was at most 0.027. So a structure of these kinds does not have to be determined again. Look at it again if the
+inner potential was not fitted (0.02 Angstrom for Cu(100)), if only low energies were used (0.012 Angstrom for Na with
+20 to 160 eV), or if a conclusion depends on less than about 0.01 Angstrom. New calculations should always use the new
+densities. We did not test 4d, 5d and 4f metals, semiconductors, molecules, the choice between adsorption sites and
+fitted vibrations.
 
 .. _faults_against_repaired_copy:
 
@@ -671,7 +821,7 @@ These were never in a release. They concern you if you installed this package fr
 EEASiSSS of 2021
 ================
 
-``phaseshifts fetch-eeasisss`` corrects two faults of this program. :doc:`eeasisss_package` has the details.
+``phaseshifts fetch-eeasisss --from FILE`` corrects two faults of this program. :doc:`eeasisss_package` has the details.
 
 .. list-table::
    :header-rows: 1
