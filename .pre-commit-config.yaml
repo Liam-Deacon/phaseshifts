@@ -16,24 +16,24 @@ repos:
       - id: requirements-txt-fixer
   # The settings of Ruff and mypy are in pyproject.toml, with a reason for each rule which is switched off.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.14.10
+    rev: v0.17.8
     hooks:
       - id: ruff-check
   - repo: https://github.com/PyCQA/bandit
-    rev: 1.9.2
+    rev: 1.9.4
     hooks:
       - id: bandit
         args: ['--quiet', '--configfile', 'bandit.yaml']
         files: '^(phaseshifts|tools)/'
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.19.1
+    rev: v2.5.0
     hooks:
       - id: mypy
         args: []
         pass_filenames: false
         additional_dependencies: ['numpy==2.2.6']
   - repo: https://github.com/psf/black-pre-commit-mirror
-    rev: 25.12.0
+    rev: 26.12.0
     hooks:
       - id: black
         args: ['--line-length=120']
@@ -43,7 +43,7 @@ repos:
       - id: prettier
         files: "\\.(json|ya?ml|md|html?|css|scss|js|jsx|ts|tsx)$"
   - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.47.0
+    rev: v0.50.1
     hooks:
       - id: markdownlint
         args: ['--config', '.markdownlint.yml']
