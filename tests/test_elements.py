@@ -11,8 +11,10 @@ from phaseshifts import atorb, elements
 from phaseshifts.elements import ELEMENTS
 
 
-def test_examples_in_the_text():
+def test_examples_in_the_text(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)  # some examples write a file
     assert doctest.testmod(elements) == (0, 14)
+    assert doctest.testmod(atorb)[0] == 0
 
 
 def test_all_elements_have_a_description():

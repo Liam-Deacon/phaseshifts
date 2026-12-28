@@ -36,3 +36,4 @@ def test_docs_html_build():
     result = subprocess.run(["make", "html"], cwd=DOCS_DIR, capture_output=True)
     assert result.returncode == 0, f"make html failed: {result.stderr.decode()}"
     assert os.path.isfile(HTML_INDEX), "HTML index file not found after build"
+    assert "[numpydoc]" not in result.stderr.decode(), "a docstring on the page modules.rst is not complete"

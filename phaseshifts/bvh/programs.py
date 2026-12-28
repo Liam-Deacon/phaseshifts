@@ -162,10 +162,18 @@ def _read_record(folder, kind=_THIS, gone=None):
 
 def installed(kind=_THIS):
     """
-    Return what is installed as a dictionary, or None.
+    Return what is installed, or None.
 
-    The entries are the folder, the corrections which are used, those which were left out, the check sum of the
-    archive, the compiler with its version and options, the system and the date.
+    Parameters
+    ----------
+    kind : module
+        The module with the constants of the programs, by default those of Barbieri and Van Hove.
+
+    Returns
+    -------
+    dict or None
+        The folder, the corrections which are used, those which were left out, the check sum of the archive, the
+        compiler with its version and options, the system and the date.
     """
     return _read_record(programs_folder(kind), kind)
 
@@ -578,7 +586,7 @@ def _ask(names, command, yes, show, kind=_THIS):
 
 def fetch(source=None, yes=False, uncorrected=False, without=(), force=False, show=print, extra=(), kind=_THIS):
     """
-    Fetch, correct, compile and test the programs. Return the same dictionary as :func:`installed`.
+    Fetch, correct, compile and test the programs.
 
     Parameters
     ----------
@@ -597,7 +605,17 @@ def fetch(source=None, yes=False, uncorrected=False, without=(), force=False, sh
     extra : list of str
         Names of corrections to add which are off, for example "larger-cells".
     kind : module
-        The module with the constants of the programs, by default this one.
+        The module with the constants of the programs, by default those of Barbieri and Van Hove.
+
+    Returns
+    -------
+    dict
+        The same as from :func:`installed`.
+
+    Raises
+    ------
+    FetchError
+        If the programs were not installed. What was there before is unchanged.
     """
     names = choose(uncorrected, without, extra, kind)
     quote = shlex.quote if os.name != "nt" else lambda name: subprocess.list2cmdline([name])
@@ -691,7 +709,21 @@ def _install(folder, data, names, compiler, compiler_version, command, show, kin
 
 
 def remove(show=print, kind=_THIS):
-    """Delete the programs, the archive and the record. Other files in the folder are not touched."""
+    """
+    Delete the programs, the archive and the record. Other files in the folder are not touched.
+
+    Parameters
+    ----------
+    show : function
+        It gets each line of text for the user.
+    kind : module
+        The module with the constants of the programs, by default those of Barbieri and Van Hove.
+
+    Raises
+    ------
+    FetchError
+        If a file could not be deleted.
+    """
     folder = programs_folder(kind)
     if not os.path.isdir(folder) or not any(
         name in (kind.RECORD_NAME, kind.LOCK_NAME) or _is_build(os.path.join(folder, name), kind)

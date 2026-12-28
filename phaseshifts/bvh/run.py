@@ -39,15 +39,15 @@ class PhaseShifts(_PhaseShifts):
     """
     The phase shifts of one atom type.
 
-    Attributes
+    Parameters
     ----------
     name : str
         The text of the potential file. ``phsh_wil`` has no names and gives "type 1" and so on.
     energies : numpy.ndarray
-        In eV above the muffin-tin zero.
+        The energies in eV above the muffin-tin zero.
     phases : numpy.ndarray
-        In rad, one row for each energy and one column for each l from 0. The relativistic program gives the mean of
-        both spins.
+        The phase shifts in rad, one row for each energy and one column for each l from 0. The relativistic program
+        gives the mean of both spins.
     spin_up, spin_down : numpy.ndarray or None
         The phases for j = l + 1/2 and j = l - 1/2. ``spin_down`` is on the branch next to ``spin_up``.
     corrections : str
@@ -322,8 +322,30 @@ def hartfock(input_file, _record=None, _inputs=(), _folder=""):
     """
     Calculate the electrons of an atom with the program phsh0 of Barbieri and Van Hove (by E. L. Shirley).
 
-    The input file has the names of the files for the densities. Return 0. Raise :class:`ProgramError` if there is no
-    result.
+    The input file has the names of the files for the densities. They are written if there was no error.
+
+    Parameters
+    ----------
+    input_file : str
+        The path of the input file, see :meth:`phaseshifts.atorb.Atorb.gen_input`. An empty name means "atorb".
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+    _inputs : sequence of str, optional
+        Only for this package: other files which the results must not replace.
+    _folder : str, optional
+        Only for this package: the folder for the results. By default this is the current folder.
+
+    Returns
+    -------
+    int
+        Always 0. The attribute ``corrections`` of this number is the same as in :class:`PhaseShifts`.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, for example because the levels do not settle.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     path = _name(input_file, "atorb")
@@ -385,21 +407,38 @@ def cavpot(
     _densities=(),
 ):
     """
-    Calculate the muffin-tin potentials of a crystal with the program phsh1, and return the muffin-tin zero in Rydberg.
+    Calculate the muffin-tin potentials of a crystal with the program phsh1.
 
-    For a slab this is also the mean between its own spheres. The potentials are relative to the zero of the bulk.
+    The potentials are relative to the muffin-tin zero of the bulk.
 
     Parameters
     ----------
     mtz_string : str or float
-        The muffin-tin zero of the bulk, for a slab. It is not used for a bulk calculation. The number which this
-        function returned for the bulk also has its missing corrections, and the results for the slab name them.
+        The muffin-tin zero of the bulk in Rydberg, for a slab. It is not used for a bulk calculation. The number which
+        this function returned for the bulk also has its missing corrections, and the results for the slab name them.
     slab_flag : int
         1 for a slab and 0 for a bulk calculation.
     atomic_file, cluster_file : str
         The densities of the atoms, one behind the other, and the crystal.
     mufftin_file, output_file, info_file : str or None
         The files for the potentials, for the muffin-tin zero of a bulk, and for the details. None writes no file.
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+    _densities : sequence of str, optional
+        Only for this package: the files of the single densities, for the warnings about them.
+
+    Returns
+    -------
+    float
+        The muffin-tin zero in Rydberg. For a slab this is the mean between its own spheres. The attribute
+        ``corrections`` of this number is the same as in :class:`PhaseShifts`.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, or if an input file has a mistake.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     atomic_file, cluster_file = _name(atomic_file, "atomic.i"), _name(cluster_file, "cluster.i")
@@ -794,13 +833,32 @@ def _phase_tables(text, shapes):
 
 def phsh_rel(mufftin_file, phasout_file=None, dataph_file=None, inpdat_file=None, _record=None):
     """
-    Calculate the phase shifts with the relativistic program phsh2rel. Return a list of :class:`PhaseShifts`.
+    Calculate the phase shifts with the relativistic program phsh2rel.
 
     The mesh of the program ends at the muffin-tin radius (correction "sphere-radius"), so it gets the potential of the
     file at the points of this mesh.
 
-    ``phasout_file`` gets the phases, ``dataph_file`` the phases for plots and ``inpdat_file`` the input and the
-    warnings. None writes no file, and a blank name means the usual name of the program.
+    Parameters
+    ----------
+    mufftin_file : str
+        The potentials from :func:`cavpot`.
+    phasout_file, dataph_file, inpdat_file : str or None
+        The files for the phases, for the phases as a table for plots, and for the input with the warnings. None writes
+        no file, and a blank name means the usual name of the program.
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+
+    Returns
+    -------
+    list of PhaseShifts
+        One item for each atom type, in the order of the file.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, or if the input file has a mistake.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     path = _name(mufftin_file, "mufftin.d")
@@ -933,9 +991,31 @@ def _read_cavendish(text, path):
 
 def phsh_cav(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _record=None):
     """
-    Calculate the phase shifts with the non-relativistic program phsh2cav. Return a list of :class:`PhaseShifts`.
+    Calculate the phase shifts with the non-relativistic program phsh2cav.
 
-    The program has 45 fixed energies up to 12 Hartree and l = 0 to 11. The files are those of :func:`phsh_rel`.
+    The program has 45 fixed energies up to 12 Hartree and l = 0 to 11.
+
+    Parameters
+    ----------
+    mufftin_file : str
+        The potentials from :func:`cavpot`.
+    phasout_file, dataph_file, zph_file : str or None
+        The files for the phases, for the phases as a table for plots, and for the details. None writes no file, and a
+        blank name means the usual name of the program.
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+
+    Returns
+    -------
+    list of PhaseShifts
+        One item for each atom type, in the order of the file.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, or if the input file has a mistake.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     path = _name(mufftin_file, "mufftin.d")
@@ -1076,9 +1156,31 @@ def _shorten(block):
 
 def phsh_wil(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _record=None):
     """
-    Calculate the phase shifts with the program phsh2wil of A. R. Williams. Return a list of :class:`PhaseShifts`.
+    Calculate the phase shifts with the program phsh2wil of A. R. Williams.
 
-    The files are those of :func:`phsh_rel`. The program has space for eight atom types, so more types need more runs.
+    The program has space for eight atom types, so more types need more runs.
+
+    Parameters
+    ----------
+    mufftin_file : str
+        The potentials from :func:`cavpot`.
+    phasout_file, dataph_file, zph_file : str or None
+        The files for the phases, for the phases as a table for plots, and for the details. None writes no file, and a
+        blank name means the usual name of the program.
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+
+    Returns
+    -------
+    list of PhaseShifts
+        One item for each atom type, in the order of the file. The energies are in eV, also if the file has Rydberg.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, or if the input file has a mistake.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     path = _name(mufftin_file, "mufftin.d")

@@ -122,7 +122,19 @@ def _require_programs():
 
 
 def required_length(nmin, nmax):
-    """custom action to check range"""
+    """
+    Return an action for argparse which checks how many values an option has.
+
+    Parameters
+    ----------
+    nmin, nmax : int
+        The smallest and the largest possible number of values.
+
+    Returns
+    -------
+    type
+        The class for the argument ``action`` of ``add_argument``.
+    """
 
     class RequiredLength(argparse.Action):
         def __call__(self, parser, args, values, option_string=None):
@@ -141,23 +153,22 @@ MAX_L = 12  # highest l in the output of phsh_rel, it is 11 for phsh_cav and 8 f
 
 
 class Wrapper:
-    """Class for automating the Barbieri/Van Hove phase shift calculation workflow.
+    """
+    The complete calculation of phase shifts with the programs of Barbieri and Van Hove.
 
-    This class provides methods to generate phase shift files from atomic and cluster input data,
-    handling all intermediate steps: atomic charge density, muffin-tin potential, phase shift calculation,
-    phase-jump removal, and output formatting. The files are for CLEED and similar programs.
+    The steps are the densities of the atoms, the muffin-tin potentials, the phase shifts, their jumps by multiples of
+    pi and the format of the files. The files are for CLEED and similar programs.
 
-    Notes
-    -----
-    Automating the workflow ensures reproducibility and correct sequencing of physical and computational steps,
-    as required for LEED surface structure analysis.
+    Parameters
+    ----------
+    **kwargs : dict, optional
+        Attributes for the object. The calculation does not use them.
 
     References
     ----------
     - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
       https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
     - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
-
     """
 
     def __init__(self, **kwargs):
@@ -512,52 +523,66 @@ class Wrapper:
     @staticmethod
     def autogen_from_input(bulk_file, slab_file, tmp_dir=None, model_name=None, **kwargs):
         """
-        Generate phase shifts from slab/cluster and bulk input files, following the Barbieri/Van Hove workflow.
+        Calculate the phase shifts for a crystal and its surface.
 
-        This method automates the full sequence described in:
+        The steps are:
 
-        - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
-          https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
-        - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
-
-        Steps:
-
-        1. Atomic charge density calculation (Dirac-Fock/Hartree-Fock)
-        2. Muffin-tin potential generation
-        3. Phase shift calculation (relativistic/non-relativistic)
-        4. Removal of phase discontinuities (pi-jumps)
-        5. Output formatting for LEED analysis
+        1. The densities of the atoms with ``hartfock`` (the relativistic equations)
+        2. The muffin-tin potentials of the bulk and of the slab
+        3. The phase shifts with the program which the slab file names (its number ``nform``)
+        4. The removal of jumps by multiples of pi
+        5. The files in the chosen format
 
         Parameters
         ----------
         bulk_file : str
-            Path to the bulk MTZ or CLEED input file.
+            Path of the bulk file, a file of CLEED or a cluster file for the muffin-tin program.
         slab_file : str
-            Path to the slab/cluster MTZ or CLEED input file.
+            Path of the slab file, also of one of these two kinds.
         tmp_dir : str, optional
             Folder for the intermediate files. They stay there, and densities ``at_*.i`` in it are used again. Two
             runs cannot use it at the same time. Without it each run has a new folder, which is deleted at the end.
         model_name : str, optional
-            Name of the model.
-        store : bool or str, optional
-            Whether to keep generated files and where to store them.
-        format : str, optional
-            Output format for phase shift files ('cleed', 'curve', etc.).
-        range : tuple(float, float, float), optional
-            Energy range for phase shift calculation (start, stop, step in eV).
+            Not used. The names of the files come from the input files.
+        **kwargs : dict, optional
+            These options:
+
+            format : str
+                Format of the phase shift files: 'cleed', 'curve', 'viper' or 'viperleed', see
+                :class:`phaseshifts.conphas.Conphas`. By default they have no header line.
+            lmax : int
+                The highest l for the atoms which have no own value (default: 10).
+            range : tuple(float, float, float)
+                The first energy, the last energy and the step in eV. This is only for the relativistic program. The
+                default is 20 to 300 eV in steps of 5 eV.
+            store : str
+                Folder for the copies of the phase shift files (default: the current folder). It is not used for the
+                format 'cleed', where the environment variable ``CLEED_PHASE`` can name the folder.
+            verbose : bool
+                True prints more about the model.
 
         Returns
         -------
-        output_files : list of str
-            List of generated phase shift output filenames, in the folder `tmp_dir`. Without this folder they are the
-            names of the copies.
+        list of str
+            The names of the phase shift files in the folder `tmp_dir`. Without this folder they are the names of the
+            copies.
 
-        Notes
-        -----
-        This workflow implements the full Barbieri/Van Hove methodology for LEED phase shift generation,
-        ensuring all physical and computational steps are performed in the correct order. For further details,
-        see the references above and the page https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
+        Raises
+        ------
+        ValueError
+            If an input file is wrong, or if the calculation would replace it.
+        OSError
+            If a file cannot be read or written.
+        phaseshifts.bvh.ProgramsNotInstalled
+            If the programs are not installed.
+        phaseshifts.bvh.ProgramError
+            If a calculation has no result.
 
+        References
+        ----------
+        - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
+          https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
+        - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
         """
         _ = model_name
         with work_folder(tmp_dir) as folder:
@@ -623,7 +648,14 @@ class Wrapper:
 
 
 class CLIError(Exception):
-    """Generic exception to raise and log different fatal errors."""
+    """
+    Generic exception to raise and log different fatal errors.
+
+    Parameters
+    ----------
+    msg : str
+        The message for the user. Its text gets "E: " in front.
+    """
 
     def __init__(self, msg):
         super().__init__(msg)
@@ -787,33 +819,18 @@ def _is_slab(path):
 
 
 def main(argv=None):
-    """Run the command-line interface for phase shift generation.
-
-    Parses user arguments, sets up the workflow, and executes the full Barbieri/Van Hove phase shift
-    calculation sequence. Supports options for input files, output formatting, energy range, and
-    intermediate file management.
+    """
+    Run the command ``phsh``.
 
     Parameters
     ----------
     argv : list of str, optional
-        Command-line arguments (default: sys.argv).
+        The name of the command and its arguments (default: ``sys.argv``). Type ``phsh --help`` to see them.
 
     Returns
     -------
     int
-        Exit code (0 for success).
-
-    Notes
-    -----
-    This CLI enables reproducible, automated phase shift generation for LEED analysis, following
-    best practices in surface science computation.
-
-    References
-    ----------
-    - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
-      https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
-    - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
-
+        The exit code, 0 for success.
     """
     inputs, result = _InputFiles(), 1
     try:

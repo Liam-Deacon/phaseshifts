@@ -49,6 +49,9 @@ extensions = [
 
 # check this
 numpydoc_show_class_members = False
+# Each object on the page modules.rst needs a complete docstring. These sections are optional: the longer summary
+# (ES01), the examples (EX01) and "See Also" (SA01). A finding is a warning, and the option -W makes it an error.
+numpydoc_validation_checks = {"all", "ES01", "EX01", "SA01"}
 
 # links to headings in CONTRIBUTING.md, as at GitHub
 myst_heading_anchors = 3
