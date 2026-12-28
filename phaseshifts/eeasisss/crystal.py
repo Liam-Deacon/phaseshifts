@@ -212,11 +212,11 @@ def write_input(path, cell, atoms, energies=(20, 300, 5), lmax=10, bulk=False, t
         The cell in Angstrom. The first two are parallel to the surface of a slab.
     atoms : list
         The types in the order of the results. ViPErLEED needs the order of the elements in its file POSCAR, and the
-        order of ``SITE_DEF`` for an element with more than one type. One item for each type: the atomic number and the positions in Angstrom, for example
-        ``(28, [(0, 0, 0)])``. A third value is the overlap of the spheres, as a part of the distance to the nearest
-        neighbour. 0 is for spheres which touch. A fourth and a fifth value are the smallest and the largest radius in
-        Bohr radii. Without these values the overlap is 0.3, and the radii are from 0.3 to 0.9 of the distance to the
-        nearest neighbour. The authors of the program recommend this.
+        order of ``SITE_DEF`` for an element with more than one type. One item for each type: the atomic number and the
+        positions in Angstrom, for example ``(28, [(0, 0, 0)])``. A third value is the overlap of the spheres, as a part
+        of the distance to the nearest neighbour. 0 is for spheres which touch. A fourth and a fifth value are the
+        smallest and the largest radius in Bohr radii. Without these values the overlap is 0.3, and the radii are from
+        0.3 to 0.9 of the distance to the nearest neighbour. The authors of the program recommend this.
     energies : (float, float, float)
         First and last energy of the electrons above the Fermi level and the step in eV. The energy of a measurement is
         smaller by the work function of the filament. So for ViPErLEED with ``THEO_ENERGIES = 20 300 5`` type
@@ -333,8 +333,8 @@ def radii(crystal, potentials):
     given = (low == high).all()
     if below > above and not given:
         raise ProgramError(
-            "the limits of the radii allow no common potential: at the largest radius of %s (%.3f Bohr radii) the potential"
-            " is lower than at the smallest radius of %s (%.3f). Change one of these two limits"
+            "the limits of the radii allow no common potential: at the largest radius of %s (%.3f Bohr radii) the "
+            "potential is lower than at the smallest radius of %s (%.3f). Change one of these two limits"
             % (names[last], high[last], names[first], low[first])
         )
     size = low if given else spheres(below)

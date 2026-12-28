@@ -14,10 +14,10 @@ copy: who knows seven words can try all words for the eighth, and so on, and rea
 or more words is found if each run in it counts (see runs), but some copies of one short line are not found.
 
 So please use --texts before a release. It compares each run of 8 words, also those which repeat their words or are only
-numbers. What may be equal is in ALLOWED: citations, and tables with the same numbers. OLD is a file, a zip file or a folder, for
-example phshift2007.zip, which "phaseshifts fetch-bvh" keeps in the folder of the programs. A test does the same for
-this archive if the programs are installed. No check finds a translation into another language or the same sentence in
-other words.
+numbers. What may be equal is in ALLOWED: citations, and tables with the same numbers. OLD is a file, a zip file or a
+folder, for example phshift2007.zip, which "phaseshifts fetch-bvh" keeps in the folder of the programs. A test does the
+same for this archive if the programs are installed. No check finds a translation into another language or the same
+sentence in other words.
 """
 
 import argparse
@@ -25,7 +25,7 @@ import base64
 import hashlib
 import os
 import re
-import subprocess  # nosec
+import subprocess  # nosec B404
 import sys
 import tarfile
 import tempfile
@@ -176,7 +176,7 @@ def main(argv=None):
     if not args.paths:
         folder = tempfile.TemporaryDirectory()
         command = [sys.executable, "-m", "build", "--outdir", folder.name, os.path.dirname(HERE)]
-        subprocess.check_call(command)  # nosec
+        subprocess.check_call(command)  # nosec B603
         args.paths = sorted(os.path.join(folder.name, name) for name in os.listdir(folder.name))
     problems, sums = [], read_sums()
     texts = {run for path in args.texts for run in read_texts(path)}

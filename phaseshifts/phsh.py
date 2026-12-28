@@ -76,7 +76,7 @@ import math
 import os
 import platform
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 import warnings
@@ -827,7 +827,7 @@ def main(argv=None):
     return 2 if errors else result
 
 
-def _run(argv, inputs):
+def _run(argv, inputs):  # noqa: C901 - the options one after the other
     """Do the work of main(). It adds the input files to `inputs` before the first file is written."""
     if argv is None:
         argv = sys.argv
@@ -1236,8 +1236,8 @@ def _run(argv, inputs):
         if verbose:
             print("phsh - starting subprocess: '{}'...".format(" ".join(leed_cmd)))
 
-        # execute subprocess
-        subprocess.check_call(leed_cmd)
+        # the user names this program
+        subprocess.check_call(leed_cmd)  # nosec B603
 
 
 if __name__ == "__main__":

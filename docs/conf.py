@@ -22,7 +22,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_ROOT)
 
 try:
-    import phaseshifts  # noqa: F401,F403
+    import phaseshifts
 except ImportError:
     phaseshifts = None  # type: ignore
 

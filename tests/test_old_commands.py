@@ -17,9 +17,9 @@ SOURCE = os.path.dirname(os.path.dirname(os.path.abspath(phsh.__file__)))
 RE_DIR = os.path.join(HERE, "Re0001")
 
 # the options in 0.1.8, in the last development version, or in both
-OPTIONS = """--action --atom_dir --atorbs-only --backend --backend-params --backend-workdir --bulk --format --generate-only
---input --lmax --log --method --ngrid --output-dir --output-dirpath --package --range --rel --slab --store --tmpdir
---verbose --version --wheelhouse --widget -S -V -W -a -b -f -g -i -l -p -r -s -t -v""".split()
+OPTIONS = """--action --atom_dir --atorbs-only --backend --backend-params --backend-workdir --bulk --format
+--generate-only --input --lmax --log --method --ngrid --output-dir --output-dirpath --package --range --rel --slab
+--store --tmpdir --verbose --version --wheelhouse --widget -S -V -W -a -b -f -g -i -l -p -r -s -t -v""".split()
 tested = set()
 
 NICKEL = {  # a structured input in the style of cleedpy
@@ -258,7 +258,7 @@ def test_script_of_the_readme(work):
         ">>> from phaseshifts.phsh import Wrapper as phsh\n>>> phsh.autogen_from_input(bulk_file, slab_file)\n"
     )
     for line in lines:
-        exec(line.replace(">>> ", ""), names)  # nosec
+        exec(line.replace(">>> ", ""), names)
 
 
 def test_scripts_with_the_library(work, programs):
@@ -267,9 +267,8 @@ def test_scripts_with_the_library(work, programs):
 
     shutil.copy(os.path.join(RE_DIR, "atorb_Re"), "atorb_Re")
     assert libphsh.hartfock("atorb_Re") == 0
-    with open("atomic.i", "w") as handle:
-        with open("at_Re.i") as density:
-            handle.write(density.read() * 2)
+    with open("atomic.i", "w") as handle, open("at_Re.i") as density:
+        handle.write(density.read() * 2)
     zero = libphsh.cavpot("", 0, "atomic.i", "bulk.i", "bulk.d", "bulk.o", "bulk.txt")
     if programs is bvh:  # an independent sum over all atoms. The recorded result is for the density in atomic_Re.i
         assert zero == pytest.approx(-1.4879, abs=1e-3)
@@ -294,9 +293,7 @@ def test_scripts_with_the_library(work, programs):
 def test_commands_of_the_documentation(tmp_path, arguments):
     """README, docs/running.rst, docs/installing_phaseshifts.rst and the tutorial notebook."""
     environment = dict(os.environ, PYTHONPATH=SOURCE)
-    result = subprocess.run(
-        [sys.executable] + arguments, cwd=str(tmp_path), env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-    )
+    result = subprocess.run([sys.executable] + arguments, cwd=str(tmp_path), env=environment, capture_output=True)
     assert result.returncode == 0, result.stderr.decode()
     assert len(result.stdout) > 5
 
@@ -328,7 +325,7 @@ def test_code_of_the_tutorial_notebook(work, monkeypatch):
     shutil.copytree(os.path.join(SOURCE, "phaseshifts", "examples"), str(folder / "phaseshifts" / "examples"))
     monkeypatch.chdir(folder)
     before = set(files())
-    exec("\n".join(python), names)  # nosec
+    exec("\n".join(python), names)
     assert names["Wrapper"] is Wrapper
     assert any(name.endswith(".phs") for name in files(names["folder"]))
     assert set(files()) - before <= {"atorb_W.txt"}

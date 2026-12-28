@@ -32,7 +32,7 @@ ROUNDS = 500
 NOTE = "(phsh0 with %s)" % OPEN_SHELLS  # in line 2 of a density
 NOT_CERTAIN = OPEN_SHELLS + " not certain"
 
-_PhaseShifts = namedtuple("PhaseShifts", "name energies phases spin_up spin_down corrections")
+_PhaseShifts = namedtuple("_PhaseShifts", "name energies phases spin_up spin_down corrections")
 
 
 class PhaseShifts(_PhaseShifts):
@@ -236,9 +236,9 @@ def density_warning(mark, symbol, path):
     """Return the message for the user about a density with this mark."""
     if mark == NOT_CERTAIN:
         return (
-            "The density of %s in '%s' does not say if it has the correction open-shells. If it is from phsh0 and from a "
-            "version before 1.0.1, a partly filled shell is wrong in it. Then delete the file and calculate again. A "
-            "density from another source can stay." % (symbol, path)
+            "The density of %s in '%s' does not say if it has the correction open-shells. If it is from phsh0 and from "
+            "a version before 1.0.1, a partly filled shell is wrong in it. Then delete the file and calculate again. "
+            "A density from another source can stay." % (symbol, path)
         )
     return "The density of %s in '%s' is from programs which were built %s. Delete the file and calculate again." % (
         symbol,
@@ -495,7 +495,7 @@ class _Potential:
                 self.warnings += [message] if message not in self.warnings else []
         return marks
 
-    def run(self, bulk_zero):
+    def run(self, bulk_zero):  # noqa: C901 - the steps of one calculation in their order
         """Return the texts of the potential and of the details, and the muffin-tin zero."""
         if self.given:
             return self._run_given_potentials()
@@ -1019,7 +1019,7 @@ WILLIAMS = {
 }
 
 
-def _read_williams(source, path):
+def _read_williams(source, path):  # noqa: C901 - one branch for each kind of line
     """Return the settings and for each atom type its values and its lines."""
     reader = Reader(source, path)
     settings = _group(reader, "NL2")

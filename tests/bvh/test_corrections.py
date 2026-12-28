@@ -649,9 +649,9 @@ def test_moving_nodes(builds, tmp_path, monkeypatch, element):
     # the changes of the other two are as small as the tolerance, so without the correction it depends on the compiler
     if element == "U":
         monkeypatch.setenv("PHASESHIFTS_BVH_DIR", without)
-        with pytest.warns(UserWarning, match="built without moving-nodes"):
-            with pytest.raises(bvh.ProgramError, match="does not settle on this mesh. It was stopped after 501 rounds"):
-                bvh.hartfock("in")
+        stopped = pytest.raises(bvh.ProgramError, match="does not settle on this mesh. It was stopped after 501 rounds")
+        with pytest.warns(UserWarning, match="built without moving-nodes"), stopped:
+            bvh.hartfock("in")
         assert os.listdir(".") == ["in"]
 
 

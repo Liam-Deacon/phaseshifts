@@ -38,8 +38,7 @@ def run(command, folder):
     environment["PYTHONPATH"] = os.pathsep.join([os.path.dirname(phaseshifts.__path__[0])] + sys.path)
     start = {"python": [sys.executable], "phsh": [sys.executable, "-m", "phaseshifts.phsh"]}[command[0]]
     result = subprocess.run(
-        start + command[1:], cwd=folder, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        text=True,
+        start + command[1:], cwd=folder, env=environment, capture_output=True, text=True,
     )  # fmt: skip
     assert result.returncode == 0, result.stderr
     return result.stdout

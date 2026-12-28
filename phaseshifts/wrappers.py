@@ -111,9 +111,7 @@ class EEASiSSSWrapper(Wrapper):
         """
         return atorb.EEASiSSSAtorb.calculate_Q_density(elements=elements, output_dir=output_dir)
 
-    def autogen_from_input(  # noqa: MC0001
-        self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs
-    ):
+    def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs):
         """Raise an error which names the two ways with EEASiSSS. The arguments are those of :class:`BVHWrapper`."""
         raise NotOffered(
             "The class EEASiSSSWrapper needs an EEASiSSS inside of phaseshifts, which version 1.0 does not have. "
@@ -162,9 +160,7 @@ class BVHWrapper(Wrapper):
                 atomic_dict[elem] = at_file
         return atomic_dict
 
-    def autogen_from_input(  # noqa: MC0001
-        self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs
-    ):
+    def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs):
         """
         Generate phase shifts from a slab/cluster input file.
 
@@ -197,7 +193,7 @@ class BVHWrapper(Wrapper):
             phsh_files, destination = self._calculate(bulk_file, slab_file, folder, lmax, verbose, **kwargs)
         return phsh_files if tmp_dir else [os.path.join(destination, os.path.basename(name)) for name in phsh_files]
 
-    def _calculate(self, bulk_file, slab_file, tmp_dir, lmax, verbose, **kwargs):  # noqa: MC0001
+    def _calculate(self, bulk_file, slab_file, tmp_dir, lmax, verbose, **kwargs):
         """Do the work of autogen_from_input. Return the names of the files and the folder of their copies."""
         out_format = (kwargs.pop("format", None) or "").lower() or None
         store = self._destination(kwargs.pop("store", "."), out_format)

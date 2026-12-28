@@ -42,7 +42,7 @@ maximum_angular_momentum: 4
     bulk_model, slab_model, parsed = Converter.import_cleedpy_input(str(yaml_path), yaml_loader=yaml.safe_load)
     assert len(bulk_model.atoms) == 1
     assert len(slab_model.atoms) == 2
-    assert getattr(slab_model.atoms[0], "lmax") == 4
+    assert slab_model.atoms[0].lmax == 4
     assert parsed["system_name"] == "test_structure"
 
 

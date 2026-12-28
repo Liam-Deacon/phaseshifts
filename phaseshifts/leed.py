@@ -37,6 +37,7 @@ method allows importing CLEED input files as a MTZ_model class
 
 """
 
+import contextlib
 import json
 import os
 import sys
@@ -273,7 +274,7 @@ class Converter:
     """
 
     @staticmethod
-    def import_CLEED(filename, **kwargs):
+    def import_CLEED(filename, **kwargs):  # noqa: C901 - one branch for each kind of line in the file
         """
         Imports CLEED input file and converts model to muffin-tin input.
 
@@ -519,10 +520,8 @@ class Converter:
             oxidation = charges.get(Converter._phase_name(id_str), Converter._valence_from_tag(id_str))
 
             rm = None
-            try:
+            with contextlib.suppress(KeyError):
                 rm = radii_dict[id_str]
-            except KeyError:
-                pass
 
             lmax = lmax_dict.get(Converter._phase_name(id_str)) or Converter._lmax_from_tag(id_str)
 
@@ -689,8 +688,8 @@ class Converter:
         known, first = charges.setdefault(name, (value, source))
         if known != value:
             raise ValueError(
-                "'%s' has the charge %g in '%s' and %g in '%s'. All atoms with this name have the same phase shifts, so "
-                "they need one charge, or different names" % (name, known, first, value, source)
+                "'%s' has the charge %g in '%s' and %g in '%s'. All atoms with this name have the same phase shifts, "
+                "so they need one charge, or different names" % (name, known, first, value, source)
             )
 
     @staticmethod
@@ -991,8 +990,8 @@ class Converter:
                     Converter._add_charge(charges, fields.get("phase_file"), value, place)
                 elif re.match(r"(val(ence|ency)?|ox(idation)?(state|number)?|charge)s?$", name):
                     raise ValueError(
-                        "The field '%s' has no effect here. The charge of an atom is the field 'valence' of its entry in "
-                        "bulk_layers or overlayers" % field
+                        "The field '%s' has no effect here. The charge of an atom is the field 'valence' of its entry "
+                        "in bulk_layers or overlayers" % field
                     )
         return {name: value for name, (value, _) in charges.items()}
 

@@ -1634,9 +1634,7 @@ def test_atomic_calculation_without_convergence_is_an_error(tmp_path):
     (tmp_path / "atorb_He").write_text(HELIUM.format(levels=levels))
     code = "from phaseshifts.atorb import Atorb; Atorb.calculate_Q_density(input='atorb_He')"
 
-    process = subprocess.run(
-        [sys.executable, "-c", code], cwd=str(tmp_path), timeout=60, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-    )
+    process = subprocess.run([sys.executable, "-c", code], cwd=str(tmp_path), timeout=60, capture_output=True)
 
     message = process.stderr.decode("utf-8")
     assert "the atom does not settle on this mesh. It was stopped after 501 rounds." in message

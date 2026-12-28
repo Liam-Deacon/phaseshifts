@@ -67,9 +67,19 @@ from io import StringIO
 from tempfile import mkdtemp
 from typing import Literal, Optional
 
+from phaseshifts import elements
 from phaseshifts import elements as elements_module
 from phaseshifts._compat import not_offered
 from phaseshifts.utils import expand_filepath, replace_file, replace_files, write_text
+from phaseshifts.validation.atorb import (
+    AtorbElectron,
+    AtorbInputModel,
+    coerce_model,
+    parse_relic,
+    read_atorb_records,
+    render_atorb_file,
+    validate_atorb_file,
+)
 
 ElementBackendType = Literal["mendeleev", "elementy", "periodictable"]
 
@@ -88,27 +98,15 @@ try:
 except ImportError:
     mendeleev = None  # Need to install mendeleev
 
-from phaseshifts.validation.atorb import (
-    AtorbElectron,
-    AtorbInputModel,
-    coerce_model,
-    parse_relic,
-    read_atorb_records,
-    render_atorb_file,
-    validate_atorb_file,
-)
-
-from phaseshifts import elements
-
 
 # While a function of the caller runs, its folder is the current folder of all threads, so it runs alone.
 _ONE_FUNCTION_OF_A_CALLER = threading.RLock()
 
 eeasisss_hartfock = not_offered(
     "phaseshifts.atorb.eeasisss_hartfock",
-    "EEASiSSS is not a part of this package. Use phaseshifts.atorb.Atorb.calculate_Q_density for densities of atoms, or "
-    "for phase shifts --backend eeasisss --backend-mode native (the version of 2021, see: phaseshifts fetch-eeasisss) or "
-    "--backend viperleed with an installed ViPErLEED.",
+    "EEASiSSS is not a part of this package. Use phaseshifts.atorb.Atorb.calculate_Q_density for densities of atoms, "
+    "or for phase shifts --backend eeasisss --backend-mode native (the version of 2021, see: phaseshifts "
+    "fetch-eeasisss) or --backend viperleed with an installed ViPErLEED.",
 )
 
 elements_dict = OrderedDict(
@@ -1150,7 +1148,7 @@ class Atorb:
             try:
                 os.makedirs(folder or os.curdir, exist_ok=True)
             except OSError as err:
-                raise IOError("Unable to create output directory due to {!r}".format(err))  # noqa
+                raise OSError("Unable to create output directory due to {!r}".format(err)) from err
             if "element" in kwargs:
                 element = kwargs.pop("element")
                 if kwargs.get("filename") or kwargs.get("atorb_file"):
@@ -1356,7 +1354,7 @@ class EEASiSSSAtorb(Atorb):
         **kwargs,
     ):
         """
-        Not offered since version 1.0, because the library of EEASiSSS is not a part of this package. Nothing is written.
+        Not offered since version 1.0, because the library of EEASiSSS is not a part of this package.
 
         :py:meth:`EEASiSSSAtorb.gen_input` still writes the input files, and :py:meth:`Atorb.calculate_Q_density`
         calculates the densities for the programs of Barbieri and Van Hove.

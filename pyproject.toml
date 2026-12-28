@@ -40,7 +40,7 @@ phsh = "phaseshifts.phsh:main"
 [project.optional-dependencies]
 atorb = ["mendeleev", "elementy", "periodictable", "pydantic"]
 gui = ["six", "qtpy", "pyside6", "pyqtgraph"]
-dev = ["black", "isort", "pre-commit", "ruff", "build"]
+dev = ["black", "mypy", "pre-commit", "ruff", "build"]
 test = ["pytest>=8.2", "pytest-cov", "scipy", "pyyaml>=6.0", "jsonschema>=4.0"]
 docs = ["sphinx>=7,<8", "sphinx_rtd_theme", "numpydoc", "ipykernel", "myst-parser>=2,<3"]
 input = ["pyyaml>=6.0", "jsonschema>=4.0"]
@@ -82,16 +82,16 @@ source = ["phaseshifts"]
 omit = ["phaseshifts/gui/*", "phaseshifts/contrib/*"]
 
 [tool.mypy]
-python_version = "3.9"
+# for the types of the public interface in the files *.pyi. No python_version: the types of NumPy need a new Python
+files = ["phaseshifts"]
 ignore_missing_imports = true
-follow_imports = "skip"
 show_column_numbers = true
-exclude = [
-    # GUI has optional dependencies (qtpy, wx, six)
-    "phaseshifts/gui/",
-    # Validation uses optional pydantic dependency
-    "phaseshifts/validation/",
-]
+exclude = ["phaseshifts/gui/"] # its dependencies are optional
+
+[[tool.mypy.overrides]]
+# mypy does not see the default value of the last field of the class Correction
+module = ["phaseshifts.bvh.corrections", "phaseshifts.eeasisss.corrections"]
+disable_error_code = ["call-arg", "var-annotated"]
 
 [tool.pyright]
 pythonVersion = "3.9"
@@ -125,6 +125,36 @@ max-line-length = 120
 [tool.ruff]
 target-version = "py39" # the oldest one of requires-python
 line-length = 120
+# made by a program, or data
+extend-exclude = ["phaseshifts/gui/res_rc.py", "notebooks/data"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "C90", "PLC", "PLE", "PLW", "RUF100", "S", "SIM", "UP"]
+# These rules are wrong for this code:
+ignore = [
+    "E741",    # l is the name of the quantum number
+    "PLC0415", # many imports are inside of functions, so that the commands start fast and need only what they use
+    "PLW2901", # "line = line.strip()" in a loop is clear
+    "S603",    # it is for each start of a program. No text goes through a shell here, Bandit looks for that (B602)
+    "SIM108",  # one long line is not clearer than four short ones
+    "SIM300",  # "0.5 < x" is how one writes an interval
+    "SIM905",  # a text of many words with split() is shorter than the list
+    "UP030",   # the old formats are correct, and the ones of the Fortran files should look like the Fortran formats
+    "UP031",
+    "UP032",
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 15
+
+[tool.ruff.lint.per-file-ignores]
+# assert is what tests are made of. They start programs and run code which they wrote, look at the return code
+# themselves, and read many small files in one expression
+"tests/**" = ["B018", "PLW1510", "S", "SIM115"]
+# text for the reader, with long lines of prose and own programs
+"*.ipynb" = ["E501", "PLW1510", "S", "UP"]
+# all values of the SQL text are the constant tables of this file
+"phaseshifts/elements.py" = ["S608"]
 
 [tool.black]
 line-length = 120

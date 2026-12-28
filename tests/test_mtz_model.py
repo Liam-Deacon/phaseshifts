@@ -449,7 +449,7 @@ def empty_model():
 
 @pytest.mark.parametrize("name", sorted(CELLS))
 def test_a_model_is_the_same_after_it_is_written_and_read(tmp_path, name):
-    """The basis and the positions were in units of a after the reading, and the radii in Bohr. The next file was wrong."""
+    """The basis and the positions were in units of a after the reading, the radii in Bohr. The next file was wrong."""
     basis = CELLS[name]
     middle = [sum(vector[i] for vector in basis) / 2 for i in range(3)]
     atoms = [
@@ -537,7 +537,7 @@ def test_equal_cells_and_models():
     def crystal(x=1.8, element="Cu", height=3.6):
         return model.MTZ_model(cell(height), [model.Atom("Cu"), model.Atom(element, [x, 1.8, 0.0])])
 
-    assert cell() == cell() and hash(cell()) == hash(cell()) and not cell() != cell()
+    assert cell() == cell() and hash(cell()) == hash(cell())
     assert cell() != cell(3.7) and cell() != cell(gamma=120.0) and cell() != "cell"
     assert crystal() == crystal() and hash(crystal()) == hash(crystal())
     for other in (crystal(x=0.0), crystal(element="Ni"), crystal(height=3.7), cell(), model.Atom("Cu")):

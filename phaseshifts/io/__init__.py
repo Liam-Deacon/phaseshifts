@@ -25,7 +25,7 @@ class IOAdapter:
 
 
 # this module needs the class IOAdapter from above
-from .cleedpy_yaml import CleedpyYamlAdapter  # noqa: E402 isort:skip
+from .cleedpy_yaml import CleedpyYamlAdapter  # noqa: E402
 
 __all__ = [
     "AtomParameters",

@@ -139,7 +139,7 @@ def crystal(atom_lines, text, nform, slab=0, zero=""):
 WILLIAMS_MESH = [r for r in MESH if r < 2.4]
 
 
-def williams(header, types, points=len(WILLIAMS_MESH)):
+def williams(header, types, points=len(WILLIAMS_MESH)):  # noqa: B008 - a constant
     """Input of the program of Williams with the lines NL2 and NL16 and an attractive potential for each type."""
     lines = [" &NL2 %s &end" % header]
     for number, values in enumerate(types):
@@ -216,8 +216,7 @@ def run(folder, names):
         [sys.executable, "-c", RUN],
         input=json.dumps([CASES[name] for name in names]),
         cwd=str(folder),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         text=True,
         timeout=300,
     )
@@ -433,7 +432,7 @@ def test_williams_program_with_nine_atom_types(tmp_path, monkeypatch):
 @pytest.mark.needs_programs
 @pytest.mark.parametrize("steps", [relativistic(points=0), relativistic(lmax=18)], ids=["no points", "lmax 18"])
 def test_no_old_phase_shifts_without_a_result(tmp_path, monkeypatch, steps):
-    """The files of an earlier calculation did look like the result. Now there is an error, and they stay as they are."""
+    """The files of an earlier calculation did look like the result. Now there is an error, and they stay as before."""
     monkeypatch.chdir(tmp_path)
     for name in ("phases", "plot", "log"):
         (tmp_path / name).write_text("old\n")

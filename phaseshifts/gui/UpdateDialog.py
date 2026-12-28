@@ -32,7 +32,7 @@ SOFTWARE.
 
 import os
 import sys
-import subprocess  # nosec
+import subprocess  # nosec B404
 
 from qtpy import QtWidgets, uic
 
@@ -88,7 +88,7 @@ class UpdateDialog(QtWidgets.QDialog):
             self.ui.closeEvent()
 
         try:
-            subprocess.check_call(  # nosec: B603
+            subprocess.check_call(  # nosec B603
                 [
                     sys.executable,
                     "-m",

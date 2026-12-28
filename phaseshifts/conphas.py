@@ -12,6 +12,7 @@ eV and the phases for l = 0, 1, ... in radians, for each energy. The size is the
 with ``NON-RELATIVISTIC``, and the highest l for every other title.
 """
 
+import contextlib
 import getpass
 import itertools
 import math
@@ -423,10 +424,8 @@ class Conphas:
 
     def read_datafile(self, filename):
         """Keep the numbers of a table in the attribute ``data``. A file which does not exist changes nothing."""
-        try:
+        with contextlib.suppress(FileNotFoundError):
             self.data = self.load_data(filename)[-1]
-        except FileNotFoundError:
-            pass
 
     @staticmethod
     def split_phasout(filename, output_filenames=None):

@@ -35,8 +35,8 @@ _OLD_COMPILER_NAMES = (
 def __getattr__(name):
     if name in _OLD_COMPILER_NAMES:
         raise NotOffered(
-            "phaseshifts.phshift2007.%s is not offered since version 1.0, because this module does not compile any more. "
-            "phaseshifts.bvh.installed() has the compiler and the options of the installed programs." % name
+            "phaseshifts.phshift2007.%s is not offered since version 1.0, because this module does not compile any "
+            "more. phaseshifts.bvh.installed() has the compiler and the options of the installed programs." % name
         )
     raise AttributeError("module %r has no attribute %r" % (__name__, name))
 
@@ -116,8 +116,9 @@ def compile_phshift2007(dirpath=DEFAULT_DIRPATH):
     """
     Copy the compiled programs of the installation into a folder.
 
-    They have only the corrections which are made in the Fortran files, without those which the user left out. The functions of :py:mod:`phaseshifts.bvh` make
-    the other ones, for example the right muffin-tin zero, and check the input.
+    They have only the corrections which are made in the Fortran files, without those which the user left out. The
+    functions of :py:mod:`phaseshifts.bvh` make the other ones, for example the right muffin-tin zero, and check the
+    input.
     """
     record = bvh.programs.require() if bvh.installed() else bvh.fetch()  # programs of an older version are an error
     folder = record["folder"]

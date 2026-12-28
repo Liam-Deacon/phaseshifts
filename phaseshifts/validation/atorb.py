@@ -15,7 +15,6 @@ to crash or produce non-physical results.
 import os
 import re
 import warnings
-from typing import List
 
 from phaseshifts.utils import replace_file
 
@@ -180,7 +179,7 @@ class AtorbInputModel(BaseModel):
     mixing_scf: float
     eigen_tol: float
     ech: int
-    orbitals: List[AtorbElectron]
+    orbitals: list[AtorbElectron]
     output: str
     header: str = ""
 

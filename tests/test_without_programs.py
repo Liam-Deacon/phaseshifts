@@ -61,9 +61,7 @@ def test_import_of_all_modules_fetches_and_compiles_nothing(tmp_path):
     folder = os.path.dirname(os.path.dirname(os.path.abspath(phsh.__file__)))
     environment["PYTHONPATH"] = folder
 
-    result = subprocess.run(
-        [sys.executable, "-B", "-c", IMPORT_ALL], env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-    )
+    result = subprocess.run([sys.executable, "-B", "-c", IMPORT_ALL], env=environment, capture_output=True)
 
     output = result.stdout.decode()
     assert result.returncode == 0, output + result.stderr.decode()

@@ -1,8 +1,8 @@
-from typing import Any, Union
+from typing import Any
 from collections.abc import Sequence
 
-VectorLike = Union[tuple[float, float, float], Sequence[float]]
-VibrationalDisplacement = Union[float, list[str | float]]
+VectorLike = tuple[float, float, float] | Sequence[float]
+VibrationalDisplacement = float | list[str | float]
 
 class Position:
     x: float

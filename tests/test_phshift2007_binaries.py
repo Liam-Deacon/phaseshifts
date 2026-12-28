@@ -21,8 +21,7 @@ def run_program(name, folder, files, answer=""):
         [os.path.join(bvh.installed()["folder"], name)],
         input=answer.encode(),
         cwd=str(folder),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         timeout=60,
     )
     assert result.returncode == 0, "%s failed: %s" % (name, result.stderr.decode())

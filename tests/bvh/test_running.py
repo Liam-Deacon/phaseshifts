@@ -534,7 +534,10 @@ def test_given_potentials(work, form):
     """With the format POTE the potential is used as it is, and all three programs get it."""
     _, cluster = crystal().write(work, form=form)
     r = np.exp(-8.8 + 0.05 * np.arange(200))
-    table = lambda values: ["".join("%14.5E" % v for v in values[n : n + 5]) for n in range(0, len(values), 5)]  # noqa
+
+    def table(values):
+        return ["".join("%14.5E" % v for v in values[n : n + 5]) for n in range(0, len(values), 5)]
+
     (work / "pote").write_text("\n".join(["POTE", " 200"] + table(r) + [" 200"] + table(well(r))) + "\n")
     bvh.cavpot("", 0, "pote", cluster, "m")
     found = [bvh.phsh_cav, bvh.phsh_wil, bvh.phsh_rel][form]("m")[0]

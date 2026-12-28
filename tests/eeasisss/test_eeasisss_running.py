@@ -160,7 +160,7 @@ def test_resonance(stand_in):
 
 @pytest.mark.parametrize("size, warning", [(0.012, False), (0.03, True)])
 def test_the_two_ways_do_not_agree(stand_in, size, warning):
-    """The second way is only a check. It is wrong by up to 0.023 rad for elements such as Ra, and the first one is right."""
+    """The second way is only a check. It is wrong by up to 0.023 rad for Ra and others, and the first one is right."""
     stand_in.values = lambda *given: [part + size * k for k, part in enumerate(stand_in.phases(*given))]
     with warnings.catch_warnings(record=True) as found:
         warnings.simplefilter("always")
@@ -479,7 +479,8 @@ def test_mode_auto(stand_in, monkeypatch, capsys):
     monkeypatch.setattr(backends, "_run_viperleed", lambda *given, **options: used.append("viperleed"))
     options = {"backend_params": "inputX", "backend_workdir": "."}
     for there, slab, right in ((True, "POSCAR", "viperleed"), (True, None, None), (False, "POSCAR", None)):
-        monkeypatch.setattr(backends, "_viperleed_command", lambda: ["viperleed"] if there else None)
+        command = ["viperleed"] if there else None
+        monkeypatch.setattr(backends, "_viperleed_command", lambda command=command: command)
         del used[:], stand_in.inputs[:]
         backends.get_backend("eeasisss").autogen_from_input(None, slab, **options)
         assert (used, len(stand_in.inputs)) == ((["viperleed"], 0) if right else ([], 1))

@@ -2,7 +2,8 @@
 The test of a new build of EEASiSSS before it replaces the old one.
 
 The crystal is like NiO, with densities which are sums of exponential functions. The right numbers come from our own
-calculation (tests/eeasisss/own_calculation.py): Poisson's equation, the self-energy by bisection, and the Dirac equation.
+calculation (tests/eeasisss/own_calculation.py): Poisson's equation, the self-energy by bisection, and the Dirac
+equation.
 """
 
 import os

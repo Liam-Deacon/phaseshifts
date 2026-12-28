@@ -23,7 +23,7 @@ import re
 import shlex
 import shutil
 import signal
-import subprocess  # nosec
+import subprocess  # nosec B404
 import sys
 import tempfile
 import threading
@@ -236,7 +236,7 @@ def run_process(command, folder, answer="", timeout=1800, watch=None, group=Fals
     environment["LC_ALL"] = "C"  # messages in English
     options = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": group}  # no window
     lines, late = [], []
-    process = subprocess.Popen(  # nosec
+    process = subprocess.Popen(  # nosec B603
         command,
         cwd=folder,
         stdin=subprocess.PIPE,
@@ -312,12 +312,14 @@ def _by_hand(command):
 
 def _download(command, timeout=30, total=120):
     """Return the bytes of the official archive."""
-    request = urllib.request.Request(ARCHIVE_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; phaseshifts)"})
+    request = urllib.request.Request(  # noqa: S310 - a constant address with https, see also _OfficialHostOnly
+        ARCHIVE_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; phaseshifts)"}
+    )
     end = time.time() + total
     data = b""
     try:
         with contextlib.closing(
-            urllib.request.build_opener(_OfficialHostOnly).open(request, timeout=timeout)  # nosec: B310
+            urllib.request.build_opener(_OfficialHostOnly).open(request, timeout=timeout)  # nosec B310
         ) as answer:
             _check_address(answer.geturl())
             while True:
@@ -441,7 +443,7 @@ def _compile(compiler, build, sources):
 
 def _open_lock(path, wait):
     """Return the open file with the lock, or None if another process has it."""
-    handle = open(path, "a+b")
+    handle = open(path, "a+b")  # noqa: SIM115 - it stays open as long as the lock is needed
     try:
         if os.name == "nt":
             import msvcrt

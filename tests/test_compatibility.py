@@ -120,7 +120,7 @@ def signature(value):
         argument.annotation = None
     value.args.defaults = [ast.Constant(None) for _ in value.args.defaults]
     space = {}
-    exec(compile(ast.fix_missing_locations(ast.Module([value], [])), "<source>", "exec"), space)  # nosec
+    exec(compile(ast.fix_missing_locations(ast.Module([value], [])), "<source>", "exec"), space)
     return inspect.signature(space[value.name])
 
 

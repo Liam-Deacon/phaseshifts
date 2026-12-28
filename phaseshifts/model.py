@@ -106,10 +106,8 @@ class Atom:
         self.Z = self.element.protons
         self.radius = self.element.atmrad
         self.valence = 0
-        if "valence" in kwargs:
-            if "radius" not in kwargs:
-                # assume covrad for non-zero valency
-                self.radius = self.element.covrad
+        if "valence" in kwargs and "radius" not in kwargs:
+            self.radius = self.element.covrad  # assume covrad for non-zero valency
         self.__dict__.update(kwargs)
 
     # checks whether two atoms are of the same type, i.e. have the same name, tag, radius and valence as in the hash
@@ -792,7 +790,7 @@ class MTZ_model(Model):
                     element = line.split()[0].capitalize()
                     element = element if element in elements.ELEMENTS else int(Z)
 
-                    for i in range(0, n):
+                    for _ in range(n):
                         position = [a * float(number) for number in f.readline().split("#")[0].split()[:3]]
 
                         atom = Atom(
@@ -824,10 +822,9 @@ class MTZ_model(Model):
 
     def load_from_file(self, filename):
         """
-        Load an input file and update the class instance variables. All lengths are in Angstroms, also the vectors of the
-        cell and the positions of the atoms. The atoms get the usual sign of the valence, which is the opposite of the
-        sign in a cluster file. There is a warning for a file which is not from
-        :meth:`gen_input`.
+        Load an input file and update the class instance variables. All lengths are in Angstroms, also the vectors of
+        the cell and the positions of the atoms. The atoms get the usual sign of the valence, which is the opposite of
+        the sign in a cluster file. There is a warning for a file which is not from :meth:`gen_input`.
 
         Parameters
         ----------
@@ -1190,9 +1187,8 @@ class MTZ_model(Model):
             filename = "cluster%s.i" % fid
 
         # determine if coordinate duplicates
-        if "pos_check" in kwargs:
-            if bool(kwargs["pos_check"]):
-                self.check_coordinates()
+        if kwargs.get("pos_check"):
+            self.check_coordinates()
 
         _check_numbers(self.atoms, self.nh, self.exchange)
 

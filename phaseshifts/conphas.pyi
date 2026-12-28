@@ -1,8 +1,8 @@
 import os
-from typing import Any, Union
+from typing import Any
 from collections.abc import Sequence
 
-_Name = Union[str, "os.PathLike[str]"]
+_Name = str | os.PathLike[str]
 
 HARTREE: float
 VERBOSE: int
@@ -35,3 +35,7 @@ class Conphas:
     @staticmethod
     def split_phasout(filename: _Name, output_filenames: None | _Name | Sequence[_Name] = ...) -> list[_Name]: ...
     def calculate(self) -> None: ...
+
+# for phaseshifts.eeasisss
+_Site: Any
+_viper: Any
