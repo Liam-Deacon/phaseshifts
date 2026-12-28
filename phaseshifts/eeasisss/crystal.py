@@ -29,6 +29,7 @@ Atoms = namedtuple("Atoms", "charge label positions smallest largest overlap")
 
 
 def symbol(charge):
+    """Return the symbol of the element with this atomic number."""
     return ELEMENTS[charge].symbol
 
 
@@ -149,6 +150,7 @@ class Crystal:
 
     @staticmethod
     def name(atom):
+        """Return the name of an atom type, the symbol with its label."""
         return "%s_%s" % (symbol(atom.charge), atom.label)
 
     def inside(self):

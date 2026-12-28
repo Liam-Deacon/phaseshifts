@@ -27,6 +27,7 @@ REASONS = {
 
 
 def failed(status, detail=""):
+    """Return the error for a calculation which ended with this status."""
     text = "The atomic calculation failed: %s." % REASONS[status]
     return ProgramError(text + (" " + detail if detail else ""), status)
 
@@ -46,8 +47,10 @@ def not_settled(rounds, points, tolerance):
 
 class AtomInput:
     """
-    The prepared input: ``text``, the names of the ``files`` [(short name, name in the input, nuclear charge)], and the
-    ``calculations`` [(mixing ratio, number of points, tolerance)].
+    The prepared input for the atomic program.
+
+    ``text`` is the input, ``files`` has the tuples (short name, name in the input, nuclear charge), and
+    ``calculations`` has the tuples (mixing ratio, number of points, tolerance).
     """
 
     def __init__(self, text, better_mixing=True):

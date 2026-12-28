@@ -30,6 +30,7 @@ THIRD3 = [(HALF, -ROW / 3), (0.0, 2 * ROW / 3), (1.0, 2 * ROW / 3)]
 
 
 def layer(points, height):
+    """Return the positions of the atoms in a layer at this height."""
     return [(x, y, height) for x, y in points]
 
 
@@ -51,6 +52,7 @@ def gold_with(adsorbate, height, radius, gold_radius):
 
 
 def gold_2x2():
+    """Two layers of Au(111)-(2 x 2) and one atom of chlorine in a hollow site."""
     a, b = 2 * ROW / 3, ROW / 3
     types = [
         ("Au", "A1", 1.8, layer([(0.0, -a), (-HALF, b), (HALF, b)], 0.0)),
@@ -63,6 +65,7 @@ def gold_2x2():
 
 
 def tungsten110(height):
+    """Two layers of W(110) in a cell of this height."""
     return 5.1612, BCC110, height, [("W", "A1", 1.8, [(0, 0, 0)]), ("W", "A2", 1.8, [(0, BCC, -LAYER110)])]
 
 
@@ -86,6 +89,7 @@ def nickel_1x7_on_tungsten():
 
 
 def rhenium(height, first, second):
+    """Two layers of Re(0001) in a cell of this height, with these names for the atoms."""
     sites = [("Re", first, 2.6, [(0.0, 0.0, 0.0)]), ("Re", second, 2.6, [(-HALF, ROW / 3, -0.8072)])]
     return 5.2156, HEXAGONAL, height, sites
 
@@ -136,6 +140,7 @@ DENSITIES = {
 
 
 def write_cluster(filename, title, distance, vectors, height, types):
+    """Write a cluster file. All lengths are in units of the distance, which is in Bohr radii."""
     a = distance * BOHR
     cell = Unitcell(a, height * a, [[a * x for x in vector] for vector in vectors] + [[0.0, 0.0, height * a]])
     atoms = []
@@ -148,6 +153,7 @@ def write_cluster(filename, title, distance, vectors, height, types):
 
 
 def main(folder, density=False):
+    """Write all input files into a folder, and also the densities if they are wanted."""
     for symbol in ELEMENTS:
         Atorb.gen_input(symbol, filename=os.path.join(folder, "atorb_%s.txt" % symbol), output="at_%s.i" % symbol)
     Atorb.gen_input("W", filename=os.path.join(folder, "atorb.txt"), output="at_W.i")

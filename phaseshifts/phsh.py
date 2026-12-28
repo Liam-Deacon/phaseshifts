@@ -32,8 +32,8 @@
 #                                                                            #
 ##############################################################################
 
-__doc__ = """
-phsh.py - quickly generate phase shifts
+"""
+The command ``phsh`` and the class which calculates phase shifts.
 
 Orchestrates the full phase shift calculation workflow for LEED (Low-Energy Electron Diffraction)
 and related surface science applications, following the Barbieri/Van Hove methodology.
@@ -456,7 +456,7 @@ class Wrapper:
 
     @staticmethod
     def _check_phasout(phasout_filepath, mufftin_filepath):
-        """The programs leave an empty phase file if they cannot use the muffin-tin file."""
+        """Raise an error for an empty phase file. The programs leave it if they cannot use the muffin-tin file."""
         if os.path.getsize(phasout_filepath) == 0:
             raise RuntimeError("No phase shifts were calculated for the muffin-tin file '%s'" % mufftin_filepath)
 
@@ -662,6 +662,7 @@ class CLIError(Exception):
         self.msg = "E: %s" % msg
 
     def __str__(self):
+        """Return the message with "E: " in front."""
         return self.msg
 
 
@@ -859,12 +860,7 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
     program_version = "v%s" % phaseshifts.__version__
     program_version_message = "%%(prog)s %s" % program_version
     indent = len(program_name) * " "
-    # Use this module's docstring or a static string for shortdesc
-    program_shortdesc = (
-        (__doc__ or "phsh.py - quickly generate phase shifts").split("\n")[1]
-        if (__doc__ and len((__doc__ or "").split("\n")) > 1)
-        else "phsh.py - quickly generate phase shifts"
-    )
+    program_shortdesc = "phsh.py - quickly generate phase shifts"
     program_license = """%s
 
       Created by Liam Deacon. Copyright 2013-%s Liam Deacon.

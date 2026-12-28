@@ -41,14 +41,16 @@ else:  # pragma: no cover - pydantic unavailable
 
         @classmethod
         def model_validate(cls, data):
+            """Return an object with these values, without a check."""
             return cls(**data)
 
         def model_dump(self):
+            """Return the values as a dictionary."""
             return self.__dict__
 
 
 def coerce_model(model_cls, data):
-    """Helper to support pydantic v1/v2 or fallback shim."""
+    """Return an object of this class with the data, for each version of pydantic and also without it."""
     if hasattr(model_cls, "model_validate"):
         return model_cls.model_validate(data)  # pydantic v2 or shim
     if hasattr(model_cls, "parse_obj"):
@@ -68,7 +70,7 @@ def parse_relic(value):
 
 
 class AtorbElectron(BaseModel):
-    """
+    r"""
     Representation of a single electron orbital state in the Dirac-Fock model.
 
     This class models the quantum numbers and occupancy of an atomic orbital,
@@ -77,13 +79,13 @@ class AtorbElectron(BaseModel):
     Attributes
     ----------
     n : int
-        Principal quantum number (:math:`n \\ge 1`). Determines the energy shell.
+        Principal quantum number (:math:`n \ge 1`). Determines the energy shell.
     l : int
-        Azimuthal quantum number (:math:`0 \\le l < n`). Determines orbital angular momentum.
+        Azimuthal quantum number (:math:`0 \le l < n`). Determines orbital angular momentum.
     m : int
         Magnetic quantum number. Typically unused (0) in spherical averages but required by format.
     j : float
-        Total angular momentum quantum number (:math:`j = l \\pm 1/2`).
+        Total angular momentum quantum number (:math:`j = l \pm 1/2`).
         Must be a half-integer.
     s : int
         Spin multiplicity/context flag. Typically 1.
@@ -100,13 +102,13 @@ class AtorbElectron(BaseModel):
     occ: float
 
     def ensure_valid(self):
-        """
+        r"""
         Run lightweight semantic checks on quantum numbers.
 
         Verifies:
         - :math:`n > 0`
-        - :math:`0 \\le l < n`
-        - :math:`s \\in \\{0, 1\\}`
+        - :math:`0 \le l < n`
+        - :math:`s \in \{0, 1\}`
         - Non-negative occupancy
         - :math:`j` is a half-integer
 
@@ -354,76 +356,29 @@ def format_orbital_line(orbital):
 
 def _check_marker(lines, cursor, marker, description):
     """
-
-
     Verify the current line matches the expected marker.
 
-
-
-
-
     Parameters
-
-
     ----------
-
-
     lines : list of str
-
-
         The file content.
-
-
     cursor : int
-
-
         Current line index.
-
-
     marker : str
-
-
         Expected marker (e.g. 'd', 'x').
-
-
     description : str
-
-
         Description for error messages.
 
-
-
-
-
     Returns
-
-
     -------
-
-
     int
-
-
         The next cursor position.
 
-
-
-
-
     Raises
-
-
     ------
-
-
     ValueError
-
-
         If EOF is reached or marker doesn't match.
-
-
     """
-
     if cursor >= len(lines):
 
         raise ValueError("Unexpected end of file while expecting '{0}' line {1}".format(marker, description))
@@ -437,7 +392,6 @@ def _check_marker(lines, cursor, marker, description):
 
 def _parse_z_nr(line):
     """Parse atomic number (Z) and radial grid points (NR)."""
-
     try:
 
         return [int(tok) for tok in line.split()[:2]]
@@ -449,7 +403,6 @@ def _parse_z_nr(line):
 
 def _parse_rel(line):
     """Parse relativistic flag."""
-
     try:
 
         return int(line.split()[0])
@@ -461,7 +414,6 @@ def _parse_rel(line):
 
 def _parse_scf_params(line):
     """Parse Self-Consistent Field parameters."""
-
     try:
 
         parts = line.split()[:5]
@@ -481,7 +433,6 @@ def _parse_scf_params(line):
 
 def _parse_orbitals(lines, start_cursor, nlevels):
     """Parse orbital definitions from the file lines."""
-
     orbitals = []
 
     for i in range(nlevels):
@@ -520,67 +471,26 @@ def _parse_orbitals(lines, start_cursor, nlevels):
 
 def _parse_atorb_file(filename):
     """
-
-
     Parse a raw text input file into an AtorbInputModel.
 
-
-
-
-
     Reads the strict line-based structure of the atorb input format,
-
-
     extracting global parameters and orbital definitions.
 
-
-
-
-
     Parameters
-
-
     ----------
-
-
     filename : str
-
-
         Path to the file to parse.
 
-
-
-
-
     Returns
-
-
     -------
-
-
     AtorbInputModel
-
-
         The parsed data model.
 
-
-
-
-
     Raises
-
-
     ------
-
-
     ValueError
-
-
         If the file structure does not match expected markers ('i', 'd', 'x', 'a', 'w').
-
-
     """
-
     lines = _clean_atorb_lines(filename)
 
     if not lines:

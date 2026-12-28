@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 """
-Created on 26 Feb 2014
+An unfinished command for Debye-Waller factors.
+
+Created on 26th February 2014.
 
 @author: Liam Deacon
 
@@ -27,9 +29,7 @@ class Debye_Waller:
     """Debye_Waller is a class for calculating Debye-Waller factors."""
 
     def debye_waller_factor(self):
-        """
-        Calculate the Debye-Waller factor
-        """
+        """Calculate the Debye-Waller factor."""
         pass
 
 
@@ -41,12 +41,12 @@ class CLIError(Exception):
         self.msg = "E: %s" % msg
 
     def __str__(self):
+        """Return the message with "E: " in front."""
         return self.msg
 
 
 def main(argv=None):
     """Command line options."""
-
     if argv is None:
         argv = sys.argv
     else:

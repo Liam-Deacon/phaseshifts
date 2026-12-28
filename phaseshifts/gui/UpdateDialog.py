@@ -1,5 +1,7 @@
 """
-Created on 31 Jan 2014
+The window for updates of the package.
+
+Created on 31st January 2014.
 
 @author: Liam Deacon
 
@@ -38,9 +40,7 @@ from qtpy import QtWidgets, uic
 
 
 class UpdateDialog(QtWidgets.QDialog):
-    """
-    Dialog class for updating sequences
-    """
+    """Dialog class for updating sequences."""
 
     def __init__(
         self,

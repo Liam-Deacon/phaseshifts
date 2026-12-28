@@ -1,3 +1,5 @@
+"""The parts of an input file of cleedpy. The names and the units are those of the file."""
+
 from collections.abc import Sequence
 from typing import Union
 
@@ -6,35 +8,46 @@ VibrationalDisplacement = Union[float, list[Union[str, float]]]
 
 
 class Position:
+    """The position x, y, z of an atom."""
+
     def __init__(self, x, y, z):
         self.x = float(x)
         self.y = float(y)
         self.z = float(z)
 
     def to_dict(self):
+        """Return the values with their names in the file."""
         return {"x": self.x, "y": self.y, "z": self.z}
 
 
 class UnitCell:
+    """The three vectors of the unit cell."""
+
     def __init__(self, a1, a2, a3):
         self.a1 = tuple(a1)
         self.a2 = tuple(a2)
         self.a3 = tuple(a3)
 
     def to_dict(self):
+        """Return the values with their names in the file."""
         return {"a1": self.a1, "a2": self.a2, "a3": self.a3}
 
 
 class SuperstructureMatrix:
+    """The two rows of the matrix from the vectors of the bulk to those of the surface."""
+
     def __init__(self, m1, m2):
         self.m1 = tuple(m1)
         self.m2 = tuple(m2)
 
     def to_dict(self):
+        """Return the values with their names in the file."""
         return {"m1": self.m1, "m2": self.m2}
 
 
 class AtomParameters:
+    """An atom with the name of its phase shift file. The valence is None if it is only in this name."""
+
     def __init__(self, phase_file, position, vibrational_displacement, valence=None):
         self.phase_file = phase_file
         self.position = position
@@ -42,6 +55,7 @@ class AtomParameters:
         self.valence = valence  # None: the name of the phase file can have it
 
     def to_dict(self):
+        """Return the values with their names in the file."""
         fields = {
             "phase_file": self.phase_file,
             "position": (self.position.to_dict() if hasattr(self.position, "to_dict") else self.position),
@@ -53,16 +67,21 @@ class AtomParameters:
 
 
 class EnergyRange:
+    """The first energy, the last energy and the step."""
+
     def __init__(self, initial, final, step):
         self.initial = float(initial)
         self.final = float(final)
         self.step = float(step)
 
     def to_dict(self):
+        """Return the values with their names in the file."""
         return {"initial": self.initial, "final": self.final, "step": self.step}
 
 
 class InputParameters:
+    """All values of an input file."""
+
     def __init__(
         self,
         system_name,
@@ -94,6 +113,7 @@ class InputParameters:
         self.sample_temperature = float(sample_temperature)
 
     def to_dict(self):
+        """Return the values with their names in the file."""
         return {
             "system_name": self.system_name,
             "unit_cell": self.unit_cell.to_dict(),

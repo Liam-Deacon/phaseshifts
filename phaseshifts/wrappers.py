@@ -28,13 +28,9 @@
 # DEALINGS IN THE SOFTWARE.                                                  #
 #                                                                            #
 ##############################################################################
-"""
-Provides wrapper classes for phaseshift calculation backends
-"""
-
+"""Provide the calculation of phase shifts as classes."""
 
 import os
-
 from abc import ABCMeta, abstractmethod
 
 from . import atorb, phsh
@@ -43,22 +39,29 @@ from .utils import FileUtils, work_folder
 
 
 class Wrapper(metaclass=ABCMeta):
-    """Abstract base wrapper class for generating phase shifts"""
+    """Abstract base wrapper class for generating phase shifts."""
 
     @abstractmethod
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs):
+        """Calculate phase shifts from the input files of the bulk and of the slab."""
         pass
 
     @abstractmethod
     def autogen_atorbs(self, elements=None, output_dir="."):
         """
-        Abstract base method for generating atomic orbital input for
-        Eric Shirley's hartfock program.
+        Calculate the densities of atoms.
 
         Parameters
         ----------
-        elements : set of elements.Element objects.
-        output_dir : destination directory for generated files.
+        elements : iterable of Element or str
+            The elements.
+        output_dir : str
+            The folder for the files.
+
+        Returns
+        -------
+        dict
+            The path of the density for the symbol of each element.
         """
 
     @staticmethod
@@ -80,18 +83,19 @@ class EEASiSSSWrapper(Wrapper):
 
     def autogen_atorbs(self, elements=None, output_dir="."):
         """
-        Generates chgden input files for a set of elements and calculates their
-        atomic charge densities using the EEASiSS variant of Eric Shirley's
-        hartfock program.
+        Raise an error, because the atomic program of EEASiSSS is not a part of this package since version 1.0.
 
         Parameters
         ----------
-        elements : set of elements.Element objects.
-        output_dir : destination directory for generated files.
+        elements : iterable of Element or str
+            The elements. Without one the result is an empty dictionary, as before.
+        output_dir : str
+            The folder for the files.
 
         Returns
         -------
-        dictionary of atorb filepaths for all elements
+        dict
+            An empty dictionary, if there are no elements.
         """
         elements = elements or ()
         symbols = []
@@ -106,9 +110,7 @@ class EEASiSSSWrapper(Wrapper):
 
     @staticmethod
     def calculate_Q_density(elements, output_dir="."):
-        """
-        Convenience passthrough to the EEASiSSS-specific Atorb helper.
-        """
+        """Call the method of the same name in :class:`phaseshifts.atorb.EEASiSSSAtorb`."""
         return atorb.EEASiSSSAtorb.calculate_Q_density(elements=elements, output_dir=output_dir)
 
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs):
@@ -122,28 +124,26 @@ class EEASiSSSWrapper(Wrapper):
 
 
 class BVHWrapper(Wrapper):
-    """
-    Wrapper class to easily generate phase shifts
-    using the Barbieri - Van Hove backend.
-    """
+    """Phase shifts with the programs of Barbieri and Van Hove."""
 
     def __init__(self, **kwargs):
         self.__dict__.update(kwargs)
 
     def autogen_atorbs(self, elements=None, output_dir="."):
         """
-        Generates atomic orbital input files for a set of elements and
-        calculates their atomic charge densities according to the Barbieri /
-        Van Hove variant of Eric Shirley's hartfock program.
+        Calculate the densities of atoms with ``hartfock``. A file at_<symbol>.i which is there already is used.
 
         Parameters
         ----------
-        elements : set of elements.Element objects.
-        output_dir : destination directory for generated files.
+        elements : iterable of Element or str
+            The elements.
+        output_dir : str
+            The folder for the files.
 
         Returns
         -------
-        dictionary of atorb filepaths for all elements
+        dict
+            The path of the density for the symbol of each element.
         """
         elements = elements or []
         symbols = []

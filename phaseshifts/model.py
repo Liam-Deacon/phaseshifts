@@ -29,11 +29,7 @@
 #                                                                            #
 ##############################################################################
 """
-**model.py**
-
-Provides convenience functions for generating input and calculating
-atomic charge densities for use with the Barbieri/Van Hove phase
-shift calculation package.
+Models of crystals and slabs, and their input files for the programs of Barbieri and Van Hove.
 
 """
 
@@ -108,12 +104,12 @@ class Atom:
             self.radius = self.element.covrad  # assume covrad for non-zero valency
         self.__dict__.update(kwargs)
 
-    # checks whether two atoms are of the same type, i.e. have the same name, tag, radius and valence as in the hash
     def __eq__(self, other):
+        """Return True for two atoms of one type, with the same name, tag, radius and valence."""
         return isinstance(other, Atom) and repr(self) == repr(other)
 
-    # reprinting of Atom object
     def __repr__(self):
+        """Return the name, tag, radius and valence."""
         return str("Atom(%s, tag='%s', radius=%s, " "valence=%s)") % (
             self.name,
             self.tag,
@@ -121,11 +117,10 @@ class Atom:
             self.valence,
         )
 
-    # redefine hash method for checking uniqueness of class instance
     def __hash__(self):
+        """Return the same number for all atoms of one type."""
         return hash(self.__repr__())
 
-    # set the position of the atom in Angstroms
     def set_coordinates(self, coordinates):
         """
         Set the position of the atom.
@@ -138,7 +133,6 @@ class Atom:
         self.coordinates = coordinates
         self._coordinates = [r / 0.529 for r in coordinates]
 
-    # set valence of atom
     def set_valence(self, valency):
         """
         Set the charge of the ion.
@@ -150,7 +144,6 @@ class Atom:
         """
         self.valence = float(valency)
 
-    # set muffin-tin radius of atom
     def set_mufftin_radius(self, radius):
         """
         Set the muffin-tin radius of the atom.
@@ -203,12 +196,12 @@ class Unitcell:
         # Update additional information
         self.__dict__.update(kwargs)
 
-    # checks whether two cells have the same lengths, angles and basis vectors, as in the hash
     def __eq__(self, other):
+        """Return True for two cells with the same lengths, angles and basis vectors."""
         return isinstance(other, Unitcell) and repr(self) == repr(other)
 
-    # reprinting of class object
     def __repr__(self):
+        """Return the lengths, angles and basis vectors."""
         return "Unitcell(a=%s, c=%s, alpha=%s, beta=%s, gamma=%s, basis=%s)" % (
             self.a,
             self.c,
@@ -218,11 +211,10 @@ class Unitcell:
             self.basis,
         )
 
-    # redefine hash method for checking uniqueness of class instance
     def __hash__(self):
+        """Return the same number for equal cells."""
         return hash(self.__repr__())
 
-    # set basis vectors from (3x3) matrix in Angstroms
     def set_vectors(self, m3x3):
         """
         Set the basis vectors.
@@ -234,7 +226,6 @@ class Unitcell:
         """
         self.basis = m3x3
 
-    # set a lattice parameter
     def set_a(self, a):
         """
         Set the magnitude of the in-plane lattice vector a.
@@ -252,7 +243,6 @@ class Unitcell:
         self.a = float(a)
         self._a = self.a / 0.529  # (1 Bohr = 0.529Å)
 
-    # set c lattice parameter
     def set_c(self, c):
         """
         Set the magnitude of the out-of-plane lattice vector c.
@@ -269,7 +259,6 @@ class Unitcell:
         self.c = float(c)
         self._c = self.c / 0.529  # (1 Bohr = 0.529Å)
 
-    # set angle alpha in degrees
     def set_alpha(self, alpha):
         """
         Set the angle alpha.
@@ -281,7 +270,6 @@ class Unitcell:
         """
         self.alpha = float(alpha) % 360.0
 
-    # set angle beta in degrees
     def set_beta(self, beta):
         """
         Set the angle beta.
@@ -293,7 +281,6 @@ class Unitcell:
         """
         self.beta = float(beta) % 360.0
 
-    # set angle gamma in degrees
     def set_gamma(self, gamma):
         """
         Set the angle gamma.
@@ -321,6 +308,7 @@ class CoordinatesError(Exception):
         self.msg = "CoordinatesError: %s" % msg
 
     def __str__(self):
+        """Return the message with the name of the exception."""
         return self.msg
 
 
@@ -346,23 +334,22 @@ class Model:
         self.set_unitcell(unitcell)
         self.__dict__.update(kwargs)
 
-    # checks whether two models have the same unit cell with the same atoms at the same positions
     def __eq__(self, other):
+        """Return True for two models with the same unit cell and the same atoms at the same positions."""
         return (
             isinstance(other, Model)
             and repr(self) == repr(other)
             and all(list(atom.coordinates) == list(twin.coordinates) for atom, twin in zip(self.atoms, other.atoms))
         )
 
-    # reprinting of Atom object
     def __repr__(self):
+        """Return the atoms and the unit cell."""
         return "Model(atoms=%s, unitcell=%s)" % (self.atoms, self.unitcell)
 
-    # redefine hash method for checking uniqueness of class instance
     def __hash__(self):
+        """Return the same number for equal models."""
         return hash(self.__repr__())
 
-    # estimate number of inequivalent atoms
     def _nineq_atoms(self):
         """Return the number of atom types, and for each name of an element a dictionary with its atoms and numbers."""
         nineq_atoms = 0
@@ -728,7 +715,6 @@ class MTZ_model(Model):
         except (TypeError, ValueError):
             return
 
-    # set form of muffin-tin calculation: 0=cav, 1=wil, 2=rel
     def set_nform(self, nform):
         """
         Set the program for the phase shifts.

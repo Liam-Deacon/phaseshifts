@@ -1,5 +1,7 @@
 """
-Created on 30 Jan 2014
+The main window.
+
+Created on 30th January 2014.
 
 @author: Liam Deacon
 
@@ -83,7 +85,7 @@ if platform.system() == "Windows":
 
 
 class MainWindow(QtWidgets.QMainWindow):
-    """Class for main application widget"""
+    """Class for main application widget."""
 
     def __init__(self, parent=None):
         self.model = None
@@ -99,8 +101,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     # initialise class
     def init(self):
-        """Class to initialise logging and non-gui objects"""
-
+        """Class to initialise logging and non-gui objects."""
         ######################################
         # APP LOGGING
         ######################################
@@ -146,8 +147,7 @@ class MainWindow(QtWidgets.QMainWindow):
         # print(od)
 
     def initUi(self):
-        """Class to initialise the Qt Widget and setup slots and signals"""
-
+        """Class to initialise the Qt Widget and setup slots and signals."""
         # Setup slots
 
         # actions
@@ -174,7 +174,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.pushSlabToTree.pressed.connect(self.changeModelView)
 
     def about(self):
-        """Display 'About' dialog"""
+        """Display 'About' dialog."""
         text = __APP_DESCRIPTION__
         text += "\n\nAuthor: {0} \nContact: {1}".format(__APP_AUTHOR__, __APP_CONTACT__)
         text += "\n\nApp version: {0}".format(__APP_VERSION__)
@@ -186,11 +186,11 @@ class MainWindow(QtWidgets.QMainWindow):
         QtWidgets.QMessageBox.about(self, self.ui.windowTitle(), text)
 
     def aboutQt(self):
-        """Display Qt dialog"""
+        """Display Qt dialog."""
         QtWidgets.QApplication.aboutQt()
 
     def contactDeveloper(self):
-        """Report bug / email developer"""
+        """Report bug / email developer."""
         QtGui.QDesktopServices.openUrl(
             QtCore.QUrl(
                 "mailto: {email}?subject={name} feedback&body=".format(email=phaseshifts.__contact__, name=__APP_NAME__)
@@ -199,14 +199,14 @@ class MainWindow(QtWidgets.QMainWindow):
 
     # check for update
     def getUpdate(self):
-        """Check for app updates"""
+        """Check for app updates."""
         updateDialog = UpdateDialog(parent=self)
         updateDialog.setAttribute(QtCore.Qt.WA_DeleteOnClose)
         updateDialog.exec_()
 
     # change main tab
     def changeMainTab(self):
-        """Change main tab selection"""
+        """Change main tab selection."""
         tab_text = str(self.ui.tabWidget.tabText(self.ui.tabWidget.currentIndex())).lower()
         if tab_text == "bulk":  # bulk
             self.model = "bulk"
@@ -217,7 +217,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     # change view of model
     def changeModelView(self):
-        """Change model view"""
+        """Change model view."""
         if self.sender() is self.ui.actionTreeView:
             self.ui.actionTextView.setChecked(False)
             self.ui.stackedWidgetBulk.setCurrentIndex(0)
@@ -239,11 +239,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
     # export model as text file
     def exportModel(self):
-        """Export model as text file"""
+        """Export model as text file."""
         pass
 
     def importDialog(self):
-        """Open dialog and radio options"""
+        """Open dialog and radio options."""
         importDialog = ImportDialog(
             parent=self,
             model=str(self.ui.tabWidget.tabText(self.ui.tabWidget.currentIndex())).lower(),
@@ -254,11 +254,11 @@ class MainWindow(QtWidgets.QMainWindow):
 
     # import model from text file
     def importModel(self):
-        """Import model from text file"""
+        """Import model from text file."""
         pass
 
     def help(self):
-        """Display help"""
+        """Display help."""
         try:
             helpDialog = Help.HelpWidget(parent=self)
             helpDialog.setAttribute(QtCore.Qt.WA_DeleteOnClose)
@@ -270,7 +270,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     # model builder
     def modelBuilderDialog(self):
-        """Start new instance of model builder wizard"""
+        """Start new instance of model builder wizard."""
         ...  # TODO: Implement this
 
     def getInputFile(
@@ -278,7 +278,7 @@ class MainWindow(QtWidgets.QMainWindow):
         startpath=None,
         model=None,
     ):
-        """Returns file path of input."""
+        """Return file path of input."""
         if startpath is None:
             startpath = str(
                 QtCore.QStandardPaths.standardLocations(QtCore.QStandardPaths.StandardLocation.HomeLocation)[0]
@@ -343,7 +343,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.logger.error("IOError: Unable to open input file '%s'" % filename)
 
     def settingsDialog(self):
-        """Launch settings dialog"""
+        """Launch settings dialog."""
         from .SettingsDialog import SettingsDialog
 
         settingsDialog = SettingsDialog(parent=self)
@@ -352,7 +352,7 @@ class MainWindow(QtWidgets.QMainWindow):
         settingsDialog.exec_()
 
     def updateModelUi(self, model=None):
-        """Update model in gui"""
+        """Update model in gui."""
         if isinstance(model, str):
             model = model.lower()
             mtz = MTZ_model(Unitcell(1, 2, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), atoms=[Atom("H")])
@@ -390,7 +390,7 @@ class MainWindow(QtWidgets.QMainWindow):
                             node.setText(0, "Exchange = %s" % str(mtz.exchange))
 
     def updateSettings(self):
-        """update the application settings"""
+        """Update the application settings."""
         self.settings = self.sender().settings
         print(self.settings.__dict__)
 

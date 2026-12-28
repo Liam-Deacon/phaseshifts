@@ -1,3 +1,5 @@
+"""The command ``python -m phaseshifts.cli``."""
+
 import sys
 from .main import main
 

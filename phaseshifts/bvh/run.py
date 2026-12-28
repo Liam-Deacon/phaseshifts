@@ -139,9 +139,7 @@ def _reason(error):
 
 
 def _calculate(record, program, files, answer="", watch=None):
-    """
-    Run a program with the input files {name: text}. Return the texts of all files in its folder, and what it writes.
-    """
+    """Run a program with input files {name: text}. Return the texts of all files in its folder and what it writes."""
     folder = tempfile.mkdtemp(prefix="phaseshifts-")
     try:
         for name, text in files.items():
@@ -644,7 +642,7 @@ class _Potential:
         return float(re.findall(r"MUFFIN-TIN ZERO\?\s*(\S+)", log)[0])  # only with five decimals
 
     def _run_given_potentials(self):
-        """The program adds the Madelung potential, and we make the wanted format."""
+        """Return the results for given potentials. The program adds the Madelung potential, we make the format."""
         crystal = self.crystal
         mesh, tables = self.atoms
         mesh = np.array(mesh)
@@ -950,7 +948,7 @@ def _check_relativistic(source, path, to_radius):
 
 
 def _resonances(name, energies, difference):
-    """The mean of both spins has no meaning near a narrow resonance. Return a warning for each range of energies."""
+    """Return a warning for each range of energies where the mean of both spins has no meaning (a narrow resonance)."""
     messages = []
     for l in range(1, difference.shape[1]):
         wide = np.concatenate([[False], abs(difference[:, l]) > np.pi / 4, [False]])

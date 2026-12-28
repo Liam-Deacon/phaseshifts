@@ -89,7 +89,7 @@ def unzip_phshift2007(zipfile_path, dirpath=DEFAULT_DIRPATH):
 
 
 def _extract_fortran_programs_from_ab_file(ab_filepath, output_dirpath=None):
-    """Extracts the Fortran programs from the .ab files in the phshift2007.zip archive."""
+    """Write the Fortran programs of an .ab file of phshift2007.zip into single files. Return their names."""
     with open(ab_filepath, encoding="ascii") as fp_in:
         lines = fp_in.readlines()[3:]  # skip first three comment lines
         prog_marker = "C  program "
@@ -106,7 +106,7 @@ def _extract_fortran_programs_from_ab_file(ab_filepath, output_dirpath=None):
 
 
 def extract_phshift2007(dirpath=DEFAULT_DIRPATH):
-    """Extracts the phshift2007 Fortran programs from the phshift2007.zip archive."""
+    """Write the Fortran programs of phshift2007.zip into single files. The .ab files must be in this folder."""
     for filename in ("psprog.ab3", "psprog.ab4"):
         filepath = os.path.join(dirpath, filename)
         print(_extract_fortran_programs_from_ab_file(filepath, dirpath))
@@ -179,7 +179,7 @@ def get_parser():
 
 
 def main(argv=None):
-    """Main entry point for the script."""
+    """Run the command ``phshift2007``."""
     parser = get_parser()
     args, _ = parser.parse_known_args(argv or sys.argv)
     try:

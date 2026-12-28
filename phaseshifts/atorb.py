@@ -28,8 +28,8 @@
 # DEALINGS IN THE SOFTWARE.                                                  #
 #                                                                            #
 ##############################################################################
-"""
-**atorb.py**
+r"""
+Input files and densities of free atoms.
 
 This module provides a high-level Python interface for generating input files and
 executing atomic structure calculations using the 'atorb' program (part of the
@@ -39,7 +39,7 @@ The core functionality allows users to:
 
 1.  Determine the ground-state electronic configuration of elements.
 2.  Write input files for the program ``hartfock``.
-3.  Calculate radial charge densities :math:`\\rho(r)` by solving the
+3.  Calculate radial charge densities :math:`\rho(r)` by solving the
     Dirac-Fock (relativistic) or Hartree-Fock (non-relativistic) equations
     for a free atom.
 
@@ -674,7 +674,6 @@ class Atorb:
         Here, :math:`n=3`, :math:`l=2`. The states are :math:`d_{3/2}` (occupancy 4)
         and :math:`d_{5/2}` (occupancy 6).
         """
-
         subshell = "".join([s for s in shell if s.isalpha()])
         try:
             (n, nelectrons) = [t(s) for t, s in zip((int, int), shell.replace(subshell, " ").split())]

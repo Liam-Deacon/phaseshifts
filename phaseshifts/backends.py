@@ -1,3 +1,5 @@
+"""The programs which can calculate phase shifts, and the choice of one of them by its name."""
+
 import glob
 import importlib.util
 import os
@@ -34,6 +36,7 @@ class PhaseShiftBackend:
         _ = kwargs
 
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, **kwargs):
+        """Calculate phase shifts from the input files. Each backend has its own way."""
         raise NotImplementedError
 
 
@@ -43,6 +46,7 @@ class BVHBackend(PhaseShiftBackend):
     name = "bvh"
 
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, **kwargs):
+        """Calculate phase shifts, see :meth:`phaseshifts.phsh.Wrapper.autogen_from_input`."""
         from phaseshifts.phsh import Wrapper
 
         return Wrapper.autogen_from_input(bulk_file, slab_file, tmp_dir=tmp_dir, **kwargs)
@@ -215,6 +219,7 @@ class EEASiSSSBackend(PhaseShiftBackend):
         self.mode = mode or "auto"
 
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, **kwargs):
+        """Calculate phase shifts with the version of 2021 or with ViPErLEED, as the mode or the input says."""
         _ = bulk_file
         parameters_file = kwargs.get("backend_params")
         workdir = kwargs.get("backend_workdir") or tmp_dir or os.getcwd()

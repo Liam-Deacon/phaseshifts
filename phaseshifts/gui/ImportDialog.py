@@ -1,5 +1,7 @@
 """
-Created on 10 Feb 2014
+The window for the import of a model.
+
+Created on 10th February 2014.
 
 @author: Liam Deacon
 
@@ -36,9 +38,7 @@ from qtpy import QtWidgets, uic
 
 
 class ImportDialog(QtWidgets.QDialog):
-    """
-    Dialog class for updating sequences
-    """
+    """Dialog class for updating sequences."""
 
     def __init__(self, parent=None, model=None):
         super().__init__(parent)
@@ -62,7 +62,7 @@ class ImportDialog(QtWidgets.QDialog):
         self.ui.buttonBox.clicked[QtWidgets.QAbstractButton].connect(self.buttonPress)
 
     def buttonPress(self, button):
-        """Deal with user interaction of button group"""
+        """Deal with user interaction of button group."""
         action = str(button.text()).lower()
         if action == "cancel":
             # do not apply settings & close dialog

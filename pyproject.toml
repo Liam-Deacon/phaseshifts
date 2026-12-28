@@ -129,7 +129,7 @@ line-length = 120
 extend-exclude = ["phaseshifts/gui/res_rc.py", "notebooks/data"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "B", "C90", "PLC", "PLE", "PLW", "RUF100", "S", "SIM", "UP"]
+select = ["E", "F", "W", "B", "C90", "D", "PLC", "PLE", "PLW", "RUF100", "S", "SIM", "UP"]
 # These rules are wrong for this code:
 ignore = [
     "E741",    # l is the name of the quantum number
@@ -147,14 +147,21 @@ ignore = [
 [tool.ruff.lint.mccabe]
 max-complexity = 15
 
+[tool.ruff.lint.pydocstyle]
+convention = "numpy" # the documentation is built with numpydoc, which also checks the content for the public interface
+
 [tool.ruff.lint.per-file-ignores]
 # assert is what tests are made of. They start programs and run code which they wrote, look at the return code
 # themselves, and read many small files in one expression
-"tests/**" = ["B018", "PLW1510", "S", "SIM115"]
+"tests/**" = ["B018", "D", "PLW1510", "S", "SIM115"]
 # text for the reader, with long lines of prose and own programs
-"*.ipynb" = ["E501", "PLW1510", "S", "UP"]
+"*.ipynb" = ["D", "E501", "PLW1510", "S", "UP"]
 # all values of the SQL text are the constant tables of this file
 "phaseshifts/elements.py" = ["S608"]
+# the methods which Qt and the windows call are not for other programs, and most of their names say what they do
+"phaseshifts/gui/**" = ["D1"]
+"docs/conf.py" = ["D100"]
+"notebooks/**" = ["D"]
 
 [tool.black]
 line-length = 120

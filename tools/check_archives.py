@@ -96,12 +96,14 @@ def read_texts(path):
 
 
 def read_sums(filename=SUMS):
+    """Return the check sums in the list."""
     with open(filename) as handle:
         data = base64.b85decode("".join(line.strip() for line in handle if not line.startswith("# ")))
     return {data[index : index + SIZE] for index in range(0, len(data), SIZE)}
 
 
 def write_sums(sums, filename=SUMS):
+    """Write the list of the check sums."""
     text = base64.b85encode(b"".join(sorted(sums))).decode()
     with open(filename, "w") as handle:
         handle.write("# check sums for check_archives.py, %i runs of %i words\n" % (len(sums), LENGTH))
@@ -155,6 +157,7 @@ def check(path, sums, texts=()):
 
 
 def main(argv=None):
+    """Check the archives, or change the list. Return 1 if there is a problem."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("paths", nargs="*", metavar="FILE", help="a wheel, a source archive or a folder")
     parser.add_argument("--add", action="store_true", help="add the texts of these files to the check sums")

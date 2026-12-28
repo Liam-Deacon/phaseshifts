@@ -46,7 +46,7 @@ from shutil import copy, copy2, copymode, rmtree
 
 
 def expand_filepath(path):
-    """Expands the filepath for environment and user variables"""
+    """Return the path with the values of its variables, and with the home folder instead of '~'."""
     return os.path.normpath(os.path.expanduser(os.path.expandvars(path)))
 
 
@@ -192,6 +192,7 @@ class WorkFolder(str):
     """
 
     def __new__(cls, name=None):
+        """Make the folder, and lock it if it has a name."""
         folder = str.__new__(cls, name or tempfile.mkdtemp(prefix="phsh_"))
         folder.lock, folder.private, folder.made = None, not name, None
         if name:

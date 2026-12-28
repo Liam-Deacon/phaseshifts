@@ -29,7 +29,7 @@
 #                                                                            #
 ##############################################################################
 
-"""Provides an abstract factory class for phase shift calculations"""
+"""Provides an abstract factory class for phase shift calculations."""
 
 import sys
 

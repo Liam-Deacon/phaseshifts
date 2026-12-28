@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 """
-Created on 4 Feb 2014
+The settings of the user, which are kept in a file.
+
+Created on 4th February 2014.
 
 @author: Liam Deacon
 
@@ -64,9 +66,7 @@ def load_options(config, section, options):
 
 
 class Settings:
-    """
-    Class to hold settings
-    """
+    """Class to hold settings."""
 
     if sys.platform == "win32":  # windows paths and environment variables
         DEFAULT_PATH = join(expandvars("%HOMEDRIVE%%HOMEPATH%"), ".phaseshifts")
@@ -94,9 +94,7 @@ class Settings:
         logging=True,
         **kwargs,
     ):
-        """
-        Constructor
-        """
+        """Set the default values."""
         self.members_dict = {
             "grid": "int",
             "mixing": "float",
@@ -140,9 +138,7 @@ class Settings:
         self.__dict__.update(kwargs)  # update class dictionary
 
     def update(self, **kwargs):
-        """
-        Set the values which have the type of the setting. A value of another type changes nothing.
-        """
+        """Set the values which have the type of the setting. A value of another type changes nothing."""
         for name, value in kwargs.items():
             if name not in self.members_dict:
                 raise TypeError("There is no setting with the name '%s'" % name)
