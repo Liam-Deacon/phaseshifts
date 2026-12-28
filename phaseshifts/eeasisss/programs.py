@@ -47,9 +47,7 @@ publisher does not allow programs to fetch files. You can get it by hand:
 
 This shows the terms and the corrections, asks, compiles the program on this computer and runs a test.
 It needs the compiler gfortran. The densities of the atoms come from another program: phaseshifts fetch-bvh
-""".format(
-    url=ARCHIVE_URL, size=ARCHIVE_SIZE, command=FETCH_COMMAND
-)
+""".format(url=ARCHIVE_URL, size=ARCHIVE_SIZE, command=FETCH_COMMAND)
 
 TERMS = """\
 EEASiSSS calculates muffin-tin potentials and phase shifts for LEED. It is not a part of phaseshifts.
@@ -65,9 +63,7 @@ EEASiSSS calculates muffin-tin potentials and phase shifts for LEED. It is not a
 This command checks the file, makes the corrections below, compiles the program on this computer and runs a test.
 The corrections are ours and not from the author, and the author does not support phaseshifts. The corrections change
 results. ViPErLEED has another version of EEASiSSS (2006), which gives other numbers.
-""".format(
-    url=ARCHIVE_URL, article=ARTICLE
-)
+""".format(url=ARCHIVE_URL, article=ARTICLE)
 
 READ_ME = """\
 This folder was made by the command "{command}" of the Python package phaseshifts.
@@ -78,9 +74,7 @@ with the corrections which are named in the file phaseshifts-eeasisss.json. The 
 General Public License. Please cite the article if you publish results.
 
 To remove it, type: python -m phaseshifts.eeasisss remove
-""".format(
-    command=FETCH_COMMAND, article=ARTICLE, url=ARCHIVE_URL
-)
+""".format(command=FETCH_COMMAND, article=ARTICLE, url=ARCHIVE_URL)
 
 _THIS = sys.modules[__name__]
 

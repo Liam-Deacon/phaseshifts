@@ -72,9 +72,7 @@ These programs calculate atoms, muffin-tin potentials and phase shifts for LEED.
 
 This command checks the archive, makes the corrections below, compiles the programs on this computer and runs a test.
 The corrections are ours and not from the authors. They change results. Check important results in another way.
-""".format(
-    archive=ARCHIVE_URL, terms=TERMS_URL
-)
+""".format(archive=ARCHIVE_URL, terms=TERMS_URL)
 
 READ_ME = """\
 This folder was made by the command "{command}" of the Python package phaseshifts.
@@ -85,9 +83,7 @@ with the corrections which are named in the file phaseshifts-bvh.json. Do not sh
 acknowledge the use of the package: A. Barbieri and M. A. Van Hove, private communication.
 
 To remove it, type: python -m phaseshifts.bvh remove
-""".format(
-    command=FETCH_COMMAND, terms=TERMS_URL
-)
+""".format(command=FETCH_COMMAND, terms=TERMS_URL)
 
 COMPILER_HELP = """\
 There is no Fortran compiler. Nothing was downloaded or changed. Install gfortran:

@@ -578,7 +578,7 @@ class Converter:
         for bulk_atom in bulk_atoms:
             # split line data
             try:
-                (id_str, x, y, z) = (t(s) for t, s in zip((str, float, float, float), bulk_atom.split()))
+                id_str, x, y, z = (t(s) for t, s in zip((str, float, float, float), bulk_atom.split()))
                 # extract further information from id string
                 id_str = os.path.basename(os.path.expanduser(os.path.expandvars(id_str)))  # ensure path not included
                 element = Converter._phase_name(id_str).split("_")[0]  # assume element name / symbol

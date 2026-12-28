@@ -23,8 +23,7 @@ ALPHA = 0.72
 
 def bulk(symbol, z, side, form):
     """One atom in a primitive fcc cell. Lengths in Bohr, potential in Ry."""
-    Path("cluster.i").write_text(
-        f"""fcc {symbol}
+    Path("cluster.i").write_text(f"""fcc {symbol}
 {side:8.4f}
   0.0000  0.5000  0.5000
   0.5000  0.0000  0.5000
@@ -36,8 +35,7 @@ def bulk(symbol, z, side, form):
 {form:4}
 {ALPHA:8.4f}
   10
-"""
-    )
+""")
     return bvh.cavpot("", 0, f"at_{symbol}.i", "cluster.i", "mufftin.d")
 
 
