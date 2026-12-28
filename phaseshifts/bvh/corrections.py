@@ -159,8 +159,8 @@ subroutine pshell(nel, no, nl, xnj, occ, alfa, share)
   do k = 1, nel
     shell = no == no(k) .and. nl == nl(k)
     electrons = sum(occ, shell)
-    ! single orbitals do not repel themselves in the program
-    if (electrons <= 0 .or. .not. any(shell .and. (xnj < 0 .or. occ > 1))) cycle
+    ! single orbitals with one electron do not repel themselves in the program. A line without electrons says nothing
+    if (.not. any(shell .and. occ > 0 .and. (xnj < 0 .or. occ > 1))) cycle
     ! a shell with one mean in it is a mean. The program knows it by the sign of j
     where (shell) xnj = -max(abs(xnj), 0.01d0)
     whole = aint(electrons)

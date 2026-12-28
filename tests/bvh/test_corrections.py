@@ -507,6 +507,16 @@ def test_other_input_for_the_same_shell(installed, electrons, ways):
         assert abs(free_atom(4 + electrons, core + way.split("|"))[0] - right) < 1e-5
 
 
+def test_a_level_without_electrons_changes_nothing(installed):
+    """Three single orbitals of nitrogen with equal spins. An empty line with a minus sign made a mean of them."""
+    lines = levels("1s2 2s2") + ["2 1 %i 1.5 1 1.0" % m for m in (1, 0, -1)]
+    energies = [
+        free_atom(7, lines + more, points=2000)[0] for more in ([], ["2 1 0 -0.5 -1 0.0"], ["2 1 0 -1.5 1 0.0"])
+    ]
+    # the ground term of nitrogen: C. F. Bunge, J. A. Barrientos and A. V. Bunge (1993)
+    assert energies[0] == energies[1] == energies[2] and abs(energies[0] + 54.40093421) < 1e-4
+
+
 @pytest.mark.parametrize(
     "charge, lines, exchange",
     [
