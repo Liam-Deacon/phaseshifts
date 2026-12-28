@@ -49,9 +49,15 @@ because these do not write the note. The formats ``viperleed`` and ``none`` have
 (``mufftin.d``) has no such warning, so make it again too. If ``cavpot`` gets the zero of the bulk as a plain number,
 for example from a file, the results for the slab do not say that the bulk was old.
 
-The next table has examples. **They are not upper limits.** The phases of adsorbed atoms change by up to 0.4 or
-0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can be
-much more: 1.1 rad for Cs atoms with a radius of 4.2 Bohr which are only 3.52 Angstrom apart.
+**Two more corrections of** ``phsh0`` **do not change results with the default tolerance**, so they are no reason to
+calculate again. ``old-tail`` clears old values behind the end of a wave function. We saw wrong energies from them only
+for atoms with two electrons and Z = 70 to 92. ``moving-nodes`` ends the calculation of U and of some other atoms, which
+had no result before. An atom which still does not settle is an error after 500 rounds, and the message says what helps.
+See :ref:`settling`.
+
+The next table has examples for ``open-shells``. **They are not upper limits.** The phases of adsorbed atoms change by
+up to 0.4 or 0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can
+be much more: 1.1 rad for Cs atoms with a radius of 4.2 Bohr which are only 3.52 Angstrom apart.
 
 .. list-table:: Change of the phases for l = 0 to 8 and 20 to 300 eV in rad, with relativity
    :header-rows: 1

@@ -139,6 +139,18 @@ the place, a check sum and the new characters.
        relativity: 0.15 rad for Cr and 0.42 rad for Cr on Ni(100), then 0.002. These are examples, not upper limits, see
        :ref:`changes_in_version_1`
      - one factor at two places, and our own routine for it
+   * - ``old-tail``
+     - In ``hartfock`` a wave function keeps old values behind its end. For the level 1s of a heavy atom they grow in each
+       round. We saw a wrong energy only for atoms with two electrons and Z = 70 to 92. New in version 1.0.1, see
+       :ref:`settling`.
+     - Z = 80 with 1s\ :sup:`2`: up to 173 Hartree on 28 of 50 meshes, then 0.001. Neutral atoms: 0.0004 Hartree
+     - one line which sets them to zero
+   * - ``moving-nodes``
+     - The calculation of some atoms never ends, because the sign of a wave function beside a node changes in each round.
+       With the default input this is so for U, and with ``old-tail`` also for Ra and Lr. New in version 1.0.1, see
+       :ref:`settling`.
+     - no result, then an energy like those of near meshes, which differ by up to 0.045 Hartree
+     - one call of our own routine
 
 Two more changes are off, because they are no repair of a wrong result. ``--with NAME`` adds one. The results have no
 mark if they are missing.
@@ -270,15 +282,46 @@ Tables 53, 113 (1993).
 - A calculation with a local exchange (a number behind ``x`` which is not 0) does not change, because this exchange is
   made for a potential which contains the electron itself. EEASiSSS of 2021 uses such densities.
 
-Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now. U
-still has none. The calculation does not converge, and after about a minute there is an error which says so.
+Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now, and
+U has one too, see the next section.
+
+.. _settling:
+
+Atoms which do not settle
+=========================
+
+``hartfock`` calculates all levels again and again until they change by less than the tolerance. Most atoms need less than
+60 rounds, or about 11 / ratio with a small mixing ratio. Two faults can disturb this, and are corrected since version
+1.0.1:
+
+- ``old-tail``: the values of a wave function behind its end were those of the rounds before. In each round the program
+  divided them by the norm, which is below 1 for the level 1s if Z is above about 50. So they grew until they spoiled the
+  potential. The program then needed thousands of rounds, and ended by chance, often with a wrong energy and without a
+  message.
+- ``moving-nodes``: a relativistic wave function has the size of both components and the sign of the large one, so it
+  jumps at a node. If the node is very near to a point of the mesh, the sign of this point changes the exchange, and then
+  the next round has the other sign. This repeats for ever. Without relativity the jump is much smaller, and we saw this
+  only with a tolerance of 0.000001. Now the point keeps its sign after 100 changes. The density has no signs. For U the
+  energies of the two signs differ by 0.01 Hartree, and those with 1000 and 2000 points by 0.04.
+
+**Results with the default tolerance do not change**, so you do not have to calculate an atom again because of these two.
+For all elements up to Lr ``old-tail`` changes the energy by at most 0.000003 Hartree with relativity and 0.0004 without
+it, and the density by 0.00000001 of its largest value. This is also so for a tolerance of 0.000001. One effect is the
+time: Cu without relativity needed thousands of rounds, and needs about 40 now. ``moving-nodes`` changed no digit of any
+atom which ended before, with several meshes, tolerances and mixing ratios from 0.1 to 0.5. With a smaller ratio the
+last digits can change.
+
+If an atom still does not settle, there is an error after 500 rounds (100 / ratio for a ratio below 0.2) and no file.
+Then take another number of points, for example 1010 and not 1000: ``ngrid=1010`` for ``Atorb.calculate_Q_density``, or the
+second number after the line ``i`` in the input file. A larger tolerance than a very small one can also help. ``phsh`` has
+no option for this, but it uses a density ``at_*.i`` which is in the folder of ``--tmpdir``.
 
 Limits of the programs
 ======================
 
 There is an error with the reason and no result for more than 250 energies in ``phsh_rel`` (the program stops there
 without a message), for a density which does not belong to the element, for a sphere with another atom inside, for a
-level without a solution, and for a second calculation in the same input file.
+level without a solution, for an atom which does not settle, and for a second calculation in the same input file.
 
 A radius which does not belong to the potential in the file is also an error.
 

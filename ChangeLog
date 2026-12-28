@@ -22,7 +22,15 @@ LD/2026-12-28:
   - cavpot gives its warnings on the screen also if it writes a log.
   - phaseshifts.phshift2007 does not copy programs which an older version built. It names all missing corrections.
   - Sc, Y, La, Ce, Pr, Nd, Pm, Sm, Gd, Lu, Hf, Ac, Pa, Np, Pu, Am, Cm, Lr and Rf have a solution now with the default
-    input. U does not converge, and the error comes after about a minute.
+    input.
+  - New correction "old-tail": behind the end of a wave function hartfock kept the values of the rounds before. For the
+    level 1s of a heavy atom they grew, and could spoil the energy without a message. We saw this only for atoms with two
+    electrons and Z = 70 to 92. Results with the default tolerance do not change: for all elements the energies change by
+    at most 0.0004 Hartree and the densities by 1e-8 of the largest value. Cu without relativity ends much earlier.
+  - New correction "moving-nodes": the calculation of U never ended, also not on some meshes for a few other elements,
+    because the sign beside a node changed in each round. They have a solution now. Other atoms do not change at all.
+  - hartfock stops after 500 rounds (100 / ratio for a mixing ratio below 0.2) and not after 1000 / ratio. The message
+    says what helps: another number of points (ngrid), or a larger tolerance.
   - The test of new programs also calculates boron.
   - The densities in examples/input_files are calculated again.
   - If a new version has a new correction, the message for the older programs is "phaseshifts fetch-bvh". Before, it had
