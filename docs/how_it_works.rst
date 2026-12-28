@@ -18,17 +18,24 @@ how waves scattered by many atoms reinforce or cancel one another.
 
    .. image:: _static/phase/wave.svg
 
-**Aluminium at 100 eV.** Follow the first crest outside one sphere.
-The solid wave peaks 0.476 Bohr farther out than the dashed free wave.
-Both have the same wavelength. This is the s wave, the part with no angular variation.
+**Aluminium at 100 eV.** The shaded region is the atomic sphere. Follow the
+marked crest of the s wave, the part with no angular variation. As we turn on
+the attractive potential, the crest moves **1.84 Bohr inwards**.
+The phase reaches +4.99 rad.
+
+The file gives the equivalent phase −1.29 rad. Pairing the same blue crest
+with the preceding free crest makes it look **0.476 Bohr farther out**.
+The two distances add up to one wavelength.
 
 .. raw:: html
 
    <div id="phase-control" hidden>
-     <label for="phase-offset">Add up to π to the calculated phase. Watch the s cross section.</label>
-     <input id="phase-offset" type="range" min="0" max="100" value="0" step="1">
+     <label for="phase-offset">Slide from the file phase (left) to the phase reached by turning on the attraction (right).</label>
+     <input id="phase-offset" type="range" min="0" max="200" value="200" step="1">
      <output id="wave-result" for="phase-offset"></output>
      <button type="button" class="btn">Restore aluminium</button>
+     <p>Compare both ends and the middle. They give the same s cross section.
+     Other positions show trial waves outside the sphere only.</p>
    </div>
    <script src="_static/phase/wave.js" defer></script>
 
@@ -73,8 +80,9 @@ distance :math:`r`, has the form [Newton]_ [R21]_
 
 The free wave has :math:`\delta_\ell=0`. For s this expression is exact everywhere
 outside the sphere in the single-atom problem. We set the arbitrary amplitude
-:math:`A_0=1` in the picture. With :math:`k=2.71163` and :math:`\delta_0=-1.29153`,
-the crest moves by :math:`-\delta_0/k=0.47629` Bohr.
+:math:`A_0=1` in the picture. The crest displacement is :math:`-\delta_0/k`.
+With :math:`k=2.712` and :math:`\delta_0=2\pi-1.2915` it is −1.84 Bohr.
+Inside the sphere the solid curve comes from the :ref:`radial Dirac equation <radial-scattering>`.
 
 For each magnetic sublevel the diagonal entry is :math:`t_\ell`.
 Add the outgoing amplitudes to get the scattering factor :math:`f` in Bohr.
@@ -103,12 +111,6 @@ Integrating over all directions gives the elastic cross section in :math:`a_0^2`
    \frac{d\sigma}{d\Omega}=|f(\theta)|^2,\qquad
    \sigma=\frac{4\pi}{k^2}\sum_\ell(2\ell+1)\sin^2\delta_\ell.
 
-**Al, s alone.** We get :math:`t_0=-0.26497+0.92402i` and
-:math:`f_0=t_0/k=-0.09772+0.34076i`. That gives 0.12567 Bohr² per steradian
-and 1.57917 Bohr² in all. Keeping s through :math:`\ell=8` gives 13.08803 Bohr²
-in the scalar approximation. These are calculated areas for one site. The slider uses the exterior wave and
-the s term in :eq:`elastic-area`. Only its starting phase comes from the program.
-
 In a crystal the outgoing wave from one site becomes an incoming wave at others,
 including on return paths. LEED combines the site matrices with propagation between
 sites and layers, then calculates beam intensities [Moritz]_. Adding atomic cross
@@ -118,7 +120,7 @@ sections would lose the interference.
 
    <details><summary>Check yourself. Does adding π reverse the scattering amplitude?</summary>
    The plotted sine changes sign. Both factors in the product for t change sign too,
-   so t, f and the cross section stay the same. Move the slider all the way right to check.
+   so t, f and the cross section stay the same. Compare the middle of the slider with either end.
    </details>
 
 .. _calculation-path:
@@ -176,8 +178,8 @@ and :math:`n` counts electrons per cubic Bohr [Mann]_ [R21]_
    D(r)=4\pi r^2 n(r),\qquad \int_0^\infty D(r)\,dr=Z.
 
 Here :math:`Z=13` for neutral aluminium. The 1,000-point file ``at_Al.i`` gives
-12.99984 electrons by quadrature. At 2.01375 Bohr on the crystal mesh,
-:math:`D=1.18362` gives :math:`n=1.18362/(4\pi\,2.01375^2)=0.02323`.
+12.9998 electrons by quadrature. At 2.014 Bohr on the crystal mesh,
+:math:`D=1.184` gives :math:`n=1.184/(4\pi\,2.014^2)\simeq0.0232`.
 The package normalises the mesh to exactly 13 electrons.
 
 **Hartree–Fock** (``Atorb.gen_input("Al", method="HF")``) makes exchange depend
@@ -227,7 +229,7 @@ In Al the single 3p electron occupies the two angular momentum groups with weigh
 :math:`2/6` and :math:`4/6`. The pair factor is :math:`6(1-1)/(1\times5)=0`.
 No part of this electron repels another part. For a full 2p shell it is 1.
 As a separate check, for hydrogen the two integrals cancel and the nonrelativistic
-1s energy is −0.500000 Ha, as calculated by ``phsh0``.
+1s energy is −0.500 Ha, as calculated by ``phsh0``.
 
 .. raw:: html
 
@@ -249,7 +251,7 @@ and its unpolarised X-alpha exchange term are [Slater]_ [KS]_ [Schwarz]_
    \end{aligned}
 
 Slater uses :math:`\alpha=1`, Kohn–Sham exchange :math:`2/3`.
-At :math:`n=0.02323` these give −0.4215 and −0.2810 Ha respectively.
+At :math:`n\simeq0.0232` these give about −0.42 and −0.28 Ha respectively.
 Give ``method=-1.0`` or ``method=-2/3`` for exchange alone.
 For both, the correlation potential :math:`V_c` is zero.
 ``method="LDA"`` uses Kohn–Sham exchange and includes local correlation [PZ]_. Relativistic local
@@ -300,7 +302,7 @@ The **muffin-tin** approximation keeps a radial well at each site and just one
 constant :math:`V_0` between spheres. This is the interstitial part of the
 inner potential. In ``phsh1``, called by ``bvh.cavpot``,
 average over directions at fixed radius before evaluating exchange inside the
-sphere. In the gap take the spatial mean of the full local potential [Mattheiss]_ [Schwarz]_.
+sphere. In the gap take the spatial mean of the full local potential [Mattheiss]_.
 
 .. math::
    :label: muffin-tin-field
@@ -311,36 +313,38 @@ sphere. In the gap take the spatial mean of the full local potential [Mattheiss]
    \end{aligned}
 
 Outside radius :math:`R` the scattering potential :math:`U` is zero.
-For Al, 30,885 of 64,000 sample points lie in the gap. The mean is
-:math:`-0.276480-0.306954=-0.583434` Ha. ``cavpot`` returns −1.166869 Ry.
+For Al, 30,885 of 64,000 sample points lie in the gap. The electrostatic and
+exchange terms are about −0.276 and −0.307 Ha, giving a mean of −0.583 Ha. ``cavpot`` returns −1.167 Ry.
 Use the same bulk zero for the slab. This reference alone does not determine the
 experimental energy offset from vacuum.
 
 .. raw:: html
 
-   <details><summary>Check the potential at 2.01375 Bohr</summary>
+   <details><summary>Check the potential at 2.014 Bohr</summary>
 
-The central atom contributes −0.37460 Ha. Adding neighbours and averaging over
-directions gives −0.46580 Ha and raises the density from 0.02323 to 0.03202.
+The central atom contributes −0.3746 Ha. Adding neighbours and averaging over
+directions gives −0.4658 Ha and raises the density from 0.0232 to 0.0320.
 For the incident electron we chose :math:`\alpha=0.72` in the cluster file.
-Equation :eq:`local-exchange` gives −0.33771 Ha. Adding the electrostatic term
-gives −0.80351 Ha. Subtract the gap mean to get
-:math:`U\simeq-0.80351+0.58343`, or −0.22008 Ha.
-The radial table for ``phsh2cav`` gives −0.44069 Ry, or −0.22035 Ha.
+Schwarz [Schwarz]_ tabulates exchange factors for free atoms.
+
+Equation :eq:`local-exchange` gives −0.3377 Ha. Adding the electrostatic term
+gives −0.8035 Ha. Subtract the gap mean to get
+:math:`U\simeq-0.8035+0.5834`, or −0.2201 Ha.
+The radial table for ``phsh2cav`` gives −0.4407 Ry, or about −0.2203 Ha.
 The independent angular quadrature and the program use different meshes.
 
 .. raw:: html
 
    </details>
 
-**How large a sphere?** Neighbours in our crystal are :math:`d=7.65/\sqrt2=5.40937`
-Bohr apart. Our choice leaves :math:`d-2R=0.60937` Bohr so the gap is easy to see.
-Equal spheres touch at 2.70468 Bohr. With Barbieri and Van Hove choose radii near
+**How large a sphere?** Neighbours in our crystal are :math:`d=7.65/\sqrt2=5.409`
+Bohr apart. Our choice leaves :math:`d-2R=0.609` Bohr so the gap is easy to see.
+Equal spheres touch at 2.705 Bohr. With Barbieri and Van Hove choose radii near
 contact and avoid appreciable overlap. A step at the edge can itself reflect a wave.
 
 EEASiSSS 2021 shifts free-atom wells to meet a common level at their edges.
 Its overlap parameter :math:`S` allows :math:`R_i+R_j\le(1+S)d` [R21]_.
-For Al, :math:`S=0.30` gives 3.51609 Bohr. The package chooses the largest
+For Al, :math:`S=0.30` gives 3.516 Bohr. The package chooses the largest
 allowed radii with equal boundary potentials, subject to limits. Overlap here
 extends the single-site wells. It does not make a unique nonspherical potential
 in their intersection.
@@ -362,8 +366,8 @@ Does a fast electron interact with its neighbours in the same way as a slow one?
    :alt: EEASiSSS 2021 inner potential in Al rises towards zero from 20 to 300 eV.
 
    EEASiSSS 2021, bulk Al. At 100 eV above the Fermi level the returned inner potential
-   is −4.592 eV for touching spheres and −2.955 eV for 30% overlap. These are
-   calculated values, without fitting to diffraction data.
+   is −4.592 eV for touching spheres and −2.955 eV for 30% overlap. The change
+   is 1.64 eV. Neither value is fitted to diffraction data.
 
 A fixed :math:`\alpha` uses the same exchange field at every energy. The electron
 still scatters differently as its wavelength changes. In an **electron gas**
@@ -377,6 +381,18 @@ EEASiSSS 2021 uses Sernelius's electron-gas data [R21]_. The 2006 version via
 ViPErLEED includes neighbour contributions and varies radii with energy.
 Select the fixed radii of 2021 with
 ``--backend eeasisss --backend-mode native``. See :doc:`eeasisss_package` for the version comparison.
+
+.. figure:: _static/phase/energies.svg
+   :alt: The same electron is 100 eV above the Fermi level and 104.59 eV above the potential between spheres.
+
+   Read upwards from the zero you choose. In EEASiSSS 2021, the input :math:`E`
+   starts at the Fermi level. The kinetic energy :math:`T` starts at the
+   potential between spheres. Both arrows end at the same electron energy.
+
+The vacuum level is the energy of an electron at rest just outside the surface.
+The work function is the energy from the Fermi level to vacuum. The sketch uses
+touching Al spheres. **Compare phases at equal** :math:`T`, even when the
+programs use different input energies.
 
 .. raw:: html
 
@@ -397,11 +413,10 @@ half its numerical value in the Rydberg units of [R21]_, equations 6 to 9.
    \end{aligned}
 
 Here :math:`E` counts from the Fermi level. Momenta are in :math:`\hbar/a_0`.
-EEASiSSS solves for the momentum
-using the tabulated self-energy. At 1.99523 Bohr in Al the LDA density is
-0.024362, so :math:`r_s=2.13993`. At 100 eV, :math:`E=3.67493` Ha.
-The right side is :math:`3.67493+0.40215-0.35309`, or 3.72399 Ha.
-With :math:`p=2.80806` the left side is :math:`2.80806^2/2-0.21861` Ha.
+EEASiSSS solves for the momentum using the tabulated self-energy.
+At 1.995 Bohr in Al the LDA density is 0.02436, so :math:`r_s=2.140`.
+At 100 eV, :math:`E=3.675` Ha. The two sides agree to rounding,
+:math:`2.808^2/2-0.2186\simeq3.724` Ha and :math:`3.675+0.402-0.353=3.724` Ha.
 
 The program smooths this self-energy along the radius, an extra step beyond
 the published equations. Call the result :math:`W_i(r,E)`. The interstitial
@@ -422,14 +437,21 @@ compared with −4.59202 eV from ``result.inner_potential``.
 
    </details>
 
-**Watch the energy zero.** With touching spheres the 100 eV input gives
-:math:`100-(-4.59202)=104.59202` eV in ``result.atoms[0].energies``.
-At this point the s phase is −1.24738 rad. To compare with our original 100 eV
-point, interpolate the continuous phases at 100 eV **on this output scale**.
-Linear interpolation from 99.69440 to 104.59202 eV gives −1.21046 rad.
-The difference from −1.29153 rad includes changes to the atom and radius as
-well as the exchange model. See :doc:`eeasisss_package` for the
-distinction between the calculated potential and the four-parameter fit.
+.. raw:: html
+
+   <details><summary>How do I find the 100 eV row when the energy zero changes?</summary>
+
+With touching spheres :math:`E=100` eV gives :math:`T=100-(-4.592)=104.592` eV
+in ``result.atoms[0].energies``. The s phase there is −1.2474 rad.
+Interpolate the continuous phases between :math:`T=99.694` and 104.592 eV.
+At :math:`T=100` eV the result is −1.2105 rad.
+
+See :doc:`eeasisss_package` for the distinction between the calculated potential
+and the four-parameter fit.
+
+.. raw:: html
+
+   </details>
 
 .. raw:: html
 
@@ -464,7 +486,7 @@ the centre [Newton]_
 
 ``phsh2cav`` uses Numerov integration. ``phsh2wil`` uses a predictor and
 corrector for a first-order system. Both have fixed, different energy grids.
-For s at :math:`T=100/27.21` Ha and :math:`U=-0.22035` Ha,
+For s at :math:`T=100/27.21` Ha and :math:`U=-0.2203` Ha,
 :math:`u''/u=-7.791` in inverse square Bohr.
 
 The **Dirac** equation couples a large reduced component :math:`P` to a small
@@ -500,14 +522,15 @@ through by :math:`u(R)` before dividing.
 
    <details><summary>Repeat the Al s-wave match with a calculator</summary>
 
-``phsh2rel`` takes 13.6 eV per Ry. For 100 eV use :math:`T=100/27.2=3.67647` Ha.
-At 2.40 Bohr the potential table gives :math:`U=-0.06769` Ha.
-Independent radial integration gives :math:`Q/P=-0.00697596`.
+``phsh2rel`` takes 13.6 eV per Ry. For 100 eV use :math:`T=100/27.2\simeq3.6765` Ha.
+At 2.40 Bohr the potential table gives :math:`U=-0.0677` Ha.
+Independent radial integration gives :math:`Q/P\simeq-0.006976`.
 For :math:`\kappa=-1` the two radius terms in :math:`L` cancel.
-The factor multiplying :math:`Q/P` is :math:`274.0744+3.74416/137.0372`,
-or 274.10172. Multiplying gives :math:`L=-1.91212` per Bohr.
-With :math:`kR=6.50791` the numerator and denominator in
-:eq:`match-wave` are 0.45740 and −0.13116.
+
+The factor multiplying :math:`Q/P` is :math:`274.0744+3.7442/137.0372`,
+or 274.102. Multiplying gives :math:`L\simeq-1.912` per Bohr.
+With :math:`kR=6.508` the numerator and denominator in
+:eq:`match-wave` are 0.4574 and −0.1312.
 
 .. code-block:: python
 
@@ -526,8 +549,12 @@ The independent solver is in ``tests/bvh/solvers.py``.
 
    </details>
 
-**Combining the two channels.** Shift the two phases by multiples of π until
-they are as close as possible. Weight by the numbers of states [Feder]_
+**Combining the two channels.** Rundgren and colleagues [R21]_ average
+the *amplitudes* with weights :math:`\ell+1` and :math:`\ell`.
+For a small splitting, expanding :eq:`single-site` to first order gives
+the same result as using the weighted mean of the *phases*.
+This is the approximation used by ``phsh2rel``. First shift the phases by
+multiples of π until they are as close as possible.
 
 .. math::
    :label: spin-phase
@@ -535,11 +562,12 @@ they are as close as possible. Weight by the numbers of states [Feder]_
    \bar\delta_\ell=
    \frac{(\ell+1)\delta_{\ell+1/2}+\ell\delta_{\ell-1/2}}{2\ell+1}.
 
-For Al p at 100 eV the weighted sum is :math:`2(-0.074729)-0.068723`,
-or −0.218181 rad. Dividing by three gives −0.072727 rad.
-The program gives −0.07273. This **phase mean** approximates the amplitude
-average discussed in [R21]_. It loses spin information. Near a narrow
-resonance the phases may separate sharply. The package warns above π/4.
+For Al p at 100 eV, weight −0.0747 rad twice and −0.0687 rad once.
+The mean is −0.0727 rad, matching the program to four decimals.
+This discards the spin information. Near a narrow resonance the phases
+may separate sharply and the approximation can fail.
+
+The package warns when the splitting exceeds π/4.
 Inspect ``spin_up`` and ``spin_down`` and use a spin-dependent analysis if needed.
 
 .. raw:: html
@@ -565,7 +593,7 @@ of lines, with spaces added for reading.
    3.6751
    -1.2915 -0.0727 1.2444 0.5195 0.2235 0.0742 0.0184 0.0035 0.0005
 
-The writer uses 27.21 eV per Ha, so :math:`100/27.21=3.67512`.
+The writer uses 27.21 eV per Ha, so :math:`100/27.21\simeq3.6751`.
 The first two phases are the s and p results above, rounded to four decimals.
 CLEED reads a separate file for each site type. Set ``-f cleed`` in :doc:`running`.
 
@@ -581,68 +609,77 @@ CLEED reads a separate file for each site type. Set ``-f cleed`` in :doc:`runnin
 Which choice changes the answer?
 ---------------------------------
 
-What extra work does each choice buy?
+**For aluminium, changing the potential model matters most.** EEASiSSS 2021
+with the default 30% overlap changes the s phase by 0.209 rad. Switching
+from Dirac to Schrödinger changes it by only 0.009 rad. For gold the
+same change of equation gives 0.439 rad.
 
-These are **our calculations**, with the physics sources alongside. Changes are
-absolute differences in the s phase at 100 eV above the gap, relative to the
-Al example unless stated. Here ``x`` is the atomic input setting.
-For the overlap comparison we changed only the overlap limit from 0 to 0.30.
-For the Schrödinger solvers we interpolated linearly after removing π jumps.
-The Au cell side was 7.71 Bohr. Costs describe the
-calculation, without timing it.
+Here are our Al results at **100 eV between the spheres**, largest change first.
+The reference is −1.2915 rad from a Hartree–Fock atom, :math:`\alpha=0.72`
+and Dirac scattering. The EEASiSSS rows change the atom, the radius and the
+exchange model together. These differences reflect the models and are expected.
 
 .. list-table::
    :header-rows: 1
    :class: methods
 
-   * - Choice
-     - Model
-     - Setting
-     - Cost
-     - Effect
+   * - Model
+     - Program and setting
+     - s phase (rad)
+     - Absolute change (rad)
      - Source
-   * - Bound electrons
-     - Hartree–Fock
-     - ``phsh0``, ``x=0``
-     - Orbital pairs
-     - Al reference −1.29153 rad
-     - [Mann]_
-   * - Local atom
-     - LDA or Slater
-     - ``phsh0``, ``x=1`` or ``-1``
-     - One local field
-     - 0.0048 or 0.0452 rad
-     - [KS]_ [Slater]_
-   * - Fixed exchange
-     - X-alpha
-     - ``phsh1``, ``alpha=1``
-     - One potential
-     - 0.1142 rad
-     - [Schwarz]_
-   * - Variable field
-     - Electron gas
-     - EEASiSSS 2021, native
-     - Rebuild field per energy
-     - Overlap shifts the inner potential by 1.64 eV at 100 eV incident
+   * - Electron gas
+     - EEASiSSS 2021, 30% overlap
+     - −1.0823
+     - 0.209
      - [R21]_
-   * - Relativistic
-     - Dirac
-     - ``phsh2rel``, ``nform=2``
-     - Two channels for :math:`\ell>0`
-     - Au p splitting 0.290 rad
-     - [Feder]_
-   * - Nonrelativistic
-     - Schrödinger
-     - ``phsh2cav``, ``nform=0``
-     - 45 energies
-     - Al 0.0083 rad, Au 0.4394 rad versus Dirac
+   * - Fixed exchange
+     - ``phsh1``, ``alpha=1``
+     - −1.1773
+     - 0.114
+     - [Schwarz]_
+   * - Electron gas
+     - EEASiSSS 2021, touching
+     - −1.2105
+     - 0.081
+     - [R21]_
+   * - Slater atom
+     - ``phsh0``, ``x=-1``
+     - −1.3367
+     - 0.045
+     - [Slater]_
+   * - Schrödinger
+     - Direct solution at 100 eV
+     - −1.3007
+     - 0.009
      - [Newton]_
-   * - Second solver
-     - Schrödinger
-     - ``phsh2wil``, ``nform=1``
-     - 30 energies
-     - Al 0.0003 rad, Au 0.0019 rad versus ``phsh2cav``
-     - [Newton]_
+   * - LDA atom
+     - ``phsh0``, ``x=1``
+     - −1.2867
+     - 0.005
+     - [KS]_
+   * - Reference
+     - ``phsh0``, ``x=0`` and ``phsh2rel``
+     - −1.2915
+     - 0
+     - [Mann]_ [R21]_
+
+**Where to set these values.** Write the atomic exchange value on the line
+after ``x`` in ``atorb_Al.txt``. The last three lines of ``cluster.i`` give
+``nform``, ``alpha`` and the sampling density, in that order.
+Choose ``nform=2`` for ``phsh2rel``, ``0`` for ``phsh2cav`` or ``1`` for
+``phsh2wil``. See :doc:`bvh_package` for both input files.
+
+**Why solve directly?** The fixed grids can miss 100 eV. Linear interpolation
+of the continuous ``phsh2cav`` phases gives a difference of 0.0083 rad for Al.
+To isolate relativity we solved both equations at 100 eV on the same radial
+potential with 13.6 eV per Ry, using ``tests/bvh/solvers.py``.
+The Au cell side was 7.71 Bohr.
+
+The two Schrödinger programs agree more closely. After interpolation,
+``phsh2wil`` differs from ``phsh2cav`` by 0.0003 rad for Al and 0.0019 rad
+for Au, comparing equivalent branches. The Au p spin splitting alone is
+0.290 rad in ``phsh2rel``.
 
 **What is missing?** None of these routes iterates the crystal charge to
 self-consistency, retains the full directional potential of a bond or models

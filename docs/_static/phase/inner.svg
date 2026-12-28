@@ -4,9 +4,6 @@
 <desc id="inner-desc">The potential becomes less attractive with energy. Larger spheres give a shallower potential.</desc>
 <style>
 .phase-plot { --ink:#203650; --paper:#f6f8fb; --wave:#0067b1; --atom:#087565; --pot:#ad4517; --grid:#c4cfda }
-@media (prefers-color-scheme:dark) {
-.phase-plot { --ink:#e2eaf2; --paper:#142335; --wave:#77caff; --atom:#5adebb; --pot:#ffad74; --grid:#456079 }
-}
 .phase-plot text { font:17px sans-serif; fill:var(--ink) }
 .phase-plot path { fill:none; stroke-width:3; stroke-linejoin:round }
 .phase-plot .grid { stroke:var(--grid); stroke-width:1.3 }
@@ -26,13 +23,13 @@
 <path class="grid" d="M58 52.00H470"/>
 <text x="50.0" y="58" text-anchor="end">0</text>
 <path class="grid" d="M58.00 52V211"/>
-<text x="58.0" y="232" text-anchor="middle">20</text>
+<text x="58.0" y="236" text-anchor="middle">20</text>
 <path class="grid" d="M175.71 52V211"/>
-<text x="175.7" y="232" text-anchor="middle">100</text>
+<text x="175.7" y="236" text-anchor="middle">100</text>
 <path class="grid" d="M322.86 52V211"/>
-<text x="322.9" y="232" text-anchor="middle">200</text>
+<text x="322.9" y="236" text-anchor="middle">200</text>
 <path class="grid" d="M470.00 52V211"/>
-<text x="470.0" y="232" text-anchor="middle">300</text>
+<text x="470.0" y="236" text-anchor="middle">300</text>
 <text x="264.0" y="259" text-anchor="middle">Energy above the Fermi level (eV)</text>
 <text x="20.0" y="58" text-anchor="middle">eV</text>
 <path stroke="var(--pot)"  d="M58.00,198.35 65.36,187.46 72.71,178.61 80.07,171.41 87.43,165.39 94.79,160.28 102.14,155.86 109.50,151.99 116.86,148.57 124.21,145.49 131.57,142.71 138.93,140.17 146.29,137.83 153.64,135.67 161.00,133.67 168.36,131.80 175.71,130.06 183.07,128.43 190.43,126.90 197.79,125.46 205.14,124.10 212.50,122.81 219.86,121.59 227.21,120.44 234.57,119.33 241.93,118.29 249.29,117.28 256.64,116.33 264.00,115.41 271.36,114.54 278.71,113.70 286.07,112.89 293.43,112.11 300.79,111.37 308.14,110.65 315.50,109.95 322.86,109.28 330.21,108.64 337.57,108.01 344.93,107.41 352.29,106.82 359.64,106.26 367.00,105.71 374.36,105.18 381.71,104.66 389.07,104.16 396.43,103.67 403.79,103.20 411.14,102.74 418.50,102.29 425.86,101.85 433.21,101.43 440.57,101.01 447.93,100.61 455.29,100.22 462.64,99.83 470.00,99.46"/>

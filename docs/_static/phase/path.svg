@@ -3,9 +3,6 @@
 <desc id="route-desc">Sketch of the four steps. Each step links to its explanation.</desc>
 <style>
 .route { --ink:#203650; --paper:#f6f8fb; --wave:#0067b1; --atom:#087565; --pot:#ad4517; --grid:#c4cfda }
-@media (prefers-color-scheme:dark) {
-.route { --ink:#e2eaf2; --paper:#142335; --wave:#77caff; --atom:#5adebb; --pot:#ffad74; --grid:#456079 }
-}
 .route text { font:17px sans-serif; fill:var(--ink) }
 .route .step { font:bold 19px sans-serif; text-decoration:underline; fill:var(--wave) }
 .route a:hover .step,.route a:focus .step { fill:var(--pot) }
@@ -36,7 +33,7 @@
 </a>
 <a href="#radial-scattering">
 <path stroke="var(--ink)" stroke-dasharray="5 5" d="M18 254q13-45 26 0t26 0 26 0 26 0"/>
-<path stroke="var(--wave)" d="M18 275q7 6 14-21 13-45 26 0t26 0 26 0q6-21 12-21"/>
+<path stroke="var(--wave)" d="M19 276.5q6.5 0 13-22.5 13-45 26 0t26 0 26 0q6 21 12 22.4"/>
 <text class="step" x="130" y="236">3. Scattering</text>
 <text x="130" y="263">Dirac or Schrödinger</text>
 <text x="130" y="287">→ phase per energy and partial wave</text>

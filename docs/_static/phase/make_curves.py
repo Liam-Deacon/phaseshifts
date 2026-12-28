@@ -46,9 +46,6 @@ def plot(name, title, description, body, height=272):
 <desc id="{name}-desc">{description}</desc>
 <style>
 .phase-plot {{ --ink:#203650; --paper:#f6f8fb; --wave:#0067b1; --atom:#087565; --pot:#ad4517; --grid:#c4cfda }}
-@media (prefers-color-scheme:dark) {{
-.phase-plot {{ --ink:#e2eaf2; --paper:#142335; --wave:#77caff; --atom:#5adebb; --pot:#ffad74; --grid:#456079 }}
-}}
 .phase-plot text {{ font:17px sans-serif; fill:var(--ink) }}
 .phase-plot path {{ fill:none; stroke-width:3; stroke-linejoin:round }}
 .phase-plot .grid {{ stroke:var(--grid); stroke-width:1.3 }}
@@ -73,32 +70,92 @@ def key(x, text, color, dash=False, y=26):
     return line([x, x + 32], [y - 5] * 2, color, 'class="dash"' if dash else "") + label(x + 40, y, text, "start")
 
 
-def axes(xticks, yticks, x, y, caption, top=52, bottom=211):
+def axes(xticks, yticks, x, y, caption, top=52, bottom=211, right=470):
     body = ""
     for tick in yticks:
         v = y(tick)
-        body += f'<path class="grid" d="M58 {v:.2f}H470"/>\n' + label(50, round(v) + 6, f"{tick:g}", "end")
+        body += f'<path class="grid" d="M58 {v:.2f}H{right}"/>\n' + label(50, round(v) + 6, f"{tick:g}", "end")
     for tick in xticks:
         u = x(tick)
-        body += f'<path class="grid" d="M{u:.2f} {top}V{bottom}"/>\n' + label(u, bottom + 21, f"{tick:g}")
+        body += f'<path class="grid" d="M{u:.2f} {top}V{bottom}"/>\n' + label(u, bottom + 25, f"{tick:g}")
     return body + label(264, bottom + 48, caption)
 
 
+def interior(k, delta):
+    """Integrate the Al s wave from the nucleus, turning up the well in 40 steps.
+
+    Use the radial Dirac equations on the page with ln(r) as variable.
+    The potential file holds r U in Ry Bohr. The integration uses Hartree.
+    """
+    rows = Path("mufftin.d").read_text().splitlines()[3:]
+    rv = np.array([float(row[i:i + 14]) for row in rows for i in range(0, len(row.rstrip()), 14)])
+    mesh = crystal.RELATIVISTIC_MESH[:len(rv)]
+    x, h = np.linspace(np.log(mesh[0]), np.log(RADIUS), 4097, retstep=True)
+    r = np.exp(x)
+    strength = np.linspace(0, 1, 41)
+    ru = crystal.interpolate(np.log(mesh), rv / 2, x, 4)
+    c = 137.0372
+    z = 13 * strength / c
+    # Regular Coulomb solution near r=0. The initial amplitude is arbitrary.
+    state = np.array([np.ones_like(z), -z / (1 + np.sqrt(1 - z**2))])
+
+    def slope(i, values):
+        p, q = values
+        a = (r[i] * k**2 / 2 - strength * ru[i]) / c
+        return np.array([p + (2 * c * r[i] + a) * q, -q - a * p])
+
+    # Fourth-order Runge-Kutta with step 2h. Odd mesh points are midpoints.
+    samples = [state[0, -1]]
+    for i in range(0, len(x) - 1, 2):
+        a = h * slope(i, state)
+        b = h * slope(i + 1, state + a)
+        g = h * slope(i + 1, state + b)
+        d = h * slope(i + 2, state + 2 * g)
+        state += (a + 2 * b + 2 * g + d) / 3
+        samples.append(state[0, -1])
+
+    # Match P and its derivative to sin(kr + phase). Follow the same crest.
+    dp = slope(-1, state)[0] / RADIUS
+    phase = np.unwrap(np.arctan2(k * state[0], dp)) - k * RADIUS
+    phase -= 2 * np.pi * np.rint(phase[0] / (2 * np.pi))
+    np.testing.assert_allclose(phase[-1], delta + 2 * np.pi, atol=1e-5)
+    print("Phase with the well switched on (rad)", phase[-1])
+    radii = np.linspace(0, RADIUS, 161)
+    u = np.interp(radii, r[::2], samples, left=0) * np.sin(k * RADIUS + delta) / samples[-1]
+    return radii, u
+
+
 def wave(delta):
-    r = np.linspace(RADIUS, 7.2, 241)
-    kr = r * np.sqrt(100 / 13.6)
+    k = np.sqrt(100 / 13.6)
+    radii, u = interior(k, delta)
 
     def x(s):
-        return 58 + (s - RADIUS) * 412 / 4.8
+        return 66 + 68 * s
 
-    def y(u):
-        return 131 - 70 * u
+    def y(v):
+        return 173 - 68 * v
 
-    body = key(58, "Free wave", "ink", True) + key(256, "With phase shift", "wave")
-    body += axes([2.4, 3.6, 4.8, 6, 7.2], [-1, 0, 1], x, y, "Distance from Al nucleus (Bohr)")
-    body += line(x(r), y(np.sin(kr)), "ink", 'class="dash"')
-    body += line(x(r), y(np.sin(kr + delta)), "wave", f'id="shifted-wave" data-phase="{delta}"')
-    plot("wave", "Aluminium s wave at 100 eV", "Reduced waves outside the sphere, normalised to unit amplitude.", body)
+    free = 4.5 * np.pi / k
+    crest = free - (delta + 2 * np.pi) / k
+    body = key(66, "Free wave", "ink", True) + key(262, "With aluminium", "wave")
+    body += f'<rect x="66" y="43" width="{x(RADIUS) - 66}" height="198" fill="#dceee9"/>'
+    body += label(x(1.2), 70, "Al sphere")
+    body += axes(np.arange(0, 6.1, 1.2), [-1, 0, 1], x, y, "Distance from nucleus (Bohr)", 105, 241, x(6))
+    body += '<text transform="translate(21 173) rotate(-90)" text-anchor="middle">Amplitude</text>'
+    body += f'<path stroke="var(--atom)" d="M{x(RADIUS)} 43V241" style="stroke-width:1.5"/>'
+    for start, stop, style, color in [(0, 6, 'class="dash"', "ink"),
+                                      (RADIUS, 6, f'id="shifted-wave" data-phase="{delta}"', "wave")]:
+        r = np.linspace(start, stop, round((stop - start) / 0.02) + 1)
+        body += line(x(r), y(np.sin(k * r + (delta if start else 0))), color, style)
+    body += line(x(radii), y(u), "wave", 'id="inside-wave"')
+    body += f"""<g id="crest-arrow" stroke="var(--pot)">
+<path style="stroke-width:1.5;stroke-dasharray:3 3" d="M{x(free):.2f} 78V105M{x(crest):.2f} 78V105"/>
+<path d="M{x(free):.2f} 78H{x(crest):.2f}m9 -6 -9 6 9 6"/>
+</g>
+<text id="crest-distance" x="352" y="62" text-anchor="middle">1.84 Bohr inwards</text>
+"""
+    plot("wave", "Aluminium s wave at 100 eV",
+         "The sphere extends from the nucleus to 2.4 Bohr. Attraction draws a crest in by 1.84 Bohr.", body, 304)
 
 
 def atom():
@@ -118,7 +175,7 @@ def atom():
     body += axes([0.01, 0.1, 1, 10], [0, 5, 10, 15], x, y, "Radius (Bohr, logarithmic scale)")
     show = (r >= 0.01) & (r <= 10)
     body += line(x(r[show]), y(q[show]), "atom")
-    for radius, height, shell in [(0.04, 87, "1s"), (0.6, 66, "2s, 2p"), (2.1, 181, "3s, 3p")]:
+    for radius, height, shell in [(0.034, 87, "1s"), (0.52, 78, "2s, 2p"), (2.1, 181, "3s, 3p")]:
         body += label(x(radius), height, shell)
     plot("density", "Radial density of aluminium", "Three groups of shells. The integral over radius is 13.", body)
 
@@ -180,7 +237,9 @@ def inner():
         eeasisss.write_input("inputX", [(0, h, h), (h, 0, h), (h, h, 0)], [(13, [(0, 0, 0)], overlap)],
                              energies=(20, 300, 5), lmax=8, bulk=True)
         result = eeasisss.calculate("inputX", processes=1)
-        print(result.program, result.radii, result.inner_potential[[0, 16, -1]])
+        atom = result.atoms[0]
+        phase = np.interp(100, atom.energies, np.unwrap(2 * atom.phases[:, 0]) / 2)
+        print(result.program, result.radii, result.inner_potential[[0, 16, -1]], "s at 100 eV above gap", phase)
         body += line(x(energy), y(result.inner_potential), "pot", 'class="dash"' if overlap else "")
     plot("inner", "Inner potential of aluminium, EEASiSSS 2021",
          "The potential becomes less attractive with energy. Larger spheres give a shallower potential.", body)
@@ -188,13 +247,13 @@ def inner():
 
 def phases():
     def x(e):
-        return 58 + (e - 20) * 412 / 280
+        return 58 + (e - 20) * 362 / 280
 
     def y(v):
         return 52 - 40 * v
 
     body = key(58, "Dirac", "wave") + key(260, "Schrödinger", "ink", True)
-    body += axes([20, 100, 200, 300], [0, -1, -2, -3, -4], x, y, "Energy above the gap potential (eV)")
+    body += axes([20, 100, 200, 300], [0, -1, -2, -3, -4], x, y, "Energy above the gap potential (eV)", right=420)
     body += label(19, 58, "rad")
     for symbol, z, side in [("Al", 13, AL), ("Au", 79, 7.71)]:
         Atorb.calculate_Q_density(element=symbol)
@@ -217,7 +276,7 @@ def phases():
                 (HERE / "Al.phs").write_text("\n".join(rows) + "\n")
             elif symbol == "Al":
                 potential(zero)
-    body += label(396, 110, "Al") + label(396, 160, "Au")
+    body += label(450, 144, "Al") + label(450, 203, "Au")
     plot("phases", "Continuous s phases of aluminium and gold",
          "The two curves nearly coincide for Al. For Au the Dirac phase lies above the Schrödinger phase.", body)
 
