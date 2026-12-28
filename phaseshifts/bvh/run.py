@@ -583,6 +583,8 @@ class _Potential:
         else:
             log = _replace_zero(log, own_zero)
             potential = _replace_header(potential, crystal.form, zero, len(crystal.names))
+        if bulk_zero is not None and self.used:
+            log = _relate_to_bulk(log, zero, bulk_zero)
         if neutral is not self.crystal:
             log, potential = self._add_charges(log, potential, crystal.form)
         lines = potential.split("\n")  # the names of the atoms can have every text
@@ -603,9 +605,9 @@ class _Potential:
         neutral.valences = [0.0] * len(neutral.names)
         return neutral
 
-    def _add_charges(self, log, potential, form):
+    def _add_charges(self, log, potential, form, mesh=_crystal.MESH):
         functions = _crystal.point_charges(self.crystal)
-        log = _change_tables(log, lambda kind, r, h, x, _: (h, x, functions[kind](r)))
+        log = _change_tables(log, lambda kind, point, h, x, _: (h, x, functions[kind](mesh[point])))
         lines = potential.split("\n")
         for kind, (start, end) in enumerate(_tables(lines, form, len(functions))):
             if form == 2:
@@ -654,34 +656,59 @@ class _Potential:
         results = _calculate(self.record, "phsh1.for", {"atomic.i": self.atomic_text, "cluster.i": text}, "0\n")[0]
         potential, log = results["mufftin.d"], results["check.o"]
         if neutral is not crystal:
-            log, potential = self._add_charges(log, potential, 0)
+            log, potential = self._add_charges(log, potential, 0, mesh)
         if crystal.form != 0 and self.used:  # the program always uses the first format here
             potential = _other_format(potential, crystal.form, "sphere-radius" in self.used)
         return potential, 0.0, log
 
 
 def _replace_zero(log, zero):
-    """Put our muffin-tin zero into the details, instead of the rough one of the program which is not used."""
-    rough = re.search(r"AVERAGE HARTREE POTENTIAL\s*(\S+)\s+AVERAGE EXCHANGE POTENTIAL\s*(\S+)", log)
-    hartree, exchange = [float(value) for value in rough.groups()] if rough else (0.0, 0.0)
+    """
+    Put our muffin-tin zero into the details, instead of the rough one of the program which is not used.
+
+    The program calculates a rough one only for a crystal with one atom type, and its tables are relative to it.
+    """
     start = re.search(r"\n[^\n]*MUFFIN-TIN ZERO CALCULATION, SAMPLING.*?\n0MUFFIN-TIN ZERO\?[^\n]*", log, re.DOTALL)
+    rough = re.findall(r"AVERAGE \w+ POTENTIAL\?\s*(\S+)", start.group()) if start else (0, 0)
+    hartree, exchange = [float(value) for value in rough]
     place = start.start() if start else re.search(r"\n1[^\n]*POTENTIALS IN RYDBERGS", log).start()
     log = log[:place] + "\n" + zero.text() + log[start.end() + 1 if start else place + 1 :]
-    log = re.sub(r"(CORRECT TO MUFFIN-TIN ZERO\?)[^\n]*", r"\g<1>%8.4f" % zero.value, log)
     return _change_tables(
-        log, lambda kind, r, h, x, charges: (h + hartree - zero.hartree, x + exchange - zero.exchange, charges)
+        _name_zero(log, zero.value),
+        lambda kind, point, h, x, charges: (h + hartree - zero.hartree, x + exchange - zero.exchange, charges),
     )
 
 
+def _relate_to_bulk(log, zero, bulk_zero):
+    """Make the tables in the details of a slab relative to the zero of the bulk, as the potential file is."""
+    place = re.search(r"\n1[^\n]*POTENTIALS IN RYDBERGS", log).start()
+    text = (
+        "\n\n The tables and the potential file are relative to the zero of the bulk, %.5f Ry."
+        "\n The column of the Hartree potential has the difference to the zero of this cell." % bulk_zero
+    )
+    log = _name_zero(log[:place].replace("sum, used as zero", "sum              ") + text + log[place:], bulk_zero)
+    return _change_tables(log, lambda kind, point, h, x, charges: (h + zero - bulk_zero, x, charges))
+
+
+def _name_zero(log, zero):
+    """Put a muffin-tin zero into the headers of the tables of the details."""
+    return re.sub(r"(CORRECT TO MUFFIN-TIN ZERO\?)[^\n]*", r"\g<1>%8.4f" % zero, log)
+
+
 def _change_tables(log, function):
-    """Change the three parts of the potential in the tables of the details, and their sum."""
-    lines, kind = log.split("\n"), -1
+    """
+    Change the three parts of the potential in the tables of the details, and their sum.
+
+    The function gets the numbers of the atom type and of the point, because a small radius has only two digits here.
+    """
+    lines, kind, point = log.split("\n"), -1, 0
     for number, line in enumerate(lines):
         if "POTENTIALS IN RYDBERGS CORRECT TO" in line:
-            kind += 1
+            kind, point = kind + 1, 0
         elif kind >= 0 and re.match(r"\s*\d+\.\d{5}(\s+-?0?\.\d{6}E[-+]\d\d){4}\s*$", line):
-            radius, hartree, exchange, charges, _ = fields(line, "F12.5", "E20.6", "E20.6", "E20.6", "E20.6")
-            parts = function(kind, radius, hartree, exchange, charges)
+            _, hartree, exchange, charges, _ = fields(line, "F12.5", "E20.6", "E20.6", "E20.6", "E20.6")
+            parts = function(kind, point, hartree, exchange, charges)
+            point += 1
             lines[number] = line[:12] + "".join(_exponent(value, 20, 6, "E") for value in parts + (sum(parts),))
     return "\n".join(lines)
 
@@ -693,7 +720,7 @@ def _reach_radius(text, log, count):
     The details of the program have the next value above the radius, on another mesh.
     """
     lines, tables = text.split("\n"), [[] for _ in range(count)]
-    _change_tables(log, lambda kind, r, h, x, charges: tables[kind].append(h + x + charges) or (h, x, charges))
+    _change_tables(log, lambda kind, _, h, x, charges: tables[kind].append(h + x + charges) or (h, x, charges))
     for (start, end), table in reversed(list(zip(_tables(lines, 2, count), tables))):
         values = np.array([float(row[k : k + 14]) for row in lines[start:end] for k in range(0, len(row.rstrip()), 14)])
         mesh = _crystal.RELATIVISTIC_MESH[: len(values)]

@@ -13,6 +13,17 @@ or fetch anything again.
 * Python 3.9 is the oldest version. With Python 3.8, pip installs version 1.0.1.
 * The unfinished windows (``phaseshifts.gui``) can open and save settings files now. With Qt 5 and 6 this did not work.
   The code would also have run the text of such a file as Python code. Now it reads only values.
+* **Only the optional file with the details of the potential was wrong** (``info_file`` of ``cavpot``, ``*_info.txt`` of
+  ``MTZ_model.calculate_MTZ``). The potential file, the muffin-tin zero and the phase shifts are the same digit by
+  digit. If you used the table of the potential in the details, make the file again:
+
+  * For a crystal with one atom type the whole table was too high, by 0.90 Ry for Al and by 0.88 Ry for Cu. The
+    versions 1.0.0 and 1.0.1 have this fault.
+  * For a slab the table was relative to the zero of the slab, and the potential file to the zero of the bulk. Now both
+    are relative to the zero of the bulk, and the header says it.
+  * With charges in the cluster file (valences) the table was wrong by up to 0.5 % of the potential of the charge, at
+    radii below 0.01 Bohr.
+
 * Some small faults outside of the calculations are repaired, for example ``Atorb.update_config()`` had no effect. The
   file ``ChangeLog`` has the list.
 * :ref:`The reference <api>` describes all arguments, results, errors and units of the public functions.

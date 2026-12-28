@@ -6,6 +6,10 @@ LD/2026-12-28:
   No phase shift, density or potential changes. The corrections of the programs are those of version 1.0.1, so nothing
   has to be fetched again. This version needs Python 3.9 or newer, because Python 3.8 gets no security updates since
   7th October 2024. With Python 3.8, pip installs version 1.0.1.
+  - Only the optional details of cavpot (info_file, *_info.txt) were wrong, not the potential file, the zero or the
+    phases. For a crystal with one atom type the table of the potential was too high by a constant (0.90 Ry for Al,
+    0.88 Ry for Cu), because the zero of the program was not found in its text. For a slab the table was relative to
+    another zero than the potential file. With charges it was wrong by up to 0.5 % of their part below 0.01 Bohr.
   - Only in the unfinished windows (phaseshifts.gui): the text of a settings file and the entries of a tree went through
     eval and exec, so a settings file from another person could have run its own code. With Qt 5 and 6 it could not
     happen, because another fault stopped the window before it read the file. The values are read as literals now.

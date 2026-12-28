@@ -310,6 +310,62 @@ def test_the_potential_at_the_radius_is_the_one_of_the_program(work, builds, mon
     assert int((work / "old").read_text().split("\n")[2][14:18]) == int(lines[2][14:18]) - (radii[0] != 2.6)
 
 
+def check_details(details, potential, form, zeros, mesh=_crystal.MESH):
+    """The details have these zeros in the headers of the atom types, and the same potential as the potential file."""
+    headers, tables = [], []
+    for line in open(details).read().split("\n"):
+        if "POTENTIALS IN RYDBERGS" in line:
+            headers.append(float(line.split()[-1]))
+            tables.append([])
+        elif tables and len(line.split()) == 5 and line.count("E") == 4:
+            tables[-1].append([float(number) for number in line.split()[1:]])
+    assert headers == pytest.approx(zeros, abs=6e-5)
+    text = open(potential).read().split("\n")
+    for table, (start, end) in zip(tables, run._tables(text, form, len(zeros))):
+        table, r = np.array(table), mesh[: len(table)]
+        keep = r > (0.001 if form == 2 else 0)  # near the nucleus the mesh of phsh_rel is too wide to interpolate
+        if form == 2:
+            right = np.array([float(row[i : i + 14]) for row in text[start:end] for i in range(0, len(row) - 13, 14)])
+            right = _crystal.interpolate(np.log(_crystal.RELATIVISTIC_MESH[: len(right)]), right, np.log(r), 6)
+        else:
+            right = np.array([float(row[14:28]) for row in text[start:end]]) * (r if form == 0 else 1)
+        assert (abs(table[:, 3] - table[:, :3].sum(axis=1)) < 1.6e-5 * abs(table).max(axis=1)).all()  # six digits
+        assert (r * table[:, 3])[keep] == pytest.approx(right[keep], rel=2e-4, abs=4e-4)
+
+
+@pytest.mark.parametrize("form", [0, 1, 2])
+@pytest.mark.parametrize("bulk_zero", [None, -0.75])
+@pytest.mark.parametrize("valences, nh", [(None, 10), (None, 0), ([1], 10), ([1], 0), ([-2, 2], 10)])
+def test_the_details_have_the_potential_of_the_file(work, form, bulk_zero, valences, nh):
+    """
+    For one atom type the table of the details was wrong by a constant, 0.77 Ry here, and for a slab by the difference
+    of the two zeros. With charges it was wrong near the nucleus. The potential file was right.
+    """
+    k = crystal()
+    if valences and len(valences) == 2:
+        k = solvers.Crystal(FCC, [[0, 0, 0], [3.4, 3.4, 3.4]], [0, 1], [CORE, [(2, 12.0), (6, 3.0)]], [1.8, 1.5])
+    files = k.write(work, form=form, nh=nh, valences=valences)
+    zero = bvh.cavpot(bulk_zero, int(bulk_zero is not None), *files, "potential", "zero", "details")
+    check_details("details", "potential", form, [zero if bulk_zero is None else bulk_zero] * len(k.shells))
+
+
+def test_a_constant_in_the_details_does_not_change_the_point_at_the_radius(work, monkeypatch):
+    """The table for phsh_rel gets one point from the details, before the zero in them is replaced."""
+    pairs = []
+
+    def reach(text, log, count, original=run._reach_radius):
+        moved = run._change_tables(log, lambda kind, point, h, x, charges: (h + 0.7, x - 0.2, charges))
+        pairs.append((text, original(text, log, count), original(text, moved, count)))
+        return pairs[-1][1]
+
+    monkeypatch.setattr(run, "_reach_radius", reach)
+    k = solvers.Crystal(FCC, [[0, 0, 0]], [0], [CORE], [2.1])  # the table ends at 2.05 Bohr
+    bvh.cavpot("", 0, *k.write(work, form=2), "potential")
+    before, one, other = [[line for line in text.split("\n") if line.count("E") > 3] for text in pairs[0]]
+    numbers = [[float(row[i : i + 14]) for row in rows for i in range(0, len(row) - 13, 14)] for rows in (one, other)]
+    assert before != one and numbers[0] == pytest.approx(numbers[1], abs=1e-5)
+
+
 @pytest.mark.parametrize("radius, above", [(2.1, 2.117), (1.4724, 1.4918), (1.6248, 1.6487), (1.5988, 1.6487)])
 def test_the_potential_between_the_end_of_a_table_and_the_radius(radius, above):
     """The polynomial goes through the next value of the program, so there is no extrapolation up to the radius."""
@@ -548,6 +604,16 @@ def test_given_potentials(work, form):
         chosen = found.energies > 40
         right = [solvers.schroedinger(well, 14, 2.3, found.energies[chosen] / 13.605, l, 3000) for l in range(4)]
         assert solvers.difference(found.phases[chosen, :4], np.array(right).T) < 0.004
+
+
+def test_details_of_given_potentials_with_charges(work):
+    """They have a mesh of their own."""
+    _, cluster = crystal().write(work, valences=[1])
+    r = 0.9 * np.exp(-8.8 + 0.05 * np.arange(200))
+    lines = ["".join("%14.5E" % v for v in table[n : n + 5]) for table in (r, well(r)) for n in range(0, 200, 5)]
+    (work / "pote").write_text("\n".join(["POTE", " 200"] + lines[:40] + [" 200"] + lines[40:]) + "\n")
+    bvh.cavpot("", 0, "pote", cluster, "potential", None, "details")
+    check_details("details", "potential", 0, [0], r)
 
 
 @pytest.mark.parametrize("form, name", [(0, "phsh_cav"), (1, "phsh_wil"), (2, "phsh_rel")])
