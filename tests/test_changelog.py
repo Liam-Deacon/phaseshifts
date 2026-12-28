@@ -7,6 +7,7 @@ import re
 import pytest
 
 import phaseshifts
+from phaseshifts.bvh.run import CHARGED_ATOMS
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
@@ -95,6 +96,7 @@ def test_links(text):
     if not os.path.isdir(os.path.join(ROOT, "docs")):
         pytest.skip("this test needs the documentation")
     check_links(text)
+    assert CHARGED_ATOMS in text, "the warning about charges has another link"
 
 
 @pytest.mark.parametrize(

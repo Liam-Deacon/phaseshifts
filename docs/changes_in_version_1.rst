@@ -14,12 +14,14 @@ type now, what broke, and how to compare with an old result.
 
    * - You have
      - Read
+   * - a charge for an atom, for example ``O_-2`` or ``valence``, with any version
+     - :ref:`charged_atoms`, and **calculate again without the charge**
    * - a version below 1
      - `A recipe for an old script`_, and then `I used this, now I type that`_
    * - version 1.0.0
      - :ref:`version_1_0_1`, and type ``phaseshifts fetch-bvh`` again
    * - version 1.0.1, with new densities and new potentials
-     - nothing. Version 1.1.0 changes no result, see :doc:`changelog`
+     - :ref:`version_1_1_0`. It changes no phase shift
    * - version 1.0.1, and you used an old density ``at_*.i`` or an old potential with it
      - :ref:`old_densities`
    * - an old result, and no idea with which version it was made
@@ -79,8 +81,8 @@ now`_:
 
 Then look at three things:
 
-- ``files/Ni111_Cu_bulk.i`` and ``files/Ni111_Cu_slab.i`` have all atoms and the right charges. If you had changed the sign
-  of a charge, because the old version had it wrong, change it back.
+- ``files/Ni111_Cu_bulk.i`` and ``files/Ni111_Cu_slab.i`` have all atoms, and none has a charge. If your input has charges,
+  take them out, see :ref:`charged_atoms`.
 - Do not copy ``at_*.i`` or ``*_mufftin.d`` from the old folder. They have the old faults.
 - If the script sets ``CLEED_PHASE``, give it a new folder too. The results go there, and replace files with the same names.
 
@@ -115,9 +117,10 @@ I used this, now I type that
    * - ``CSEARCH_LEED``, ``PHASESHIFTS_LEED``, ``CLEED_PHASE``
      - the same
      - see :doc:`scripts`
-   * - ``O_-2`` for an ion with two electrons too many
-     - the same
-     - before, it had two too few. If you wrote ``O_+2`` for this reason, change it back
+   * - ``O_-2`` for an ion, or ``ox:``, ``val:``, ``valence``
+     - ``O``, without a charge
+     - a charge gives wrong phase shifts, and there is a warning, see :ref:`charged_atoms`. The sign was also wrong before,
+       ``O_-2`` had two electrons too few
    * - ``from phaseshifts.phsh import Wrapper``
      - the same
      - ``Wrapper.autogen_from_input`` works now
@@ -540,7 +543,8 @@ the default method.
    * - Too few neighbours for the second and all later atom types
      - depends on the crystal
      - all models with two or more types
-   * - Ions had the wrong sign. An atom with the tag ``O_-2`` had two electrons less than neutral oxygen
+   * - Ions had the wrong sign. An atom with the tag ``O_-2`` had two electrons less than neutral oxygen. Charges give wrong
+       phase shifts also with the right sign, see :ref:`charged_atoms`
      - up to 1.57 rad for NiO
      - all models with charges in the tags or in the lines ``ox:``, ``val:`` and ``phs:``
    * - Only one atom of each type was used in models from CLEED files
@@ -561,7 +565,8 @@ originals on purpose. For Cu on Ni(111) all of them together change the phases b
 the sign of a potential above the muffin-tin zero in ``phsh_rel``, with up to 0.87 rad for Na on Ni(100). See
 :ref:`faults_original` for the list, and :ref:`version_1_0_1` for the one which was corrected last.
 
-If you changed the sign of the charges in your input to get the right ions, change it back. Files with the name
+**Charged atoms are still wrong in version 1**, as in the original programs. If your input has charges, take them out. If you
+keep them, use the usual sign, so ``O_-2``, also if you had changed it for an old version. Files with the name
 ``cluster*.i`` keep the sign of the program, a positive number is the number of added electrons. When this package reads
 or writes them, it changes the sign.
 
@@ -575,6 +580,40 @@ The file ``atorb_<element>.txt`` in the current folder is only written if it is 
 and one line on the screen says so. To calculate with your own input for an atom, use
 ``Atorb.calculate_Q_density(input="atorb_Ni.txt", output_dir="files")``. This writes the density ``files/at_Ni.i``. Then
 use ``phsh`` with your usual options and with ``-t files``, and it takes this density.
+
+.. _version_1_1_0:
+
+Version 1.1.0
+=============
+
+**No phase shift changes**, and you do not have to type ``phaseshifts fetch-bvh`` again after version 1.0.1. Two things are
+important if you only calculate:
+
+* **A charge for an atom gives wrong phase shifts**, in all versions and in the original programs. Now each calculation with
+  a charge has a warning. Calculate again without the charge, see :ref:`charged_atoms`.
+* **The table of the potential in the optional file with details was wrong** (``info_file`` of ``cavpot``, ``*_info.txt`` of
+  ``MTZ_model.calculate_MTZ``). The potential file, the muffin-tin zero and the phase shifts were right. If you used the
+  table, make the file again:
+
+  * For a crystal with one atom type the table was too high by a constant, about 0.9 Ry for Al and for Cu.
+  * For a slab it was relative to the zero of the slab, and the potential file to the zero of the bulk. Now both have the
+    zero of the bulk, and the header says it.
+  * With charges, their part was wrong by up to 0.5 % at radii below 0.01 Bohr.
+
+New to read are :doc:`how_it_works`, with pictures and equations, and a tutorial on the page :doc:`notebooks`.
+
+If you write programs with this package:
+
+* Python 3.9 is the oldest version. With Python 3.8, ``pip`` installs version 1.0.1.
+* The valences 2 and 2.0 are one atom type now. They were two types with the same numbers in the input file.
+* An atom has its own copy of its coordinates. If you changed the list after you gave it to ``Atom``, call
+  ``atom.set_coordinates``.
+* ``Atorb.update_config()`` has an effect now. A wrong value for ``relic`` is a ``ValueError``.
+* Names which a module only imported for itself are gone, for example ``phaseshifts.phsh.open`` and
+  ``phaseshifts.atorb.io``.
+* ``Element.validate()`` raises an ``ElementError``. It is an ``AssertionError`` as before, and also a ``ValueError``.
+
+The :doc:`changelog` has the complete list.
 
 .. _version_1_0_1:
 

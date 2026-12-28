@@ -32,6 +32,9 @@ This is the complete list for version 1.0.0. :ref:`faults_1_0_1` has those which
    * - A version from GitHub after 0.1.9
      - also :ref:`faults_development`
 
+**Known and not corrected.** This page has only faults which are repaired. The short list of the others is
+:ref:`not_corrected`. The most important one is that :ref:`charged atoms give wrong phase shifts <charged_atoms>`.
+
 How to read the list
 ====================
 
@@ -226,8 +229,11 @@ section together, for 20 to 600 eV and l = 0 to 10.
 
 .. _faults_ions:
 
-Charged atoms
-=============
+Charges in the input
+====================
+
+**Charged atoms still give wrong phase shifts**, because the original program puts the charge on the nucleus. Do not use
+charges, see :ref:`charged_atoms`. These faults were in the way from your input to the program:
 
 .. list-table::
    :header-rows: 1
@@ -239,8 +245,8 @@ Charged atoms
    * - Ions had the wrong sign. The program adds electrons for a positive valence, but the tags (``Ni_+2``, ``O_-2``), the
        lines ``ox:``, ``val:`` and ``phs:``, ``Atom.valence`` and the structured input have the usual sign. So ``O_-2``
        had two electrons less than neutral oxygen, not two more. The sign is changed now when a file ``cluster*.i`` is
-       written or read. These files keep the sign of the program. There is a warning for such a file with valences if it is
-       not from this package
+       written or read. These files keep the sign of the program. If such a file is not from this package, the warning about
+       its charges also names the sign
      - up to 1.57 rad for NiO
      - all models with charges
    * - The valence in a name such as ``O_2-`` had the wrong sign (+2)
@@ -583,6 +589,20 @@ Files, commands and Python functions
      - own scripts
    * - The report about the muffin-tin zero in the details of ``cavpot`` has new headings and units
      - scripts which read a log
+   * - The table of the potential in the details of ``cavpot`` was wrong in the versions 1.0.0 and 1.0.1.
+       The potential file and the phases were right. With one atom type it was too high by about 0.9 Ry (Al, Cu), for
+       a slab it was relative to another zero than the potential file, and with charges their part was wrong by up to 0.5 %
+       below 0.01 Bohr. Version 1.1.0 has the right table. If you used it, make this file again
+     - ``info_file``, ``*_info.txt``
+   * - ``Atorb.update_config()`` had no effect up to version 1.0.1, and a file ``hf.conf`` in the usual folders replaced the
+       values of the file for ``Atorb.get_conf_parameters()``. No calculation used these settings
+     - own scripts
+   * - ``ELEMENTS[:]`` was empty and ``ELEMENTS[1:]`` ended before Cn, and the description of Cn was a ``RecursionError``, up
+       to version 1.0.1
+     - own scripts
+   * - The settings of the unfinished windows could not be saved or opened up to version 1.0.1, and their text went through
+       ``eval``
+     - ``phaseshifts.gui``
    * - The window with the periodic table did not start with Python 3
      - ``phaseshifts.gui``
    * - The documentation named a paper of 1979 about these programs which does not exist. The authors ask for the citation

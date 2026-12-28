@@ -2,49 +2,71 @@
 
 All versions of phaseshifts, the newest first. The form is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-| You have a result from     | Calculate again?                                                                                     | Read                                             |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| 1.0.1 or newer             | No. But yes, if you gave it a density `at_*.i` or a potential from an older version                  | [Old densities][old-densities]                   |
-| 1.0.0                      | Yes, if one atom of the structure has a partly filled shell. In two rare cases also with full shells | [1.0.1](#101---2026-12-28)                       |
-| 0.1.2-dev to 0.1.9         | **Yes, always.** [Issue 1](https://github.com/Liam-Deacon/phaseshifts/issues/1) says why             | [1.0.0](#100---2026-12-27)                       |
-| 0.1.0-dev, 0.1.1-dev       | Yes. The two largest faults came with 0.1.2-dev, but those of the original programs are in them      | [Before version 1](#versions-before-1)           |
-| You do not know with which | The files can show it                                                                                | [How to see the version of a file][file-version] |
+| You have a result from                                                   | Calculate again?                                                                                     | Read                                             |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Any version, and you gave a charge to an atom (`O_-2`, `ox:`, `valence`) | **Yes, without the charge.** The original programs put it on the nucleus                             | [Charged atoms][charged]                         |
+| 1.0.1 or newer                                                           | No. But yes, if you gave it a density `at_*.i` or a potential from an older version                  | [Old densities][old-densities]                   |
+| 1.0.0                                                                    | Yes, if one atom of the structure has a partly filled shell. In two rare cases also with full shells | [1.0.1](#101---2026-12-28)                       |
+| 0.1.2-dev to 0.1.9                                                       | **Yes, always.** [Issue 1](https://github.com/Liam-Deacon/phaseshifts/issues/1) says why             | [1.0.0](#100---2026-12-27)                       |
+| 0.1.0-dev, 0.1.1-dev                                                     | Yes. The two largest faults came with 0.1.2-dev, but those of the original programs are in them      | [Before version 1](#versions-before-1)           |
+| You do not know with which                                               | The files can show it                                                                                | [How to see the version of a file][file-version] |
 
 Do you still use a version below 1? [The page for the upgrade][upgrade] has a recipe to copy, and a table "I used this, now I type that".
 
 ## [1.1.0] - not released yet
 
-A version for people who read, check or extend the code: complete descriptions, complete types, and small repairs outside of the calculations. If you only calculate phase shifts, you do not notice it.
+Phase shifts for atoms with a charge were always wrong, and now a warning says so. New pages explain how phase shifts are calculated. The other changes are for people who write programs with this package. No phase shift of version 1.0.1 changes.
 
-> **Do I have to calculate again?** No. No phase shift, density or potential changes, compared with version 1.0.1. You do not have to type `phaseshifts fetch-bvh` again if you did it with version 1.0.1.
+> **Do I have to calculate again?**
+>
+> - **Yes, if you gave a charge to an atom**, for example with the name `O_-2`, a line `ox:`, `val:` or `phs:`, or the field `valence`. Leave out the charges, and calculate with neutral atoms. The original program keeps the electrons of the neutral atom and puts the charge on the nucleus. For MgO with the charges +2 and -2 this changes the phases by up to 1.56 rad. It is so in all versions of this package, also in this one. [Read more][charged].
+> - **Only one file, if you used the table of the potential in the details of `cavpot`** (`info_file`, `*_info.txt`). Make this file again. The potential, the muffin-tin zero and the phases were right.
+> - **No, for everything else**, compared with version 1.0.1. You do not have to type `phaseshifts fetch-bvh` again if you did it with version 1.0.1.
 
 ### Breaking changes
 
-| Before                                                    | Now                                                                 | What to do                                            |
-| --------------------------------------------------------- | ------------------------------------------------------------------- | ----------------------------------------------------- |
-| Python 3.8                                                | Python 3.9 is the oldest one. With Python 3.8, `pip` takes 1.0.1    | Use a newer Python. 3.8 has had no updates since 2024 |
-| `Element.validate()` raised an `AssertionError`           | It raises a `ValueError` for a wrong place in the table             | `except ValueError:`                                  |
-| `Atorb.get_conf_parameters()` returned a list             | It returns a dictionary, and a given file which exists counts alone | Use the names, and not the places in the list         |
-| `EEASiSSSAtorb.gen_input()` had another order in each run | The elements have your order                                        | Nothing                                               |
+| Before                                                                                              | Now                                                              | What to do                                                    |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- |
+| Python 3.8                                                                                          | Python 3.9 is the oldest one. With Python 3.8, `pip` takes 1.0.1 | Use a newer Python. 3.8 has had no updates since October 2024 |
+| Some modules also had names which they only imported, such as `phaseshifts.phsh.open` or `atorb.io` | These names are gone. They were never described                  | Import them from their own module, for example `import io`    |
+| `Atorb.update_config({"relic": "x"})` had no effect                                                 | It is a `ValueError`. Other wrong values change nothing          | A whole number                                                |
 
 ### Added
 
-- Python interface: [the descriptions of all public functions and classes](https://phaseshifts.readthedocs.io/en/latest/modules.html) have their arguments, results, errors and units. They also say what has no effect, for example `MTZ_model.set_slab_c()` on the input file.
-- Python interface: the `.pyi` files have all public names. About 30 were missing or had a wrong type.
-- Python interface: `Atorb` and `EEASiSSSAtorb` accept the objects of `phaseshifts.elements`. Before, this was a `LookupError`.
+- Charges: each calculation with a charged atom has one warning, on the screen and in the details file. It names the atoms and says what to do. This is for `phsh` with all kinds of input, `MTZ_model.calculate_MTZ` and `cavpot`. The results are the same as before, and the exit status is 0.
+- Documentation: [how phase shifts are calculated](https://phaseshifts.readthedocs.io/en/latest/how_it_works.html), with pictures, equations and sources, from the free atom to the CLEED file.
+- Documentation: [a tutorial](https://github.com/Liam-Deacon/phaseshifts/blob/master/tutorial.ipynb) with aluminium, which also runs in the browser with Binder.
 - Documentation: this changelog, [the page for the upgrade][upgrade], and [the list of all corrected faults with their size][faults].
+- Python interface: [the descriptions of all public functions and classes](https://phaseshifts.readthedocs.io/en/latest/modules.html) have their arguments, results, errors and units. They also say what has no effect, for example `MTZ_model.set_slab_c()` on the input file.
+- Python interface: `Atorb` and `EEASiSSSAtorb` accept the objects of `phaseshifts.elements`. This was a `LookupError`.
+- Python interface: `atorb.get_element()` accepts the names `mendeleev` and `periodictable` for these libraries. The old names with a mistake, `mandeleev` and `periodtable`, still work.
+- Python interface: an atom has the attribute `symbol`.
 - Development: Ruff, Bandit, mypy and the formatters run for each change. `CONTRIBUTING.md` says how.
+
+### Changed
+
+- Crystals: atoms are compared with their numbers and not with a text of them. So the valences 2 and 2.0 are one atom type now. They were two types with the same numbers in the input file.
+- Python interface: `Element.validate()` raises an `ElementError` with a text for a wrong place in the periodic table. It is an `AssertionError`, as before, and also a `ValueError`.
+- Python interface: `EEASiSSSAtorb.gen_input()` writes the elements in your order. It was another order in each run.
+- Python interface: the attribute `Atorb.mixing_SCF` is always a number. It kept each text, also a wrong one.
 
 ### Fixed
 
-- Atoms: `Atorb.update_config()` had no effect, and a file `hf.conf` in the usual folders replaced the values of the file which was given. No calculation used these settings.
+- Files, the table of the potential in the details of `cavpot`:
+  - For a crystal with one atom type it was too high by a constant, about 0.9 Ry for Al and for Cu.
+  - For a slab it was relative to the zero of the slab, and the potential file to the zero of the bulk. Now both have the zero of the bulk, and the header says it.
+  - With charges, their part was wrong by up to 0.5 % below 0.01 Bohr.
+- Files: `PHASESHIFTS_PROFILE=1` with `python -m phaseshifts.phsh` writes its file. It was a `TypeError`. The exit status is the one of the command.
+- Atoms: `Atorb.update_config()` had no effect.
+- Atoms: `Atorb.get_conf_parameters()` uses only the file which you give, if it exists. A file `hf.conf` in the usual folders replaced its values. For `EEASiSSSAtorb`, a file without its own section was an error. No calculation used these settings.
 - Atoms: the description of the element Cn, and so `elements.sqlite_script()`, ended with a `RecursionError`.
-- Atoms: `ELEMENTS[1:4]` was a `TypeError` before Python 3.12.
-- Crystals: atoms which were made without coordinates shared one list of coordinates.
-- Crystals: two equal `Unitcell` or `Model` objects were never equal.
-- Files: `PHASESHIFTS_PROFILE` writes its file.
+- Atoms: in a slice of `ELEMENTS` the numbers are atomic numbers. `ELEMENTS[:]` was empty, and `ELEMENTS[1:]` ended before Cn. Before Python 3.12 each slice was a `TypeError`.
+- Crystals: an atom has its own copy of its coordinates, and a unit cell of its vectors. A later change of your list changed `atom.coordinates`, but not the values in Bohr radii, and atoms without coordinates shared one list.
+- Crystals: a `Unitcell` or `MTZ_model` object is equal to itself, and a dictionary finds it after a change. Two objects with the same values are still not equal.
+- Crystals: `MTZ_model.gen_input(nineq_atoms=None)` counts the atom types. It was an `AttributeError`.
+- Python interface: the `.pyi` files have all public names, also those which were missing, and the right types.
 - Python interface: an error which comes from another error names it, and a warning shows the line of the caller.
-- Unfinished windows (`phaseshifts.gui`): they can open and save a settings file. Before, saving made a folder with this name.
+- Unfinished windows (`phaseshifts.gui`): they can open and save a settings file. Before, saving made a folder with this name. All values come back as they were saved, and a damaged file is a message.
 
 ### Security
 
@@ -228,6 +250,7 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 | CLEED files with Python 3 give NaN                                   | -            | ?            | ?     | ?     | yes            | no    | no              |
 | Original program: wrong weights in the integral over a neighbour     | yes          | yes          | yes   | yes   | yes            | no    | no              |
 | Original program: an electron of a partly filled shell repels itself | yes          | yes          | yes   | yes   | yes            | yes   | no              |
+| Original program: [a charge is put on the nucleus][charged]          | yes          | yes          | yes   | yes   | yes            | yes   | **yes**         |
 
 [1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...HEAD
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
@@ -237,4 +260,5 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 [file-version]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#with-which-version-was-a-file-made
 [old-densities]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#old-densities-and-potentials
 [open-shells]: https://phaseshifts.readthedocs.io/en/latest/corrected_faults.html#the-corrections-of-version-1-0-1
+[charged]: https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html#charged-atoms
 [settling]: https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html#atoms-which-do-not-settle
