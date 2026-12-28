@@ -40,7 +40,7 @@ and descriptive properties of the elements are stored as instance attributes.
 
 Requirements
 ------------
-* `CPython 2.7, 3.2 or 3.3 <http://www.python.org>`_
+* `CPython 3.9 or newer <https://www.python.org>`_
 
 References
 ----------
@@ -51,30 +51,25 @@ References
 
 Examples
 --------
->>> from elements import ELEMENTS
+>>> from phaseshifts.elements import ELEMENTS
 >>> len(ELEMENTS)
-109
+112
 >>> str(ELEMENTS[109])
 'Meitnerium'
 >>> ele = ELEMENTS['C']
 >>> ele.number, ele.symbol, ele.name, ele.eleconfig
 (6, 'C', 'Carbon', '[He] 2s2 2p2')
 >>> ele.eleconfig_dict
-{(1, 's'): 2, (2, 'p'): 2, (2, 's'): 2}
->>> sum(ele.mass for ele in ELEMENTS)
-14659.1115599
+{(1, 's'): 2, (2, 's'): 2, (2, 'p'): 2}
+>>> round(sum(ele.mass for ele in ELEMENTS), 4)
+15463.528
 >>> for ele in ELEMENTS:
 ...     ele.validate()
 ...     ele = eval(repr(ele))
 
 """
 
-from __future__ import division, print_function
-
-try:
-    from collections.abc import Mapping
-except ImportError:  # python 2 location is different
-    from collections import Mapping  # noqa
+from collections.abc import Mapping
 
 __version__ = "2013.03.18"
 __docformat__ = "restructuredtext en"
@@ -255,10 +250,9 @@ class Element(object):
 
     def validate(self):
         """Check consistency of data. Raise Error on failure."""
-        assert self.period in PERIODS
-        assert self.group in GROUPS
-        assert self.block in BLOCKS
-        assert self.series in SERIES
+        for name, table in (("period", PERIODS), ("group", GROUPS), ("block", BLOCKS), ("series", SERIES)):
+            if getattr(self, name) not in table:
+                raise ValueError("%s - there is no %s %r" % (self.symbol, name, getattr(self, name)))
 
         if self.number != self.protons:
             raise ValueError("%s - atomic number must equal proton number" % self.symbol)
@@ -334,7 +328,7 @@ class ElementsDict(Mapping):
                 start, stop, step = key.indices(len(self._list))
                 return self._list[slice(start - 1, stop - 1, step)]
             except Exception:
-                raise KeyError
+                raise KeyError(key) from None
 
 
 ELEMENTS = ElementsDict(
@@ -4699,7 +4693,7 @@ def _descriptions(symbol):
         "Centre for Heavy Ion Research near Darmstadt, Germany. It is named "
         "after the physicist Wilhelm Röntgen (also spelled Roentgen)."
     )
-    e["Cn"].descirption = (
+    e["Cn"].description = (
         "Extremely radioactive synthetic transactinide element that can only "
         "be created in a laboratory. The most stable known isotope, "
         "copernicium-285, has a half-life of approximately 29 seconds, but it "
@@ -4801,21 +4795,18 @@ def sqlite_script():
     """
     ]
 
+    # B608 (SQL from text) is allowed here: all values are the constant tables of this file
     for key, label in PERIODS.items():
-        sql.append("""INSERT INTO "period" VALUES (%i, '%s', NULL);""" % (key, label))
+        sql.append("""INSERT INTO "period" VALUES (%i, '%s', NULL);""" % (key, label))  # nosec B608
 
     for key, (label, descr) in GROUPS.items():
-        sql.append(
-            """INSERT INTO "group" VALUES (%i, '%s', '%s');""" % (key, label, descr)
-        )  # nosec - static data, not user input
+        sql.append("""INSERT INTO "group" VALUES (%i, '%s', '%s');""" % (key, label, descr))  # nosec B608
 
     for data in BLOCKS.items():
-        sql.append("""INSERT INTO "block" VALUES ('%s', '%s');""" % data)
+        sql.append("""INSERT INTO "block" VALUES ('%s', '%s');""" % data)  # nosec B608
 
     for series in sorted(SERIES):
-        sql.append(
-            """INSERT INTO "series" VALUES (%i, '%s', '');""" % (series, SERIES[series])
-        )  # nosec - static data, not user input
+        sql.append("""INSERT INTO "series" VALUES (%i, '%s', '');""" % (series, SERIES[series]))  # nosec B608
 
     for ele in ELEMENTS:
         sql.append(
@@ -4825,7 +4816,7 @@ def sqlite_script():
             %.4f, %.4f, %.4f, %.8f,
             '%s', '%s',
             '%s'
-        );"""
+        );"""  # nosec B608
             % (
                 ele.number,
                 ele.symbol,
@@ -4857,21 +4848,21 @@ def sqlite_script():
     for ele in ELEMENTS:
         for iso in ele.isotopes.values():
             sql.append(
-                """INSERT INTO "isotope" VALUES (%i, %i, %.10f, %.8f);"""
+                """INSERT INTO "isotope" VALUES (%i, %i, %.10f, %.8f);"""  # nosec B608
                 % (ele.number, iso.massnumber, iso.mass, iso.abundance)
-            )  # nosec - static data, not user input
+            )
 
     for ele in ELEMENTS:
         for (shell, subshell), count in ele.eleconfig_dict.items():
             sql.append(
-                """INSERT INTO "eleconfig" VALUES (%i, %i, '%s', %i);"""  # nosec - static data, not user input
+                """INSERT INTO "eleconfig" VALUES (%i, %i, '%s', %i);"""  # nosec B608
                 % (ele.number, shell, subshell, count)
             )
 
     for ele in ELEMENTS:
         for i, ionenergy in enumerate(ele.ionenergy):
             sql.append(
-                """INSERT INTO "ionenergy" VALUES (%i, %i, %.4f);"""  # nosec - static data, not user input
+                """INSERT INTO "ionenergy" VALUES (%i, %i, %.4f);"""  # nosec B608
                 % (ele.number, i + 1, ionenergy)
             )
 
