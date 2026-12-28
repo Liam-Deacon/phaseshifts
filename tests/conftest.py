@@ -11,6 +11,7 @@ recorded results of stand_in.py. Tests with the fixture ``stand_in`` always do.
 
 import os
 import shutil
+import signal
 import sys
 from importlib.machinery import PathFinder
 
@@ -66,6 +67,24 @@ def compiler(monkeypatch, tmp_path_factory):
         script = tmp_path_factory.mktemp("compiler") / "version.py"
         script.write_text("print('GNU Fortran, only a name for the tests')")
         monkeypatch.setenv("FC", '"%s" "%s"' % (sys.executable, script))
+
+
+@pytest.fixture
+def stop_later():
+    """
+    Stop a process after the test, if it still runs then because the test failed.
+
+    A process with start_new_session=True is stopped together with all processes which it started.
+    """
+    processes = []
+    yield lambda process: processes.append(process) or process
+    for process in processes:
+        if process.poll() is None:
+            if os.name != "nt" and os.getpgid(process.pid) == process.pid:
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+            process.wait()
 
 
 @pytest.fixture(autouse=True)

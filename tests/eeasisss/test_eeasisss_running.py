@@ -519,11 +519,12 @@ def test_real_files(calculate, tmp_path):
 
 
 @pytest.mark.skipif(os.name == "nt", reason="uses signals")
-def test_ctrl_c_leaves_nothing(builds, tmp_path):
+def test_ctrl_c_leaves_nothing(builds, tmp_path, stop_later):
     folder = builds.folder()
     path = eeasisss.write_input(str(tmp_path / "in"), *INPUT, energies=(20, 700, 1), lmax=20, bulk=True)
-    code = (
-        "import sys; sys.path[:] = %r; from phaseshifts.eeasisss import run, selftest; run.density = selftest.density; "
+    code = (  # Ctrl-C is ignored if pytest runs in the background of a shell, so the handler is set again
+        "import signal, sys; signal.signal(signal.SIGINT, signal.default_int_handler); "
+        "sys.path[:] = %r; from phaseshifts.eeasisss import run, selftest; run.density = selftest.density; "
         "print('go', flush=True); run.calculate(%r)" % (sys.path, path)
     )
     (tmp_path / "temporary").mkdir()
@@ -531,6 +532,7 @@ def test_ctrl_c_leaves_nothing(builds, tmp_path):
         [sys.executable, "-c", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
         env=dict(os.environ, TMPDIR=str(tmp_path / "temporary"), PHASESHIFTS_EEASISSS_DIR=folder),
     )  # fmt: skip
+    stop_later(process)
     process.stdout.readline()
     for _ in range(200):
         if list((tmp_path / "temporary").glob("*/thread1/threadno")):

@@ -23,7 +23,10 @@ from phaseshifts.bvh import __main__ as command
 from phaseshifts.bvh import corrections, programs, selftest
 
 SOURCE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(bvh.__file__))))
-SCRIPT = "import sys; sys.path.insert(0, %r); from phaseshifts.bvh.__main__ import main; sys.exit(main(sys.argv[1:]))"
+SCRIPT = (  # Ctrl-C is ignored if pytest runs in the background of a shell, so the handler is set again
+    "import signal, sys; signal.signal(signal.SIGINT, signal.default_int_handler); sys.path.insert(0, %r); "
+    "from phaseshifts.bvh.__main__ import main; sys.exit(main(sys.argv[1:]))"
+)
 
 
 @pytest.fixture
@@ -43,10 +46,16 @@ def no_network(monkeypatch):
     monkeypatch.setattr(programs, "_download", refuse)
 
 
-def start(*arguments, **options):
-    line = [sys.executable, "-I", "-c", SCRIPT % SOURCE] + list(arguments)
-    options = dict(dict(stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT), **options)
-    return subprocess.Popen(line, **options)
+@pytest.fixture
+def start(stop_later):
+    """Start the command as its own process."""
+
+    def start(*arguments, **options):
+        line = [sys.executable, "-I", "-c", SCRIPT % SOURCE] + list(arguments)
+        options = dict(dict(stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT), **options)
+        return stop_later(subprocess.Popen(line, **options))
+
+    return start
 
 
 def listing(folder):
@@ -78,7 +87,7 @@ def test_the_choice_of_corrections():
             programs.choose(**options)
 
 
-def test_no_question_without_a_person(folder, compiler):
+def test_no_question_without_a_person(folder, compiler, start):
     """Without a terminal there is an error with the exact command, and nothing is fetched or written."""
     process = start("fetch", "--without", "sign")
     text = process.communicate(timeout=30)[0].decode()
@@ -388,7 +397,7 @@ def test_a_build_with_a_file_in_use_is_found_again(folder, archive, monkeypatch)
     assert not build.exists()
 
 
-def test_remove_leaves_nothing(folder, archive):
+def test_remove_leaves_nothing(folder, archive, start):
     bvh.fetch(archive, yes=True, show=lambda text: None)
     programs.remove(show=lambda text: None)
     assert listing(folder.parent) == []
@@ -402,7 +411,7 @@ def test_failed_first_attempt_leaves_nothing(folder, archive, monkeypatch):
     assert listing(folder.parent) == []
 
 
-def test_two_processes_at_once(folder, archive):
+def test_two_processes_at_once(folder, archive, start):
     """Both end well, there is one build, and it works."""
     line = ["fetch", "--yes", "--force", "--from", archive]
     processes = [start(*line) for _ in range(3)]
@@ -431,7 +440,7 @@ def test_record_which_is_replaced_while_it_is_read(folder, archive, monkeypatch)
     assert bvh.installed() is None
 
 
-def test_calls_during_a_new_build(folder, archive, tmp_path):
+def test_calls_during_a_new_build(folder, archive, tmp_path, start):
     """A calculation works while another process builds and replaces the programs."""
     import solvers
 
@@ -461,7 +470,7 @@ def test_calls_during_a_new_build(folder, archive, tmp_path):
 @pytest.mark.skipif(os.name == "nt", reason="uses signals")
 @pytest.mark.parametrize("name, code", [("SIGINT", 130), ("SIGKILL", -9)])
 @pytest.mark.parametrize("before", [False, True])
-def test_stopped_attempt(folder, archive, name, code, before):
+def test_stopped_attempt(folder, archive, name, code, before, start):
     """The programs from before still work, and the next attempt removes what a killed process left."""
     old = bvh.fetch(archive, yes=True, show=lambda text: None)["build"] if before else None
     own = dict(os.environ, TMPDIR=str(folder.parent.parent))  # the temporary files of its compiler are here

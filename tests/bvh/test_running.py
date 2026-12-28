@@ -627,7 +627,8 @@ def test_a_program_which_is_killed_because_its_file_is_deleted(work, builds, mon
 
 
 SCRIPT = """
-import sys
+import signal, sys
+signal.signal(signal.SIGINT, signal.default_int_handler)  # it is ignored if pytest runs in the background of a shell
 sys.path.insert(0, {source!r})
 from phaseshifts import bvh
 print("start", flush=True)
@@ -637,7 +638,7 @@ while True:
 
 
 @pytest.mark.skipif(os.name == "nt", reason="uses signals")
-def test_ctrl_c_leaves_nothing(work, tmp_path):
+def test_ctrl_c_leaves_nothing(work, tmp_path, stop_later):
     lines = ["i", "74 4000", "d", "1", "x", "0.0", "a", "0 1 0.01 1e-14 100", "1 0 0 -0.5 1 2.0", "w", "at_W", "q"]
     (work / "atorb").write_text("\n".join(lines) + "\n")
     source = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(bvh.__file__))))
@@ -646,6 +647,7 @@ def test_ctrl_c_leaves_nothing(work, tmp_path):
         [sys.executable, "-I", "-c", SCRIPT.format(source=source)],
         env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
     )  # fmt: skip
+    stop_later(process)
     process.stdout.readline()
     for _ in range(100):
         if os.listdir(str(tmp_path / "temporary")):
