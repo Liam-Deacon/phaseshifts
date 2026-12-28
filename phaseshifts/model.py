@@ -28,10 +28,7 @@
 # DEALINGS IN THE SOFTWARE.                                                  #
 #                                                                            #
 ##############################################################################
-"""
-Models of crystals and slabs, and their input files for the programs of Barbieri and Van Hove.
-
-"""
+"""Models of crystals and slabs, and their input files for the programs of Barbieri and Van Hove."""
 
 import io
 import os

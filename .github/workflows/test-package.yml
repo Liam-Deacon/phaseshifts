@@ -38,9 +38,11 @@ jobs:
           - { os: ubuntu-latest, python: '3.9' }
           - os: ubuntu-latest
             python: '3.11'
-            notebooks: nbclient ipykernel matplotlib
+            more: nbclient ipykernel matplotlib # for the notebooks
           - { os: ubuntu-latest, python: '3.14' }
-          - { os: macos-latest, python: '3.13' }
+          - os: macos-latest
+            python: '3.13'
+            more: pyside6-essentials qtpy six # for the windows
           - { os: windows-latest, python: '3.9' }
           - { os: windows-latest, python: '3.14' }
     steps:
@@ -50,7 +52,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install ".[test]" ${{ matrix.notebooks }}
+      - run: python -m pip install ".[test]" ${{ matrix.more }}
       - run: python -I -m pytest tests
         env:
           PHASESHIFTS_BVH_DIR: ${{ runner.temp }}/no-programs
