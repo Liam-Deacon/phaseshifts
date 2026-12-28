@@ -12,7 +12,7 @@ folder::
 
   python3 -m venv phaseshifts-env
   source phaseshifts-env/bin/activate
-  pip install "phaseshifts>=1.0"
+  pip install "phaseshifts>=1.0.1"
 
 This gets the programs of A. Barbieri and M. A. Van Hove from the page of the authors. It needs the compiler
 ``gfortran``, shows the terms and asks. Type ``y`` if you agree::
@@ -37,19 +37,19 @@ not a part of it. You need them, and a Fortran compiler, for calculations only.
     phaseshifts-env`` and ``phaseshifts-env\Scripts\activate``. Without an environment many systems refuse ``pip
     install``. Then install the phaseshifts package::
 
-      pip install "phaseshifts>=1.0"
+      pip install "phaseshifts>=1.0.1"
 
     There are optional parts:
 
-    ========================================  =========================================================
-    ``pip install "phaseshifts[viperleed]"``  EEASiSSS of 2006 through ViPErLEED
-    ``pip install "phaseshifts[input]"``      structured input files (YAML or JSON) and their check
-    ``pip install "phaseshifts[atorb]"``      more helpers for elements in ``atorb``
-    ``pip install "phaseshifts[gui]"``        the graphical program (Qt)
-    ``pip install "phaseshifts[docs]"``       to build the documentation
-    ``pip install "phaseshifts[test]"``       to run the tests
-    ``pip install "phaseshifts[dev]"``        tools for development
-    ========================================  =========================================================
+    ===============================================  =========================================================
+    ``pip install "phaseshifts[viperleed]>=1.0.1"``  EEASiSSS of 2006 through ViPErLEED
+    ``pip install "phaseshifts[input]>=1.0.1"``      structured input files (YAML or JSON) and their check
+    ``pip install "phaseshifts[atorb]>=1.0.1"``      more helpers for elements in ``atorb``
+    ``pip install "phaseshifts[gui]>=1.0.1"``        the graphical program (Qt)
+    ``pip install "phaseshifts[docs]>=1.0.1"``       to build the documentation
+    ``pip install "phaseshifts[test]>=1.0.1"``       to run the tests
+    ``pip install "phaseshifts[dev]>=1.0.1"``        tools for development
+    ===============================================  =========================================================
 
  2. Install the Fortran compiler ``gfortran``.
 

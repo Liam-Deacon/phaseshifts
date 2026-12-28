@@ -24,7 +24,7 @@ within various LEED packages (including CLEED), as well as for certain
 XPD packages.
 
 ```bash
-pip install "phaseshifts>=1.0"
+pip install "phaseshifts>=1.0.1"
 phaseshifts fetch-bvh
 ```
 
@@ -40,10 +40,12 @@ not have the second command. [First steps](#first-steps) has all commands up to 
 > [Changes in version 1](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html) says what stays,
 > what is different and what to do.
 >
-> **Version 1.0.1 changes the numbers again.** If one atom of your structure has a partly filled shell, calculate all
-> phase shifts of the structure again. It corrects one more fault of the original programs. In our examples the phases
-> change by up to 0.17 rad in crystals and by up to about 0.5 rad for atoms on a surface, and these are not upper
-> limits. After the update type `phaseshifts fetch-bvh` again, and delete old densities (`at_*.i`).
+> **Version 1.0.1 changes the numbers again.** If one atom of your structure has a partly filled shell, and its density
+> is from `phsh0` with the exchange of Hartree and Fock (the default), calculate all phase shifts of the structure
+> again. It corrects one more fault of the original programs. In our examples the phases change by up to 0.17 rad in
+> crystals and by up to about 0.5 rad for atoms on a surface, and these are not upper limits. After the update type
+> `phaseshifts fetch-bvh` again, and delete the densities `at_*.i` which are from `phsh0` of an older version. Densities
+> of other programs are not meant.
 > A structure which was fitted with a free inner potential often does not have to be determined again: in ten examples
 > its distances changed by at most 0.006 Angstrom. The page above says when to look again. This is only about this
 > fault, not about the wrong phase shifts of the versions before 1.0.
@@ -64,7 +66,7 @@ Make a new environment for Python in the current folder, and install this packag
 ```bash
 python3 -m venv phaseshifts-env
 source phaseshifts-env/bin/activate
-pip install "phaseshifts>=1.0"
+pip install "phaseshifts>=1.0.1"
 ```
 
 Get the programs. This command shows the terms of their authors and asks. Type `y` if you agree:
@@ -252,8 +254,8 @@ Alternatively, if you have [uv](https://docs.astral.sh/uv/) installed, you can u
 
 ```bash
 # run directly from uv
-uvx --from "phaseshifts>=1.0" phaseshifts fetch-bvh
-uvx --from "phaseshifts>=1.0" phsh.py --help
+uvx --from "phaseshifts>=1.0.1" phaseshifts fetch-bvh
+uvx --from "phaseshifts>=1.0.1" phsh.py --help
 ```
 
 <!--lint disable no-unused-definitions-->
@@ -276,21 +278,21 @@ uvx --from "phaseshifts>=1.0" phsh.py --help
 For Python 3.8 or newer:
 
 ```bash
-pip install "phaseshifts>=1.0"
+pip install "phaseshifts>=1.0.1"
 phaseshifts fetch-bvh
 ```
 
 This is best in a new environment, as in the [first steps](#first-steps). Optional parts:
 
-| Command                                | For                                                   |
-| -------------------------------------- | ----------------------------------------------------- |
-| `pip install "phaseshifts[viperleed]"` | EEASiSSS of 2006 through ViPErLEED                    |
-| `pip install "phaseshifts[input]"`     | structured input files (YAML or JSON) and their check |
-| `pip install "phaseshifts[atorb]"`     | more helpers for elements in `atorb`                  |
-| `pip install "phaseshifts[gui]"`       | the graphical program (Qt)                            |
-| `pip install "phaseshifts[docs]"`      | to build the documentation                            |
-| `pip install "phaseshifts[test]"`      | to run the tests                                      |
-| `pip install "phaseshifts[dev]"`       | tools for development                                 |
+| Command                                       | For                                                   |
+| --------------------------------------------- | ----------------------------------------------------- |
+| `pip install "phaseshifts[viperleed]>=1.0.1"` | EEASiSSS of 2006 through ViPErLEED                    |
+| `pip install "phaseshifts[input]>=1.0.1"`     | structured input files (YAML or JSON) and their check |
+| `pip install "phaseshifts[atorb]>=1.0.1"`     | more helpers for elements in `atorb`                  |
+| `pip install "phaseshifts[gui]>=1.0.1"`       | the graphical program (Qt)                            |
+| `pip install "phaseshifts[docs]>=1.0.1"`      | to build the documentation                            |
+| `pip install "phaseshifts[test]>=1.0.1"`      | to run the tests                                      |
+| `pip install "phaseshifts[dev]>=1.0.1"`       | tools for development                                 |
 
 For development, get the repository and install it in its own environment (here with `uv`, on Linux and macOS):
 
@@ -340,7 +342,7 @@ For Windows users, here's a step-by-step guide to install phaseshifts with all n
 2. **Install phaseshifts**:
 
    ```cmd
-   pip install "phaseshifts>=1.0"
+   pip install "phaseshifts>=1.0.1"
    ```
 
    Or for development:
@@ -379,7 +381,7 @@ For Windows users, here's a step-by-step guide to install phaseshifts with all n
 > ```cmd
 > conda create -n phaseshifts -c conda-forge python=3.12 numpy gfortran
 > conda activate phaseshifts
-> pip install "phaseshifts>=1.0"
+> pip install "phaseshifts>=1.0.1"
 > phaseshifts fetch-bvh
 > ```
 

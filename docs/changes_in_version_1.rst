@@ -40,11 +40,14 @@ type this again::
 It takes the archive which is already on your computer. If you use the files from
 ``python -m phaseshifts.phshift2007``, make them again too.
 
-**Delete old densities.** ``phsh -t DIR`` uses the files ``at_*.i`` which are in this folder, and ``cavpot`` takes each
-density which you give. A new file has the note ``(phsh0 with open-shells)`` in its second line. For a file without this
-note there is a warning with its name, and the results have the text ``(not certain: open-shells. Delete at_Cu.i if from
-phsh0)`` in a title line. A density from another source can stay, but it gets the same text. The formats ``viperleed``
-and ``none`` have no place for it. An old potential (``mufftin.d``) has no such warning, so make it again too.
+**Delete old densities**, if they are from ``phsh0`` of a version before 1.0.1. ``phsh -t DIR`` uses the files
+``at_*.i`` which are in this folder, and ``cavpot`` takes each density which you give. A new file has the note ``(phsh0 with
+open-shells)`` in its second line. For a file without this note there is a warning with its name, and the results have
+the text ``(open-shells not certain: at_Cu.i)`` in a title line. This is also so if only the density of the bulk is old.
+A density from another source, or from the programs of ``phaseshifts.phshift2007``, can stay, but it gets the same text,
+because these do not write the note. The formats ``viperleed`` and ``none`` have no place for it. An old potential
+(``mufftin.d``) has no such warning, so make it again too. If ``cavpot`` gets the zero of the bulk as a plain number,
+for example from a file, the results for the slab do not say that the bulk was old.
 
 The next table has examples. **They are not upper limits.** The phases of adsorbed atoms change by up to 0.4 or
 0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can be
@@ -164,7 +167,7 @@ In short
 * The programs of A. Barbieri and M. A. Van Hove are not a part of this package any more. You get them from the page
   of the authors with one command::
 
-    pip install "phaseshifts>=1.0"
+    pip install "phaseshifts>=1.0.1"
     phaseshifts fetch-bvh
 
   Type this in the environment which has the old version, and please type the number too. Then ``pip`` does not keep the
