@@ -4,6 +4,8 @@
 Which phase shifts to choose?
 *****************************
 
+For the equations and a worked example with aluminium and gold, see :doc:`how_it_works`.
+
 - **If you have no special reason, take the programs of Barbieri and Van Hove with our corrections.** ``phaseshifts
   fetch-bvh``
   gets them. This is the normal way of this package, and :doc:`running` has a first example.
