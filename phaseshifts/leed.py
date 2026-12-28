@@ -306,8 +306,8 @@ class Converter:
 
             1. First string segment is element or symbol, e.g. Ni
             2. Second string segment is the oxidation (valence), e.g. +2.
-               It has the usual sign, so Ni_+2 has two electrons less than
-               neutral Ni.
+               It has the usual sign. Better leave it out: a charge gives
+               wrong phase shifts and a warning, see :ref:`charged_atoms`.
 
             The valences of all atoms in a unit cell must have the sum zero.
             There is a warning if this is not the case (0.00005 for each atom
@@ -1067,7 +1067,8 @@ class Converter:
 
         The charge of an atom is in the name of its phase_file, for example
         O_2-, or in the field ``valence`` of its entry, for example -2. The
-        field is for all atoms with this phase_file.
+        field is for all atoms with this phase_file. Better leave it out: a
+        charge gives wrong phase shifts and a warning, see :ref:`charged_atoms`.
         """
         data = Converter._load_structured_input(filename, yaml_loader=yaml_loader)
         if not isinstance(data, dict):

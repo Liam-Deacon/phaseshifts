@@ -80,10 +80,11 @@ class Atom:
             the element. The model class can add a number.
         radius : float
             The muffin-tin radius of the atom in Angstroms. By default this is the atomic radius of the element, or its
-            covalent radius if there is a `valence`.
+            covalent radius if there is a `valence`, also if it is 0.
         valence : float
-            The charge of the ion with the usual sign, for example 2 for Ni and -2 for O. The atom has so many
-            electrons less than the neutral atom, which is the default. The cluster file has the opposite sign.
+            Use 0, a neutral atom, which is the default. A charge gives wrong phase shifts and a warning, see
+            :ref:`charged_atoms`. It has the usual sign of ions, for example 2 for Ni and -2 for O, and the cluster file
+            has the opposite sign.
         lmax : int
             The highest l of the phase shifts of this atom type.
     """
@@ -140,7 +141,7 @@ class Atom:
 
     def set_valence(self, valency):
         """
-        Set the charge of the ion.
+        Set the charge of the ion. Every charge except 0 gives wrong phase shifts, see :ref:`charged_atoms`.
 
         Parameters
         ----------
