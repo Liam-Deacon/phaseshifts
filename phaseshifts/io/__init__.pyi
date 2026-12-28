@@ -1,8 +1,4 @@
-"""
-Type stubs for phaseshifts.io.
-"""
-
-from typing import Any, Optional, Type
+from typing import Any
 
 from .model import (  # noqa: F401
     AtomParameters,
@@ -24,4 +20,4 @@ class IOAdapter:
     def to_model(self, data: Any) -> Any: ...
     def from_model(self, model: Any) -> Any: ...
 
-CleedpyYamlAdapter: Optional[Type[_CleedpyYamlAdapter]]
+CleedpyYamlAdapter: type[_CleedpyYamlAdapter] | None
