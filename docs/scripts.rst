@@ -128,11 +128,11 @@ will produce a list of command line options::
       phsh.py --backend viperleed --backend-params PARAMETERS --slab POSCAR --format viperleed
 
 .. warning::
-   Breaking change in ``0.1.9``: the ``-i`` option for specifying the slab file is
+   Breaking change in version 1.0.0: the ``-i`` option for specifying the slab file is
    now ``-s``. The new ``-i`` flag is reserved for structured input (JSON/YAML).
    When ``--input`` is provided, any ``--bulk``/``--slab`` arguments are ignored
-   (a warning is emitted). A slab file (``.inp``, ``.pmin`` or ``.i``) after ``-i`` works again
-   since version 1.0, with a message.
+   (a warning is emitted). A slab file (``.inp``, ``.pmin`` or ``.i``) after ``-i`` still works,
+   with a message.
 
 .. note::
    See :doc:`input_files` for a compact reference of input and output files.
