@@ -166,8 +166,8 @@ Now:
    Cu_top.phs
    Ni_metal.phs
 
-What would the old numbers have been? We repaired two lines outside of the calculation in 0.1.8 and 0.1.9, so that it came
-to its end, and gave them cluster files with all atoms of the same crystal. These are the phases of Cu at 100 eV in rad:
+What would the old numbers have been? We went around two errors outside of the calculation in 0.1.8 and 0.1.9, so that it
+came to its end, and gave them cluster files with all atoms of the same crystal. These are the phases of Cu at 100 eV in rad:
 
 .. list-table::
    :header-rows: 1
@@ -213,7 +213,7 @@ to its end, and gave them cluster files with all atoms of the same crystal. Thes
   second run Cu came after Ni, so it had too few neighbours.
 - In the first run only l = 1 is that of the original program, at all energies. All other l have the wrong Bessel
   functions.
-- Phases for l = 4 and 5 which are not near zero at 100 eV are a sign for this fault.
+- In this example the phases for l = 4 and 5 at 100 eV show it at once. They should be near zero.
 - One file of each old run ended at 300 eV and the other one at 600 eV, because the range was used for one atom only.
 - For l = 0 to 8 and all energies of the file the root mean square of the difference between 0.1.8 and 1.1.0 is 0.97 rad
   for Cu and 0.94 rad for Ni. Between the untouched programs and 1.1.0 it is 0.027 and 0.013 rad.
@@ -283,8 +283,8 @@ the results are in this folder.
 Old commands and scripts, tried with three versions
 ===================================================
 
-These are the ways of use in the old documentation. We tried them with Python 3.11 on macOS. With Python 2.7 on Windows,
-where the old versions were mostly used, we could not try them.
+These are the ways of use in the old documentation. We tried them with Python 3.11 on macOS. We could not try
+Python 2.7 on Windows, where they were mostly tested according to the old documentation.
 
 .. list-table::
    :header-rows: 1
@@ -302,7 +302,7 @@ where the old versions were mostly used, we could not try them.
      - ``NameError: name 'DEBUG' is not defined``
      - the same
      - works
-   * - The same with ``-v``, or with cluster files
+   * - The same with ``-v``, also with cluster files
      - ``NameError: name 'WindowsError' is not defined``
      - the same
      - works
