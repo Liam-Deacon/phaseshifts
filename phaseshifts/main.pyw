@@ -29,9 +29,7 @@
 #                                                                            #
 ##############################################################################
 
-"""
-Wrapper module for launching main window of GUI
-"""
+"""Wrapper module for launching main window of GUI."""
 import sys
 
 from phaseshifts.gui.__main__ import main
