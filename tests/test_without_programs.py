@@ -61,7 +61,7 @@ def test_import_of_all_modules_fetches_and_compiles_nothing(tmp_path):
     folder = os.path.dirname(os.path.dirname(os.path.abspath(phsh.__file__)))
     environment["PYTHONPATH"] = folder
 
-    result = subprocess.run([sys.executable, "-B", "-c", IMPORT_ALL], env=environment, capture_output=True)
+    result = subprocess.run([sys.executable, "-B", "-c", IMPORT_ALL], check=False, env=environment, capture_output=True)
 
     output = result.stdout.decode()
     assert result.returncode == 0, output + result.stderr.decode()
@@ -144,6 +144,7 @@ def test_fetch_bvh_without_a_terminal_only_says_what_to_type(compiler):
     environment = dict(os.environ, PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(phsh.__file__))))
     result = subprocess.run(
         [sys.executable, "-m", "phaseshifts", "fetch-bvh"],
+        check=False,
         env=environment,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,

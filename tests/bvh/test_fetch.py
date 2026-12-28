@@ -486,8 +486,8 @@ def test_stopped_attempt(folder, archive, name, code, before, start):
     if name == "SIGINT":
         assert (builds_in(folder) == [old]) if before else (listing(folder.parent) == [])
         time.sleep(0.2)
-        running = subprocess.run(["ps", "-A", "-ww", "-o", "command"], stdout=subprocess.PIPE).stdout.decode()
-        compiler = [line for line in running.split("\n") if re.match(r"\S*(f951|gfortran\S*|as|ld) ", line)]
+        running = subprocess.run(["ps", "-A", "-ww", "-o", "command"], stdout=subprocess.PIPE, check=True).stdout
+        compiler = [line for line in running.decode().split("\n") if re.match(r"\S*(f951|gfortran\S*|as|ld) ", line)]
         assert [line for line in compiler if own["TMPDIR"] in line] == []  # the compiler is stopped too
     assert (bvh.installed() or {}).get("build") == old
     if before:

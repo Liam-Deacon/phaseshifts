@@ -63,7 +63,7 @@ def test_an_unknown_name_of_the_package_is_a_normal_error():
     import phaseshifts.lib
 
     with pytest.raises(AttributeError):
-        phaseshifts.lib.nothing
+        phaseshifts.lib.nothing  # noqa: B018 - the name is the test
     with pytest.raises(ImportError):
         importlib.import_module("phaseshifts.lib.nothing")
 
@@ -77,7 +77,11 @@ def test_a_compiled_library_of_an_old_version_is_not_used(tmp_path, line):
     old.write_bytes(b"compiled by an old version")
     code = "import sys; sys.path.insert(0, %r); %s; print(libphsh.__file__, libphsh.cavpot.__module__)"
     result = subprocess.run(
-        [sys.executable, "-c", code % (str(tmp_path), line)], cwd=str(tmp_path), capture_output=True, text=True
+        [sys.executable, "-c", code % (str(tmp_path), line)],
+        check=False,
+        cwd=str(tmp_path),
+        capture_output=True,
+        text=True,
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.split()[0] == str(folder / "lib" / "libphsh.py")

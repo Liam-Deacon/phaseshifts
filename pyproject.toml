@@ -88,10 +88,15 @@ ignore_missing_imports = true
 show_column_numbers = true
 exclude = ["phaseshifts/gui/"] # its dependencies are optional
 
+# These two files only change together with a correction of the programs, so the reasons are here and not in them.
 [[tool.mypy.overrides]]
-# mypy does not see the default value of the last field of the class Correction
-module = ["phaseshifts.bvh.corrections", "phaseshifts.eeasisss.corrections"]
+module = "phaseshifts.bvh.corrections"
+# mypy does not see the default value of the last field of the class Correction, and the list ALWAYS has no type
 disable_error_code = ["call-arg", "var-annotated"]
+
+[[tool.mypy.overrides]]
+module = "phaseshifts.eeasisss.corrections"
+disable_error_code = ["call-arg"] # as above, for the class Correction
 
 [tool.pyright]
 pythonVersion = "3.9"
@@ -151,9 +156,9 @@ max-complexity = 15
 convention = "numpy" # the documentation is built with numpydoc, which also checks the content for the public interface
 
 [tool.ruff.lint.per-file-ignores]
-# assert is what tests are made of. They start programs and run code which they wrote, look at the return code
-# themselves, and read many small files in one expression
-"tests/**" = ["B018", "D", "PLW1510", "S", "SIM115"]
+# assert is what tests are made of. They start programs and run code which they wrote, and read many small files in one
+# expression
+"tests/**" = ["D", "S", "SIM115"]
 # text for the reader, with long lines of prose and own programs
 "*.ipynb" = ["D", "E501", "PLW1510", "S", "UP"]
 # all values of the SQL text are the constant tables of this file

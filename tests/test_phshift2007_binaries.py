@@ -19,6 +19,7 @@ def run_program(name, folder, files, answer=""):
         shutil.copy(source, str(folder / target))
     result = subprocess.run(
         [os.path.join(bvh.installed()["folder"], name)],
+        check=False,
         input=answer.encode(),
         cwd=str(folder),
         capture_output=True,

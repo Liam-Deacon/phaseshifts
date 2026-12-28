@@ -214,6 +214,7 @@ def run(folder, names):
     folder.mkdir()
     process = subprocess.run(
         [sys.executable, "-c", RUN],
+        check=False,
         input=json.dumps([CASES[name] for name in names]),
         cwd=str(folder),
         capture_output=True,

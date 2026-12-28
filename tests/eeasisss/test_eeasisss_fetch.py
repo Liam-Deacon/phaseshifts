@@ -38,7 +38,11 @@ def test_command_of_the_package(folder):
     environment = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))
     for line in (["phaseshifts", "fetch-eeasisss"], ["phaseshifts.eeasisss", "fetch"]):
         process = subprocess.run(
-            [sys.executable, "-m"] + line, env=environment, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE
+            [sys.executable, "-m"] + line,
+            check=False,
+            env=environment,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
         )
         assert process.returncode == 1 and b"--from FILE" in process.stdout
     assert not folder.exists()
