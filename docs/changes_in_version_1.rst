@@ -135,7 +135,7 @@ much more: 1.1 rad for Cs atoms with a radius of 4.2 Bohr which are only 3.52 An
 
 The largest change is at 20 to 25 eV for most of them. On Ni(100) one atom is in each p(2x2) cell, above the hollow
 place on both sides of five layers of Ni with a radius of 2.30 Bohr. No spheres overlap, and the muffin-tin zero is the
-one of the bulk. The phases of the Ni atoms at the surface change by 0.04 to 0.07 rad there.
+one of the bulk. The phases of the Ni atoms at the surface change by 0.03 to 0.07 rad there.
 
 The mean potential between the spheres changes by up to 7 eV, for Al. A LEED program usually fits it. But on a surface
 the potential of each atom moves against the one of the bulk, and no fit of one number repairs this.

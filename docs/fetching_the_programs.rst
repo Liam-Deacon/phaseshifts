@@ -262,9 +262,9 @@ Tables 53, 113 (1993).
   matter if only one j is given.
 - Between whole numbers of electrons the number of pairs is a straight line. One electron or a part of it has no pair.
 - Single orbitals, which have at most one electron and j without the minus sign, do not change. The program is right for
-  them if each orbital has one whole electron. A part of an electron still repels itself there: two orbitals of H with
-  opposite spins and half an electron each have -0.358 Hartree together, not -0.5. So give a part of an electron with a
-  minus sign before j. Then it belongs to the mean of the shell, and this mean is right.
+  them if each orbital has one whole electron. A part of an electron still repels itself there: H with half an electron
+  in each spin has a total energy of -0.358 Hartree, not -0.5. So give a part of an electron with a minus sign before j.
+  Then it belongs to the mean of the shell, and this mean is right.
 - If a shell has a line with a minus sign or with more than one electron, all of it is a mean. A line without electrons
   changes nothing.
 - A calculation with a local exchange (a number behind ``x`` which is not 0) does not change, because this exchange is
