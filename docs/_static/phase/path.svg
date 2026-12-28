@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 408" width="100%" role="group" aria-labelledby="route-title route-desc">
+<title id="route-title">From a free atom to a phase file</title>
+<desc id="route-desc">Sketch of the four steps. Each step links to its explanation.</desc>
+<style>
+.route { --ink:#203650; --paper:#f6f8fb; --wave:#0067b1; --atom:#087565; --pot:#ad4517; --grid:#c4cfda }
+@media (prefers-color-scheme:dark) {
+.route { --ink:#e2eaf2; --paper:#142335; --wave:#77caff; --atom:#5adebb; --pot:#ffad74; --grid:#456079 }
+}
+.route text { font:17px sans-serif; fill:var(--ink) }
+.route .step { font:bold 19px sans-serif; text-decoration:underline; fill:var(--wave) }
+.route a:hover .step,.route a:focus .step { fill:var(--pot) }
+.route path,.route circle { fill:none; stroke-width:2.5; stroke-linecap:round; stroke-linejoin:round }
+</style>
+<g class="route">
+<rect width="500" height="408" rx="10" fill="var(--paper)"/>
+<path stroke="var(--grid)" d="M130 101H475M130 207H475M130 309H475"/>
+<path stroke="var(--ink)" d="M69 88v18m-6-6 6 6 6-6M69 188v18m-6-6 6 6 6-6M69 287v21m-6-6 6 6 6-6"/>
+<a href="#free-atom">
+<g stroke="var(--atom)">
+<circle cx="69" cy="48" r="31" stroke-dasharray="3 5"/>
+<circle cx="69" cy="48" r="20"/>
+<circle cx="69" cy="48" r="9"/>
+</g>
+<text class="step" x="130" y="30">1. Free atom</text>
+<text x="130" y="57">Hartree–Fock or local exchange</text>
+<text x="130" y="81">→ radial electron density</text>
+</a>
+<a href="#crystal-potential">
+<g stroke="var(--atom)">
+<circle cx="44" cy="147" r="24"/><circle cx="94" cy="147" r="24"/>
+</g>
+<path stroke="var(--pot)" d="M17 146h5q12 0 22 34 10-34 22-34h6q12 0 22 34 10-34 22-34h5"/>
+<text class="step" x="130" y="132">2. Crystal</text>
+<text x="130" y="159">Add neighbours or shift atomic wells</text>
+<text x="130" y="183">→ fixed or energy-dependent potential</text>
+</a>
+<a href="#radial-scattering">
+<path stroke="var(--ink)" stroke-dasharray="5 5" d="M18 254q13-45 26 0t26 0 26 0 26 0"/>
+<path stroke="var(--wave)" d="M18 275q7 6 14-21 13-45 26 0t26 0 26 0q6-21 12-21"/>
+<text class="step" x="130" y="236">3. Scattering</text>
+<text x="130" y="263">Dirac or Schrödinger</text>
+<text x="130" y="287">→ phase per energy and partial wave</text>
+</a>
+<a href="#phase-file">
+<path stroke="var(--ink)" d="M46 325h30l16 16v44H46zM76 325v16h16"/>
+<path stroke="var(--wave)" d="M55 352h27m-27 10h27m-27 10h27"/>
+<text class="step" x="130" y="338">4. File</text>
+<text x="130" y="365">Remove jumps by π</text>
+<text x="130" y="389">→ CLEED, ViPErLEED or plot</text>
+</a>
+</g>
+</svg>

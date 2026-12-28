@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 272" width="100%" role="img"
+     aria-labelledby="inner-title inner-desc" class="phase-plot">
+<title id="inner-title">Inner potential of aluminium, EEASiSSS 2021</title>
+<desc id="inner-desc">The potential becomes less attractive with energy. Larger spheres give a shallower potential.</desc>
+<style>
+.phase-plot { --ink:#203650; --paper:#f6f8fb; --wave:#0067b1; --atom:#087565; --pot:#ad4517; --grid:#c4cfda }
+@media (prefers-color-scheme:dark) {
+.phase-plot { --ink:#e2eaf2; --paper:#142335; --wave:#77caff; --atom:#5adebb; --pot:#ffad74; --grid:#456079 }
+}
+.phase-plot text { font:17px sans-serif; fill:var(--ink) }
+.phase-plot path { fill:none; stroke-width:3; stroke-linejoin:round }
+.phase-plot .grid { stroke:var(--grid); stroke-width:1.3 }
+.phase-plot .dash { stroke-dasharray:7 5 }
+</style>
+<rect width="500" height="272" rx="10" fill="var(--paper)"/>
+<path stroke="var(--pot)"  d="M58.00,21.00 90.00,21.00"/>
+<text x="98.0" y="26" text-anchor="start">Touching</text>
+<path stroke="var(--pot)" class="dash" d="M260.00,21.00 292.00,21.00"/>
+<text x="300.0" y="26" text-anchor="start">30% overlap</text>
+<path class="grid" d="M58 205.00H470"/>
+<text x="50.0" y="211" text-anchor="end">-9</text>
+<path class="grid" d="M58 154.00H470"/>
+<text x="50.0" y="160" text-anchor="end">-6</text>
+<path class="grid" d="M58 103.00H470"/>
+<text x="50.0" y="109" text-anchor="end">-3</text>
+<path class="grid" d="M58 52.00H470"/>
+<text x="50.0" y="58" text-anchor="end">0</text>
+<path class="grid" d="M58.00 52V211"/>
+<text x="58.0" y="232" text-anchor="middle">20</text>
+<path class="grid" d="M175.71 52V211"/>
+<text x="175.7" y="232" text-anchor="middle">100</text>
+<path class="grid" d="M322.86 52V211"/>
+<text x="322.9" y="232" text-anchor="middle">200</text>
+<path class="grid" d="M470.00 52V211"/>
+<text x="470.0" y="232" text-anchor="middle">300</text>
+<text x="264.0" y="259" text-anchor="middle">Energy above the Fermi level (eV)</text>
+<text x="20.0" y="58" text-anchor="middle">eV</text>
+<path stroke="var(--pot)"  d="M58.00,198.35 65.36,187.46 72.71,178.61 80.07,171.41 87.43,165.39 94.79,160.28 102.14,155.86 109.50,151.99 116.86,148.57 124.21,145.49 131.57,142.71 138.93,140.17 146.29,137.83 153.64,135.67 161.00,133.67 168.36,131.80 175.71,130.06 183.07,128.43 190.43,126.90 197.79,125.46 205.14,124.10 212.50,122.81 219.86,121.59 227.21,120.44 234.57,119.33 241.93,118.29 249.29,117.28 256.64,116.33 264.00,115.41 271.36,114.54 278.71,113.70 286.07,112.89 293.43,112.11 300.79,111.37 308.14,110.65 315.50,109.95 322.86,109.28 330.21,108.64 337.57,108.01 344.93,107.41 352.29,106.82 359.64,106.26 367.00,105.71 374.36,105.18 381.71,104.66 389.07,104.16 396.43,103.67 403.79,103.20 411.14,102.74 418.50,102.29 425.86,101.85 433.21,101.43 440.57,101.01 447.93,100.61 455.29,100.22 462.64,99.83 470.00,99.46"/>
+<path stroke="var(--pot)" class="dash" d="M58.00,150.42 65.36,142.41 72.71,136.20 80.07,131.19 87.43,127.01 94.79,123.43 102.14,120.33 109.50,117.59 116.86,115.16 124.21,112.99 131.57,111.02 138.93,109.23 146.29,107.60 153.64,106.10 161.00,104.71 168.36,103.43 175.71,102.24 183.07,101.13 190.43,100.08 197.79,99.11 205.14,98.19 212.50,97.32 219.86,96.50 227.21,95.72 234.57,94.99 241.93,94.29 249.29,93.62 256.64,92.98 264.00,92.38 271.36,91.80 278.71,91.24 286.07,90.71 293.43,90.19 300.79,89.70 308.14,89.23 315.50,88.77 322.86,88.33 330.21,87.91 337.57,87.50 344.93,87.11 352.29,86.72 359.64,86.35 367.00,85.99 374.36,85.65 381.71,85.31 389.07,84.98 396.43,84.67 403.79,84.36 411.14,84.06 418.50,83.77 425.86,83.49 433.21,83.21 440.57,82.94 447.93,82.68 455.29,82.42 462.64,82.18 470.00,81.93"/>
+</svg>
