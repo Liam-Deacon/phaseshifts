@@ -88,14 +88,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import warnings
 from argparse import ArgumentParser, RawDescriptionHelpFormatter
 
 import phaseshifts
 import phaseshifts.backends as _backend_registry
 import phaseshifts.settings
-from phaseshifts import atorb, bvh, model
+from phaseshifts import atorb, bvh, conphas, model
 from phaseshifts.bvh import ProgramsNotInstalled, phsh_cav, phsh_rel, phsh_wil
-from phaseshifts.bvh.run import check_crystal
+from phaseshifts.bvh.run import check_crystal, density_marks, density_warning
 from phaseshifts.conphas import HARTREE, Conphas
 from phaseshifts.leed import CLEEDInputValidator, Converter, CSearch
 from phaseshifts.utils import (
@@ -432,7 +433,7 @@ class Wrapper(object):
         """
         with open(phasout_filepath) as f:
             title, *lines = f.read().splitlines()
-        mark = "".join(title.partition(" (not corrected")[1:])
+        mark = "".join(" " + remark for remark in conphas._remarks(title))
         energies = []
         phases = []
         for line in lines:
@@ -778,6 +779,10 @@ def _generate_atomic_orbitals(bulk_file, slab_file, tmp_dir=None, verbose=False)
             atomic_dict[elem] = atorb.Atorb.calculate_Q_density(element=elem, output_dir=tmp_dir)
         else:
             atomic_dict[elem] = at_file
+            with open(at_file, encoding="latin-1") as handle:
+                form, title = handle.readline(), handle.readline()
+            for mark in density_marks(title if form.startswith("RELA") else None):
+                warnings.warn(density_warning(mark, elem, at_file), stacklevel=2)
 
     return atomic_dict
 

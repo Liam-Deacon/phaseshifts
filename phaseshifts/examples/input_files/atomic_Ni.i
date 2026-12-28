@@ -1,5 +1,5 @@
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -1003,7 +1003,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -2007,7 +2007,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123

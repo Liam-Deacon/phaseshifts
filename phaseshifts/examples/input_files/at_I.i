@@ -1,5 +1,5 @@
 RELA
-Density of I, made from atorb_I.txt
+Density of I, made from atorb_I.txt (phsh0 with open-shells)
 0
  0.18867925E-05 0.10988845E+03 100053.00
   0.00001967900

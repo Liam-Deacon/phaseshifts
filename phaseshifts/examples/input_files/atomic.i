@@ -1,5 +1,5 @@
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -1003,7 +1003,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511

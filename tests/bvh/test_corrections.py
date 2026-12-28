@@ -478,6 +478,9 @@ def test_part_of_an_electron(installed):
             assert abs(half - (before + after) / 2) < 0.03
         # the energy of one pair. With q (q - 1) / 2 pairs the half numbers would be wrong by one eighth of it
         assert whole[2] - 2 * whole[1] > 4
+    # half of the electron of H in each spin. Without the minus sign both are single orbitals, as in the original
+    halves = [["1 0 0 %s 1 0.5" % j, "1 0 0 %s -1 0.5" % j] for j in ("-0.5", "0.5")]
+    assert np.abs(np.array([free_atom(1, lines)[0] for lines in halves]) - (-0.5, -0.357708)).max() < 1e-4
 
 
 @pytest.mark.parametrize("shares", [(3.2, 4.8), (3.19999999, 4.8), (3.2, 4.80000001), (2.66666667, 5.33333333)])

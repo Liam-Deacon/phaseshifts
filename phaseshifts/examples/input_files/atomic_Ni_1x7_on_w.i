@@ -1,5 +1,5 @@
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -1003,7 +1003,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -2007,7 +2007,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -3011,7 +3011,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -4015,7 +4015,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -5019,7 +5019,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -6023,7 +6023,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -7027,7 +7027,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -8031,7 +8031,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -9035,7 +9035,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -10039,7 +10039,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -11043,7 +11043,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -12047,7 +12047,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -13051,7 +13051,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of W, made from atorb_W.txt
+Density of W, made from atorb_W.txt (phsh0 with open-shells)
 0
  0.13513514E-05 0.92998111E+02 100074.00
   0.00011714511
@@ -14055,7 +14055,7 @@ Density of W, made from atorb_W.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -15059,7 +15059,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -16063,7 +16063,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -17067,7 +17067,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -18071,7 +18071,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -19075,7 +19075,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -20079,7 +20079,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -21083,7 +21083,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123
@@ -22087,7 +22087,7 @@ Density of Ni, made from atorb_Ni.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Ni, made from atorb_Ni.txt
+Density of Ni, made from atorb_Ni.txt (phsh0 with open-shells)
 0
  0.35714286E-05 0.15118579E+03 100028.00
   0.00000362123

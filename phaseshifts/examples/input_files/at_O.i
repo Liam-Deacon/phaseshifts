@@ -1,5 +1,5 @@
 RELA
-Density of O, made from atorb_O.txt
+Density of O, made from atorb_O.txt (phsh0 with open-shells)
 0
  0.12500000E-04 0.28284271E+03 1000 8.00
   0.00000065254

@@ -1,5 +1,5 @@
 RELA
-Density of C, made from atorb_C.txt
+Density of C, made from atorb_C.txt (phsh0 with open-shells)
 0
  0.16666667E-04 0.32659863E+03 1000 6.00
   0.00000046809

@@ -15,6 +15,7 @@ import warnings
 
 import pytest
 
+from phaseshifts import phsh
 from phaseshifts.atorb import Atorb, find_density
 from phaseshifts.factories import PhaseshiftFactory
 from phaseshifts.leed import Converter
@@ -171,7 +172,7 @@ def run_nonrelativistic(folder, program, nform):
 def split_types(filename):
     """Return the header numbers and the rows with 12 phases for each atom type in the output of phsh_cav."""
     with open(filename) as handle:
-        blocks = handle.read().split("NON-RELATIVISTIC PHASE SHIFTS FOR ")[1:]
+        blocks = re.split("NON-RELATIVISTIC PHASE SHIFTS.* FOR ", handle.read())[1:]
     for block in blocks:
         _, header, rows = block.split("\n", 2)
         numbers = [float(number) for number in re.findall(r"-?\d*\.\d+", rows)]
@@ -742,6 +743,27 @@ def test_wrapper_makes_phase_files_with_phsh_cav(tmp_path, monkeypatch, second_t
             assert row[0] == pytest.approx(expected[0] / 27.21, abs=1e-4)
             for phase, expected_phase in zip(row[1:], expected[1:]):
                 assert pi_distance(phase, expected_phase) < 1e-3
+
+
+@pytest.mark.needs_programs
+@pytest.mark.parametrize("nform", [0, 1, 2])
+def test_an_old_density_in_the_folder_is_named(tmp_path, monkeypatch, nform):
+    """run_wrapper puts a density of an older version there. It gave the old numbers without a message."""
+    with pytest.warns(UserWarning, match="at_Re.i' does not say if it has the correction open-shells"):
+        run_wrapper(tmp_path, monkeypatch, nform, range=(20.0, 60.0, 20.0))
+
+    for name in ("A1.phs", "A2.phs"):
+        header = (tmp_path / name).read_text().splitlines()[0]
+        assert header.endswith(" (not certain: open-shells. Delete at_Re.i if from phsh0)")
+    # the option --atorbs-only names it too, and a new density has no message
+    files = [os.path.join(RE_DIR, "cluster_Re_%s.i" % name) for name in ("bulk", "slab")]
+    with pytest.warns(UserWarning, match="at_Re.i' does not say if it has the correction open-shells"):
+        phsh._generate_atomic_orbitals(*files, tmp_dir=str(tmp_path / "tmp"))
+    (tmp_path / "tmp" / "at_Re.i").unlink()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for _ in range(2):
+            phsh._generate_atomic_orbitals(*files, tmp_dir=str(tmp_path / "tmp"))
 
 
 @pytest.mark.usefixtures("programs")

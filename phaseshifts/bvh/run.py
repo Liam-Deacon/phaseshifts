@@ -17,6 +17,7 @@ from collections import namedtuple
 
 import numpy as np
 
+from ..elements import ELEMENTS
 from ..utils import check_different, check_writable, replace_files, same_file
 from . import atom, crystal as _crystal, programs
 from .errors import ProgramError
@@ -25,6 +26,8 @@ from .formats import Reader, column, fields
 TIME_LIMIT = 1800  # seconds for one run of a program
 HARTREE_EV = 27.21  # the value in the programs
 MAX_ENERGIES, MAX_L, MAX_RADII = 250, 17, 340  # of the relativistic program
+OPEN_SHELLS = "open-shells"
+NOT_CERTAIN = "not certain: " + OPEN_SHELLS
 
 _PhaseShifts = namedtuple("PhaseShifts", "name energies phases spin_up spin_down corrections")
 
@@ -45,7 +48,8 @@ class PhaseShifts(_PhaseShifts):
     spin_up, spin_down : numpy.ndarray or None
         The phases for j = l + 1/2 and j = l - 1/2. ``spin_down`` is on the branch next to ``spin_up``.
     corrections : str
-        Empty, or a text like "uncorrected" if the programs were built without some of the corrections.
+        Empty, or a text like "uncorrected" if the programs were built without some of the corrections. A density
+        which has not all of them, or does not say it, is also in this text.
     """
 
     __slots__ = ()
@@ -183,8 +187,12 @@ def _same_build(new, old):
     )
 
 
-def _mark(record, kind=programs):
-    """Return the mark of a build without all corrections, and warn the user."""
+def _mark(record, kind=programs, source=""):
+    """
+    Return the mark of a build without all corrections, and warn the user.
+
+    ``source`` is an input file of the calculation. The marks in it are added, with "; " between them.
+    """
     mark = programs.mark(record, kind)
     if mark:
         warnings.warn(
@@ -192,15 +200,47 @@ def _mark(record, kind=programs):
             % (record["folder"], "" if mark.startswith("without") else "as ", mark),
             stacklevel=3,
         )
-    return mark
+    return "; ".join(dict.fromkeys(([mark] if mark else []) + _marks(source)))
+
+
+def _marks(text):
+    """Return the marks in the names or titles of a file."""
+    found = re.findall(r"\((not corrected[^()]*|%s[^()]*)\)" % NOT_CERTAIN, text)
+    return [mark.replace("not corrected: ", "without ").replace("not corrected", "uncorrected") for mark in found]
+
+
+def density_marks(title):
+    """
+    Return the marks for a density with this title, or an empty list. The title is None if phsh0 did not write the file.
+
+    The files of versions before 1.0.1 do not name the program. Those from another source can look the same.
+    """
+    marks = _marks(title or "")
+    known = title is None or "(phsh0" in title or "uncorrected" in marks
+    return marks if known else marks + [NOT_CERTAIN]
+
+
+def density_warning(mark, symbol, path):
+    """Return the message for the user about a density with this mark."""
+    if mark == NOT_CERTAIN:
+        return (
+            "The density of %s in '%s' does not say if it has the correction open-shells. If it is from phsh0 and from a "
+            "version before 1.0.1, a partly filled shell is wrong in it. Then delete the file and calculate again. A "
+            "density from another source can stay." % (symbol, path)
+        )
+    return "The density of %s in '%s' is from programs which were built %s. Delete the file and calculate again." % (
+        symbol,
+        path,
+        mark if mark.startswith("without") else "as " + mark,
+    )
 
 
 def _mark_lines(text, mark, *places):
     """Add the mark to the lines with these numbers. They have a name of 16 letters or a title, and then free space."""
     lines = text.split("\n")
+    short = mark.replace("without ", "not corrected: ").replace("uncorrected", "not corrected").replace("; ", ") (")
     for place in places if mark else ():
-        short = mark.replace("uncorrected", "").replace("without ", ": ")  # CLEED reads only 255 characters of a line
-        lines[place] = "%s (not corrected%s)" % (lines[place].rstrip().ljust(16), short)
+        lines[place] = "%s (%s)" % (lines[place].rstrip().ljust(16), short)
     return "\n".join(lines)
 
 
@@ -223,8 +263,9 @@ def _mark_plot(text, mark):
 
 def _finish_log(text, mark, messages, path):
     """Return the text of the log with the mark and the warnings. The warnings go to Python if there is no log."""
-    if mark:
-        text = " CORRECTIONS: the programs were built %s.\n" % mark + text
+    for part in reversed(mark.split("; ") if mark else []):
+        start = "" if part.startswith(NOT_CERTAIN) else "the programs were built "
+        text = " CORRECTIONS: %s%s.\n" % (start, part) + text
     if messages and not text.endswith("\n"):
         text += "\n"
     for message in messages:
@@ -291,6 +332,8 @@ def hartfock(input_file, _record=None, _inputs=(), _folder=""):
             rows[3] = rows[3][:35] + "%5.1f" % charge
         if any("N" in row or "*" in row for row in rows[4:]):
             raise atom.failed(atom.NO_SOLUTION, "The density is not a number.")
+        note = "(phsh0 with open-shells)" if OPEN_SHELLS in record["corrections"] else "(phsh0)"
+        rows[1] = "%s %s" % (rows[1].rstrip(), note)
         texts.append((name, _mark_lines("\n".join(rows), mark, 1)))
     _write_all(texts + list(zip(extra, map(results.get, sorted(results)))))
     return _with_mark(Status(0), mark)
@@ -336,7 +379,7 @@ def cavpot(
     try:
         task = _Potential(record, cluster_text, atomic_text, cluster_file, atomic_file)
         bulk_zero = _bulk_zero(mtz_string) if slab else None
-        mark = _mark(record)
+        mark = "; ".join([mark for mark in [_mark(record)] if mark] + task.check_densities())
         potential, zero, log = task.run(bulk_zero)
     except ProgramError:
         raise
@@ -398,6 +441,27 @@ class _Potential:
         self.atoms = _crystal.read_atoms(atomic_text, crystal, atomic_name)
         self.given = isinstance(self.atoms, tuple)  # potentials instead of densities
         self.warnings += crystal.warnings
+        self.atomic_name = atomic_name
+
+    def check_densities(self):
+        """Return the marks for densities without all corrections, and add a warning for each of them."""
+        own, found = programs.mark(self.record), {}
+        for index, density in enumerate([] if self.given else self.atoms):
+            charge = int(round(self.crystal.charges[index]))
+            symbol = ELEMENTS[charge].symbol if charge in ELEMENTS else self.crystal.label(index)
+            path = os.path.join(os.path.dirname(self.atomic_name), "at_%s.i" % symbol)
+            there = os.path.isfile(path)
+            name = os.path.basename(path) if there else "the density of %s" % symbol
+            for mark in density_marks(density.title):
+                if mark == own or (mark == NOT_CERTAIN and OPEN_SHELLS not in self.used):
+                    continue  # the results have a mark for the same reason
+                if name not in found.setdefault(mark, []):
+                    found[mark].append(name)
+                    self.warnings.append(density_warning(mark, symbol, path if there else self.atomic_name))
+        return [
+            "%s. Delete %s%s" % (mark, ", ".join(names), " if from phsh0" if mark == NOT_CERTAIN else "")
+            for mark, names in found.items()
+        ]
 
     def run(self, bulk_zero):
         """Return the texts of the potential and of the details, and the muffin-tin zero."""
@@ -715,7 +779,7 @@ def phsh_rel(mufftin_file, phasout_file=None, dataph_file=None, inpdat_file=None
         blocks, text = _check_relativistic(source, path, "sphere-radius" in record["corrections"])
     except ValueError as error:
         raise _input_error(error, path)
-    mark = _mark(record)
+    mark = _mark(record, source=source)
     phases, plot, log, others = _run_phases(record, "phsh2rel.for", text, path, ["phasout", "dataph.d", "inpdat"])
     tables = _phase_tables(phases, [(block["lmax"] + 1, block["count"]) for block in blocks])
     results, messages, spins = [], [], others.get("spins", "").split("\n")
@@ -851,7 +915,7 @@ def phsh_cav(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _
         text = _check_cavendish(source, blocks, "radius-on-mesh" in record["corrections"])
     except ValueError as error:
         raise _input_error(error, path)
-    mark = _mark(record)
+    mark = _mark(record, source=source)
     phases, plot, log, _ = _run_phases(record, "phsh2cav.for", text, path, ["phasout", "dataph.d", "zph.o"])
     tables = _phase_tables(phases, [(12, 45)] * len(blocks))
     log = _finish_log(log, mark, [], outputs[2])
@@ -994,7 +1058,7 @@ def phsh_wil(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _
         texts = [_shorten(block) if "long-tables" in record["corrections"] else block[1] for block in blocks]
     except ValueError as error:
         raise _input_error(error, path)
-    mark = _mark(record)
+    mark = _mark(record, source=source)
     parts = []
     for start in range(0, len(blocks), 8):
         group = texts[start : start + 8]

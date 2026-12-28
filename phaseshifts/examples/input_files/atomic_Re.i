@@ -1,5 +1,5 @@
 RELA
-Density of Re, made from atorb_Re.txt
+Density of Re, made from atorb_Re.txt (phsh0 with open-shells)
 0
  0.13333333E-05 0.92376043E+02 100075.00
   0.00012918420
@@ -1003,7 +1003,7 @@ Density of Re, made from atorb_Re.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Re, made from atorb_Re.txt
+Density of Re, made from atorb_Re.txt (phsh0 with open-shells)
 0
  0.13333333E-05 0.92376043E+02 100075.00
   0.00012918420

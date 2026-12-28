@@ -165,11 +165,11 @@ class Density:
     The electrons of an atom on the radial mesh of the program: 4 pi r^2 times the density.
 
     ``electrons`` is the number of electrons on the mesh of the file, and ``nucleus`` the charge of the nucleus in the
-    file or None.
+    file or None. ``title`` is the complete line with the name, but only for the format which phsh0 writes.
     """
 
-    def __init__(self, name, values, electrons, nucleus=None):
-        self.name, self.values, self.electrons, self.nucleus = name, values, electrons, nucleus
+    def __init__(self, name, values, electrons, nucleus=None, title=None):
+        self.name, self.values, self.electrons, self.nucleus, self.title = name, values, electrons, nucleus, title
 
 
 def interpolate(radii, values, points, size=3):
@@ -192,7 +192,8 @@ def _to_mesh(radii, values):
 
 
 def _relativistic(reader):
-    name = reader.line()[:16]
+    title = reader.line()
+    name = title[:16]
     reader.line()  # print the density?
     start, end, number, nucleus = reader.fields("D15.8", "D15.8", "I5", "A5")
     values = np.array(reader.table(number, 1, "F15.10")) if number > 2 else np.zeros(0)
@@ -205,7 +206,7 @@ def _relativistic(reader):
         nucleus = real(nucleus, 2) or None
     except ValueError:  # stars if there was no space for the digits
         nucleus = None
-    return Density(name, _to_mesh(radii, values), np.dot(weights, values), nucleus)
+    return Density(name, _to_mesh(radii, values), np.dot(weights, values), nucleus, title)
 
 
 def _clementi(reader):

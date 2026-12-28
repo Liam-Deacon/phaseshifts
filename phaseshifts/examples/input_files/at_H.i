@@ -1,5 +1,5 @@
 RELA
-Density of H, made from atorb_H.txt
+Density of H, made from atorb_H.txt (phsh0 with open-shells)
 0
  0.10000000E-03 0.80000000E+03 1000 1.00
   0.00000004130

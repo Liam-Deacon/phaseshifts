@@ -176,7 +176,7 @@ def _remarks(title):
     """
     head, *name = re.split(r"\sFOR\s", title, maxsplit=1)
     texts = _BRACKETS.findall(head)
-    return [_ascii(text) for text in texts if name or text.startswith("(not corrected")]
+    return [_ascii(text) for text in texts if name or text.startswith(("(not corrected", "(not certain"))]
 
 
 def _is_title(line):

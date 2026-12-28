@@ -1,5 +1,5 @@
 RELA
-Density of Au, made from atorb_Au.txt
+Density of Au, made from atorb_Au.txt (phsh0 with open-shells)
 0
  0.12658228E-05 0.90007032E+02 100079.00
   0.00019373998

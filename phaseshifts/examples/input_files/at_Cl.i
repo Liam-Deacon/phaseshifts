@@ -1,5 +1,5 @@
 RELA
-Density of Cl, made from atorb_Cl.txt
+Density of Cl, made from atorb_Cl.txt (phsh0 with open-shells)
 0
  0.58823529E-05 0.19402850E+03 100017.00
   0.00000166367

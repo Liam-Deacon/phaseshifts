@@ -1,5 +1,5 @@
 RELA
-Density of Au, made from atorb_Au.txt
+Density of Au, made from atorb_Au.txt (phsh0 with open-shells)
 0
  0.12658228E-05 0.90007032E+02 100079.00
   0.00019373998
@@ -1003,7 +1003,7 @@ Density of Au, made from atorb_Au.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Au, made from atorb_Au.txt
+Density of Au, made from atorb_Au.txt (phsh0 with open-shells)
 0
  0.12658228E-05 0.90007032E+02 100079.00
   0.00019373998
@@ -2007,7 +2007,7 @@ Density of Au, made from atorb_Au.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Au, made from atorb_Au.txt
+Density of Au, made from atorb_Au.txt (phsh0 with open-shells)
 0
  0.12658228E-05 0.90007032E+02 100079.00
   0.00019373998
@@ -3011,7 +3011,7 @@ Density of Au, made from atorb_Au.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Au, made from atorb_Au.txt
+Density of Au, made from atorb_Au.txt (phsh0 with open-shells)
 0
  0.12658228E-05 0.90007032E+02 100079.00
   0.00019373998
@@ -4015,7 +4015,7 @@ Density of Au, made from atorb_Au.txt
   0.00000000000
   0.00000000000
 RELA
-Density of Cl, made from atorb_Cl.txt
+Density of Cl, made from atorb_Cl.txt (phsh0 with open-shells)
 0
  0.58823529E-05 0.19402850E+03 100017.00
   0.00000166367
