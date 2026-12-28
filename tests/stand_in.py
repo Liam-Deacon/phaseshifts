@@ -74,7 +74,16 @@ def _read_cluster(filename):
     return types, int(lines[index].split()[0])
 
 
-def cavpot(mtz_string, slab_flag, atomic_file, cluster_file, mufftin_file=None, output_file=None, info_file=None):
+def cavpot(
+    mtz_string,
+    slab_flag,
+    atomic_file,
+    cluster_file,
+    mufftin_file=None,
+    output_file=None,
+    info_file=None,
+    _densities=(),
+):
     """Write the potential of Re for each type of the cluster file, and return the muffin-tin zero."""
     calls.append("cavpot")
     for name in (atomic_file, cluster_file):

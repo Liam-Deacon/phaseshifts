@@ -6,7 +6,7 @@ LD/2026-12-28:
   If one atom of your structure has a partly filled shell and its density is from phsh0 with the exchange of Hartree
   and Fock (the default), calculate all atoms of the structure again. The fault is in the original program and in all
   versions of this package up to 1.0.0. Type "phaseshifts fetch-bvh" again after the update. Until then each calculation
-  is an error which says so. Delete old densities at_*.i in a folder which you use with "phsh -t".
+  is an error which says so. If you use "phsh -t", delete the densities at_*.i of an older phsh0 in this folder.
   - New correction "open-shells": hartfock (phsh0) counted q * q pairs of electrons in a shell with q electrons and not
     q * (q - 1). So an electron in a partly filled shell also repelled itself, and the atom was too large. Examples for
     the largest change of a phase, l = 0 to 8, 20 to 300 eV, with relativity. They are not upper limits:
@@ -18,6 +18,8 @@ LD/2026-12-28:
     Structures with full shells only, single orbitals (j without the minus sign) and local exchange do not change.
   - A density has a note about its program in the second line. If it has none, or if a correction is missing in it,
     there is a warning, and the results say it in a title line. This is also so for a density from another source.
+    The results for a slab also say it if only the density of the bulk is old.
+  - cavpot gives its warnings on the screen also if it writes a log.
   - phaseshifts.phshift2007 does not copy programs which an older version built. It names all missing corrections.
   - Sc, Y, La, Ce, Pr, Nd, Pm, Sm, Gd, Lu, Hf, Ac, Pa, Np, Pu, Am, Cm, Lr and Rf have a solution now with the default
     input. U does not converge, and the error comes after about a minute.

@@ -27,7 +27,8 @@ TIME_LIMIT = 1800  # seconds for one run of a program
 HARTREE_EV = 27.21  # the value in the programs
 MAX_ENERGIES, MAX_L, MAX_RADII = 250, 17, 340  # of the relativistic program
 OPEN_SHELLS = "open-shells"
-NOT_CERTAIN = "not certain: " + OPEN_SHELLS
+NOTE = "(phsh0 with %s)" % OPEN_SHELLS  # in line 2 of a density
+NOT_CERTAIN = OPEN_SHELLS + " not certain"
 
 _PhaseShifts = namedtuple("PhaseShifts", "name energies phases spin_up spin_down corrections")
 
@@ -191,7 +192,7 @@ def _mark(record, kind=programs, source=""):
     """
     Return the mark of a build without all corrections, and warn the user.
 
-    ``source`` is an input file of the calculation. The marks in it are added, with "; " between them.
+    ``source`` is an input file of the calculation. The marks in it are added.
     """
     mark = programs.mark(record, kind)
     if mark:
@@ -200,23 +201,32 @@ def _mark(record, kind=programs, source=""):
             % (record["folder"], "" if mark.startswith("without") else "as ", mark),
             stacklevel=3,
         )
-    return "; ".join(dict.fromkeys(([mark] if mark else []) + _marks(source)))
+    return _join([mark] + _marks(source))
+
+
+def _join(marks):
+    """Return one text for all marks, with "; " between them. Marks for the same reason are one, with all files."""
+    found = {}
+    for mark in filter(None, marks):
+        reason, names = re.match(r"(.* in |.* certain: |.*)(.*)", mark).groups()
+        found.setdefault(reason, {}).update(dict.fromkeys(filter(None, names.split(", "))))
+    return "; ".join(reason + ", ".join(names) for reason, names in found.items())
 
 
 def _marks(text):
     """Return the marks in the names or titles of a file."""
     found = re.findall(r"\((not corrected[^()]*|%s[^()]*)\)" % NOT_CERTAIN, text)
-    return [mark.replace("not corrected: ", "without ").replace("not corrected", "uncorrected") for mark in found]
+    return [re.sub("^not corrected", "uncorrected", re.sub("^not corrected: ", "without ", mark)) for mark in found]
 
 
 def density_marks(title):
     """
     Return the marks for a density with this title, or an empty list. The title is None if phsh0 did not write the file.
 
-    The files of versions before 1.0.1 do not name the program. Those from another source can look the same.
+    Only the complete note says that the correction is there. Files of older versions and from other sources have none.
     """
     marks = _marks(title or "")
-    known = title is None or "(phsh0" in title or "uncorrected" in marks
+    known = title is None or NOTE in title or any(OPEN_SHELLS in mark or mark == "uncorrected" for mark in marks)
     return marks if known else marks + [NOT_CERTAIN]
 
 
@@ -238,9 +248,9 @@ def density_warning(mark, symbol, path):
 def _mark_lines(text, mark, *places):
     """Add the mark to the lines with these numbers. They have a name of 16 letters or a title, and then free space."""
     lines = text.split("\n")
-    short = mark.replace("without ", "not corrected: ").replace("uncorrected", "not corrected").replace("; ", ") (")
+    short = re.sub("(^|; )uncorrected", r"\1not corrected", re.sub("(^|; )without ", r"\1not corrected: ", mark))
     for place in places if mark else ():
-        lines[place] = "%s (%s)" % (lines[place].rstrip().ljust(16), short)
+        lines[place] = "%s (%s)" % (lines[place].rstrip().ljust(16), short.replace("; ", ") ("))
     return "\n".join(lines)
 
 
@@ -264,7 +274,7 @@ def _mark_plot(text, mark):
 def _finish_log(text, mark, messages, path):
     """Return the text of the log with the mark and the warnings. The warnings go to Python if there is no log."""
     for part in reversed(mark.split("; ") if mark else []):
-        start = "" if part.startswith(NOT_CERTAIN) else "the programs were built "
+        start = "" if part.startswith(NOT_CERTAIN) or " in " in part else "the programs were built "
         text = " CORRECTIONS: %s%s.\n" % (start, part) + text
     if messages and not text.endswith("\n"):
         text += "\n"
@@ -332,7 +342,7 @@ def hartfock(input_file, _record=None, _inputs=(), _folder=""):
             rows[3] = rows[3][:35] + "%5.1f" % charge
         if any("N" in row or "*" in row for row in rows[4:]):
             raise atom.failed(atom.NO_SOLUTION, "The density is not a number.")
-        note = "(phsh0 with open-shells)" if OPEN_SHELLS in record["corrections"] else "(phsh0)"
+        note = NOTE if OPEN_SHELLS in record["corrections"] else "(phsh0)"
         rows[1] = "%s %s" % (rows[1].rstrip(), note)
         texts.append((name, _mark_lines("\n".join(rows), mark, 1)))
     _write_all(texts + list(zip(extra, map(results.get, sorted(results)))))
@@ -352,7 +362,15 @@ def _level(lines):
 
 
 def cavpot(
-    mtz_string, slab_flag, atomic_file, cluster_file, mufftin_file=None, output_file=None, info_file=None, _record=None
+    mtz_string,
+    slab_flag,
+    atomic_file,
+    cluster_file,
+    mufftin_file=None,
+    output_file=None,
+    info_file=None,
+    _record=None,
+    _densities=(),
 ):
     """
     Calculate the muffin-tin potentials of a crystal with the program phsh1, and return the muffin-tin zero in Rydberg.
@@ -362,7 +380,8 @@ def cavpot(
     Parameters
     ----------
     mtz_string : str or float
-        The muffin-tin zero of the bulk, for a slab. It is not used for a bulk calculation.
+        The muffin-tin zero of the bulk, for a slab. It is not used for a bulk calculation. The number which this
+        function returned for the bulk also has its missing corrections, and the results for the slab name them.
     slab_flag : int
         1 for a slab and 0 for a bulk calculation.
     atomic_file, cluster_file : str
@@ -379,13 +398,14 @@ def cavpot(
     try:
         task = _Potential(record, cluster_text, atomic_text, cluster_file, atomic_file)
         bulk_zero = _bulk_zero(mtz_string) if slab else None
-        mark = "; ".join([mark for mark in [_mark(record)] if mark] + task.check_densities())
+        marks = [_mark(record)] + task.check_densities(_densities)
+        mark = _join(marks + (getattr(mtz_string, "corrections", "").split("; ") if slab else []))
         potential, zero, log = task.run(bulk_zero)
     except ProgramError:
         raise
     except ValueError as error:
         raise ProgramError(str(error))
-    log = _finish_log(log, mark, task.warnings, info_file)
+    log = _finish_log(log, mark, task.warnings, None)  # on the screen and in the log
     # nothing reads the space behind the 16 letters of a name, or behind the end of a namelist
     names = [start - 3 for start, _ in _tables(potential.split("\n"), task.crystal.form, len(task.crystal.names))]
     potential = _mark_lines(potential, mark, *([0] if task.crystal.form == 1 else names))
@@ -443,25 +463,25 @@ class _Potential:
         self.warnings += crystal.warnings
         self.atomic_name = atomic_name
 
-    def check_densities(self):
-        """Return the marks for densities without all corrections, and add a warning for each of them."""
-        own, found = programs.mark(self.record), {}
-        for index, density in enumerate([] if self.given else self.atoms):
+    def check_densities(self, files):
+        """
+        Return the marks for densities without all corrections, and add a warning for each of them.
+
+        ``files`` are those from which the file with all densities was made, or nothing if this is not known.
+        """
+        marks, densities = [], [] if self.given else self.atoms
+        files = files if len(files) == len(densities) else [self.atomic_name] * len(densities)
+        for index, (density, path) in enumerate(zip(densities, files)):
             charge = int(round(self.crystal.charges[index]))
             symbol = ELEMENTS[charge].symbol if charge in ELEMENTS else self.crystal.label(index)
-            path = os.path.join(os.path.dirname(self.atomic_name), "at_%s.i" % symbol)
-            there = os.path.isfile(path)
-            name = os.path.basename(path) if there else "the density of %s" % symbol
             for mark in density_marks(density.title):
-                if mark == own or (mark == NOT_CERTAIN and OPEN_SHELLS not in self.used):
+                if mark == programs.mark(self.record) or (mark == NOT_CERTAIN and OPEN_SHELLS not in self.used):
                     continue  # the results have a mark for the same reason
-                if name not in found.setdefault(mark, []):
-                    found[mark].append(name)
-                    self.warnings.append(density_warning(mark, symbol, path if there else self.atomic_name))
-        return [
-            "%s. Delete %s%s" % (mark, ", ".join(names), " if from phsh0" if mark == NOT_CERTAIN else "")
-            for mark, names in found.items()
-        ]
+                name = re.sub(r"[^\w.+-]", "_", os.path.basename(path), flags=re.ASCII)
+                marks.append("%s%s%s" % (mark, ": " if mark == NOT_CERTAIN else " in ", name))
+                message = density_warning(mark, symbol, path)
+                self.warnings += [message] if message not in self.warnings else []
+        return marks
 
     def run(self, bulk_zero):
         """Return the texts of the potential and of the details, and the muffin-tin zero."""

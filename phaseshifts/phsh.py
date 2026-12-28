@@ -331,7 +331,7 @@ class Wrapper(object):
             output_file=os.path.join(tmp_dir, slab_model_name + ".mtz"),
             atomic_file=slab_atomic_file,
             mufftin_file=mufftin_filepath,
-            mtz_string=str(bulk_mtz.mtz),
+            mtz_string=bulk_mtz.mtz,  # this number also has the missing corrections of the bulk
             slab=True,
         )
         return mufftin_filepath

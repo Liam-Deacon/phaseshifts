@@ -13,6 +13,7 @@ import subprocess
 import sys
 import warnings
 
+import numpy as np
 import pytest
 
 from phaseshifts import phsh
@@ -754,7 +755,7 @@ def test_an_old_density_in_the_folder_is_named(tmp_path, monkeypatch, nform):
 
     for name in ("A1.phs", "A2.phs"):
         header = (tmp_path / name).read_text().splitlines()[0]
-        assert header.endswith(" (not certain: open-shells. Delete at_Re.i if from phsh0)")
+        assert header.endswith(" (open-shells not certain: at_Re.i)")
     # the option --atorbs-only names it too, and a new density has no message
     files = [os.path.join(RE_DIR, "cluster_Re_%s.i" % name) for name in ("bulk", "slab")]
     with pytest.warns(UserWarning, match="at_Re.i' does not say if it has the correction open-shells"):
@@ -764,6 +765,25 @@ def test_an_old_density_in_the_folder_is_named(tmp_path, monkeypatch, nform):
         warnings.simplefilter("error")
         for _ in range(2):
             phsh._generate_atomic_orbitals(*files, tmp_dir=str(tmp_path / "tmp"))
+
+
+@pytest.mark.needs_programs
+def test_the_potential_names_old_densities_of_other_functions(tmp_path):
+    """autogen_atorbs and create_atorbs return an old file without a message, but nothing else reads these files."""
+    (tmp_path / "Atorb").mkdir()
+    old, cluster = str(tmp_path / "Atorb" / "at_Re.i"), str(tmp_path / "cluster.i")
+    shutil.copyfile(os.path.join(RE_DIR, "atomic_Re.i"), old)
+    mtz_model = MTZ_model(Unitcell(4.0, 4.0, 4.0 * np.eye(3)), [Atom("Re", valence=0.0, radius=2.5)])
+    mtz_model.gen_input(filename=cluster)
+    message = "The density of Re in '%s' does not say if it has the correction" % re.escape(old)
+    with pytest.warns(UserWarning, match=message) as caught:  # this uses create_atorbs
+        mtz_model.calculate_MTZ(cluster_file=cluster, output_file=str(tmp_path / "one.bmtz"))
+    assert len(caught) == 1 and mtz_model.mtz.corrections == "open-shells not certain: at_Re.i"
+
+    files = BVHWrapper().autogen_atorbs(["Re"], str(tmp_path / "Atorb"))
+    joined = mtz_model.gen_atomic(input_files=files.values(), output_file=str(tmp_path / "joined.i"))
+    with pytest.warns(UserWarning, match=message):
+        mtz_model.calculate_MTZ(cluster_file=cluster, atomic_file=joined, output_file=str(tmp_path / "two.bmtz"))
 
 
 @pytest.mark.usefixtures("programs")

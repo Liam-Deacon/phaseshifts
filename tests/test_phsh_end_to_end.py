@@ -96,3 +96,25 @@ def test_phsh_command_gives_the_right_phases(tmp_path, command):
             for phase, expected_phase in zip(phases[energy], expected_phases):
                 difference = (phase - expected_phase + math.pi / 2) % math.pi - math.pi / 2
                 assert abs(difference) < 2e-3, (filename, energy)
+
+
+@pytest.mark.needs_programs
+def test_an_old_density_of_the_bulk_is_named_in_the_files_of_the_slab(tmp_path):
+    """The slab has only Cu, but its potential uses the zero of the bulk. The result had no note about the old Ni."""
+    (tmp_path / "ni.bul").write_text(BULK)
+    (tmp_path / "cu.inp").write_text("".join(line for line in OVERLAYER.splitlines(True) if "po: Ni" not in line))
+    child_env = dict((name, value) for name, value in os.environ.items() if name != "CLEED_PHASE")
+    command = [sys.executable, "-m", "phaseshifts.phsh", "-b", "ni.bul", "-s", "cu.inp", "-t", "tmp", "-f", "cleed"]
+    (tmp_path / "tmp").mkdir()
+    headers, errors = [], []
+    for _ in range(2):
+        result = subprocess.run(
+            command, cwd=str(tmp_path), env=child_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True
+        )
+        errors.append(result.stderr.decode())
+        headers.append((tmp_path / "Cu_BVH.phs").read_text().splitlines()[0])
+        old = tmp_path / "tmp" / "at_Ni.i"
+        old.write_text(old.read_text().replace("(phsh0 with open-shells)", "(phsh0 1.0.0)"))
+    assert "open-shells" not in headers[0] + errors[0]
+    assert headers[1].endswith(" (open-shells not certain: at_Ni.i)")
+    assert errors[1].count("does not say if it has the correction open-shells") == 1 and "at_Ni.i' does" in errors[1]
