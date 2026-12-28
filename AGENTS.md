@@ -74,7 +74,8 @@
   does not allow programs to fetch it. The other version of EEASiSSS is used only through an installed ViPErLEED. Always
   say which version made a result.
 - Tests without the programs take the recorded results of `tests/stand_in.py`.
-- Correct numbers come first. Write down each correction which changes a result in the `ChangeLog`, with its size.
+- Correct numbers come first. Write down each correction which changes a result in `CHANGELOG.md`,
+  with its size, and say there who has to calculate again.
 
 ## Agentic Coding Guidelines
 
