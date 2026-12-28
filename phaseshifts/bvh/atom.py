@@ -21,7 +21,7 @@ REASONS = {
     CROSSES: "the pseudo wave function crosses the axis",
     FROZEN: "the levels of the core (relic) are not from an earlier calculation",
     RATIO: "the mixing ratio must be above 0 and below 1",
-    NO_CONVERGENCE: "no convergence, try another mixing ratio",
+    NO_CONVERGENCE: "the atom does not settle on this mesh",
     NO_VALUES: "a command needs a mesh or a level which the lines before it do not give",
 }
 
@@ -31,16 +31,29 @@ def failed(status, detail=""):
     return ProgramError(text + (" " + detail if detail else ""), status)
 
 
+def not_settled(rounds, points, tolerance):
+    """Return the error for a calculation in which the levels still change after so many rounds."""
+    other = points + (10 if points + 10 <= MAX_POINTS else -10)
+    text = (
+        "It was stopped after %i rounds. Try another number of points, for example %i and not %i. It is the second "
+        "number after the line 'i' of the input file, or ngrid=%i for Atorb.calculate_Q_density and Atorb.gen_input. "
+        "phsh has no option for it, but it uses a density at_*.i which is in the folder of --tmpdir."
+    ) % (rounds, other, points, other)
+    if tolerance < 0.0005:
+        text += " A larger tolerance than %g can also help, 0.0005 is usual (tolerance=0.0005)." % tolerance
+    return failed(NO_CONVERGENCE, text)
+
+
 class AtomInput:
     """
     The prepared input: ``text``, the names of the ``files`` [(short name, name in the input, nuclear charge)], and the
-    mixing ``ratios`` of the calculations.
+    ``calculations`` [(mixing ratio, number of points, tolerance)].
     """
 
     def __init__(self, text, better_mixing=True):
         self._lines = text.replace("\r\n", "\n").split("\n")
         self._next, self._result = 0, []
-        self.files, self.ratios = [], []
+        self.files, self.calculations = [], []
         self._charge, self._points, self._levels = None, None, []
         self._better_mixing = better_mixing
         while self._next < len(self._lines):
@@ -127,7 +140,7 @@ class AtomInput:
             if not 0 <= level[1] <= MAX_L or level[0] <= level[1]:
                 raise ProgramError("There is no level with n = %i and l = %i in this program." % tuple(level[:2]), 1)
             self._levels.append(level)
-        self.ratios.append(ratio)
+        self.calculations.append((ratio, self._points, tolerance))
 
     def _file(self):
         self._need()

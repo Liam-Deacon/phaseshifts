@@ -27,6 +27,9 @@ TIME_LIMIT = 1800  # seconds for one run of a program
 HARTREE_EV = 27.21  # the value in the programs
 MAX_ENERGIES, MAX_L, MAX_RADII = 250, 17, 340  # of the relativistic program
 OPEN_SHELLS = "open-shells"
+# Atoms need up to 74 rounds, those which only settle with the correction "moving-nodes" up to 368, and all of them about
+# 11 / ratio for a small mixing ratio
+ROUNDS = 500
 NOTE = "(phsh0 with %s)" % OPEN_SHELLS  # in line 2 of a density
 NOT_CERTAIN = OPEN_SHELLS + " not certain"
 
@@ -293,6 +296,24 @@ def _input_error(error, path):
 # the atom
 
 
+def _limit_of_rounds(task):
+    """Return a function which gets each line of phsh0, and stops it if the atom does not settle."""
+    state = {"calculation": -1, "rounds": 0}
+
+    def watch(line):
+        # the program writes a line with the largest change and the energy after each round, and has no limit
+        if "N L M J S OCC" in line:
+            state["calculation"] += 1
+            state["rounds"] = 0
+        elif task.calculations and re.match(r"^\s*[-+\d.*NaINfity]+\s+[-+\d.*NaINfity]+\s*$", line):
+            state["rounds"] += 1
+            ratio, points, tolerance = task.calculations[state["calculation"]]
+            if state["rounds"] > max(ROUNDS, min(100 / ratio, 1e6)):
+                raise atom.not_settled(state["rounds"], points, tolerance)
+
+    return watch
+
+
 def hartfock(input_file, _record=None, _inputs=(), _folder=""):
     """
     Calculate the electrons of an atom with the program phsh0 of Barbieri and Van Hove (by E. L. Shirley).
@@ -308,20 +329,7 @@ def hartfock(input_file, _record=None, _inputs=(), _folder=""):
     inputs, names = [path] + list(_inputs), [os.path.join(_folder, name) for _, name, _ in task.files]
     _check_outputs(inputs, names)
     mark = _mark(record)
-    state = {"calculation": -1, "steps": 0}
-
-    def watch(line):
-        # the program writes a line with the largest change and the energy after each step, and has no limit
-        if "N L M J S OCC" in line:
-            state["calculation"] += 1
-            state["steps"] = 0
-        elif re.match(r"^\s*[-+\d.*NaINfity]+\s+[-+\d.*NaINfity]+\s*$", line):
-            state["steps"] += 1
-            limit = min(1000 / task.ratios[state["calculation"]], 1e6) if task.ratios else 1e6
-            if state["steps"] > max(limit, 1000):
-                raise atom.failed(atom.NO_CONVERGENCE, "It was stopped after %i steps." % state["steps"])
-
-    results, lines = _calculate(record, "phsh0.for", {"atorb": task.text}, watch=watch)
+    results, lines = _calculate(record, "phsh0.for", {"atorb": task.text}, watch=_limit_of_rounds(task))
     # after an error the program ends with one of these lines and the exit status 0, also behind the first density
     end = "\n".join(lines[-5:])
     if "CROSS AXIS" in end:

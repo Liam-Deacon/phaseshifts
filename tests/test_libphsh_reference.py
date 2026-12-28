@@ -1632,7 +1632,11 @@ def test_atomic_calculation_without_convergence_is_an_error(tmp_path):
         [sys.executable, "-c", code], cwd=str(tmp_path), timeout=60, stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
 
-    assert "no convergence, try another mixing ratio" in process.stderr.decode("utf-8")
+    message = process.stderr.decode("utf-8")
+    assert "the atom does not settle on this mesh. It was stopped after 501 rounds." in message
+    # what the user can do, with the names which this package has
+    assert "for example 1010 and not 1000" in message and "ngrid=1010 for Atorb.calculate_Q_density" in message
+    assert "--tmpdir" in message and "A larger tolerance than -1 can also help" in message
     assert os.listdir(str(tmp_path)) == ["atorb_He"]
 
 
