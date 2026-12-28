@@ -90,7 +90,7 @@ muffin-tin zero has no place for it, because it is one plain number. The
 formats ``viperleed`` and ``none`` of ``phsh`` have no place for it either, and then there is a second warning.
 
 The same is done for a density which was calculated without all corrections, or which has no note about ``open-shells``
-in its second line. It can be from an older version, see :ref:`changes_in_version_1`.
+in its second line. It can be from an older version, see :ref:`old_densities`.
 
 .. _corrections_of_the_programs:
 
@@ -137,7 +137,7 @@ the place, a check sum and the new characters.
        which do not have only full shells. This correction is new in version 1.0.1, see :ref:`open_shells`.
      - outer level of Al without relativity: -0.031 Hartree, then -0.2099. The right value is -0.2100. Phases with
        relativity: 0.15 rad for Cr and 0.42 rad for Cr on Ni(100), then 0.002. These are examples, not upper limits, see
-       :ref:`changes_in_version_1`
+       :ref:`faults_1_0_1`
      - one factor at two places, and our own routine for it
    * - ``old-tail``
      - In ``hartfock`` a wave function keeps old values behind its end, also those of another atom in the same input. It
@@ -148,8 +148,8 @@ the place, a check sum and the new characters.
      - three lines which set them to zero
    * - ``moving-nodes``
      - The calculation of some atoms never ends, because the sign of a wave function beside a node changes in each round.
-       With the default input this is so for U, and with ``old-tail`` also for Ra and Lr. New in version 1.0.1, see
-       :ref:`settling`.
+       With the default input we saw this for U, and with ``old-tail`` also for Ra and Lr. Which atoms it is depends on the
+       build and on the mesh. New in version 1.0.1, see :ref:`settling`.
      - no result, then an energy like those of near meshes, which differ by up to 0.045 Hartree
      - one call of our own routine
 

@@ -30,7 +30,7 @@ dynamic = ["version"]
 [project.urls]
 Homepage = "https://github.com/Liam-Deacon/phaseshifts"
 Documentation = "https://phaseshifts.readthedocs.io"
-Changes = "https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html"
+Changelog = "https://github.com/Liam-Deacon/phaseshifts/blob/master/CHANGELOG.md"
 
 [project.scripts]
 phaseshifts = "phaseshifts.cli:main"
@@ -64,7 +64,7 @@ include = [
     "/tools",
     "/docs",
     "/notebooks",
-    "/ChangeLog",
+    "/CHANGELOG.md",
     "/LICENSE.txt",
     "/LICENSE-THIRD-PARTY.txt",
     "/ORIGIN.md",

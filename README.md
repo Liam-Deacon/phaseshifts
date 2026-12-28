@@ -39,6 +39,8 @@ not have the second command. [First steps](#first-steps) has all commands up to 
 > input files work as before.
 > [Changes in version 1](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html) says what stays,
 > what is different and what to do.
+> The [changelog](https://github.com/Liam-Deacon/phaseshifts/blob/master/CHANGELOG.md) has all versions, and says for
+> each if you have to calculate again.
 >
 > **Version 1.0.1 changes the numbers again.** If one atom of your structure has a partly filled shell, and its density
 > is from `phsh0` with the exchange of Hartree and Fock (the default), calculate all phase shifts of the structure

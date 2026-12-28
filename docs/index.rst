@@ -10,7 +10,8 @@ This package produces atomic phase shifts for LEED and XPD. It uses the programs
 which you fetch from the page of the authors with one command.
 
 .. important:: Version 1.0 is new. The versions 0.1.2-dev to 0.1.9 gave wrong phase shifts. See
-   :doc:`changes_in_version_1` for what stays, what is different, and what to do.
+   :doc:`changes_in_version_1` for what to type now, what is different, and how to compare with an old result. The
+   :doc:`changelog` has all versions and says for each if you have to calculate again.
 
 Contents:
 
@@ -21,6 +22,8 @@ Contents:
 
    introduction
    changes_in_version_1
+   corrected_faults
+   changelog
    choosing
    how_it_works
    installing_phaseshifts

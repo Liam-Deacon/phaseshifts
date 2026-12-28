@@ -11,6 +11,7 @@ Reading and following these guidelines will help us make the contribution proces
   - [Issues](#issues)
   - [Pull Requests](#pull-requests)
 - [Checks and Tests](#checks-and-tests)
+- [A New Release](#a-new-release)
 - [Getting Help](#getting-help)
 
 ## Code of Conduct
@@ -74,6 +75,10 @@ Please make sure your contribution meets these requirements before submitting:
 - Run the checks and the tests, see below.
 - Update documentation for user-visible changes (Sphinx sources live in
   `docs/`).
+- Add a line to the section "Unreleased" of `CHANGELOG.md`. If something which
+  worked before is different now, put it into the table "Breaking changes" with
+  the real message. If a result changes, write the size and who has to calculate
+  again.
 
 ## Checks and Tests
 
@@ -96,6 +101,27 @@ pytest tests/ --verbose
   numbers need their unit. For a private function one line is enough.
 - If your change concerns the calculations, type `phaseshifts fetch-bvh` and run
   the tests again. Without these programs the tests use recorded results.
+
+## A New Release
+
+1. Change `__version__` in `phaseshifts/__init__.py`.
+2. In `CHANGELOG.md`, the section of this version has the heading "not released
+   yet". Put the date there, and write `v1.1.0` in place of `HEAD` in its link at
+   the end. Look at the box "Do I have to calculate again?". A test checks the
+   versions, the dates and the links.
+3. Start the workflow "Publish Package" with this version.
+4. Use the section of the changelog as the text of the release at GitHub. For
+   example for 1.1.0:
+
+   ```bash
+   awk '/^## \[/ {p = index($0, "[1.1.0]")} /^\[.*\]: / {p = 1} p' CHANGELOG.md
+   ```
+
+   This prints the section and the addresses of its links.
+
+5. For the first change after it, start a new section `## [Unreleased]`, with a
+   link which compares the new version with `HEAD`. When the next number is
+   certain, write it in place of "Unreleased", with "not released yet".
 
 ## Getting Help
 
