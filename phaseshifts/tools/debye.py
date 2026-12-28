@@ -44,6 +44,8 @@ class CLIError(Exception):
         """Return the message with "E: " in front."""
         return self.msg
 
+    __unicode__ = __str__  # an old name from Python 2
+
 
 def main(argv=None):
     """Command line options."""

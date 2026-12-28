@@ -1,11 +1,14 @@
 import os
 import re
-from types import SimpleNamespace
 import warnings
+from copy import deepcopy
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
-from phaseshifts import atorb, bvh, model
+from phaseshifts import atorb, bvh, model, phsh
+from phaseshifts.tools import debye
 
 
 def test_calculate_mtz_accepts_existing_output_folder(monkeypatch, tmp_path):
@@ -162,7 +165,7 @@ def test_atoms_are_equal_if_their_hash_is_equal(options, equal):
 
     assert (atom == other) is equal
     assert (atom != other) is not equal
-    assert (hash(atom) == hash(other)) is equal
+    assert hash(atom) == hash(other) or not equal
     assert len({atom, other}) == (1 if equal else 2)
 
 
@@ -528,20 +531,74 @@ def test_atoms_without_coordinates_do_not_share_them():
     assert second.coordinates == model.Atom("Cu").coordinates == [0.0, 0.0, 0.0]
 
 
-def test_equal_cells_and_models():
-    """They were compared with an atom, so they were never equal."""
+def unit_cell(height=3.6, **kwargs):
+    return model.Unitcell(3.6, height, np.diag([3.6, 3.6, height]), **kwargs)
 
-    def cell(height=3.6, **kwargs):
-        return model.Unitcell(3.6, height, [[3.6, 0, 0], [0, 3.6, 0], [0, 0, height]], **kwargs)
 
-    def crystal(x=1.8, element="Cu", height=3.6):
-        return model.MTZ_model(cell(height), [model.Atom("Cu"), model.Atom(element, [x, 1.8, 0.0])])
+def crystal(x=1.8, element="Cu", height=3.6):
+    return model.MTZ_model(unit_cell(height), [model.Atom("Cu"), model.Atom(element, [x, 1.8, 0.0])])
 
-    assert cell() == cell() and hash(cell()) == hash(cell())
-    assert cell() != cell(3.7) and cell() != cell(gamma=120.0) and cell() != "cell"
-    assert crystal() == crystal() and hash(crystal()) == hash(crystal())
-    for other in (crystal(x=0.0), crystal(element="Ni"), crystal(height=3.7), cell(), model.Atom("Cu")):
-        assert crystal() != other
+
+@pytest.mark.parametrize("kind", [unit_cell, crystal])
+def test_each_cell_and_each_model_is_its_own_key(kind):
+    """As in the older versions, but there a model was also not equal to itself, and an atom gave an AttributeError."""
+    first, second, other = kind(), kind(), kind(height=3.7)
+    assert first == first and first != second and first != other
+    assert first != model.Atom("Cu") and first != "text"
+    assert not first.__neq__(first) and first.__neq__(second)
+    results = {first: 1, second: 2, other: 3}
+    assert len(results) == 3 and deepcopy(first) not in results
+    for changed in (first, getattr(first, "unitcell", first)):
+        changed.alpha = 120.0  # the entry was lost
+    assert [results[key] for key in (first, second, other)] == [1, 2, 3]
+
+
+def test_a_model_with_another_exchange_is_another_key():
+    """The exchange and nh are not in the text of a model."""
+    first, second = crystal(), crystal()
+    first.set_exchange(0.7)
+    second.set_exchange(1.0)
+    assert repr(first) == repr(second) and len({first: "a", second: "b"}) == 2
+
+
+@pytest.mark.parametrize("digits", [3, 8, 17])
+def test_atoms_are_compared_with_all_digits(digits):
+    """The text of numbers from numpy depends on the options for printing."""
+    with np.printoptions(precision=digits):
+        near = np.nextafter(1.28, 2)
+        first, second = model.Atom("Cu", radius=np.array(1.28)), model.Atom("Cu", radius=np.array(near))
+        same = model.Atom("Cu", [1, 2, 3], radius=1.28, valence=0.0)
+        assert first != second and len({first, second}) == 2
+        assert first == same and len({first, same}) == 1
+    assert {first: 1}[same] == 1 and second not in {first: 1}
+
+
+def test_not_equal_has_the_name_of_its_argument():
+    assert model.Atom("Cu").__ne__(other=model.Atom("Ni")) is True
+    assert model.Atom("Cu").__ne__(other=model.Atom("Cu")) is False
+
+
+@pytest.mark.parametrize("kind", [list, tuple, np.array])
+def test_an_atom_and_a_cell_have_their_own_numbers(kind):
+    """The coordinates in Bohr radii did not follow if the caller changed the list."""
+    place, vectors = kind([1.0, 2.0, 3.0]), [[3.6, 0, 0], [0, 3.6, 0], [0, 0, 3.6]]
+    table = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+    cell = model.Unitcell(3.6, 3.6, vectors)
+    part = model.MTZ_model(cell, [model.Atom("Cu", place), model.Atom("Cu", table[0])])
+    part.add_atom("Cu", place)
+    part.atoms[0].set_coordinates(place)
+    if kind is not tuple:
+        place[0] = 8.0
+    vectors[2][2] = table[0, 0] = 9.0
+    for atom in part.atoms:
+        assert list(atom.coordinates) == [1.0, 2.0, 3.0]
+        assert [value * 0.529 for value in atom._coordinates] == pytest.approx([1.0, 2.0, 3.0])
+    assert type(part.atoms[0].coordinates) is type(place) and cell.basis[2][2] == 3.6
+
+
+@pytest.mark.parametrize("kind", [model.CoordinatesError, phsh.CLIError, debye.CLIError])
+def test_the_errors_have_their_old_method(kind):
+    assert kind("text").__unicode__() == str(kind("text")) != "text"
 
 
 def test_number_of_atom_types_in_the_input_file(tmp_path):

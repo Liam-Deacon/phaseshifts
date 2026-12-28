@@ -36,7 +36,7 @@ import re
 import shutil
 import tempfile
 import warnings
-from copy import deepcopy
+from copy import copy, deepcopy
 from functools import partial
 from itertools import product
 from math import ceil, floor
@@ -88,10 +88,9 @@ class Atom:
             The highest l of the phase shifts of this atom type.
     """
 
-    def __init__(self, element, coordinates=None, **kwargs):
+    def __init__(self, element, coordinates=[0.0, 0.0, 0.0], **kwargs):  # noqa: B006 - set_coordinates copies the list
         self.element = elements.ELEMENTS[element]
-        self.coordinates = None  # dummy
-        self.set_coordinates([0.0, 0.0, 0.0] if coordinates is None else coordinates)
+        self.set_coordinates(coordinates)
         self.name = self.element.name.title()
         self.tag = self.element.symbol.title()
         self.Z = self.element.protons
@@ -101,9 +100,17 @@ class Atom:
             self.radius = self.element.covrad  # assume covrad for non-zero valency
         self.__dict__.update(kwargs)
 
+    def _type(self):
+        """Return the values which are the same for all atoms of one type."""
+        return self.name, self.tag, self.radius, self.valence
+
     def __eq__(self, other):
         """Return True for two atoms of one type, with the same name, tag, radius and valence."""
-        return isinstance(other, Atom) and repr(self) == repr(other)
+        return isinstance(other, Atom) and self._type() == other._type()
+
+    def __ne__(self, other):  # Python has this one itself, but not with the name of the argument
+        """Return False for two atoms of one type."""
+        return not self == other
 
     def __repr__(self):
         """Return the name, tag, radius and valence."""
@@ -115,8 +122,8 @@ class Atom:
         )
 
     def __hash__(self):
-        """Return the same number for all atoms of one type."""
-        return hash(self.__repr__())
+        """Return the same number for all atoms with one name and tag, and so for all atoms of one type."""
+        return hash((self.name, self.tag))
 
     def set_coordinates(self, coordinates):
         """
@@ -125,9 +132,9 @@ class Atom:
         Parameters
         ----------
         coordinates : list[float, float, float] or ndarray
-            The position x, y, z in Angstroms.
+            The position x, y, z in Angstroms. The atom has its own copy.
         """
-        self.coordinates = coordinates
+        self.coordinates = copy(coordinates)
         self._coordinates = [r / 0.529 for r in coordinates]
 
     def set_valence(self, valency):
@@ -162,7 +169,7 @@ class Unitcell:
     The unit cell of a model.
 
     The programs only use the basis vectors, and `a` as the unit of length in their input file. The angles are for the
-    user.
+    user. A cell is only equal to itself, see :class:`Model`.
 
     Parameters
     ----------
@@ -193,9 +200,9 @@ class Unitcell:
         # Update additional information
         self.__dict__.update(kwargs)
 
-    def __eq__(self, other):
-        """Return True for two cells with the same lengths, angles and basis vectors."""
-        return isinstance(other, Unitcell) and repr(self) == repr(other)
+    def __neq__(self, other):
+        """Return True for another object. This is an old name which Python does not use."""
+        return self != other
 
     def __repr__(self):
         """Return the lengths, angles and basis vectors."""
@@ -208,10 +215,6 @@ class Unitcell:
             self.basis,
         )
 
-    def __hash__(self):
-        """Return the same number for equal cells."""
-        return hash(self.__repr__())
-
     def set_vectors(self, m3x3):
         """
         Set the basis vectors.
@@ -219,9 +222,10 @@ class Unitcell:
         Parameters
         ----------
         m3x3 : list or ndarray
-            The x, y and z components of the three vectors in Angstroms, one vector in each row.
+            The x, y and z components of the three vectors in Angstroms, one vector in each row. The cell has its own
+            copy.
         """
-        self.basis = m3x3
+        self.basis = deepcopy(m3x3)
 
     def set_a(self, a):
         """
@@ -308,12 +312,14 @@ class CoordinatesError(Exception):
         """Return the message with the name of the exception."""
         return self.msg
 
+    __unicode__ = __str__  # an old name from Python 2
+
 
 class Model:
     """
     A unit cell with atoms.
 
-    Two models are equal if they have the same unit cell, and the same atoms at the same positions in the same order.
+    A model is only equal to itself. Two models with the same atoms and the same cell are two keys of a dictionary.
 
     Parameters
     ----------
@@ -331,21 +337,18 @@ class Model:
         self.set_unitcell(unitcell)
         self.__dict__.update(kwargs)
 
-    def __eq__(self, other):
-        """Return True for two models with the same unit cell and the same atoms at the same positions."""
-        return (
-            isinstance(other, Model)
-            and repr(self) == repr(other)
-            and all(list(atom.coordinates) == list(twin.coordinates) for atom, twin in zip(self.atoms, other.atoms))
-        )
+    # Models and cells are equal if they are the same object. In all older versions two of them were never equal, so
+    # each was its own key of a dictionary. If the values counted then the results of two models in a dictionary could
+    # replace each other, also for models which differ in nh or in the exchange, and a model which changes would lose
+    # its entry.
+
+    def __neq__(self, other):
+        """Return True for another object. This is an old name which Python does not use."""
+        return self != other
 
     def __repr__(self):
         """Return the atoms and the unit cell."""
         return "Model(atoms=%s, unitcell=%s)" % (self.atoms, self.unitcell)
-
-    def __hash__(self):
-        """Return the same number for equal models."""
-        return hash(self.__repr__())
 
     def _nineq_atoms(self):
         """Return the number of atom types, and for each name of an element a dictionary with its atoms and numbers."""

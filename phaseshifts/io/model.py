@@ -1,6 +1,7 @@
 """The parts of an input file of cleedpy. The names and the units are those of the file."""
 
 from collections.abc import Sequence
+from copy import copy
 from typing import Union
 
 VectorLike = Union[tuple[float, float, float], Sequence[float]]
@@ -50,7 +51,7 @@ class AtomParameters:
 
     def __init__(self, phase_file, position, vibrational_displacement, valence=None):
         self.phase_file = phase_file
-        self.position = position
+        self.position = copy(position)
         self.vibrational_displacement = vibrational_displacement
         self.valence = valence  # None: the name of the phase file can have it
 

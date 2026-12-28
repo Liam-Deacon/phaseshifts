@@ -24,8 +24,13 @@ LD/2026-12-28:
     folders replaced the values of the file which was given. No calculation used these settings.
   - EEASiSSSAtorb.gen_input() writes the elements in the order of the caller. The order was another one in each run.
   - Atorb and EEASiSSSAtorb accept the objects of phaseshifts.elements. Before, these were a LookupError.
-  - Atoms which were made without coordinates shared one list of coordinates. Two equal Unitcell or Model objects were
-    never equal.
+  - An atom has its own copy of its coordinates, and a unit cell one of its vectors. Before, a change of the list of the
+    caller changed atom.coordinates, but not the values in Bohr radii, and atoms without coordinates shared one list.
+  - Atoms are compared with all digits of the radius and of the valence, not with their text. So the valences 2 and 2.0
+    are one atom type now. They were two, with two blocks of the same numbers in the input file.
+  - A Unitcell or Model object is equal to itself, and it is found in a dictionary after a change. Two objects with the
+    same values are two keys, as before. The comparison with an atom is False, it was an AttributeError.
+  - MTZ_model.gen_input(nineq_atoms=None) counts the atom types. It was an AttributeError.
   - PHASESHIFTS_PROFILE writes its file.
   - An error which comes from another error names it, and a warning shows the line of the caller.
   - The .pyi files have all public names. About 30 were missing or had a wrong type.
