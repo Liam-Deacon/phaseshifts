@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 # elements_gui.py
 
 # Copyright (c) 2005-2013, Christoph Gohlke
@@ -44,7 +43,6 @@ Requirements
 
 """
 
-from __future__ import division, print_function
 
 import sys
 import math
@@ -715,7 +713,7 @@ class DecriptionPanel(wx.Panel):
 
         self.description = wx.TextCtrl(self, -1, " \n \n", style=wx.TE_MULTILINE | wx.TE_READONLY)
         font = self.description.GetFont()
-        font.SetPointSize((font.GetPointSize() + 1))
+        font.SetPointSize(font.GetPointSize() + 1)
         self.description.SetFont(font)
         sizer = wx.BoxSizer(wx.VERTICAL)
         sizer.Add(
@@ -863,7 +861,7 @@ class DisclosureCtrl(buttons.GenBitmapTextToggleButton):
     def __init__(self, parent, winid, label, *args, **kwds):
         kwds["style"] = wx.BORDER_NONE | wx.BU_EXACTFIT
         buttons.GenBitmapTextToggleButton.__init__(self, parent, winid, None, label, *args, **kwds)
-        if isinstance(self.bmp0, type(b"")):
+        if isinstance(self.bmp0, bytes):
             self.__class__.bmp0 = wx.BitmapFromImage(wx.ImageFromStream(io.BytesIO(self.bmp0)))
             self.__class__.bmp1 = wx.BitmapFromImage(wx.ImageFromStream(io.BytesIO(self.bmp1)))
 

@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 VectorLike = Union[Tuple[float, float, float], Sequence[float]]
 VibrationalDisplacement = Union[float, List[Union[str, float]]]
 
-class Position(object):
+class Position:
     x: float
     y: float
     z: float
@@ -15,7 +15,7 @@ class Position(object):
     def __init__(self, x: float, y: float, z: float) -> None: ...
     def to_dict(self) -> Dict[str, float]: ...
 
-class UnitCell(object):
+class UnitCell:
     a1: Tuple[float, float, float]
     a2: Tuple[float, float, float]
     a3: Tuple[float, float, float]
@@ -23,14 +23,14 @@ class UnitCell(object):
     def __init__(self, a1: VectorLike, a2: VectorLike, a3: VectorLike) -> None: ...
     def to_dict(self) -> Dict[str, Any]: ...
 
-class SuperstructureMatrix(object):
+class SuperstructureMatrix:
     m1: Tuple[float, float, float]
     m2: Tuple[float, float, float]
 
     def __init__(self, m1: VectorLike, m2: VectorLike) -> None: ...
     def to_dict(self) -> Dict[str, Any]: ...
 
-class AtomParameters(object):
+class AtomParameters:
     phase_file: str
     position: Position
     vibrational_displacement: VibrationalDisplacement
@@ -44,7 +44,7 @@ class AtomParameters(object):
     ) -> None: ...
     def to_dict(self) -> Dict[str, Any]: ...
 
-class EnergyRange(object):
+class EnergyRange:
     initial: float
     final: float
     step: float
@@ -52,7 +52,7 @@ class EnergyRange(object):
     def __init__(self, initial: float, final: float, step: float) -> None: ...
     def to_dict(self) -> Dict[str, float]: ...
 
-class InputParameters(object):
+class InputParameters:
     system_name: str
     unit_cell: UnitCell
     superstructure_matrix: SuperstructureMatrix

@@ -39,7 +39,7 @@ def run(command, folder):
     start = {"python": [sys.executable], "phsh": [sys.executable, "-m", "phaseshifts.phsh"]}[command[0]]
     result = subprocess.run(
         start + command[1:], cwd=folder, env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        universal_newlines=True,
+        text=True,
     )  # fmt: skip
     assert result.returncode == 0, result.stderr
     return result.stdout

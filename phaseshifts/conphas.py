@@ -343,7 +343,7 @@ def _content(lines):
 # ---------------------------------------------------------------------------------------------------------------------
 
 
-class Conphas(object):
+class Conphas:
     """
     Phase shifts without jumps by multiples of pi.
 

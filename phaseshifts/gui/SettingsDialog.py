@@ -51,7 +51,7 @@ class SettingsDialog(QtWidgets.QDialog):
     """
 
     def __init__(self, parent=None):
-        super(SettingsDialog, self).__init__(parent)
+        super().__init__(parent)
 
         # dynamically load ui
         self.ui = uic.loadUi(os.path.join(os.path.dirname(__file__), "SettingsDialog.ui"), self)
@@ -143,9 +143,7 @@ class SettingsDialog(QtWidgets.QDialog):
 
     def getLogPath(self):
         """use file dialog to set path to log file"""
-        logfile, _ = QtWidgets.QFileDialog.getSaveFileName(
-            self, "Save Log File...", "log.txt", "Text document (*.txt)"
-        )
+        logfile, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Save Log File...", "log.txt", "Text document (*.txt)")
 
         if logfile != "":  # check for empty path
             if os.path.isfile(logfile):
@@ -195,7 +193,7 @@ class SettingsDialog(QtWidgets.QDialog):
 
         try:
             config.read(filepath)
-        except IOError:
+        except OSError:
             QtWidgets.QMessageBox.critical(self, ERROR_TITLE, "Unable to read ini file '%s'" % filepath)
             return
 
@@ -250,7 +248,7 @@ class SettingsDialog(QtWidgets.QDialog):
         if not os.path.exists(os.path.dirname(filepath)):
             try:
                 os.makedirs(os.path.dirname(filepath))
-            except IOError:
+            except OSError:
                 QtWidgets.QMessageBox.critical(self, ERROR_TITLE, UNABLE_CREATE_DIR % os.path.dirname(filepath))
                 return
 
@@ -301,7 +299,7 @@ class SettingsDialog(QtWidgets.QDialog):
             configfile = io.StringIO()
             config.write(configfile)
             write_text(filepath, configfile.getvalue())
-        except IOError:
+        except OSError:
             QtWidgets.QMessageBox.critical(self, ERROR_TITLE, "Unable to write settings file '%s'" % filepath)
 
     def getWritePath(self):
@@ -322,7 +320,7 @@ class SettingsDialog(QtWidgets.QDialog):
                 if reply == QtWidgets.QMessageBox.Yes:
                     try:
                         os.makedirs(path)
-                    except IOError:
+                    except OSError:
                         QtWidgets.QMessageBox.critical(self, ERROR_TITLE, UNABLE_CREATE_DIR % path)
                         return
                 else:
@@ -511,7 +509,7 @@ class SettingsDialog(QtWidgets.QDialog):
         if not os.path.exists(path):
             try:
                 os.makedirs(path)
-            except IOError:
+            except OSError:
                 QtWidgets.QMessageBox.critical(self, ERROR_TITLE, UNABLE_CREATE_DIR % path)
                 return
 

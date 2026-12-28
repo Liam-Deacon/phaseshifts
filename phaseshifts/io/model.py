@@ -1,16 +1,11 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
+from collections.abc import Sequence
+from typing import Union
 
-try:
-    from typing import List, Sequence, Tuple, Union
-
-    VectorLike = Union[Tuple[float, float, float], Sequence[float]]
-    VibrationalDisplacement = Union[float, List[Union[str, float]]]
-except ImportError:
-    VectorLike = object
-    VibrationalDisplacement = object
+VectorLike = Union[tuple[float, float, float], Sequence[float]]
+VibrationalDisplacement = Union[float, list[Union[str, float]]]
 
 
-class Position(object):
+class Position:
     def __init__(self, x, y, z):
         self.x = float(x)
         self.y = float(y)
@@ -20,7 +15,7 @@ class Position(object):
         return {"x": self.x, "y": self.y, "z": self.z}
 
 
-class UnitCell(object):
+class UnitCell:
     def __init__(self, a1, a2, a3):
         self.a1 = tuple(a1)
         self.a2 = tuple(a2)
@@ -30,7 +25,7 @@ class UnitCell(object):
         return {"a1": self.a1, "a2": self.a2, "a3": self.a3}
 
 
-class SuperstructureMatrix(object):
+class SuperstructureMatrix:
     def __init__(self, m1, m2):
         self.m1 = tuple(m1)
         self.m2 = tuple(m2)
@@ -39,7 +34,7 @@ class SuperstructureMatrix(object):
         return {"m1": self.m1, "m2": self.m2}
 
 
-class AtomParameters(object):
+class AtomParameters:
     def __init__(self, phase_file, position, vibrational_displacement, valence=None):
         self.phase_file = phase_file
         self.position = position
@@ -57,7 +52,7 @@ class AtomParameters(object):
         return fields
 
 
-class EnergyRange(object):
+class EnergyRange:
     def __init__(self, initial, final, step):
         self.initial = float(initial)
         self.final = float(final)
@@ -67,7 +62,7 @@ class EnergyRange(object):
         return {"initial": self.initial, "final": self.final, "step": self.step}
 
 
-class InputParameters(object):
+class InputParameters:
     def __init__(
         self,
         system_name,

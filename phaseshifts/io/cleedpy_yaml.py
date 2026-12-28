@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-
 from ..utils import write_text
 from . import IOAdapter
 from .model import (
@@ -24,7 +22,7 @@ class CleedpyYamlAdapter(IOAdapter):
 
     def read(self, path):
         self._require_yaml()
-        with open(path, "r") as handle:
+        with open(path) as handle:
             data = yaml.safe_load(handle)
         return self.to_model(data)
 

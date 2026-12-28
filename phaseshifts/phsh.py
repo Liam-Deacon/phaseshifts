@@ -1,15 +1,7 @@
 #! /usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 # pylint: disable=consider-using-f-string
 
-from __future__ import (
-    absolute_import,
-    division,
-    print_function,
-    unicode_literals,
-    with_statement,
-)
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -80,7 +72,6 @@ import argparse
 import copy
 import datetime
 import errno
-from io import open
 import math
 import os
 import platform
@@ -149,7 +140,7 @@ MAX_ENERGIES = 250  # size of the arrays in phsh_rel
 MAX_L = 12  # highest l in the output of phsh_rel, it is 11 for phsh_cav and 8 for phsh_wil
 
 
-class Wrapper(object):
+class Wrapper:
     """Class for automating the Barbieri/Van Hove phase shift calculation workflow.
 
     This class provides methods to generate phase shift files from atomic and cluster input data,
@@ -375,7 +366,7 @@ class Wrapper(object):
     def _apply_energy_range(mufftin_filepath, energy_range):
         Wrapper._check_energy_range(energy_range)
         try:
-            with open(mufftin_filepath, mode="r", encoding="utf-8") as f:
+            with open(mufftin_filepath, encoding="utf-8") as f:
                 lines = [line for line in f]
 
             index = 1
@@ -680,7 +671,7 @@ def _phase_shift_range(energy_range, optical_potential, default):
     return [start, start + step * (max(1, math.ceil((stop + shift - start) / step)) + 1), step]  # too many energies
 
 
-class _InputFiles(object):
+class _InputFiles:
     """
     The original content of the input files, which no calculation may destroy.
 
@@ -698,7 +689,7 @@ class _InputFiles(object):
                 path = os.path.abspath(find_file(name))
                 with open(path, "rb") as handle:
                     self.contents.setdefault(path, handle.read())
-            except (IOError, OSError):
+            except OSError:
                 continue
 
     @staticmethod
@@ -707,7 +698,7 @@ class _InputFiles(object):
         for name in [path] + ["%s.original%s" % (path, number or "") for number in range(100)]:
             try:
                 number = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
-            except (IOError, OSError) as err:
+            except OSError as err:
                 if err.errno == errno.EEXIST:
                     continue
                 break  # for example no permission to write in this folder, or the name is too long
@@ -731,11 +722,11 @@ class _InputFiles(object):
                 with open(path, "rb") as handle:
                     if handle.read() == content:
                         continue
-            except (IOError, OSError):
+            except OSError:
                 pass  # it was deleted
             try:
                 result = "Its original content is in '%s'" % self._save(path, content)
-            except (IOError, OSError) as err:
+            except OSError as err:
                 result = "Its original content could not be saved (%s)" % err
             errors.append(
                 "The input file '%s' changed during the calculation. %s. If you did not edit it, use another name for "

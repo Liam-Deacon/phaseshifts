@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # elements.py
 
 # Copyright (c) 2005-2013, Christoph Gohlke
@@ -76,7 +75,7 @@ __docformat__ = "restructuredtext en"
 __all__ = ["ELEMENTS"]
 
 
-class lazyattr(object):
+class lazyattr:
     """Lazy object attribute whose value is computed on first access."""
 
     __slots__ = ["func"]
@@ -92,7 +91,7 @@ class lazyattr(object):
         return result
 
 
-class Element(object):
+class Element:
     """Chemical element.
 
     Attributes
@@ -270,7 +269,7 @@ class Element(object):
             raise ValueError("%s - sum of isotope abundances != 1.0" % self.symbol)
 
 
-class Isotope(object):
+class Isotope:
     """Isotope massnumber, relative atomic mass, and abundance."""
 
     __slots__ = ["massnumber", "mass", "abundance"]
@@ -4862,8 +4861,7 @@ def sqlite_script():
     for ele in ELEMENTS:
         for i, ionenergy in enumerate(ele.ionenergy):
             sql.append(
-                """INSERT INTO "ionenergy" VALUES (%i, %i, %.4f);"""  # nosec B608
-                % (ele.number, i + 1, ionenergy)
+                """INSERT INTO "ionenergy" VALUES (%i, %i, %.4f);""" % (ele.number, i + 1, ionenergy)  # nosec B608
             )
 
     return "\n".join(sql).replace("        ", "")

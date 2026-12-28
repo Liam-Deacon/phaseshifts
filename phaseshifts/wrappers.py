@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -33,8 +32,6 @@
 Provides wrapper classes for phaseshift calculation backends
 """
 
-from __future__ import absolute_import, division, with_statement
-from __future__ import print_function, unicode_literals
 
 import os
 
@@ -45,20 +42,7 @@ from ._compat import CHANGES, NotOffered
 from .utils import FileUtils, work_folder
 
 
-def _add_metaclass(metaclass):
-    """Create a class decorator for Py2/Py3 compatible metaclasses."""
-
-    def decorator(cls):
-        attrs = dict(cls.__dict__)
-        attrs.pop("__dict__", None)
-        attrs.pop("__weakref__", None)
-        return metaclass(cls.__name__, cls.__bases__, attrs)
-
-    return decorator
-
-
-@_add_metaclass(ABCMeta)
-class Wrapper(object):
+class Wrapper(metaclass=ABCMeta):
     """Abstract base wrapper class for generating phase shifts"""
 
     @abstractmethod

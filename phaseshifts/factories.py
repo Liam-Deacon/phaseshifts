@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -37,7 +36,7 @@ import sys
 from .wrappers import BVHWrapper, EEASiSSSWrapper
 
 
-class PhaseshiftFactory(object):
+class PhaseshiftFactory:
     """Class for backend selection."""
 
     backend = None  # type: object

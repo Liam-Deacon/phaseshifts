@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # phaseshifts documentation build configuration file, created by
 # sphinx-quickstart on Fri Oct 25 08:47:43 2013.

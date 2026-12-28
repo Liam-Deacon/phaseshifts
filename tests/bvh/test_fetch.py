@@ -146,7 +146,7 @@ class Answer(io.BytesIO):
     """An answer of a server."""
 
     def __init__(self, data, url=programs.ARCHIVE_URL, pause=0):
-        super(Answer, self).__init__(data)
+        super().__init__(data)
         self.url, self.pause = url, pause
 
     def geturl(self):
@@ -154,7 +154,7 @@ class Answer(io.BytesIO):
 
     def read1(self, size=-1):
         time.sleep(self.pause)
-        return super(Answer, self).read1(100 if self.pause else size)
+        return super().read1(100 if self.pause else size)
 
 
 @pytest.mark.parametrize(

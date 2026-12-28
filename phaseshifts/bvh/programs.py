@@ -11,8 +11,6 @@ attempt which fails or is stopped changes nothing, and other processes see the o
 itself to the functions as ``kind``.
 """
 
-from __future__ import print_function
-
 import contextlib
 import datetime
 import hashlib
@@ -147,7 +145,7 @@ def _executable(build, program):
 def _read_record(folder, kind=_THIS, gone=None):
     """Return the record of the installation with the path of its build, or None if it is missing or not complete."""
     try:
-        with io.open(os.path.join(folder, kind.RECORD_NAME), encoding="utf-8") as handle:
+        with open(os.path.join(folder, kind.RECORD_NAME), encoding="utf-8") as handle:
             record = json.load(handle)
         name = record["build"]
         if not name.startswith(kind.BUILD_PREFIX) or os.path.basename(name) != name:
@@ -423,7 +421,7 @@ def _compile(compiler, build, sources):
     static += [["-static-libgfortran", "-static-libgcc"], []]
     for program, (files, flags) in sources.items():
         for name, text in files.items():
-            with io.open(os.path.join(source, name), "w", encoding="latin-1", newline="\n") as handle:
+            with open(os.path.join(source, name), "w", encoding="latin-1", newline="\n") as handle:
                 handle.write("" + text)
         while True:
             options = flags + static[0]
@@ -508,7 +506,7 @@ def _is_build(path, kind=_THIS):
     if not os.path.basename(path).startswith(kind.BUILD_PREFIX) or os.path.islink(path):
         return False
     try:
-        with io.open(os.path.join(path, kind.MARKER), encoding="utf-8", errors="replace") as handle:
+        with open(os.path.join(path, kind.MARKER), encoding="utf-8", errors="replace") as handle:
             return handle.readline().strip() == kind.READ_ME.split("\n")[0]
     except OSError:
         return False
@@ -516,7 +514,7 @@ def _is_build(path, kind=_THIS):
 
 def _own_files(build, kind=_THIS):
     """Return the paths of the files which the installation has made, from the list at the end of its READ_ME.txt."""
-    with io.open(os.path.join(build, kind.MARKER), encoding="utf-8", errors="replace") as handle:
+    with open(os.path.join(build, kind.MARKER), encoding="utf-8", errors="replace") as handle:
         names = handle.read().partition(FILE_LIST)[2].split()
     build = os.path.realpath(build)
     paths = [os.path.join(build, *name.split("/")) for name in names]
@@ -651,7 +649,7 @@ def _install(folder, data, names, compiler, compiler_version, command, show, kin
     files += sorted("source/" + name for texts, _ in sources.values() for name in list(texts) + _module_files(texts))
     build = tempfile.mkdtemp(prefix=kind.BUILD_PREFIX, dir=folder)  # only the user can read it
     try:
-        with io.open(os.path.join(build, kind.MARKER), "w", encoding="utf-8") as handle:
+        with open(os.path.join(build, kind.MARKER), "w", encoding="utf-8") as handle:
             handle.write(kind.READ_ME + "\n" + FILE_LIST + "\n".join(files) + "\n")
         with open(os.path.join(build, kind.ARCHIVE_NAME), "wb") as handle:
             handle.write(data)
@@ -681,7 +679,7 @@ def _install(folder, data, names, compiler, compiler_version, command, show, kin
             ) from error
         show("  " + record["test"])
         new = os.path.join(build, kind.RECORD_NAME)
-        with io.open(new, "w", encoding="utf-8") as handle:
+        with open(new, "w", encoding="utf-8") as handle:
             handle.write("" + json.dumps(record, indent=2, sort_keys=True) + "\n")
         os.replace(new, os.path.join(folder, kind.RECORD_NAME))
     except BaseException:

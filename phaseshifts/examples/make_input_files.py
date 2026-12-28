@@ -6,8 +6,6 @@
 The structures are given below by the distance of neighbours, the radii and the heights. The package writes the files.
 """
 
-from __future__ import print_function
-
 import os
 import sys
 

@@ -69,7 +69,7 @@ def test_main_package_maps_backend(monkeypatch, tmp_path):
 
     seen = {}
 
-    class DummyBackend(object):
+    class DummyBackend:
         name = "eeasisss"
 
     def fake_get_backend(name):

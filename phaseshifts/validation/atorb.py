@@ -33,7 +33,7 @@ if PydanticBaseModel is not None:
     BaseModel = PydanticBaseModel
 else:  # pragma: no cover - pydantic unavailable
 
-    class BaseModel(object):
+    class BaseModel:
         """Minimal shim to keep type signatures consistent without pydantic."""
 
         def __init__(self, **data):
@@ -277,7 +277,7 @@ def read_atorb_records(filename):
     name_positions = []
     command = None
     n_text_lines = 0
-    with open(filename, "r") as handle:
+    with open(filename) as handle:
         lines = handle.read().splitlines()
     for line in lines:
         if n_text_lines > 0:
@@ -323,7 +323,7 @@ def _clean_atorb_lines(filename):
     list of str
         Cleaned lines containing only data.
     """
-    with open(filename, "r") as handle:
+    with open(filename) as handle:
         for idx, raw_line in enumerate(handle.readlines()):
             _validate_comment_spacing(raw_line, idx + 1)
     return read_atorb_records(filename)[0]
@@ -512,7 +512,9 @@ def _parse_orbitals(lines, start_cursor, nlevels):
 
         except Exception as err:
 
-            raise ValueError("Unable to parse orbital entry on line {0}: {1}".format(line_idx + 1, lines[line_idx])) from err
+            raise ValueError(
+                "Unable to parse orbital entry on line {0}: {1}".format(line_idx + 1, lines[line_idx])
+            ) from err
 
     return orbitals
 
@@ -672,7 +674,7 @@ def validate_atorb_file(filename):
         If file content is invalid.
     """
     if not os.path.isfile(filename):
-        raise IOError("atorb input file not found: {0}".format(filename))
+        raise OSError("atorb input file not found: {0}".format(filename))
     return _parse_atorb_file(filename)
 
 

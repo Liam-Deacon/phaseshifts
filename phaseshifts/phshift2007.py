@@ -8,7 +8,6 @@ corrections of this package.
 
 import argparse
 import hashlib
-from io import open
 import os
 import os.path
 import shutil

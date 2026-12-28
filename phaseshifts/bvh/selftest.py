@@ -5,7 +5,6 @@ The right answers do not come from the programs: exact densities of atoms like h
 boron, an exact crystal potential, and phase shifts from an own solution of the radial equations (tests/bvh/solvers.py).
 """
 
-import io
 import os
 import shutil
 import tempfile
@@ -43,7 +42,7 @@ CHARGE, RADIUS = 29, 2.4
 
 def _write(folder, name, text):
     path = os.path.join(folder, name)
-    with io.open(path, "w") as handle:
+    with open(path, "w") as handle:
         handle.write("" + text)
     return path
 
@@ -66,7 +65,7 @@ def _density(record, folder, charge, relativistic, *levels):
     lines = ["i", "%i 1000" % charge, "d", "%i" % relativistic, "x", "0.0", "a", "0 %i 0.5 0.0000001 100" % len(levels)]
     lines += ["%i %i 0 %.1f 1 %.10g" % level for level in levels] + ["w", path, "q"]
     _run.hartfock(_write(folder, "atorb", "\n".join(lines) + "\n"), _record=record)
-    with io.open(path) as handle:
+    with open(path) as handle:
         text = handle.read().split("\n")
     first, last = [float(text[3][k : k + 15].replace("D", "E")) for k in (0, 15)]
     count = int(text[3][30:35])
@@ -149,7 +148,7 @@ def run(record):
             atomic, cluster = crystal(folder)
             path = os.path.join(folder, "mufftin")
             _run.cavpot("-1.0", 1, atomic, cluster, path, _record=record)
-            with io.open(path) as handle:
+            with open(path) as handle:
                 table = np.array([line.split() for line in handle.read().split("\n")[4:] if line.strip()], float)
             # without our corrections the program has larger errors, which are not a fault of the compiler
             tolerance = 0.002 if complete else 0.05

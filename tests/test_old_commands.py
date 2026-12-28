@@ -155,7 +155,7 @@ def test_option_for_the_folder_of_wheels(tmp_path):
     """There are no compiled wheels any more. An old workflow must not take this as a check which passed."""
     tested.add("--wheelhouse")
     command = [sys.executable, "-m", "phaseshifts.tools.post_cibuildwheel_check", "--wheelhouse", str(tmp_path)]
-    result = subprocess.run(command, stderr=subprocess.PIPE, universal_newlines=True)
+    result = subprocess.run(command, stderr=subprocess.PIPE, text=True)
     assert result.returncode == 1
     assert "not offered since version 1.0" in result.stderr and "tools/check_archives.py" in result.stderr
 

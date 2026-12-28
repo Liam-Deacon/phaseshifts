@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 """
 Created on 26 Feb 2014
 
@@ -24,7 +23,7 @@ __updated__ = "2014-02-23"
 __contact__ = phaseshifts.__contact__
 
 
-class Debye_Waller(object):
+class Debye_Waller:
     """Debye_Waller is a class for calculating Debye-Waller factors."""
 
     def debye_waller_factor(self):

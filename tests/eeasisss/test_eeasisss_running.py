@@ -385,9 +385,7 @@ def test_file_in_the_real_viperleed(stand_in, last, accepted):
     for filament in (2.65, 4.5):  # of LaB6 and tungsten, the values of ViPErLEED
         command_line = [sys.executable, "-c", READ_BY_VIPERLEED, "300", str(filament), "Ni", "O"]
         environment = dict(os.environ, PYTHONPATH="")
-        output = subprocess.run(
-            command_line, env=environment, stdout=subprocess.PIPE, universal_newlines=True, check=True
-        )
+        output = subprocess.run(command_line, env=environment, stdout=subprocess.PIPE, text=True, check=True)
         first, answer = output.stdout.splitlines()[-2:]
         make_new, energies, *phases = answer.split()
         assert make_new == str(not accepted) and int(energies) == len(result.incident)

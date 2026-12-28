@@ -7,7 +7,6 @@ cannot end Python, and it leaves the files and the folder of the caller as they 
 """
 
 import copy
-import io
 import os
 import re
 import shutil
@@ -89,7 +88,7 @@ def _name(name, default=None):
 
 
 def _read(path):
-    with io.open(path, "rb") as handle:
+    with open(path, "rb") as handle:
         return handle.read().decode("latin-1").replace("\r\n", "\n")
 
 
@@ -99,7 +98,7 @@ def _check_outputs(inputs, outputs):
     for path in outputs:
         folder = os.path.dirname(path) or os.curdir
         if not os.path.isdir(folder):
-            raise IOError("The folder of the output file '%s' does not exist." % path)
+            raise OSError("The folder of the output file '%s' does not exist." % path)
         check_writable(path)
         if any(same_file(path, other) for other in inputs):
             raise ValueError("The output file '%s' is also an input file. No file was written." % path)
@@ -115,7 +114,7 @@ def _write_all(files):
 
     def writer(text):
         def write(name):
-            with io.open(name, "wb") as handle:
+            with open(name, "wb") as handle:
                 handle.write(text.encode("latin-1", "replace"))
 
         return write

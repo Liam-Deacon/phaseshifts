@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -67,7 +66,7 @@ def _unused_tag(tag, used_tags):
     return tag
 
 
-class Atom(object):
+class Atom:
     """
     Atom class for input into cluster model for muffin-tin potential
     calculations.
@@ -152,7 +151,7 @@ class Atom(object):
             return
 
 
-class Unitcell(object):
+class Unitcell:
     """
     Unitcell class
     """
@@ -200,7 +199,7 @@ class Unitcell(object):
 
     # reprinting of class object
     def __repr__(self):
-        return str("Unitcell(a=%s, c=%s, alpha=%s, beta=%s, gamma=%s, basis=%s)") % (
+        return "Unitcell(a=%s, c=%s, alpha=%s, beta=%s, gamma=%s, basis=%s)" % (
             self.a,
             self.c,
             self.alpha,
@@ -283,7 +282,7 @@ class CoordinatesError(Exception):
         return self.msg
 
 
-class Model(object):
+class Model:
     """
     Generic model class.
     """
@@ -315,7 +314,7 @@ class Model(object):
 
     # reprinting of Atom object
     def __repr__(self):
-        return str("Model(atoms=%s, unitcell=%s)") % (self.atoms, self.unitcell)
+        return "Model(atoms=%s, unitcell=%s)" % (self.atoms, self.unitcell)
 
     # redefine hash method for checking uniqueness of class instance
     def __hash__(self):
@@ -765,7 +764,7 @@ class MTZ_model(Model):
         filename = find_file(filename)
 
         try:
-            with open(filename, "r") as f:
+            with open(filename) as f:
                 self.header = f.readline()
                 a = float(f.readline().split("#")[0].split()[0]) * 0.529
                 a1 = [t(s) for (t, s) in zip((float, float, float), f.readline().split("#")[0].split()[:3])]
@@ -813,8 +812,8 @@ class MTZ_model(Model):
                 self.set_exchange(f.readline().split("#")[0].split()[0])
                 self.set_nh(f.readline().split("#")[0].split()[0])
 
-        except IOError as err:
-            raise IOError("cannot read '%s'" % filename) from err
+        except OSError as err:
+            raise OSError("cannot read '%s'" % filename) from err
 
         except ValueError as err:
             raise ValueError("malformatted input in '%s'" % filename) from err
@@ -852,7 +851,7 @@ class MTZ_model(Model):
             self.__dict__.update(cleed_model.__dict__)
             return
         self._load_input_file(filename)
-        with io.open(filename, encoding="latin-1") as f:
+        with open(filename, encoding="latin-1") as f:
             for message in libphsh.crystal.sign_warning(f.read(), [atom.valence for atom in self.atoms]):
                 warnings.warn(message, stacklevel=2)
 
@@ -955,7 +954,7 @@ class MTZ_model(Model):
             input_dir = os.path.dirname(input_dir)
 
         if not os.path.isdir(input_dir):
-            raise IOError("'%s' is not a valid input directory - " "does not exist!" % input_dir)
+            raise OSError("'%s' is not a valid input directory - " "does not exist!" % input_dir)
 
         # output filename
         if "output_file" in kwargs:
@@ -973,7 +972,7 @@ class MTZ_model(Model):
         densities = []
         for input_file in files:
             if input_file is None or not os.path.isfile(str(input_file)):
-                raise IOError("Radial charge density file " "'%s' does not exist!" % input_file)
+                raise OSError("Radial charge density file " "'%s' does not exist!" % input_file)
             if same_file(str(input_file), output_file):
                 raise ValueError("The output file '%s' is also an input file" % output_file)
             with open(input_file) as infile:
@@ -991,17 +990,17 @@ class MTZ_model(Model):
             for name in [atomic_file] + files:
                 with open(name) as handle:
                     texts.append(handle.read())
-        except (IOError, ValueError):
+        except (OSError, ValueError):
             return []
         return files if texts[0] == "".join(texts[1:]) else []
 
     def get_MTZ(self, filename):
         """Retrieves muffin-tin potential from file"""
         try:
-            with open(filename, "r") as f:
+            with open(filename) as f:
                 self.mtz = float([line for line in f][0])  # read first line
-        except IOError as err:
-            raise IOError("cannot read '%s'" % filename) from err
+        except OSError as err:
+            raise OSError("cannot read '%s'" % filename) from err
 
     def calculate_MTZ(self, mtz_string="", **kwargs):
         """
@@ -1038,10 +1037,10 @@ class MTZ_model(Model):
             cluster_file = os.path.abspath("cluster.i")
 
         if not os.path.isfile(cluster_file):
-            raise IOError("MTZ cluster file '%s' does not exist!" % cluster_file)
+            raise OSError("MTZ cluster file '%s' does not exist!" % cluster_file)
 
         if not os.access(os.path.dirname(cluster_file), os.W_OK) and "atomic_file" not in kwargs:
-            raise IOError("Do not have write access to '%s'" % os.path.dirname(cluster_file))
+            raise OSError("Do not have write access to '%s'" % os.path.dirname(cluster_file))
 
         # determine type of calculation - bulk or slab
         if "slab" in kwargs:
@@ -1058,7 +1057,7 @@ class MTZ_model(Model):
 
         atomic_file = os.path.abspath(kwargs.get("atomic_file") or base + "_atomic.i")
         if "atomic_file" in kwargs and not os.path.isfile(atomic_file):
-            raise IOError("Appended radial charge densities file '%s' does not exist!" % atomic_file)
+            raise OSError("Appended radial charge densities file '%s' does not exist!" % atomic_file)
 
         folder = os.path.dirname(cluster_file)
         inputs, outputs = [cluster_file], [mufftin_file, output_file, info_file]
@@ -1090,7 +1089,7 @@ class MTZ_model(Model):
 
         # check to see if new file has been written
         if not os.path.isfile(output_file):
-            raise IOError("Failed to write muffin-tin potential file '%s'" % output_file)
+            raise OSError("Failed to write muffin-tin potential file '%s'" % output_file)
 
         return output_file
 
@@ -1099,7 +1098,7 @@ class MTZ_model(Model):
         """Give the warnings of a Fortran program to the user, and raise a ValueError if it has no result."""
         if not os.path.isfile(info_file):
             return
-        with io.open(info_file, encoding="latin-1") as f:
+        with open(info_file, encoding="latin-1") as f:
             messages = [" ".join(line.split()) for line in f if line.startswith((" WARNING: ", " ERROR: "))]
         for message in messages:
             if message.startswith("ERROR: "):
@@ -1246,9 +1245,7 @@ class MTZ_model(Model):
 
             for atom in self.unique_atoms:
                 equal_atoms = [other for other in self.atoms if other == atom]
-                f.write(
-                    "{0} {1}".format(atom.element.name.capitalize(), atom.tag).ljust(33) + "# element, name tag\n"
-                )
+                f.write("{0} {1}".format(atom.element.name.capitalize(), atom.tag).ljust(33) + "# element, name tag\n")
                 f.write(
                     str(
                         "%4i %s %7.4f %7.4f"

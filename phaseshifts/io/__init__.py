@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-
 from .model import (  # isort:skip
     AtomParameters,
     EnergyRange,
@@ -10,7 +8,7 @@ from .model import (  # isort:skip
 )
 
 
-class IOAdapter(object):
+class IOAdapter:
     """Base adapter interface for LEED input/output formats."""
 
     def read(self, path):

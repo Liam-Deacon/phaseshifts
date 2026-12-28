@@ -218,7 +218,7 @@ def run(folder, names):
         cwd=str(folder),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
-        universal_newlines=True,
+        text=True,
         timeout=300,
     )
     assert process.returncode == 0, process.stderr[-1000:]

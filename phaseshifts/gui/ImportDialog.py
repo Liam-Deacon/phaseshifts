@@ -41,7 +41,7 @@ class ImportDialog(QtWidgets.QDialog):
     """
 
     def __init__(self, parent=None, model=None):
-        super(ImportDialog, self).__init__(parent)
+        super().__init__(parent)
 
         # set dictionary
         self.action = None

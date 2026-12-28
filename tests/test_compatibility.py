@@ -46,7 +46,7 @@ def read_list():
 OLD = read_list()
 
 
-class Source(object):
+class Source:
     """The names of a module from its source. For the modules which need PyQt, if it is not installed."""
 
     def __init__(self, module):

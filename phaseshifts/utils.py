@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -32,8 +31,6 @@
 #                                                                            #
 ##############################################################################
 """Utility helpers for filesystem paths and file copying."""
-from __future__ import print_function, unicode_literals
-from __future__ import absolute_import, division, with_statement
 
 import contextlib
 import errno
@@ -58,7 +55,7 @@ def find_file(path):
     name = os.path.expanduser(os.path.expandvars(path))
     names = [name] if os.path.exists(name) else sorted(glob(name))
     if not names:
-        raise IOError("filename '%s' not found" % path)
+        raise OSError("filename '%s' not found" % path)
     return names[0]
 
 
@@ -268,7 +265,7 @@ def work_folder(name=None):
         folder.close(failed)
 
 
-class FileUtils(object):
+class FileUtils:
     """Class for performing phase shift related file operations."""
 
     @staticmethod

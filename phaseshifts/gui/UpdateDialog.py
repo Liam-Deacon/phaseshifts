@@ -49,7 +49,7 @@ class UpdateDialog(QtWidgets.QDialog):
         server="http://pypi.python.org/pypi",
         proxy=None,
     ):
-        super(UpdateDialog, self).__init__(parent)
+        super().__init__(parent)
 
         # set dictionary
         self.package = package or "phaseshifts"

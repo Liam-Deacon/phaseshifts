@@ -31,7 +31,6 @@ SOFTWARE.
 # pylint: disable=invalid-name,super-with-arguments,consider-using-f-string
 
 # Python version compatibility
-from __future__ import print_function, with_statement
 import datetime
 
 # Import standard library modules
@@ -88,7 +87,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def __init__(self, parent=None):
         self.model = None
-        super(MainWindow, self).__init__(parent)
+        super().__init__(parent)
 
         # dynamically load ui
         uiFile = os.path.join(os.path.dirname(__file__), "MainWindow.ui")
@@ -194,9 +193,7 @@ class MainWindow(QtWidgets.QMainWindow):
         """Report bug / email developer"""
         QtGui.QDesktopServices.openUrl(
             QtCore.QUrl(
-                str("mailto: {email}?subject={name} feedback&body=").format(
-                    email=phaseshifts.__contact__, name=__APP_NAME__
-                )
+                "mailto: {email}?subject={name} feedback&body=".format(email=phaseshifts.__contact__, name=__APP_NAME__)
             )
         )
 
@@ -342,7 +339,7 @@ class MainWindow(QtWidgets.QMainWindow):
             setattr(self, model, mtz)
             self.updateModelUi(model)
 
-        except IOError:
+        except OSError:
             self.logger.error("IOError: Unable to open input file '%s'" % filename)
 
     def settingsDialog(self):

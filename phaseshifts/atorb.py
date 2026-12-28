@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -56,7 +55,6 @@ see the command ``phaseshifts fetch-bvh``.
 """
 
 import contextlib
-import io
 import os
 import re
 import shutil
@@ -322,7 +320,7 @@ def find_density(symbol, folder):
     filename = os.path.join(folder, "at_%s.i" % symbol)
     if not os.path.isfile(filename):
         return None
-    with io.open(filename, encoding="latin-1") as handle:
+    with open(filename, encoding="latin-1") as handle:
         lines = [handle.readline().rstrip() for _ in range(4)]
     kind, protons = lines[0][:4], elements.ELEMENTS[symbol].protons
     if kind not in ("RELA", "HERM", "CLEM"):
@@ -349,7 +347,7 @@ def find_density(symbol, folder):
     return filename
 
 
-class Atorb(object):
+class Atorb:
     r"""
     Wrapper for the `atorb` atomic structure solver.
 
@@ -580,9 +578,9 @@ class Atorb(object):
 
         header = "hartfock config file"
         f = StringIO()
-        f.write(str("#").ljust(len(header) + 3, "#") + "\n")
+        f.write("#".ljust(len(header) + 3, "#") + "\n")
         f.write("# {} #\n".format(header))
-        f.write(str("#").ljust(len(header) + 3, "#") + "\n")
+        f.write("#".ljust(len(header) + 3, "#") + "\n")
         config.write(f)
         return f.getvalue()
 

@@ -482,7 +482,9 @@ class Converter:
                 lmax_dict[Converter._phase_name(tag)] = value
 
         except ValueError as err:
-            raise ValueError("'lmax: %s' is not valid, it needs a phase shift and a number from 1 to 18" % lmax_str) from err
+            raise ValueError(
+                "'lmax: %s' is not valid, it needs a phase shift and a number from 1 to 18" % lmax_str
+            ) from err
 
         files = [
             (filename, lines, "pb:" if is_bulk else "po:"),
@@ -501,7 +503,9 @@ class Converter:
                 id_str, x, y, z = (t(s) for t, s in zip((str, float, float, float), overlayer_atom.split()))
 
             except ValueError as err:
-                raise ValueError("'po: %s' is not valid, it needs a phase shift and three coordinates" % overlayer_atom) from err
+                raise ValueError(
+                    "'po: %s' is not valid, it needs a phase shift and three coordinates" % overlayer_atom
+                ) from err
 
             # extract further information from id string
             id_str = os.path.basename(os.path.expanduser(os.path.expandvars(id_str)))  # ensure path not included
@@ -569,7 +573,9 @@ class Converter:
                     raise NameError("Unknown element '%s' from phase shift name" "'%s'" % (element, id_str))
 
             except ValueError as err:
-                raise ValueError("'pb: %s' is not valid, it needs a phase shift and three coordinates" % bulk_atom) from err
+                raise ValueError(
+                    "'pb: %s' is not valid, it needs a phase shift and three coordinates" % bulk_atom
+                ) from err
 
             # try to determine oxidation state from string
             oxidation = charges.get(Converter._phase_name(id_str), Converter._valence_from_tag(id_str))
@@ -835,7 +841,7 @@ class Converter:
     def _load_structured_input(filename, yaml_loader=None):
         """Load structured input (JSON or YAML)."""
         ext = os.path.splitext(filename)[1].lower()
-        with open(filename, "r") as f:
+        with open(filename) as f:
             content = f.read()
 
         if ext == ".json":

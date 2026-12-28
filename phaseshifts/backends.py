@@ -1,5 +1,3 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
-
 import glob
 import importlib.util
 import os
@@ -27,7 +25,7 @@ class BackendError(Exception):
     """Error raised when backend selection or execution fails."""
 
 
-class PhaseShiftBackend(object):
+class PhaseShiftBackend:
     """Base interface for phase shift backends."""
 
     name = None
@@ -128,7 +126,7 @@ def _run_viperleed(parameters_file, slab_file, workdir, output_file, verbose=Fal
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        universal_newlines=True,
+        text=True,
         errors="replace",
         check=False,
     )
