@@ -4766,7 +4766,13 @@ def _descriptions(symbol):
 
 
 def sqlite_script():
-    """Return SQL script to create sqlite database of elements.
+    """
+    Return the commands which make a database of the elements.
+
+    Returns
+    -------
+    str
+        The commands of SQL for SQLite.
 
     Examples
     --------
@@ -4778,7 +4784,6 @@ def sqlite_script():
     ...     str(r[0])
     'Carbon'
     >>> con.close()
-
     """
     sql = [
         """
@@ -4928,7 +4933,25 @@ def sqlite_script():
 
 
 def word_wrap(text, linelen=80, indent=0, joinstr="\n"):
-    """Return string, word wrapped at linelen."""
+    """
+    Return a text with short lines.
+
+    Parameters
+    ----------
+    text : str
+        The text. A line break in it counts as a blank.
+    linelen : int
+        The length which a line does not reach.
+    indent : int
+        The first line can have so many characters more.
+    joinstr : str
+        The text between two lines.
+
+    Returns
+    -------
+    str
+        The same words in lines, or the text itself if it is short.
+    """
     if len(text) < linelen:
         return text
     result = []
