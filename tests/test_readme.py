@@ -1,6 +1,7 @@
 """The code in the README and in docs/included/about_the_code.rst runs as it is written, in an empty folder."""
 
 import doctest
+import glob
 import os
 import re
 import shlex
@@ -131,3 +132,15 @@ def test_layers_of_the_bulk_examples_have_equal_distances(name):
     heights = sorted(crystal.sites[:, 2])
     gaps = np.diff(heights + [heights[0] + crystal.axes[2, 2]])
     assert len(gaps) > 1 and np.ptp(gaps) < 2.1e-4, gaps  # the file has four decimals
+
+
+def test_commands_for_the_installation_have_the_version():
+    """With "phaseshifts>=1.0" pip keeps version 1.0.0, which has the fault of open shells."""
+    names = glob.glob(os.path.join(ROOT, "docs", "**", "*.rst"), recursive=True)
+    names += glob.glob(os.path.join(ROOT, "notebooks", "*.ipynb")) + [os.path.join(ROOT, "tutorial.ipynb")]
+    found = []
+    for name in names + [os.path.join(ROOT, "README.md")]:
+        with open(name, encoding="utf-8") as handle:
+            found += re.findall(r'(?:install|--from)\b[^\n"]*"(phaseshifts\b[^"\\]*)', handle.read())
+    assert len(found) > 20
+    assert [text for text in found if not text.endswith(">=1.0.1")] == []

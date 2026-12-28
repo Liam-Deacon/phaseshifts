@@ -5,6 +5,8 @@ Every test compares three builds with an independent answer from solvers.py or f
 corrections, without the one of the test, and the untouched programs.
 """
 
+import os
+import re
 import subprocess
 import warnings
 
@@ -13,6 +15,7 @@ import pytest
 
 import solvers
 from phaseshifts import bvh
+from phaseshifts.atorb import Atorb
 from phaseshifts.bvh import corrections, programs, run
 
 CORE = [(10, 20.0), (4, 1.6)]  # shells of an atom with 14 electrons
@@ -403,6 +406,266 @@ def test_mixing(three, tmp_path, ratio):
     good, without, original = three("mixing", calculate)
     assert good < 1e-4
     assert ratio == 0.3 or without > 1e-3 and original > 1e-3
+
+
+CORES = {2: "1s2", 10: "1s2 2s2 2p6", 18: "1s2 2s2 2p6 3s2 3p6"}
+CORES[54] = CORES[18] + " 3d10 4s2 4p6 4d10 5s2 5p6"
+
+
+def levels(text):
+    """Return the lines "n l m j s q" for shells like 2p4, with both j as in the input files of this package."""
+    result = []
+    for n, letter, q in re.findall(r"(\d)(\w)([\d.]+)", text):
+        l = "spdf".index(letter)
+        for j, states in ((l - 0.5, 2 * l), (l + 0.5, 2 * l + 2)):
+            if states:
+                result.append("%s %i 0 %.1f 1 %.8f" % (n, l, -j, float(q) * states / (4 * l + 2)))
+    return result
+
+
+def free_atom(charge, lines, exchange=0.0, points=1000, relativistic=0):
+    """Return the total energy, the levels and the density of an atom. The energy is infinite without a result."""
+    text = ["i", "%i %i" % (charge, points), "d", "%i" % relativistic, "x", "%.1f" % exchange, "a"]
+    text += ["0 %i 0.3 0.000001 100" % len(lines)] + lines + ["w", "density", "q", ""]
+    text = "\n".join(text)
+    limit = run._limit_of_rounds(run.atom.AtomInput(text))
+    try:
+        results, output = run._calculate(programs.require(), "phsh0.for", {"atorb": text}, watch=limit)
+    except bvh.ProgramError as error:
+        assert "the atom does not settle" in str(error)
+        return np.inf, None, None
+    energy = [re.search(r"-\d+\.\d{6}", line).group() for line in output if "TOTAL ENERGY" in line]
+    if not energy:
+        return np.inf, None, None
+    return float(energy[0]), [float(line.split()[-1]) for line in output if "/2" in line], results["density"]
+
+
+# The energies of single terms are the limits of Bunge, Barrientos and Bunge, At. Data Nucl. Data Tables 53, 113 (1993),
+# with the outer level. One electron or one hole in a shell has only one term. The others are the means of all terms
+# from table I of J. B. Mann, LA-3690, Los Alamos (1967), which has seven digits in Rydberg.
+@pytest.mark.parametrize(
+    "charge, core, outer, right, level",
+    [
+        (3, 2, "2s1", -7.432726924, -0.196323),
+        (5, 2, "2s2 2p1", -24.52906069, -0.309856),
+        (9, 2, "2s2 2p5", -99.40934928, -0.730018),
+        (13, 10, "3s2 3p1", -241.8767070, -0.209951),
+        (17, 10, "3s2 3p5", -459.4820719, -0.506400),
+        (21, 18, "4s2 3d1", -759.7357123, None),
+        (29, 18, "3d10 4s1", -1638.963723, -0.238481),
+        (6, 2, "2s2 2p2", -75.31940 / 2, None),
+        (7, 2, "2s2 2p3", -108.5923 / 2, None),
+        (8, 2, "2s2 2p4", -149.5384 / 2, None),
+        (22, 18, "4s2 3d2", -1696.740 / 2, None),
+        (26, 18, "4s2 3d6", -2524.582 / 2, None),
+        (28, 18, "4s2 3d8", -3013.632 / 2, None),
+        (59, 54, "6s2 4f3", -17842.13 / 2, None),
+    ],
+)
+def test_open_shells(three, charge, core, outer, right, level):
+    """Each electron in a partly filled shell also repelled itself. Known: energies of the Hartree-Fock limit."""
+    lines = levels(CORES[core] + " " + outer)
+    points = 4000 if charge < 30 else 1000
+    good, without, original = three("open-shells", lambda: free_atom(charge, lines, points=points)[:2])
+    assert abs(good[0] / right - 1) < (1e-6 if charge < 30 else 5e-6)
+    assert level is None or abs(good[1][-1] - level) < 2e-4
+    for energy, _ in (without, original):
+        assert energy - right > 0.03
+
+
+def test_part_of_an_electron(installed):
+    """
+    The energy is a straight line between whole numbers of electrons, and a part of one electron is alone.
+
+    The electrons of these ions do not disturb each other much, so their orbitals are the same for each number.
+    """
+    for shell, last in (("1s", 2), ("2p", 6), ("3d", 6)):
+        energies = [free_atom(80, levels(shell + "%.1f" % (half / 2.0)))[0] for half in range(1, 2 * last + 1)]
+        whole = [0.0] + energies[1::2]
+        for half, before, after in zip(energies[::2], whole, whole[1:]):
+            assert abs(half - (before + after) / 2) < 0.03
+        # the energy of one pair. With q (q - 1) / 2 pairs the half numbers would be wrong by one eighth of it
+        assert whole[2] - 2 * whole[1] > 4
+    # half of the electron of H in each spin. Without the minus sign both are single orbitals, as in the original
+    halves = [["1 0 0 %s 1 0.5" % j, "1 0 0 %s -1 0.5" % j] for j in ("-0.5", "0.5")]
+    assert np.abs(np.array([free_atom(1, lines)[0] for lines in halves]) - (-0.5, -0.357708)).max() < 1e-4
+
+
+@pytest.mark.parametrize("shares", [(3.2, 4.8), (3.19999999, 4.8), (3.2, 4.80000001), (2.66666667, 5.33333333)])
+def test_rounding_of_a_whole_number(installed, shares):
+    """The part of the pairs is found with the whole number below q. A rounding error of q must not be a jump."""
+    core = levels(CORES[18] + " 4s2")
+    right = free_atom(28, core + ["3 2 0 -2.5 1 8.0"])[0]
+    found = free_atom(28, core + ["3 2 0 -%.1f 1 %.8f" % line for line in zip((1.5, 2.5), shares)])[0]
+    assert abs(found - right) < 5e-5
+
+
+@pytest.mark.parametrize(
+    "electrons, ways",
+    [
+        # one electron: also without the minus sign, where the program has never let it repel itself
+        (1, ["2 1 0 0.5 1 0.3333|2 1 0 1.5 1 0.6667", "2 1 0 1.5 1 1.0", "2 1 0 -1.5 1 1.0", "2 1 0 -0.5 1 1.0"]),
+        # one line for both j or only one j, up and down in own lines, and without the minus sign. There the first line
+        # has less than one electron, so the program takes it as a single orbital and the second one as a mean
+        (2, ["2 1 0 -1.0 1 2.0", "2 1 0 -0.5 1 2.0", "2 1 0 -1.5 1 1.0|2 1 0 -1.5 -1 1.0"]),
+        (2, ["2 1 0 0.5 1 0.6667|2 1 0 1.5 1 1.3333", "2 1 0 1.5 1 1.3333|2 1 0 0.5 1 0.6667"]),
+    ],
+)
+def test_other_input_for_the_same_shell(installed, electrons, ways):
+    core = levels("1s2 2s2")
+    right = free_atom(4 + electrons, core + levels("2p%i" % electrons))[0]
+    for way in ways:
+        assert abs(free_atom(4 + electrons, core + way.split("|"))[0] - right) < 1e-5
+
+
+def test_a_level_without_electrons_changes_nothing(installed):
+    """Three single orbitals of nitrogen with equal spins. An empty line with a minus sign made a mean of them."""
+    lines = levels("1s2 2s2") + ["2 1 %i 1.5 1 1.0" % m for m in (1, 0, -1)]
+    energies = [free_atom(7, lines + more)[0] for more in ([], ["2 1 0 -0.5 -1 0.0"], ["2 1 0 -1.5 1 0.0"])]
+    # the ground term of nitrogen: C. F. Bunge, J. A. Barrientos and A. V. Bunge (1993). The mean has -54.2960
+    assert energies[0] == energies[1] == energies[2] and abs(energies[0] + 54.40093421) < 2e-4
+
+
+@pytest.mark.parametrize(
+    "charge, lines, exchange",
+    [
+        (18, levels(CORES[18]), 0.0),  # full shells
+        (54, levels(CORES[54]), 0.0),
+        (18, [line.replace("-", "") for line in levels(CORES[18])], 0.0),
+        # A local exchange is made for a potential which has the electron itself, so nothing is missing there
+        (13, levels(CORES[10] + " 3s2 3p1"), 1.0),
+        (26, levels(CORES[18] + " 4s2 3d6"), -0.7),
+        (6, levels("1s2 2s2") + ["2 1 0 0.5 1 0.6667", "2 1 0 1.5 1 1.3333"], 1.0),
+        # single orbitals, nitrogen with three equal spins
+        (7, levels("1s2 2s2") + ["2 1 %i 1.5 1 1.0" % m for m in (1, 0, -1)], 0.0),
+    ],
+)
+@pytest.mark.parametrize("relativistic", [0, 1])
+def test_open_shells_do_not_change_other_atoms(builds, monkeypatch, charge, lines, exchange, relativistic):
+    """All digits are equal. "old-tail" changes the last ones, so the untouched program is compared without it."""
+    only_this = builds.without("old-tail", "moving-nodes")
+    for pair in ((only_this, builds.original()), (builds.complete(), builds.without("open-shells"))):
+        results = []
+        for folder in pair:
+            monkeypatch.setenv("PHASESHIFTS_BVH_DIR", folder)
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", "The phase shift programs in")
+                results.append(free_atom(charge, lines, exchange=exchange, relativistic=relativistic))
+        assert results[0] == results[1]
+    assert results[0][2]
+
+
+def test_old_tail(three):
+    """
+    Behind its end 1s kept the values of the round before, and for a heavy atom each round made them larger.
+
+    Known: the series -Z^2 + 5 Z / 8 - 0.1110 for the Hartree-Fock energy of two electrons. The next part is 0.001 / Z.
+    """
+    right, meshes = -(80**2) + 5 * 80 / 8.0 - 0.1110, range(950, 1000, 5)
+
+    def error(points):
+        return abs(free_atom(80, levels("1s2"), points=points)[0] - right)
+
+    # which meshes are wrong depends on the compiler. Here 28 of the 50 from 950 to 999 are
+    good, without, original = three("old-tail", lambda: [error(points) for points in meshes])
+    assert max(good) < 0.003
+    assert max(without) > 1 and max(original) > 1
+
+
+def test_an_atom_does_not_change_the_next_one(builds, tmp_path, monkeypatch):
+    """
+    The last three points of a wave function were those of the atom before in the same input, if its mesh was larger.
+
+    Known: the same atom alone in its input. H after U had the energy -0.456 and not -0.500.
+    """
+    atoms = [("Au", 1000, True), ("H", 500, True), ("He", 2000, False), ("H", 1000, False)]
+    texts = []
+    for number, (element, points, relativistic) in enumerate(atoms):
+        name = Atorb.gen_input(
+            element, ngrid=points, rel=relativistic, atorb_file=str(tmp_path / "in"), output="at_%i" % number
+        )
+        with open(name) as handle:
+            texts.append(handle.read())
+    texts.append("\n".join(text.rstrip().rstrip("q") for text in texts) + "q\n")
+
+    def densities(text):
+        task = run.atom.AtomInput(text)
+        results, _ = run._calculate(programs.require(), "phsh0.for", {"atorb": task.text})
+        return [results[short] for short, _, _ in task.files]
+
+    same = []
+    for folder in (builds.complete(), builds.without("old-tail")):
+        monkeypatch.setenv("PHASESHIFTS_BVH_DIR", folder)
+        alone = [densities(text)[0] for text in texts[:-1]]
+        same.append([one == other for one, other in zip(alone, densities(texts[-1]))])
+    assert same == [[True] * 4, [True, False, True, False]]
+
+
+def test_a_pseudo_atom_does_not_change_the_next_one(builds, monkeypatch):
+    """The command v also writes a d potential. Al has no d level, and got the one of the Zn before it in the input."""
+
+    def pseudo(charge, core, outer, commands=""):
+        """Return the input of a pseudo atom with these outer levels, all with the radius 2."""
+        first, lines = len(levels(core)) + 1, levels(core + " " + outer)
+        text = ["i", "%i 1000" % charge, "d", "1", "x", "0.0", "a", "0 %i 0.5 0.0005 100" % len(lines)] + lines
+        text += ["c", "0.0 1.0 1.0 1.0", "p", "%i 0.0 10.0" % first] + ["2.0 1.0"] * (len(lines) - first + 1)
+        return "\n".join(text + ["w", "at_%i" % charge, commands])
+
+    alone = pseudo(13, CORES[10], "3s2 3p1", "v\nq\n")
+    both = pseudo(30, CORES[18], "3d10 4s2") + alone
+    same = []
+    for folder in (builds.complete(), builds.without("old-tail")):
+        monkeypatch.setenv("PHASESHIFTS_BVH_DIR", folder)
+        results = []
+        for text in (alone, both):
+            task = run.atom.AtomInput(text)
+            results.append(run._calculate(programs.require(), "phsh0.for", {"atorb": task.text})[0])
+        same.append([results[0][name] == results[1][name] for name in ("fort.10", "fort.11", "fort.12")])
+    assert same == [[True, True, True], [True, True, False]]
+
+
+@pytest.mark.parametrize("element", ["Ra", "U", "Lr"])
+def test_moving_nodes(builds, tmp_path, monkeypatch, element):
+    """
+    A node beside a point of the mesh changed the sign of this point in each round, so these atoms never came to an end.
+
+    Known: the energy with 1010 points, where they end without the correction. Near meshes differ by up to 0.045.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    def energy(points):
+        name = Atorb.gen_input(element, ngrid=points, atorb_file="in", output="density")
+        with open(name) as handle:
+            task = run.atom.AtomInput(handle.read())
+        limit = run._limit_of_rounds(task)
+        _, output = run._calculate(programs.require(), "phsh0.for", {"atorb": task.text}, watch=limit)
+        return [float(re.search(r"-\d+\.\d{6}", line).group()) for line in output if "TOTAL ENERGY" in line][0]
+
+    without = builds.without("moving-nodes")
+    monkeypatch.setenv("PHASESHIFTS_BVH_DIR", without)
+    right = energy(1010)
+    monkeypatch.setenv("PHASESHIFTS_BVH_DIR", builds.complete())
+    assert abs(energy(1000) - right) < 0.05
+    # the changes of the other two are as small as the tolerance, so without the correction it depends on the compiler
+    if element == "U":
+        monkeypatch.setenv("PHASESHIFTS_BVH_DIR", without)
+        with pytest.warns(UserWarning, match="built without moving-nodes"):
+            with pytest.raises(bvh.ProgramError, match="does not settle on this mesh. It was stopped after 501 rounds"):
+                bvh.hartfock("in")
+        assert os.listdir(".") == ["in"]
+
+
+@pytest.mark.parametrize("element", ["Cu", "Yb", "Au"])
+def test_other_atoms_settle_as_before(builds, tmp_path, monkeypatch, element):
+    """All digits are equal. In Yb one sign changes 17 times before the end, more than in all other elements."""
+    name = Atorb.gen_input(element, atorb_file=str(tmp_path / "in"), output="out")
+    with open(name) as handle:
+        text = run.atom.AtomInput(handle.read()).text
+    results = []
+    for folder in (builds.complete(), builds.without("moving-nodes")):
+        monkeypatch.setenv("PHASESHIFTS_BVH_DIR", folder)
+        results.append(run._calculate(programs.require(), "phsh0.for", {"atorb": text}))
+    assert results[0] == results[1] and "TOTAL ENERGY" in "".join(results[0][1])
 
 
 def test_larger_cells(builds, tmp_path, monkeypatch):

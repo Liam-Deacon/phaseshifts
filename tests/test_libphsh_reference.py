@@ -13,8 +13,10 @@ import subprocess
 import sys
 import warnings
 
+import numpy as np
 import pytest
 
+from phaseshifts import phsh
 from phaseshifts.atorb import Atorb, find_density
 from phaseshifts.factories import PhaseshiftFactory
 from phaseshifts.leed import Converter
@@ -171,7 +173,7 @@ def run_nonrelativistic(folder, program, nform):
 def split_types(filename):
     """Return the header numbers and the rows with 12 phases for each atom type in the output of phsh_cav."""
     with open(filename) as handle:
-        blocks = handle.read().split("NON-RELATIVISTIC PHASE SHIFTS FOR ")[1:]
+        blocks = re.split("NON-RELATIVISTIC PHASE SHIFTS.* FOR ", handle.read())[1:]
     for block in blocks:
         _, header, rows = block.split("\n", 2)
         numbers = [float(number) for number in re.findall(r"-?\d*\.\d+", rows)]
@@ -284,7 +286,9 @@ def run_wrapper(folder, monkeypatch, nform, second_tag="A2", wrapper=Wrapper, he
     monkeypatch.chdir(folder)
     monkeypatch.delenv("CLEED_PHASE", raising=False)
     (folder / "tmp").mkdir()
-    shutil.copy(os.path.join(RE_DIR, "at_Re.i"), str(folder / "tmp" / "at_Re.i"))
+    with open(os.path.join(RE_DIR, "atomic_Re.i")) as handle:  # twice the density for the recorded phases
+        text = handle.read()
+        (folder / "tmp" / "at_Re.i").write_text(text[: len(text) // 2])
     with open(os.path.join(RE_DIR, "cluster_Re_slab.i")) as handle:
         text = handle.read().replace("Rhenium A2", "Rhenium " + second_tag).replace("20.0000", height)
         (folder / "slab.i").write_text("\n   {}\n".format(nform).join(text.rsplit("\n   2\n", 1)))
@@ -740,6 +744,52 @@ def test_wrapper_makes_phase_files_with_phsh_cav(tmp_path, monkeypatch, second_t
             assert row[0] == pytest.approx(expected[0] / 27.21, abs=1e-4)
             for phase, expected_phase in zip(row[1:], expected[1:]):
                 assert pi_distance(phase, expected_phase) < 1e-3
+
+
+@pytest.mark.needs_programs
+@pytest.mark.parametrize("nform", [0, 1, 2])
+def test_an_old_density_in_the_folder_is_named(tmp_path, monkeypatch, nform):
+    """run_wrapper puts a density of an older version there. It gave the old numbers without a message."""
+    with pytest.warns(UserWarning, match="at_Re.i' does not say if it has the correction open-shells"):
+        run_wrapper(tmp_path, monkeypatch, nform, range=(20.0, 60.0, 20.0))
+
+    for name in ("A1.phs", "A2.phs"):
+        header = (tmp_path / name).read_text().splitlines()[0]
+        assert header.endswith(" (open-shells not certain: at_Re.i)")
+    # the option --atorbs-only names it too, and a new density has no message
+    files = [os.path.join(RE_DIR, "cluster_Re_%s.i" % name) for name in ("bulk", "slab")]
+    with pytest.warns(UserWarning, match="at_Re.i' does not say if it has the correction open-shells"):
+        phsh._generate_atomic_orbitals(*files, tmp_dir=str(tmp_path / "tmp"))
+    (tmp_path / "tmp" / "at_Re.i").unlink()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        for _ in range(2):
+            phsh._generate_atomic_orbitals(*files, tmp_dir=str(tmp_path / "tmp"))
+
+
+@pytest.mark.needs_programs
+def test_the_potential_names_old_densities_of_other_functions(tmp_path, monkeypatch):
+    """autogen_atorbs and create_atorbs return an old file without a message, but nothing else reads these files."""
+    (tmp_path / "Atorb").mkdir()
+    old, cluster = str(tmp_path / "Atorb" / "at_Re.i"), str(tmp_path / "cluster.i")
+    shutil.copyfile(os.path.join(RE_DIR, "atomic_Re.i"), old)
+    mtz_model = MTZ_model(Unitcell(4.0, 4.0, 4.0 * np.eye(3)), [Atom("Re", valence=0.0, radius=2.5)])
+    mtz_model.gen_input(filename=cluster)
+    message = "The density of Re in '%s' does not say if it has the correction" % re.escape(old)
+    with pytest.warns(UserWarning, match=message) as caught:  # this uses create_atorbs
+        mtz_model.calculate_MTZ(cluster_file=cluster, output_file=str(tmp_path / "one.bmtz"))
+    assert len(caught) == 1 and mtz_model.mtz.corrections == "open-shells not certain: at_Re.i"
+
+    files = BVHWrapper().autogen_atorbs(["Re"], str(tmp_path / "Atorb"))
+    joined = mtz_model.gen_atomic(input_files=files.values(), output_file=str(tmp_path / "joined.i"))
+    with pytest.warns(UserWarning, match=message):
+        mtz_model.calculate_MTZ(cluster_file=cluster, atomic_file=joined, output_file=str(tmp_path / "two.bmtz"))
+    # the user makes the density again, but the old one is still in the joined file, which is the one to replace
+    monkeypatch.chdir(tmp_path)
+    Atorb.calculate_Q_density(element="Re", output_dir=str(tmp_path / "Atorb"))
+    with pytest.warns(UserWarning, match=message.replace(re.escape(old), re.escape(joined))) as caught:
+        mtz_model.calculate_MTZ(cluster_file=cluster, atomic_file=joined, output_file=str(tmp_path / "two.bmtz"))
+    assert len(caught) == 1 and mtz_model.mtz.corrections == "open-shells not certain: joined.i"
 
 
 @pytest.mark.usefixtures("programs")
@@ -1535,13 +1585,44 @@ def test_hartfock_makes_a_pseudopotential_for_all_valence_levels(tmp_path, monke
 
 
 @pytest.mark.needs_programs
-@pytest.mark.parametrize("element", ["Sc", "Gd"])
-def test_atomic_calculation_without_solution_is_an_error(tmp_path, monkeypatch, element):
-    """The original program stops for these elements. The library wrote NaN (Sc) or a wrong density (Gd)."""
+@pytest.mark.parametrize("element, mean_radius", [("Sc", 1.01965), ("Gd", 0.70486)])
+def test_elements_with_one_outer_d_electron(tmp_path, monkeypatch, element, mean_radius):
+    """
+    The original program stops for these elements, because the d electron repels itself. So it had no solution in all
+    versions up to 1.0.0. The mean radii of all electrons are from our own independent Hartree-Fock program.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    filename = Atorb.calculate_Q_density(element=element)
+
+    with open(filename) as handle:
+        ends = handle.read().replace("D", "E").splitlines()[3]
+    first, last = float(ends[:15]), float(ends[15:30])
+    weights = [  # the points have equal steps in ln r
+        (radius, radius * density)
+        for index, density in enumerate(read_density(filename), 1)
+        for radius in [first * (last / first) ** (index / 1000.0)]
+    ]
+    found = sum(radius * weight for radius, weight in weights) / sum(weight for _, weight in weights)
+    assert found == pytest.approx(mean_radius, rel=5e-4)
+
+
+def write_oxide_ion(filename):
+    """Write the input for O with two more electrons. It is bound only in a crystal, not as a free ion."""
+    with open(Atorb.gen_input("O", filename=filename)) as handle:
+        text = handle.read()
+    with open(filename, "w") as handle:
+        handle.write(text.replace("1.33333333", "2.00000000").replace("2.66666667", "4.00000000"))
+    return filename
+
+
+@pytest.mark.needs_programs
+def test_atomic_calculation_without_solution_is_an_error(tmp_path, monkeypatch):
+    """The library wrote NaN or a wrong density."""
     monkeypatch.chdir(tmp_path)
 
     with pytest.raises(RuntimeError, match="no solution for one of the levels"):
-        Atorb.calculate_Q_density(element=element, output_dir=str(tmp_path / "out"))
+        Atorb.calculate_Q_density(input=write_oxide_ion("atorb_O"), output_dir=str(tmp_path / "out"))
 
     assert list((tmp_path / "out").iterdir()) == []
 
@@ -1557,20 +1638,37 @@ def test_atomic_calculation_without_convergence_is_an_error(tmp_path):
         [sys.executable, "-c", code], cwd=str(tmp_path), timeout=60, stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
 
-    assert "no convergence, try another mixing ratio" in process.stderr.decode("utf-8")
+    message = process.stderr.decode("utf-8")
+    assert "the atom does not settle on this mesh. It was stopped after 501 rounds." in message
+    # what the user can do, with the names which this package has
+    assert "for example 1010 and not 1000" in message and "ngrid=1010 for Atorb.calculate_Q_density" in message
+    assert "--tmpdir" in message and "A larger tolerance than -1 can also help" in message
     assert os.listdir(str(tmp_path)) == ["atorb_He"]
+
+
+@pytest.mark.needs_programs
+def test_later_commands_are_not_rounds(tmp_path, monkeypatch):
+    """The lines of the command f, which looks for a radius, were counted as rounds. He with 13 of them was an error."""
+    monkeypatch.chdir(tmp_path)
+    alone = run_hartfock(tmp_path, HELIUM.format(levels=HELIUM_LEVELS.format(ratio=0.5)))
+    radius = "\nf\n1 {}\n1 1 0\n0.6"  # the potential of a core, the level, and the energy which it must get
+    levels = HELIUM_LEVELS.format(ratio=0.5)
+
+    assert run_hartfock(tmp_path, HELIUM.format(levels=levels + 13 * radius.format("1.0"))) == alone
+    with pytest.raises(RuntimeError, match="The command 'f' of the atomic program finds no radius"):
+        run_hartfock(tmp_path, HELIUM.format(levels=levels + radius.format("0.0")))
 
 
 @pytest.mark.needs_programs
 def test_failed_atomic_calculation_keeps_an_existing_density(tmp_path):
     """The existing file was removed before the calculation."""
-    (tmp_path / "at_Sc.i").write_text("density of an earlier calculation")
+    (tmp_path / "at_O.i").write_text("density of an earlier calculation")
 
     with pytest.raises(RuntimeError, match="no solution for one of the levels"):
-        Atorb.calculate_Q_density(element="Sc", filename=str(tmp_path / "atorb_Sc.txt"), output_dir=str(tmp_path))
+        Atorb.calculate_Q_density(input=write_oxide_ion(str(tmp_path / "atorb_O.txt")), output_dir=str(tmp_path))
 
-    assert (tmp_path / "at_Sc.i").read_text() == "density of an earlier calculation"
-    assert sorted(path.name for path in tmp_path.iterdir()) == ["at_Sc.i", "atorb_Sc.txt"]
+    assert (tmp_path / "at_O.i").read_text() == "density of an earlier calculation"
+    assert sorted(path.name for path in tmp_path.iterdir()) == ["at_O.i", "atorb_O.txt"]
 
 
 @pytest.mark.usefixtures("programs")

@@ -57,8 +57,7 @@ The ways
      - The corrections are ours, not from the authors. We maintain them.
 
        :ref:`Checked <corrections_of_the_programs>` against exact potentials, own solutions of both equations, and
-       values
-       for helium.
+       values from the literature for atoms.
    * - **The same, untouched**
 
        ``fetch-bvh --uncorrected``
@@ -66,7 +65,8 @@ The ways
        for
        ViPErLEED has no place for it, so there is only a warning on the screen.
      - The same, and the :ref:`faults <corrections_of_the_programs>`. For example 0.03 rad for Cu on Ni(111)
-       from the zero of the potential, and up to 0.87 rad for Na on Ni(100) from its sign.
+       from the zero of the potential, up to 0.87 rad for Na on Ni(100) from its sign, and 0.15 rad for Cr from its
+       open shells.
      - The same.
      - We found no newer version than ``phshift2007`` on the page of the authors.
 

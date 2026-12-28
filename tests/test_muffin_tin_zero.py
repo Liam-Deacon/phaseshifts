@@ -1,4 +1,9 @@
-"""The muffin-tin zero and the potentials must not depend on the cell and the sites which describe a crystal."""
+"""
+The muffin-tin zero and the potentials must not depend on the cell and the sites which describe a crystal.
+
+The expected values are for the densities of version 1.0.1. An independent sum over all atoms gives them, with 65536
+points and splines. The wrong values in the texts are older. There each electron of an open shell also repelled itself.
+"""
 
 import itertools
 import os
@@ -111,7 +116,7 @@ def test_muffin_tin_zero_is_the_mean_of_the_converged_sum(tmp_path, densities, e
     mtz = run_cavpot(tmp_path, densities[element], element, cell, sites)[0]
 
     assert mtz == pytest.approx(values[-1], abs=2e-3)
-    assert mtz == pytest.approx({"Ni": -1.4573, "W": -1.6306}[element], abs=1e-3)  # with 65536 points and splines
+    assert mtz == pytest.approx({"Ni": -1.4715, "W": -1.5187}[element], abs=1e-3)  # with 65536 points and splines
 
 
 DESCRIPTIONS = [
@@ -146,7 +151,7 @@ DESCRIPTIONS = [
 @pytest.mark.parametrize("element, cell, sites", DESCRIPTIONS)
 def test_all_descriptions_of_a_crystal_have_the_same_muffin_tin_zero(tmp_path, densities, element, cell, sites):
     """The images of the atoms were looked for in a fixed number of cells around the cell of the file."""
-    expected = {"Ni": -1.4572, "W": -1.6302}[element]  # with nh = 30
+    expected = {"Ni": -1.4715, "W": -1.5187}[element]
 
     assert run_cavpot(tmp_path, densities[element], element, cell, sites)[0] == pytest.approx(expected, abs=1e-3)
 
@@ -270,7 +275,7 @@ BCC_CELL = primitive_cell(3.165, [[-1, 1, 1], [1, -1, 1], [1, 1, -1]])
 @pytest.mark.parametrize("degrees", [0, 30, 45])
 @pytest.mark.parametrize(
     "element, cell, radius, expected",
-    [("Cu", CU_CELL, 1.2781, -1.2993), ("W", BCC_CELL, 1.3705, -1.5853), ("W", BCC_CELL, 1.3700, -1.5856)],
+    [("Cu", CU_CELL, 1.2781, -1.0679), ("W", BCC_CELL, 1.3705, -1.4759), ("W", BCC_CELL, 1.3700, -1.4763)],
 )
 def test_muffin_tin_zero_for_touching_spheres(tmp_path, densities, element, cell, radius, expected, degrees):
     """
@@ -324,7 +329,7 @@ def test_order_of_the_types_does_not_change_the_muffin_tin_zero(tmp_path, densit
             with open(densities[element]) as density:
                 handle.write(density.read())
 
-    assert libphsh.cavpot("", 0, *names) == pytest.approx(-0.7964, abs=1e-3)
+    assert libphsh.cavpot("", 0, *names) == pytest.approx(-0.7775, abs=1e-3)
 
 
 @pytest.mark.needs_programs
@@ -338,10 +343,10 @@ def test_supercell_has_the_same_muffin_tin_zero(tmp_path, densities, numbers):
 
     mtz = run_cavpot(tmp_path, densities["Ni"], "Ni", edge * np.diag(numbers), sites)[0]
 
-    assert mtz == pytest.approx(-1.4576, abs=1e-3)
+    assert mtz == pytest.approx(-1.4719, abs=1e-3)
 
 
-EDGE = 5 * BOHR  # simple cubic Ni with the radius 2.17 Bohr. An independent calculation gives -0.93381 Ry
+EDGE = 5 * BOHR  # simple cubic Ni with the radius 2.17 Bohr. An independent calculation gives -0.94254 Ry
 RADIUS = 2.17 * BOHR
 
 
@@ -359,7 +364,7 @@ def test_sheared_cell_has_the_same_muffin_tin_zero(tmp_path, densities, vectors)
     """The points of the regular sequence were in a few planes only. The first cell gave -1.0632 Ry."""
     zero, text = run_cavpot(tmp_path, densities["Ni"], "Ni", EDGE * np.array(vectors), [[0.0, 0.0, 0.0]], RADIUS)
 
-    assert zero == pytest.approx(-0.93381, abs=8e-4)
+    assert zero == pytest.approx(-0.94254, abs=8e-4)
     volumes = [float(value) for value in re.findall(r" +([0-9.]+) Bohr\^3", text)]
     assert volumes == [pytest.approx(82.1976, abs=0.4), pytest.approx(82.1976, abs=0.02)]
 
@@ -378,7 +383,7 @@ def test_repeated_cell_has_the_same_muffin_tin_zero(tmp_path, densities, numbers
     # the file has four decimals in this unit of length
     zero = run_cavpot(tmp_path, densities["Ni"], "Ni", EDGE * np.diag(numbers), sites, RADIUS, unit=EDGE)[0]
 
-    assert zero == pytest.approx(-0.93381, abs=8e-4)
+    assert zero == pytest.approx(-0.94254, abs=8e-4)
 
 
 @pytest.mark.needs_programs
@@ -386,7 +391,7 @@ def test_muffin_tin_zero_of_a_layer_with_much_vacuum(tmp_path, densities):
     """The cell is 400 Bohr high, so only few of the points are near the atoms. The error was 0.0015 Ry."""
     zero = run_cavpot(tmp_path, densities["Ni"], "Ni", EDGE * np.diag([1, 1, 80]), [[0.0, 0.0, 0.0]], RADIUS)[0]
 
-    assert zero == pytest.approx(-0.012908, abs=5e-4)
+    assert zero == pytest.approx(-0.013080, abs=5e-4)
 
 
 @pytest.mark.needs_programs
@@ -394,7 +399,7 @@ def test_exact_volume_is_only_given_without_overlap(tmp_path, densities):
     """The volume of overlapping spheres was subtracted twice, and 11.9 Bohr^3 was called the true volume."""
     zero, text = run_cavpot(tmp_path, densities["Ni"], "Ni", EDGE * np.eye(3), [[0.0, 0.0, 0.0]], 3 * BOHR)
 
-    assert zero == pytest.approx(-0.73771, abs=2e-3)
+    assert zero == pytest.approx(-0.75083, abs=2e-3)
     assert "from the radii" not in text and "TRUE VOLUME" not in text
     assert float(re.search(r"part of the cell +(\S+)", text).group(1)) == pytest.approx(25.25, abs=0.3)
 

@@ -162,7 +162,8 @@ def main(folder, density=False):
         name = Atorb.calculate_Q_density(input=os.path.join(folder, "atorb_%s.txt" % symbol), output_dir=folder)
         with open(name) as handle:
             lines = handle.read().splitlines()
-        lines[1] = "Density of %s, made from atorb_%s.txt" % (symbol, symbol)  # this line is only a title
+        note = lines[1][lines[1].index("(phsh0") :]  # the corrections of the program
+        lines[1] = "Density of %s, made from atorb_%s.txt %s" % (symbol, symbol, note)  # this line is only a title
         lines[3] = lines[3].replace("D", "E")
         texts[symbol] = "\n".join(lines) + "\n"
         with open(name, "w") as handle:

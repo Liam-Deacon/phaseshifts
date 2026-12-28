@@ -89,6 +89,9 @@ densities, the potentials, the phases, the plots and the log have this text in a
 muffin-tin zero has no place for it, because it is one plain number. The
 formats ``viperleed`` and ``none`` of ``phsh`` have no place for it either, and then there is a second warning.
 
+The same is done for a density which was calculated without all corrections, or which has no note about ``open-shells``
+in its second line. It can be from an older version, see :ref:`changes_in_version_1`.
+
 .. _corrections_of_the_programs:
 
 The corrections
@@ -96,7 +99,7 @@ The corrections
 
 Each correction repairs a fault which makes results wrong or stops the program. We compared the untouched programs with
 an answer which does not come from them: crystals with an exact potential, sums of Ewald for charged atoms, our own
-solutions of the Schroedinger and of the Dirac equation, and values from the literature for helium. The tests in
+solutions of the Schroedinger and of the Dirac equation, and values from the literature for atoms. The tests in
 ``tests/bvh/test_corrections.py`` do this again for each correction. The sizes below are examples. Your structure can
 have a smaller or a larger one.
 
@@ -129,6 +132,26 @@ the place, a check sum and the new characters.
      - Only the first 30 shells of neighbours of an atom are used. Large cells without symmetry.
      - ten types: 0.025 Ry, then 0.0011
      - four array sizes
+   * - ``open-shells``
+     - In ``hartfock`` each electron of a partly filled shell also repels itself, so the atom is too large. All elements
+       which do not have only full shells. This correction is new in version 1.0.1, see :ref:`open_shells`.
+     - outer level of Al without relativity: -0.031 Hartree, then -0.2099. The right value is -0.2100. Phases with
+       relativity: 0.15 rad for Cr and 0.42 rad for Cr on Ni(100), then 0.002. These are examples, not upper limits, see
+       :ref:`changes_in_version_1`
+     - one factor at two places, and our own routine for it
+   * - ``old-tail``
+     - In ``hartfock`` a wave function keeps old values behind its end, also those of another atom in the same input. It
+       matters for a heavy nucleus with very few electrons, and for a second atom with fewer points. New in version
+       1.0.1, see :ref:`settling`.
+     - Z = 80 with 1s\ :sup:`2`: 260 Hartree, then 0.001. H behind U in one input: 0.044 Hartree, then 0. Neutral atoms:
+       0.002 Hartree and 0.0003 rad
+     - three lines which set them to zero
+   * - ``moving-nodes``
+     - The calculation of some atoms never ends, because the sign of a wave function beside a node changes in each round.
+       With the default input this is so for U, and with ``old-tail`` also for Ra and Lr. New in version 1.0.1, see
+       :ref:`settling`.
+     - no result, then an energy like those of near meshes, which differ by up to 0.045 Hartree
+     - one call of our own routine
 
 Two more changes are off, because they are no repair of a wrong result. ``--with NAME`` adds one. The results have no
 mark if they are missing.
@@ -205,12 +228,110 @@ mark if they are missing.
      - mean radius of He wrong by 0.5 %, then 0.002 %
      - 0.5 instead of a larger ratio
 
+.. _open_shells:
+
+Open shells
+===========
+
+A shell with q electrons has q (q - 1) / 2 pairs, but the program takes q\ :sup:`2` / 2. In a full shell the exchange
+removes the electron with itself. In a partly filled one a part of it stays. With the correction all pairs of a shell
+with the same n and l have the factor N (q - 1) / (q (N - 1)), where N = 4 l + 2 is the number of places. This is the
+average of the configuration, as in the tables of J. B. Mann, LA-3690, Los Alamos (1967).
+
+.. list-table:: Energy of the outer level in Hartree, without relativity
+   :header-rows: 1
+   :widths: 16 28 28 28
+
+   * - Atom
+     - Untouched program
+     - With the correction
+     - Right value
+   * - H, 1s\ :sup:`1`
+     - -0.2295
+     - -0.5000
+     - -0.5000
+   * - B, 2p\ :sup:`1`
+     - -0.0385
+     - -0.3098
+     - -0.3099
+   * - F, 2p\ :sup:`5`
+     - -0.6224
+     - -0.7299
+     - -0.7300
+   * - Al, 3p\ :sup:`1`
+     - -0.0312
+     - -0.2099
+     - -0.2100
+   * - Cu, 4s\ :sup:`1`
+     - -0.1135
+     - -0.2385
+     - -0.2385
+
+The right value of H is exact. The others are from C. F. Bunge, J. A. Barrientos and A. V. Bunge, At. Data Nucl. Data
+Tables 53, 113 (1993).
+
+- Full shells do not change in any digit.
+- Lines for both j, for both spins, or for a part of the electrons are one shell if n and l are the same. It does not
+  matter if only one j is given.
+- Between whole numbers of electrons the number of pairs is a straight line. One electron or a part of it has no pair.
+- Single orbitals, which have at most one electron and j without the minus sign, do not change. The program is right for
+  them if each orbital has one whole electron. A part of an electron still repels itself there: H with half an electron
+  in each spin has a total energy of -0.358 Hartree, not -0.5. So give a part of an electron with a minus sign before j.
+  Then it belongs to the mean of the shell, and this mean is right.
+- If a shell has a line with a minus sign or with more than one electron, all of it is a mean. A line without electrons
+  changes nothing.
+- A calculation with a local exchange (a number behind ``x`` which is not 0) does not change, because this exchange is
+  made for a potential which contains the electron itself. EEASiSSS of 2021 uses such densities.
+
+Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now,
+and U has one too, see the next section.
+
+.. _settling:
+
+Atoms which do not settle
+=========================
+
+``hartfock`` calculates all levels again and again until they change by less than the tolerance. Most atoms need less
+than 60 rounds, or about 11 / ratio with a small mixing ratio. Two faults can disturb this, and are corrected since
+version 1.0.1:
+
+- ``old-tail``: the values of a wave function behind its end were those of the rounds before. In each round the program
+  divided them by the norm, which is below 1 for the level 1s if Z is above about 50. So they grew until they spoiled
+  the potential. The program then needed many more rounds, and ended by chance, often with a wrong energy and without a
+  message. The last three points of the mesh also had values of the atom before, if this had more points. The commands
+  ``v``, ``V`` and ``g`` wrote the d potential of the pseudo atom before, if the new one has no d level.
+- ``moving-nodes``: a wave function gets the size of both components of the Dirac equation and the sign of the large
+  one, so it jumps at a node. If the node is very near to a point of the mesh, the sign of this point changes the
+  exchange, and then the next round has the other sign. This repeats for ever. Without relativity we saw this only with
+  a tolerance of 0.000001. Now the point keeps its sign after 100 changes. The density has no signs. For U the energies
+  of the two signs differ by 0.01 Hartree, and those with 1000 and 2000 points by 0.04.
+
+**You do not have to calculate neutral atoms again because of these two.** For all elements up to Lr, with 1000 points
+and the default tolerance, both together change the energy by at most 0.002 Hartree (Lr) and the density by at most
+0.00003 of its peak (Cu, where 0.001 of the 29 electrons are in another place). The phases of Cu change by at most
+0.0003 rad, and those of Ni, W and Au by less than 0.000001 rad. ``moving-nodes`` alone changed no digit of any atom
+which also ends without it, with several meshes, tolerances and mixing ratios from 0.1 to 0.5. With a smaller ratio the
+last digits can change.
+
+**Calculate again in two cases**:
+
+- A heavy nucleus with very few electrons. The energy can be wrong by hundreds of Hartree, also with the default
+  tolerance: 1s\ :sup:`2` with Z = 80, 985 points and a mixing ratio of 0.3 had -6609.7 and not -6350.1.
+- An input file of your own with several atoms, if one of them has fewer points than an atom before it. H with 500
+  points behind U with 1000 points had -0.456 Hartree and not -0.500. ``phsh`` and ``Atorb`` write one file for each
+  atom.
+
+If an atom still does not settle, there is an error after 500 rounds (100 / ratio for a ratio below 0.2) and no file.
+Then take another number of points, for example 1010 and not 1000: ``ngrid=1010`` for ``Atorb.calculate_Q_density``, or
+the second number after the line ``i`` in the input file. A larger tolerance than a very small one can also help.
+``phsh`` has no option for this, but it uses a density ``at_*.i`` which is in the folder of ``--tmpdir``.
+
 Limits of the programs
 ======================
 
 There is an error with the reason and no result for more than 250 energies in ``phsh_rel`` (the program stops there
 without a message), for a density which does not belong to the element, for a sphere with another atom inside, for a
-level without a solution, and for a second calculation in the same input file.
+level without a solution, for an atom which does not settle, and for a second calculation in the same input file.
 
 A radius which does not belong to the potential in the file is also an error.
 

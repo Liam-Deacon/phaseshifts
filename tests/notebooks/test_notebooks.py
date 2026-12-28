@@ -207,7 +207,7 @@ def test_first_notebook_with_the_programs(tmp_path, monkeypatch):
 
 @pytest.mark.needs_programs
 def test_first_notebook_with_the_package(tmp_path, monkeypatch):
-    """Section 8 does not need the programs of section 2. All three faults of the original programs are gone there."""
+    """Section 8 does not need the programs of section 2. All four faults of the original programs are gone there."""
     text = run(FIRST, tmp_path, monkeypatch, PHASESHIFTS_BVH_DIR=os.environ["PHASESHIFTS_BVH_DIR"])
     assert "Recorded results are used from here on." in text and "The package calculates." in text
     assert largest_difference(tmp_path / "work" / "results", "library_phases.csv") < 0.002

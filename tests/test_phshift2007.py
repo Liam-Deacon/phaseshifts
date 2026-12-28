@@ -37,7 +37,9 @@ def installation(tmp_path, monkeypatch):
         archive.writestr("read.me", "own text")
     for name in PROGRAMS:
         (folder / name).write_text(name)
-    monkeypatch.setattr(bvh, "installed", lambda: {"folder": str(folder)})
+    record = {"folder": str(folder), "corrections": corrections.NAMES}
+    monkeypatch.setattr(bvh, "installed", lambda: record)
+    monkeypatch.setattr(bvh.programs, "require", lambda: record)
     monkeypatch.chdir(tmp_path)
     return folder
 
@@ -64,6 +66,7 @@ def test_the_corrections_which_the_programs_do_not_have_are_named(installation, 
         texts.append(handle.read().split("not have")[1])
     for text in texts:
         assert all(name in text for name in missing)
+    assert "open-shells" not in texts[0]
 
 
 def test_edited_files_in_the_folder_stay(installation, tmp_path, monkeypatch):

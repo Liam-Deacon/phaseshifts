@@ -43,8 +43,8 @@ def __getattr__(name):
 
 
 def _installation():
-    """Return the folder of the installed programs. Without them start the fetch, which asks the user."""
-    return (bvh.installed() or bvh.fetch())["folder"]
+    """Return the record of the installed programs. Without them start the fetch, which asks the user."""
+    return bvh.installed() or bvh.fetch()
 
 
 def _put(files):
@@ -72,7 +72,7 @@ def _read(path):
 def download_phshift2007(dirpath=DEFAULT_DIRPATH):
     # type: (str) -> str
     """Copy the official archive of the installation into a folder, and return its path."""
-    archive = os.path.join(_installation(), "phshift2007.zip")
+    archive = os.path.join(_installation()["folder"], "phshift2007.zip")
     os.makedirs(dirpath, exist_ok=True)
     zipfile_path = os.path.join(dirpath, "phshift2007.zip")
     _put([(zipfile_path, _read(archive))])
@@ -117,10 +117,11 @@ def compile_phshift2007(dirpath=DEFAULT_DIRPATH):
     """
     Copy the compiled programs of the installation into a folder.
 
-    They have only the corrections which are made in the Fortran files. The functions of :py:mod:`phaseshifts.bvh` make
+    They have only the corrections which are made in the Fortran files, without those which the user left out. The functions of :py:mod:`phaseshifts.bvh` make
     the other ones, for example the right muffin-tin zero, and check the input.
     """
-    folder = _installation()
+    record = bvh.programs.require() if bvh.installed() else bvh.fetch()  # programs of an older version are an error
+    folder = record["folder"]
     ending = ".exe" if os.name == "nt" else ""
     names = [program + ending for program in ("phsh0", "phsh1", "phsh2cav", "phsh2wil", "phsh2rel")]
     _put([(os.path.join(dirpath, name), _read(os.path.join(folder, name))) for name in names])
@@ -129,7 +130,8 @@ def compile_phshift2007(dirpath=DEFAULT_DIRPATH):
         print("Compiled %s" % os.path.join(dirpath, name))
     print("There is no program phsh3. Use phaseshifts.conphas for its work.")
     # the program only ends the sphere at its radius if phaseshifts.bvh gives it the potential for this mesh
-    missing = [c.name for c in CORRECTIONS if c.default and (c.name == "sphere-radius" or not c.edits)]
+    used = [c.name for c in CORRECTIONS if c.name in record["corrections"] and c.edits and c.name != "sphere-radius"]
+    missing = [c.name for c in CORRECTIONS if c.default and c.name not in used]
     print(
         "Without this package the programs do not check their input, and they do not have these corrections: %s. "
         "Use 'phsh' or phaseshifts.bvh for results with all corrections." % ", ".join(missing)

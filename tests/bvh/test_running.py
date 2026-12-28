@@ -409,6 +409,77 @@ def test_all_results_name_a_missing_correction(work, builds, monkeypatch, form, 
         getattr(bvh, program)("m")  # a corrected program can still read the marked potential
 
 
+@pytest.mark.parametrize("form, program", [(0, "phsh_cav"), (1, "phsh_wil"), (2, "phsh_rel")])
+def test_old_densities_are_named(work, builds, monkeypatch, form, program):
+    """A density of version 1.0.0 gave the old numbers without a message, also one with a mark."""
+    (work / "atorb").write_text("\n".join(ATOM).replace("at_He", "at_He.i") + "\n")
+    cluster = solvers.Crystal(FCC, [[0, 0, 0]], [0], [[(2, 3.4)]], [2.3]).write(work, form=form)[1]
+
+    def calculate(title=None):
+        lines = (work / "at_He.i").read_text().split("\n")
+        lines[1] = title or lines[1]
+        (work / "at_He.i").write_text("\n".join(lines))
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            zero = bvh.cavpot("", 0, "at_He.i", cluster, "m", "z", "info")  # the screen has them too
+            results = getattr(bvh, program)("m", "p", "d", "l")
+        texts = [(work / name).read_text() for name in ("m", "p", "d", "l")]
+        assert {result.corrections for result in results} == {zero.corrections}
+        return zero.corrections, [str(warning.message) for warning in caught], texts, results[0].phases
+
+    bvh.hartfock("atorb")
+    title = "RELAT. ATOMIC CHARGE DENSITY"
+    assert (work / "at_He.i").read_text().split("\n")[1] == title + " (phsh0 with open-shells)"
+    mark, messages, texts, right = calculate()
+    assert (mark, messages) == ("", []) and "open-shells" not in "".join(texts)
+
+    unknown = "(open-shells not certain: at_He.i)"
+    for old, marks in (
+        (title, [unknown]),
+        (title + " (phsh0 1.0.0)", [unknown]),
+        ((title + " (phsh0) (not corrected: open-shells)")[:50], [unknown]),
+        (title + " (not corrected: sign)", ["(not corrected: sign in at_He.i)", unknown]),
+        (title + " (not corrected)", ["(not corrected in at_He.i)"]),
+        ("a density from another program", [unknown]),
+    ):
+        mark, messages, texts, phases = calculate(old)
+        assert mark and len(messages) == len(marks) and all("'at_He.i'" in message for message in messages)
+        assert all(" ".join(marks) in text for text in texts[:3]), old
+        assert texts[3].count(" CORRECTIONS: ") == len(marks)
+        assert (work / "info").read_text().count(" WARNING: ") == len(marks)
+        assert (phases == right).all()  # it is only a note
+    # the potential keeps the mark, and the programs of this version write it
+    monkeypatch.setenv("PHASESHIFTS_BVH_DIR", builds.without("open-shells"))
+    with pytest.warns(UserWarning, match="built without open-shells"):
+        bvh.hartfock("atorb")
+        assert calculate()[0] == "without open-shells"
+    monkeypatch.setenv("PHASESHIFTS_BVH_DIR", builds.complete())
+    mark, messages, texts, _ = calculate()
+    assert mark == "without open-shells in at_He.i" and "were built without open-shells" in messages[0]
+    assert "(not corrected: open-shells in at_He.i)" in texts[1].split("\n")[0]
+
+
+def test_the_file_which_was_read_is_named(work):
+    """The message named a new file at_He.i beside an old one with another name, and the user deleted the new one."""
+    (work / "atorb").write_text("\n".join(ATOM).replace("at_He", "at_He.i") + "\n")
+    bvh.hartfock("atorb")
+    (work / "my old (He).i").write_text((work / "at_He.i").read_text().replace(" (phsh0 with open-shells)", ""))
+    cluster = solvers.Crystal(FCC, [[0, 0, 0]], [0], [[(2, 3.4)]], [2.3]).write(work)[1]
+    with pytest.warns(UserWarning, match=r"The density of He in 'my old \(He\).i' does not say") as caught:
+        bulk = bvh.cavpot("", 0, "my old (He).i", cluster)
+    assert len(caught) == 1 and bulk.corrections == "open-shells not certain: my_old__He_.i"
+    # a slab with this zero is not right either
+    slab = bvh.cavpot(bulk, 1, "at_He.i", cluster, "m")
+    assert (
+        slab.corrections == bulk.corrections and "(open-shells not certain: my_old__He_.i)" in (work / "m").read_text()
+    )
+    assert bvh.cavpot(float(bulk), 1, "at_He.i", cluster).corrections == ""
+
+
+def test_tables_from_books_are_not_from_phsh0():
+    assert run.density_marks(None) == []
+
+
 def test_warning_about_the_sign_of_a_valence(work):
     k = solvers.Crystal(7.9 * np.eye(3), [[0, 0, 0], [3.95] * 3], [0, 1], [CORE, CORE], [2.3, 2.3])
     with pytest.warns(UserWarning, match="change the sign of all valences"):

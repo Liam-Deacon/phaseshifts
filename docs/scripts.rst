@@ -115,10 +115,10 @@ will produce a list of command line options::
 
 .. note::
    To install the optional dependencies for structured input and validation,
-   use: ``pip install "phaseshifts[input]"``.
+   use: ``pip install "phaseshifts[input]>=1.0.1"``.
 
 .. note::
-   To use EEASiSSS via ViPErLEED, install ``pip install "phaseshifts[viperleed]"``
+   To use EEASiSSS via ViPErLEED, install ``pip install "phaseshifts[viperleed]>=1.0.1"``
    and pass ``--backend viperleed`` with a POSCAR slab file and
    ``--backend-params PARAMETERS``. For EEASiSSS of 2021 see
    :doc:`eeasisss_package`.

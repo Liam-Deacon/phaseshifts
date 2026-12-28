@@ -178,7 +178,8 @@ class Crystal:
             first = 1e-4
             r = first * (last / first) ** (np.arange(1, points + 1) / float(points))
             values = sum(n * k**3 / 2 * r**2 * np.exp(-k * r) for n, k in shells) * factor
-            atomic += ["RELA", "type %i" % kind, "   0", "%15.8E%15.8E%5i%5.2f" % (first, last, points, charge)]
+            atomic += ["RELA", "type %i (phsh0 with open-shells)" % kind, "   0"]  # exact, so nothing is missing
+            atomic += ["%15.8E%15.8E%5i%5.2f" % (first, last, points, charge)]
             atomic += ["%15.10f" % value for value in values]
         lines = ["test", "%8.4f" % 1] + ["%8.4f%8.4f%8.4f" % tuple(row) for row in self.cell]
         lines.append("%4i" % len(self.shells))

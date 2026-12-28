@@ -4,13 +4,177 @@
 Changes in version 1
 ********************
 
+Version 1.0.1
+=============
+
+**Calculate again if one atom of your structure has a partly filled shell**, and its density is from ``phsh0``
+(``hartfock``, or the command ``phsh``) with the exchange of Hartree and Fock, which is the default. Calculate all atoms
+of the structure again, also those with full shells, because the potential of an atom contains the one of its
+neighbours. Pd has only full shells, but in PdH its phases change by 0.03 rad.
+
+In the calculation of an atom each electron of a partly filled shell also repelled itself, so the atom was too large.
+This fault is in the original program and in all versions of this package up to 1.0.0. The new correction
+``open-shells`` repairs it. See :ref:`open_shells` for the details.
+
+These results do not change: structures in which all atoms have only full shells, such as Mg, Ca, Zn, Pd and the noble
+gases, and densities with a local exchange. So EEASiSSS of 2021 is not concerned, because its densities have a local
+exchange.
+
+**A structure which is already fitted** often stays as it is. We calculated intensities with the new phases for ten
+surfaces and fitted them with the old phases: Cu, Fe, Cr, MgO and NiO (100), O on Ni(100) and Ni(111), Cu and K on
+Ni(111), and Na on Ni(100), with 1500 to 2200 eV of data in 5 to 10 beams. With a free inner potential the distances
+changed by at most 0.006 Angstrom, and usual error bars are 0.009 to 0.025 Angstrom. The R factor of Pendry at the
+minimum was at most 0.027. So a structure of these kinds does not have to be determined again. Look at it again if the
+inner potential was not fitted (0.02 Angstrom for Cu(100)), if only low energies were used (0.012 Angstrom for Na with
+20 to 160 eV), or if a conclusion depends on less than about 0.01 Angstrom. New calculations should always use the new
+densities. We did not test 4d, 5d and 4f metals, semiconductors, molecules, the choice between adsorption sites and
+fitted vibrations. All this is only about this fault. The faults which version 1.0 corrected are larger, for example up
+to 1.57 rad in the relativistic phases of older versions of this package, and up to 0.87 rad from the sign of the
+potential in ``phsh_rel``. For them the advice stays: calculate again, see `Results which are different`_.
+
+Programs which were built with version 1.0.0 are not used any more. Each calculation stops with a message until you
+type this again::
+
+  phaseshifts fetch-bvh
+
+It takes the archive which is already on your computer. If you use the files from
+``python -m phaseshifts.phshift2007``, make them again too.
+
+**Delete old densities**, if they are from ``phsh0`` of a version before 1.0.1. ``phsh -t DIR`` uses the files
+``at_*.i`` which are in this folder, and ``cavpot`` takes each density which you give. A new file has the note ``(phsh0 with
+open-shells)`` in its second line. For a file without this note there is a warning with its name, and the results have
+the text ``(open-shells not certain: at_Cu.i)`` in a title line. This is also so if only the density of the bulk is old.
+A density from another source, or from the programs of ``phaseshifts.phshift2007``, can stay, but it gets the same text,
+because these do not write the note. The formats ``viperleed`` and ``none`` have no place for it. An old potential
+(``mufftin.d``) has no such warning, so make it again too. If ``cavpot`` gets the zero of the bulk as a plain number,
+for example from a file, the results for the slab do not say that the bulk was old.
+
+**Two more corrections of** ``phsh0`` are no reason to calculate neutral atoms again. The phases of Cu change by at
+most 0.0003 rad, and those of Ni, W and Au by less than 0.000001 rad. ``old-tail`` clears old values behind the end of a
+wave function. Calculate again if you have a heavy nucleus with very few electrons, where the energy could be wrong by
+hundreds of Hartree, or an input file of your own in which an atom has fewer points than an atom before it.
+``moving-nodes`` ends the calculation of U and of some other atoms, which had no result before. An atom which still does
+not settle is an error after 500 rounds, and the message says what helps. See :ref:`settling`.
+
+The next table has examples for ``open-shells``. **They are not upper limits.** The phases of adsorbed atoms change by
+up to 0.4 or 0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can
+be much more: 1.1 rad for Cs atoms with a radius of 4.2 Bohr which are only 3.52 Angstrom apart.
+
+.. list-table:: Change of the phases for l = 0 to 8 and 20 to 300 eV in rad, with relativity
+   :header-rows: 1
+   :widths: 40 24 12 12 12
+
+   * - Example
+     - Radius in Bohr
+     - Largest
+     - Largest from 50 eV
+     - Root mean square
+   * - Ti in TiN, 4.24 Angstrom
+     - 2.40, N 1.55
+     - 0.165
+     - 0.063
+     - 0.028
+   * - Cr, bcc, 2.885 Angstrom
+     - 2.34
+     - 0.147
+     - 0.062
+     - 0.027
+   * - Eu, bcc, 4.582 Angstrom
+     - 3.71
+     - 0.082
+     - 0.081
+     - 0.037
+   * - Fe, bcc, 2.866 Angstrom
+     - 2.32
+     - 0.070
+     - 0.057
+     - 0.025
+   * - O in MgO, 4.212 Angstrom
+     - 2.03, Mg 1.88
+     - 0.053
+     - 0.041
+     - 0.017
+   * - Ni, fcc, 3.524 Angstrom
+     - 2.33
+     - 0.033
+     - 0.031
+     - 0.013
+   * - Pd in PdH, 4.09 Angstrom
+     - 2.60, H 1.20
+     - 0.031
+     - 0.031
+     - 0.009
+   * - Cu, fcc, 3.615 Angstrom
+     - 2.39
+     - 0.008
+     - 0.006
+     - 0.003
+   * - Al, fcc, 4.05 Angstrom
+     - 2.68
+     - 0.006
+     - 0.005
+     - 0.002
+   * - Cr on Ni(100), height 1.75 Angstrom
+     - 2.30
+     - 0.42
+     - 0.14
+     - 0.070
+   * - K on Ni(100), height 2.68 Angstrom
+     - 3.70
+     - 0.27
+     - 0.09
+     - 0.038
+   * - Rb on Ni(100), height 2.90 Angstrom
+     - 3.90
+     - 0.25
+     - 0.09
+     - 0.040
+   * - Cs on Ni(100), height 3.00 Angstrom
+     - 4.20
+     - 0.24
+     - 0.10
+     - 0.045
+   * - C on Ni(100), height 0.20 Angstrom
+     - 1.05
+     - 0.20
+     - 0.07
+     - 0.024
+   * - Al on Ni(100), height 1.70 Angstrom
+     - 2.30
+     - 0.11
+     - 0.09
+     - 0.033
+   * - Na on Ni(100), height 2.23 Angstrom
+     - 3.00
+     - 0.08
+     - 0.07
+     - 0.027
+   * - O on Ni(100), height 0.77 Angstrom
+     - 1.30
+     - 0.08
+     - 0.04
+     - 0.018
+
+The largest change is at 20 to 25 eV for most of them. On Ni(100) one atom is in each p(2x2) cell, above the hollow
+place on both sides of five layers of Ni with a radius of 2.30 Bohr. No spheres overlap, and the muffin-tin zero is the
+one of the bulk. The phases of the Ni atoms at the surface change by 0.03 to 0.07 rad there.
+
+The mean potential between the spheres changes by up to 7 eV, for Al. A LEED program usually fits it. But on a surface
+the potential of each atom moves against the one of the bulk, and no fit of one number repairs this.
+
+We compared the new phases with those for densities of our own Hartree-Fock program, which has no line in common with
+the original one. They differ by at most 0.006 rad, for Cs on Ni(100), and by at most 0.003 rad for the other examples
+which we compared.
+
+Sc, Y, La, Lu, Hf and many of the lanthanides and actinides had no solution with the default input. They have one now.
+
 In short
 ========
 
 * The programs of A. Barbieri and M. A. Van Hove are not a part of this package any more. You get them from the page
   of the authors with one command::
 
-    pip install "phaseshifts>=1.0"
+    pip install "phaseshifts>=1.0.1"
     phaseshifts fetch-bvh
 
   Type this in the environment which has the old version, and please type the number too. Then ``pip`` does not keep the
@@ -97,7 +261,7 @@ All sizes are from single examples. Other structures can have larger differences
      - ``nform`` 0 and 1
 
 These faults are also in the original programs. ``phaseshifts fetch-bvh`` corrects them, so the results differ from
-those of the originals on purpose:
+those of the originals on purpose. `Version 1.0.1`_ corrects one more:
 
 .. list-table::
    :header-rows: 1

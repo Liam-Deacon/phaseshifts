@@ -1012,7 +1012,20 @@ class MTZ_model(Model):
                 densities.append(infile.read())
 
         write_text(output_file, "".join(densities))
+        self._densities = {output_file: [str(name) for name in files]}  # for the messages about them
         return output_file
+
+    def _sources(self, atomic_file):
+        """Return the files from which gen_atomic made this one, or nothing if one of them is different now."""
+        files = getattr(self, "_densities", {}).get(atomic_file, [])
+        try:
+            texts = []
+            for name in [atomic_file] + files:
+                with open(name) as handle:
+                    texts.append(handle.read())
+        except (IOError, ValueError):
+            return []
+        return files if texts[0] == "".join(texts[1:]) else []
 
     def get_MTZ(self, filename):
         """Retrieves muffin-tin potential from file"""
@@ -1028,6 +1041,8 @@ class MTZ_model(Model):
 
         Parameters
         ----------
+        mtz_string : str or float
+            The muffin-tin zero of the bulk, for a slab. Best is the number ``mtz`` of the model of the bulk.
         atomic_file : str
             The path to the atomic input file. If this is omitted the default
             is generate one using the MTZ_model.gen_atomic() method.
@@ -1094,7 +1109,9 @@ class MTZ_model(Model):
         place = tempfile.mkdtemp(prefix="phaseshifts-")
         try:
             new_files = [os.path.join(place, name) for name in ("mufftin.d", "mtz.i", "info.txt")]
-            mtz = libphsh.cavpot(mtz_string, int(slab), atomic_file, cluster_file, *new_files)
+            files = self._sources(atomic_file)
+            names = {"_densities": files} if files else {}
+            mtz = libphsh.cavpot(mtz_string, int(slab), atomic_file, cluster_file, *new_files, **names)
             copies = [(new, name) for new, name in zip(new_files, outputs) if os.path.isfile(new)]
             if os.path.isfile(output_file):  # the first one, because in a read-only folder each file is written at once
                 copies.insert(0, (output_file, copy_file))
@@ -1102,8 +1119,6 @@ class MTZ_model(Model):
             self.mtz = mtz
         finally:
             shutil.rmtree(place, ignore_errors=True)
-
-        self.give_warnings(info_file)
 
         # check to see if new file has been written
         if not os.path.isfile(output_file):

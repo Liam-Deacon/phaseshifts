@@ -1,8 +1,8 @@
 """
 The test of new programs before they replace the old ones.
 
-The right answers do not come from the programs: exact densities of atoms like hydrogen, known values of helium, an
-exact crystal potential, and phase shifts from an own solution of the radial equations (tests/bvh/solvers.py).
+The right answers do not come from the programs: exact densities of atoms like hydrogen, known values of helium and
+boron, an exact crystal potential, and phase shifts from an own solution of the radial equations (tests/bvh/solvers.py).
 """
 
 import io
@@ -60,11 +60,11 @@ def _phases(name, found, right, tolerance):
     return _compare(name, difference - np.pi * np.round(difference / np.pi), 0, tolerance)
 
 
-def _density(record, folder, charge, relativistic, electrons):
-    """Return the radii, the density for one electron and the weights for integrals of an atom with 1s electrons."""
-    path = os.path.join(folder, "density")
-    lines = ["i", "%i 1000" % charge, "d", "%i" % relativistic, "x", "0.0", "a", "0 1 0.5 0.0000001 100"]
-    lines += ["1 0 0 -0.5 1 %g" % electrons, "w", path, "q"]
+def _density(record, folder, charge, relativistic, *levels):
+    """Return the radii, the density for one electron and the weights for integrals of an atom with (n, l, j, q)."""
+    path, electrons = os.path.join(folder, "density"), sum(level[3] for level in levels)
+    lines = ["i", "%i 1000" % charge, "d", "%i" % relativistic, "x", "0.0", "a", "0 %i 0.5 0.0000001 100" % len(levels)]
+    lines += ["%i %i 0 %.1f 1 %.10g" % level for level in levels] + ["w", path, "q"]
     _run.hartfock(_write(folder, "atorb", "\n".join(lines) + "\n"), _record=record)
     with io.open(path) as handle:
         text = handle.read().split("\n")
@@ -77,16 +77,20 @@ def _density(record, folder, charge, relativistic, electrons):
 def _atoms(record, folder):
     # So few electrons do not disturb each other, and the density is the exact one of an atom like hydrogen.
     for charge, relativistic in ((1, 0), (74, 1)):
-        radii, density, weights = _density(record, folder, charge, relativistic, 0.0001)
+        radii, density, weights = _density(record, folder, charge, relativistic, (1, 0, -0.5, 0.0001))
         power = 2 * np.sqrt(1 - (relativistic * charge / 137.036) ** 2)
         right = radii**power * np.exp(-2.0 * charge * radii)
         right *= density.max() / right.max()
         _compare("the density for Z = %i" % charge, density / density.max(), right / density.max(), 2e-4)
         _compare("the number of electrons for Z = %i" % charge, np.dot(density, weights), 1, 2e-4)
     # the known mean values of r and 1 / r of helium in the Hartree-Fock limit
-    radii, density, weights = _density(record, folder, 2, 0, 2.0)
+    radii, density, weights = _density(record, folder, 2, 0, (1, 0, -0.5, 2))
     _compare("the mean radius of helium", np.dot(density, weights * radii), 0.92727, 2e-4)
     _compare("the mean 1 / r of helium", np.dot(density, weights / radii), 1.68728, 5e-4)
+    if "open-shells" in record["corrections"]:  # the same for boron, with one electron in the shell 2p
+        levels = (1, 0, -0.5, 2), (2, 0, -0.5, 2), (2, 1, -0.5, 1 / 3.0), (2, 1, -1.5, 2 / 3.0)
+        radii, density, weights = _density(record, folder, 5, 0, *levels)
+        _compare("the mean radius of boron", np.dot(density, weights * radii), 1.36212, 2e-4)
 
 
 def _write_potentials(folder):
@@ -156,4 +160,6 @@ def run(record):
         raise TestFailed("%s: %s" % (type(error).__name__, error))
     finally:
         shutil.rmtree(folder, ignore_errors=True)
-    return "right answers for 3 atoms, 1 crystal and 36 phases. Largest errors: %.4f rad, %.4f Ry" % (largest, error)
+    atoms = 4 if "open-shells" in record["corrections"] else 3
+    text = "right answers for %i atoms, 1 crystal and 36 phases. Largest errors: %.4f rad, %.4f Ry"
+    return text % (atoms, largest, error)

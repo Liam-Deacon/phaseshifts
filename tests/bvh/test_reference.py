@@ -1,7 +1,8 @@
 """
 The same numbers as the last version with its own repaired programs (commit 3311b94, it calls itself 0.1.9).
 
-Two differences are switched off here: the radius of the sphere in phsh_rel, and single precision in cavpot.
+Three differences are switched off here: the radius of the sphere in phsh_rel, the electrons of open shells in
+hartfock, and single precision in cavpot.
 
 reference.json has phases of that version for the crystals below. This file made it: run it with the Python of the old
 version and the name of an empty folder.

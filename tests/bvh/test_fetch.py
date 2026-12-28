@@ -18,7 +18,7 @@ import zipfile
 
 import pytest
 
-from phaseshifts import bvh
+from phaseshifts import bvh, phshift2007
 from phaseshifts.bvh import __main__ as command
 from phaseshifts.bvh import corrections, programs, selftest
 
@@ -245,10 +245,31 @@ def test_record_and_another_choice(folder, archive, no_network, monkeypatch):
     assert bvh.installed()["build"] == second["build"]
     # newer corrections ask for a new build with the same choice
     monkeypatch.setattr(corrections, "FLAGS", corrections.FLAGS + ["-O1"])
-    with pytest.raises(bvh.ProgramsNotInstalled, match="phaseshifts fetch-bvh --without sign"):
+    with pytest.raises(bvh.ProgramsNotInstalled, match="phaseshifts fetch-bvh --without sign$"):
+        programs.require()
+    # a correction which the build does not know was not left out by the user
+    record = json.loads((folder / programs.RECORD_NAME).read_text())
+    record["corrections"].remove("open-shells")
+    (folder / programs.RECORD_NAME).write_text(json.dumps(record))
+    with pytest.raises(bvh.ProgramsNotInstalled, match="phaseshifts fetch-bvh --without sign$"):
         programs.require()
     with pytest.raises(bvh.FetchError, match="no correction 'sing'"):
         bvh.fetch(yes=True, without=["sing"], show=lambda text: None)
+
+
+def test_copy_of_the_programs(folder, archive, tmp_path, monkeypatch, capsys):
+    """The old command also copied programs of an older version, and did not name what the user had left out."""
+    bvh.fetch(archive, yes=True, without=["open-shells"], show=lambda text: None)
+    (tmp_path / "copy").mkdir()
+    arguments = ["phshift2007", "--action", "compile", "--output-dirpath", str(tmp_path / "copy")]
+    phshift2007.main(arguments)
+    assert "open-shells" in capsys.readouterr().out
+    shutil.rmtree(str(tmp_path / "copy"))
+    (tmp_path / "copy").mkdir()
+    monkeypatch.setattr(corrections, "FLAGS", corrections.FLAGS + ["-O1"])
+    with pytest.raises(SystemExit, match="phaseshifts fetch-bvh --without open-shells$"):
+        phshift2007.main(arguments)
+    assert listing(tmp_path / "copy") == []
 
 
 # ---------------------------------------------------------------------------------------------------------------------

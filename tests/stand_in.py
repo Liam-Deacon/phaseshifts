@@ -3,9 +3,11 @@ Recorded results in place of the programs of Barbieri and Van Hove.
 
 The programs are not a part of this repository, and the CI must not fetch them. This module has the same functions as
 ``phaseshifts.bvh``. It gives the results for Re(0001) which are recorded in the folder Re0001: the density at_Re.i,
-the potential mufftin_Re_slab.d and the phases phasout_Re_*. For all other input the files have the right names, types,
-energies and formats, but the numbers are those of Re. So it can test all work of Python around the programs, but no
-result of physics. test_stand_in.py compares it with the programs, if they are installed.
+the potential mufftin_Re_slab.d and the phases phasout_Re_*. The density is from version 1.0.1. The potential and the
+phases are for the older density atomic_Re.i, where the electrons of open shells repelled themselves. For all other
+input the files have the right names, types, energies and formats, but the numbers are those of Re. So it can test all
+work of Python around the programs, but no result of physics. test_stand_in.py compares it with the programs, if they
+are installed.
 """
 
 import os
@@ -72,7 +74,16 @@ def _read_cluster(filename):
     return types, int(lines[index].split()[0])
 
 
-def cavpot(mtz_string, slab_flag, atomic_file, cluster_file, mufftin_file=None, output_file=None, info_file=None):
+def cavpot(
+    mtz_string,
+    slab_flag,
+    atomic_file,
+    cluster_file,
+    mufftin_file=None,
+    output_file=None,
+    info_file=None,
+    _densities=(),
+):
     """Write the potential of Re for each type of the cluster file, and return the muffin-tin zero."""
     calls.append("cavpot")
     for name in (atomic_file, cluster_file):
