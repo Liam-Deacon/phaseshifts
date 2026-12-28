@@ -6,7 +6,6 @@ The program phsh1 keeps the density of the neutral atom and puts the charge on t
 """
 
 import json
-import shutil
 import sys
 import warnings
 
@@ -22,17 +21,8 @@ SIDE, LAYER = 2.9776, 2.1055  # MgO(001) in Angstroms
 PLACES = [("Mg", 0.0, 0.0), ("O", SIDE / 2, 0.0), ("Mg", SIDE / 2, LAYER), ("O", 0.0, LAYER)]
 
 
-@pytest.fixture(scope="module")
-def densities(tmp_path_factory):
-    folder = tmp_path_factory.mktemp("densities")
-    for element in ("Mg", "O"):
-        Atorb.calculate_Q_density(element=element, output_dir=str(folder))
-    return folder
-
-
 @pytest.fixture
-def work(tmp_path, monkeypatch, densities):
-    shutil.copytree(str(densities), str(tmp_path / "files"))
+def work(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("CLEED_PHASE", raising=False)
     return tmp_path
@@ -141,6 +131,8 @@ def test_models_and_cavpot_give_one_warning(work):
     ]
     crystal = model.MTZ_model(cell, atoms=atoms)
     crystal.gen_input(filename="cluster.i")
+    for element in ("Mg", "O"):
+        Atorb.calculate_Q_density(element=element, output_dir="files")
     crystal.gen_atomic(input_dir="files", output_file="atomic.i")
     options = {"cluster_file": "cluster.i", "atomic_file": "atomic.i"}
 
