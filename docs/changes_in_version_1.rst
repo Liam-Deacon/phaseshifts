@@ -49,11 +49,12 @@ because these do not write the note. The formats ``viperleed`` and ``none`` have
 (``mufftin.d``) has no such warning, so make it again too. If ``cavpot`` gets the zero of the bulk as a plain number,
 for example from a file, the results for the slab do not say that the bulk was old.
 
-**Two more corrections of** ``phsh0`` **do not change results with the default tolerance**, so they are no reason to
-calculate again. ``old-tail`` clears old values behind the end of a wave function. We saw wrong energies from them only
-for atoms with two electrons and Z = 70 to 92. ``moving-nodes`` ends the calculation of U and of some other atoms, which
-had no result before. An atom which still does not settle is an error after 500 rounds, and the message says what helps.
-See :ref:`settling`.
+**Two more corrections of** ``phsh0`` are no reason to calculate neutral atoms again. The phases of Cu change by at
+most 0.0003 rad, and those of Ni, W and Au by less than 0.000001 rad. ``old-tail`` clears old values behind the end of a
+wave function. Calculate again if you have a heavy nucleus with very few electrons, where the energy could be wrong by
+hundreds of Hartree, or an input file of your own in which an atom has fewer points than an atom before it.
+``moving-nodes`` ends the calculation of U and of some other atoms, which had no result before. An atom which still does
+not settle is an error after 500 rounds, and the message says what helps. See :ref:`settling`.
 
 The next table has examples for ``open-shells``. **They are not upper limits.** The phases of adsorbed atoms change by
 up to 0.4 or 0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can
