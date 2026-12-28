@@ -166,12 +166,12 @@ These are the most important ones. [The page for the upgrade][upgrade] has all o
 
 #### Input and output files
 
-| Before (0.1)                                                  | Now                                                              | What to do                                  |
-| ------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------- |
-| `O_-2` had two electrons **less** than neutral oxygen         | It has two more. `cluster*.i` files keep the sign of the program | If you had changed the sign, change it back |
-| `*_info.txt` and `*_inpdat.txt` had lines of the changed copy | They have the lines of the official program                      | Look at a script which reads them           |
-| On macOS results had names like `\Users\me\Cu.phs`            | `Cu.phs` in the current folder                                   | Take out the repair of the names            |
-| The matrix in a CLEED file was ignored                        | It is used. A matrix which does not fit to the bulk is an error  | Check the matrix                            |
+| Before (0.1)                                                  | Now                                                              | What to do                                                   |
+| ------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------ |
+| `O_-2` had two electrons **less** than neutral oxygen         | It has two more. `cluster*.i` files keep the sign of the program | Leave out the charge, it gives [wrong phase shifts][charged] |
+| `*_info.txt` and `*_inpdat.txt` had lines of the changed copy | They have the lines of the official program                      | Look at a script which reads them                            |
+| On macOS results had names like `\Users\me\Cu.phs`            | `Cu.phs` in the current folder                                   | Take out the repair of the names                             |
+| The matrix in a CLEED file was ignored                        | It is used. A matrix which does not fit to the bulk is an error  | Check the matrix                                             |
 
 ### Added
 
@@ -212,7 +212,7 @@ These are the most important ones. [The page for the upgrade][upgrade] has all o
 - Scattering: the sphere ended up to 3.0 % below or 4.5 % above its radius. Mostly 0.001 to 0.05 rad.
 - Crystals: too few neighbours for the second and all later types of atoms.
 - Crystals: only one atom of each type was used in models from CLEED files. With Python 3 the potential was NaN.
-- Crystals: ions had the wrong sign. Up to 1.57 rad for NiO.
+- Crystals: ions had the wrong sign. Up to 1.57 rad for NiO. With the right sign the phase shifts of [charged atoms][charged] are still wrong.
 - Crystals: an atom could get the density of another element, different from run to run.
 - Files: the energy range was used only for the first type. The others had 20 to 300 eV.
 - Files: two runs at the same time could give each other's results.
