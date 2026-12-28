@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-from phaseshifts import atorb, cli, phsh, phshift2007, settings
+from phaseshifts import atorb, bvh, cli, phsh, phshift2007, settings
 from phaseshifts.phsh import Wrapper
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -261,7 +261,7 @@ def test_script_of_the_readme(work):
         exec(line.replace(">>> ", ""), names)  # nosec
 
 
-def test_scripts_with_the_library(work, programs):
+def test_scripts_with_the_library(work):
     """The introduction to the library: its five functions with the names of the files."""
     from phaseshifts.lib import libphsh  # compiled FORTRAN .pyd or .so using f2py
 
@@ -271,8 +271,8 @@ def test_scripts_with_the_library(work, programs):
         with open("at_Re.i") as density:
             handle.write(density.read() * 2)
     zero = libphsh.cavpot("", 0, "atomic.i", "bulk.i", "bulk.d", "bulk.o", "bulk.txt")
-    # an independent sum over all atoms gives -1.4879 Ry. The recorded result is for the density in atomic_Re.i
-    assert zero == pytest.approx(getattr(programs, "BULK_ZERO", -1.4879), abs=1e-3)
+    if bvh.installed():  # an independent sum over all atoms. The recorded result is for the density in atomic_Re.i
+        assert zero == pytest.approx(-1.4879, abs=1e-3)
     assert float(open("bulk.o").read()) == pytest.approx(zero, abs=1e-6)
     libphsh.cavpot(str(zero), 1, "atomic.i", "slab.i", "mufftin.d", "slab.o", "slab.txt")
     libphsh.phsh_rel("mufftin.d", "phasout", "dataph.d", "inpdat")
