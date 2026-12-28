@@ -36,7 +36,8 @@ LD/2026-12-28:
   - A Unitcell or Model object is equal to itself, and it is found in a dictionary after a change. Two objects with the
     same values are two keys, as before. The comparison with an atom is False, it was an AttributeError.
   - MTZ_model.gen_input(nineq_atoms=None) counts the atom types. It was an AttributeError.
-  - PHASESHIFTS_PROFILE writes its file.
+  - PHASESHIFTS_PROFILE=1 with "python -m phaseshifts.phsh" writes its file. It was a TypeError. The command ends with
+    the same status as without it, so a wrong option is not a success.
   - An error which comes from another error names it, and a warning shows the line of the caller.
   - The .pyi files have all public names. About 30 were missing or had a wrong type.
   - The descriptions of all public functions and classes have their arguments, results, errors and units. They also

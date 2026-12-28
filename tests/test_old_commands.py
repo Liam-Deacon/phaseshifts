@@ -156,7 +156,7 @@ def test_option_for_the_folder_of_wheels(tmp_path):
     """There are no compiled wheels any more. An old workflow must not take this as a check which passed."""
     tested.add("--wheelhouse")
     command = [sys.executable, "-m", "phaseshifts.tools.post_cibuildwheel_check", "--wheelhouse", str(tmp_path)]
-    result = subprocess.run(command, stderr=subprocess.PIPE, text=True)
+    result = subprocess.run(command, check=False, stderr=subprocess.PIPE, text=True)
     assert result.returncode == 1
     assert "not offered since version 1.0" in result.stderr and "tools/check_archives.py" in result.stderr
 
@@ -242,7 +242,7 @@ def test_variable_for_all_atoms(tmp_path):
     output = subprocess.check_output(command, env=environment, stderr=subprocess.STDOUT)
     assert b"Set PHASESHIFTS_RUN_FULL_ATORB=1" in output
     environment["PHASESHIFTS_RUN_FULL_ATORB"] = "1"
-    result = subprocess.run(command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    result = subprocess.run(command, check=False, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     assert result.returncode == 1
     assert b"is not offered since version 1.0" in result.stdout
 
@@ -294,7 +294,9 @@ def test_scripts_with_the_library(work, programs):
 def test_commands_of_the_documentation(tmp_path, arguments):
     """README, docs/running.rst, docs/installing_phaseshifts.rst and the tutorial notebook."""
     environment = dict(os.environ, PYTHONPATH=SOURCE)
-    result = subprocess.run([sys.executable] + arguments, cwd=str(tmp_path), env=environment, capture_output=True)
+    result = subprocess.run(
+        [sys.executable] + arguments, check=False, cwd=str(tmp_path), env=environment, capture_output=True
+    )
     assert result.returncode == 0, result.stderr.decode()
     assert len(result.stdout) > 5
 
@@ -331,3 +333,17 @@ def test_code_of_the_tutorial_notebook(work, monkeypatch):
     assert any(name.endswith(".phs") for name in files(names["folder"]))
     assert set(files()) - before <= {"atorb_W.txt"}
     shutil.rmtree(names["folder"])
+
+
+@pytest.mark.parametrize(
+    "arguments, status", [(["--version"], 0), (["-b"], 2), (["-b", "missing.bul", "-s", "missing.inp"], 2)]
+)
+def test_the_status_of_the_command_stays_with_the_profile(tmp_path, arguments, status):
+    """A wrong option or a missing file was a success with PHASESHIFTS_PROFILE=1."""
+    for profile in ("0", "1"):
+        environment = dict(os.environ, PYTHONPATH=SOURCE, PHASESHIFTS_PROFILE=profile)
+        command = [sys.executable, "-m", "phaseshifts.phsh"] + arguments
+        result = subprocess.run(command, cwd=str(tmp_path), env=environment, capture_output=True, check=False)
+        assert result.returncode == status, result.stderr.decode()
+    assert "function calls" in (tmp_path / "profile_stats.txt").read_text()
+    assert (tmp_path / "wrapper_profile.txt").stat().st_size > 1000

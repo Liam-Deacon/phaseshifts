@@ -1268,10 +1268,12 @@ if __name__ == "__main__":
         import cProfile
         import pstats
 
-        profile_filename = "wrapper_profile.txt"
-        cProfile.run("main()", profile_filename)
-        with open("profile_stats.txt", "w") as statsfile:
-            pstats.Stats(profile_filename, stream=statsfile).strip_dirs().sort_stats("cumulative").print_stats()
-        sys.exit(0)
+        profile = cProfile.Profile()
+        try:
+            sys.exit(profile.runcall(main))  # cProfile.run() loses the status of the command
+        finally:
+            profile.dump_stats("wrapper_profile.txt")
+            with open("profile_stats.txt", "w") as statsfile:
+                pstats.Stats(profile, stream=statsfile).strip_dirs().sort_stats("cumulative").print_stats()
 
     sys.exit(main())
