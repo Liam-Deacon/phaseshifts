@@ -46,6 +46,8 @@ version-resolver:
       - 'patch'
   default: patch
 template: |
+  [CHANGELOG.md](https://github.com/Liam-Deacon/phaseshifts/blob/master/CHANGELOG.md) says who has to calculate again and what breaks.
+
   ## Changes
 
   $CHANGES
