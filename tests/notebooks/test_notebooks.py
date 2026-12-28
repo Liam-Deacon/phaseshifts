@@ -180,6 +180,8 @@ def test_first_notebook_asks_no_other_page(tmp_path):
 
 
 def test_first_notebook_does_not_use_wrong_programs(tmp_path, monkeypatch):
+    if nbclient is None:
+        missing(WHY)
     archive = os.environ.get("PHASESHIFTS_TEST_ARCHIVE")
     if not archive or not shutil.which("gfortran"):
         missing("PHASESHIFTS_TEST_ARCHIVE is not set, or there is no gfortran")
