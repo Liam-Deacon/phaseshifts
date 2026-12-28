@@ -507,7 +507,7 @@ ask for it, and tell the version of this package:
 
 ```raw
 The phase shifts were calculated with the Barbieri/Van Hove phase shift package
-(A. Barbieri and M. A. Van Hove, private communication), through the Python package phaseshifts 1.0.1.
+(A. Barbieri and M. A. Van Hove, private communication), through the Python package phaseshifts 1.1.0.
 ```
 
 **Warranty:** This software is provided without warranty of any kind. Please compare your results with an

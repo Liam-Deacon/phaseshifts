@@ -4,6 +4,19 @@
 Changes in version 1
 ********************
 
+Version 1.1.0
+=============
+
+**No result changes.** The corrections of the programs are the same as in version 1.0.1, so you do not have to calculate
+or fetch anything again.
+
+* Python 3.9 is the oldest version. With Python 3.8, pip installs version 1.0.1.
+* The unfinished windows (``phaseshifts.gui``) can open and save settings files now. With Qt 5 and 6 this did not work.
+  The code would also have run the text of such a file as Python code. Now it reads only values.
+* Some small faults outside of the calculations are repaired, for example ``Atorb.update_config()`` had no effect. The
+  file ``ChangeLog`` has the list.
+* :ref:`The reference <api>` describes all arguments, results, errors and units of the public functions.
+
 Version 1.0.1
 =============
 

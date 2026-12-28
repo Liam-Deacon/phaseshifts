@@ -1,3 +1,33 @@
+CHANGES IN VERSION 1.1.0
+========================
+
+LD/2026-12-28:
+
+  No phase shift, density or potential changes. The corrections of the programs are those of version 1.0.1, so nothing
+  has to be fetched again. This version needs Python 3.9 or newer, because Python 3.8 gets no security updates since
+  7th October 2024. With Python 3.8, pip installs version 1.0.1.
+  - Only in the unfinished windows (phaseshifts.gui): the text of a settings file and the entries of a tree went through
+    eval and exec, so a settings file from another person could have run its own code. With Qt 5 and 6 it could not
+    happen, because another fault stopped the window before it read the file. The values are read as literals now.
+  - The windows can open and save a settings file. Before, saving made a folder with this name, and a file was never
+    read.
+  - The description of the element Cn, and so elements.sqlite_script(), ended with a RecursionError.
+  - Element.validate() raises a ValueError for a wrong place in the table. It was an AssertionError, and nothing with
+    "python -O".
+  - Atorb.update_config() had no effect and Atorb.get_conf_parameters() returned a list. A file hf.conf in the usual
+    folders replaced the values of the file which was given. No calculation used these settings.
+  - EEASiSSSAtorb.gen_input() writes the elements in the order of the caller. The order was another one in each run. It
+    also accepts the objects of phaseshifts.elements.
+  - Atoms which were made without coordinates shared one list of coordinates. Two equal Unitcell or Model objects were
+    never equal.
+  - PHASESHIFTS_PROFILE writes its file.
+  - An error which comes from another error names it, and a warning shows the line of the caller.
+  - The .pyi files have all public names. About 30 were missing or had a wrong type.
+  - The descriptions of all public functions and classes have their arguments, results, errors and units. They also
+    say what has no effect, for example MTZ_model.set_slab_c() on the input file.
+  - For developers: Ruff, Bandit, mypy and the formatters run in pre-commit and for each change, and the build of the
+    documentation checks the descriptions. CONTRIBUTING says how to run them.
+
 CHANGES IN VERSION 1.0.1
 ========================
 
