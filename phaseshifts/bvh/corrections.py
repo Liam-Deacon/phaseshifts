@@ -123,8 +123,12 @@ CORRECTIONS = [
     ),
     Correction(
         "old-tail",
-        "phsh0: a wave function is zero behind its end, and has no values of the steps before",
-        [Lines("phsh0.for", 850, "86048f4aee4db6f7", ["      PHI(3:NR)=0"])],
+        "phsh0: a wave function is zero behind its end, and has no values of the steps or of the atom before",
+        [
+            Lines("phsh0.for", 79, "f076f79874043c73", ["      IF (ICHAR.EQ.'i') VI=0"]),
+            Lines("phsh0.for", 639, "592e12672b2c07b5", ["      PHI2(NR-2:NR)=0"]),
+            Lines("phsh0.for", 850, "86048f4aee4db6f7", ["      PHI(3:NR)=0"]),
+        ],
     ),
     Correction(
         "moving-nodes",
@@ -221,9 +225,9 @@ end subroutine psspin
 
 NAMES = [correction.name for correction in CORRECTIONS]
 
-# Options of the compiler, also for the untouched programs. phsh0 does not set the last three points of a relativistic
-# wave function (phi2 in augment) and takes what is in the memory, so with "-O2" alone it does not end for heavy atoms
-# such as W, Pt, Au and Pb. "-fno-automatic" sets all local variables to zero at the start.
+# Options of the compiler, also for the untouched programs. Without "old-tail" phsh0 does not set the last three points
+# of a wave function (phi2 in augment) and takes what is in the memory, so with "-O2" alone it does not end for heavy
+# atoms such as W, Pt, Au and Pb. "-fno-automatic" sets all local variables to zero at the start.
 FLAGS = ["-std=legacy", "-O2", "-w", "-fno-automatic"]
 DOUBLE_PRECISION = {"phsh1.for": ["-fdefault-real-8", "-fdefault-double-8"]}
 

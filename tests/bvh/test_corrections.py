@@ -572,6 +572,58 @@ def test_old_tail(three):
     assert max(without) > 1 and max(original) > 1
 
 
+def test_an_atom_does_not_change_the_next_one(builds, tmp_path, monkeypatch):
+    """
+    The last three points of a wave function were those of the atom before in the same input, if its mesh was larger.
+
+    Known: the same atom alone in its input. H after U had the energy -0.456 and not -0.500.
+    """
+    atoms = [("Au", 1000, True), ("H", 500, True), ("He", 2000, False), ("H", 1000, False)]
+    texts = []
+    for number, (element, points, relativistic) in enumerate(atoms):
+        name = Atorb.gen_input(
+            element, ngrid=points, rel=relativistic, atorb_file=str(tmp_path / "in"), output="at_%i" % number
+        )
+        with open(name) as handle:
+            texts.append(handle.read())
+    texts.append("\n".join(text.rstrip().rstrip("q") for text in texts) + "q\n")
+
+    def densities(text):
+        task = run.atom.AtomInput(text)
+        results, _ = run._calculate(programs.require(), "phsh0.for", {"atorb": task.text})
+        return [results[short] for short, _, _ in task.files]
+
+    same = []
+    for folder in (builds.complete(), builds.without("old-tail")):
+        monkeypatch.setenv("PHASESHIFTS_BVH_DIR", folder)
+        alone = [densities(text)[0] for text in texts[:-1]]
+        same.append([one == other for one, other in zip(alone, densities(texts[-1]))])
+    assert same == [[True] * 4, [True, False, True, False]]
+
+
+def test_a_pseudo_atom_does_not_change_the_next_one(builds, monkeypatch):
+    """The command v also writes a d potential. Al has no d level, and got the one of the Zn before it in the input."""
+
+    def pseudo(charge, core, outer, commands=""):
+        """Return the input of a pseudo atom with these outer levels, all with the radius 2."""
+        first, lines = len(levels(core)) + 1, levels(core + " " + outer)
+        text = ["i", "%i 1000" % charge, "d", "1", "x", "0.0", "a", "0 %i 0.5 0.0005 100" % len(lines)] + lines
+        text += ["c", "0.0 1.0 1.0 1.0", "p", "%i 0.0 10.0" % first] + ["2.0 1.0"] * (len(lines) - first + 1)
+        return "\n".join(text + ["w", "at_%i" % charge, commands])
+
+    alone = pseudo(13, CORES[10], "3s2 3p1", "v\nq\n")
+    both = pseudo(30, CORES[18], "3d10 4s2") + alone
+    same = []
+    for folder in (builds.complete(), builds.without("old-tail")):
+        monkeypatch.setenv("PHASESHIFTS_BVH_DIR", folder)
+        results = []
+        for text in (alone, both):
+            task = run.atom.AtomInput(text)
+            results.append(run._calculate(programs.require(), "phsh0.for", {"atorb": task.text})[0])
+        same.append([results[0][name] == results[1][name] for name in ("fort.10", "fort.11", "fort.12")])
+    assert same == [[True, True, True], [True, True, False]]
+
+
 @pytest.mark.parametrize("element", ["Ra", "U", "Lr"])
 def test_moving_nodes(builds, tmp_path, monkeypatch, element):
     """
