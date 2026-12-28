@@ -16,6 +16,7 @@ LD/2026-12-28:
   - The windows can open and save a settings file. Before, saving made a folder with this name, and a file was never
     read. All fields come back as they were saved, also a path with the sign %, and an exchange such as -0.7, which
     the window replaced by -1.0, also if you typed it. A damaged file is a message, and the settings stay.
+    Settings.update() works for a setting of your own with a text as its value. It was a SyntaxError.
   - The description of the element Cn, and so elements.sqlite_script(), ended with a RecursionError.
   - Slices of ELEMENTS have the atomic number as the index. [:] and [::-1] were empty, and [1:] did not have Cn. Before
     Python 3.12 each slice was a TypeError.
@@ -35,11 +36,15 @@ LD/2026-12-28:
     are one atom type now. They were two, with two blocks of the same numbers in the input file.
   - A Unitcell or Model object is equal to itself, and it is found in a dictionary after a change. Two objects with the
     same values are two keys, as before. The comparison with an atom is False, it was an AttributeError.
-  - MTZ_model.gen_input(nineq_atoms=None) counts the atom types. It was an AttributeError.
+  - MTZ_model.gen_input(nineq_atoms=None) counts the atom types. It was an AttributeError. Another value which is not a
+    number is a TypeError.
   - PHASESHIFTS_PROFILE=1 with "python -m phaseshifts.phsh" writes its file. It was a TypeError. The command ends with
     the same status as without it, so a wrong option is not a success.
   - An error which comes from another error names it, and a warning shows the line of the caller.
-  - The .pyi files have all public names. About 30 were missing or had a wrong type.
+  - The .pyi files have all public names. About 40 were missing or had a wrong type. An atom has the attribute symbol,
+    which was only in such a file.
+  - Names which a module only imported for itself or for Python 2 are not in it any more, for example
+    phaseshifts.phsh.open, phaseshifts.model.errno, atorb.io and absolute_import. They were never described.
   - The descriptions of all public functions and classes have their arguments, results, errors and units. They also
     say what has no effect, for example MTZ_model.set_slab_c() on the input file.
   - For developers: Ruff, Bandit, mypy and the formatters run in pre-commit and for each change, and the build of the

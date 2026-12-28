@@ -1,6 +1,6 @@
 from typing import Any
 
-from .model import (  # noqa: F401
+from .model import (
     AtomParameters,
     EnergyRange,
     InputParameters,
@@ -9,10 +9,7 @@ from .model import (  # noqa: F401
     UnitCell,
 )
 
-try:
-    from .cleedpy_yaml import CleedpyYamlAdapter as _CleedpyYamlAdapter
-except ImportError:
-    _CleedpyYamlAdapter = None  # type: ignore[misc,assignment]
+from .cleedpy_yaml import CleedpyYamlAdapter
 
 class IOAdapter:
     def read(self, path: str) -> Any: ...
@@ -20,4 +17,13 @@ class IOAdapter:
     def to_model(self, data: Any) -> Any: ...
     def from_model(self, model: Any) -> Any: ...
 
-CleedpyYamlAdapter: type[_CleedpyYamlAdapter] | None
+__all__ = [
+    "AtomParameters",
+    "CleedpyYamlAdapter",
+    "EnergyRange",
+    "InputParameters",
+    "IOAdapter",
+    "Position",
+    "SuperstructureMatrix",
+    "UnitCell",
+]

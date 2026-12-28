@@ -83,7 +83,7 @@ omit = ["phaseshifts/gui/*", "phaseshifts/contrib/*"]
 
 [tool.mypy]
 # for the types of the public interface in the files *.pyi. No python_version: the types of NumPy need a new Python
-files = ["phaseshifts"]
+files = ["phaseshifts", "tests/test_types.py"] # the second one is a program of a user
 ignore_missing_imports = true
 show_column_numbers = true
 exclude = ["phaseshifts/gui/"] # its dependencies are optional

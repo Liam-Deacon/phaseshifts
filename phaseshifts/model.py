@@ -92,6 +92,7 @@ class Atom:
         self.element = elements.ELEMENTS[element]
         self.set_coordinates(coordinates)
         self.name = self.element.name.title()
+        self.symbol = self.element.symbol
         self.tag = self.element.symbol.title()
         self.Z = self.element.protons
         self.radius = self.element.atmrad

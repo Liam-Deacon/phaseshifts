@@ -21,16 +21,17 @@ class UnitCell:
     def to_dict(self) -> dict[str, Any]: ...
 
 class SuperstructureMatrix:
-    m1: tuple[float, float, float]
-    m2: tuple[float, float, float]
+    m1: tuple[float, ...]
+    m2: tuple[float, ...]
 
-    def __init__(self, m1: VectorLike, m2: VectorLike) -> None: ...
+    def __init__(self, m1: Sequence[float], m2: Sequence[float]) -> None: ...
     def to_dict(self) -> dict[str, Any]: ...
 
 class AtomParameters:
     phase_file: str
     position: Position
     vibrational_displacement: VibrationalDisplacement
+    valence: float | None
 
     def __init__(
         self,
