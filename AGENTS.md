@@ -55,7 +55,7 @@
 - **Error Handling:** Prefer explicit exceptions; use custom exceptions for CLI errors.
 - **Tests:** Place in the `tests/` directory; use `pytest` or `unittest`.
 - **Docstrings:** Use NumPy or Google style for functions/classes.
-- **Compatibility:** Support Python 3.8 and later with only NumPy. Every public name of the older versions is in
+- **Compatibility:** Support Python 3.9 and later with only NumPy. Every public name of the older versions is in
   `tests/old_interface.txt`, and `tests/test_compatibility.py` checks it.
 - **Pre-commit:** Use flake8 and pytest for linting and testing before commits.
 

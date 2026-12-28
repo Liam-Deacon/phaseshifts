@@ -21,7 +21,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-22.04, python: '3.8' } # the newer images do not have it
+          - { os: ubuntu-latest, python: '3.9' }
           - os: ubuntu-latest
             python: '3.11'
             notebooks: nbclient ipykernel matplotlib

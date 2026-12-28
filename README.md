@@ -2,7 +2,7 @@
 
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Liam-Deacon/phaseshifts/HEAD?labpath=tutorial.ipynb)
 ![PyPI - Version](https://img.shields.io/pypi/v/phaseshifts?logo=pypi&logoColor=white)
-![Python](https://img.shields.io/badge/python-3.8%20--%203.14-blue?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.9%20--%203.14-blue?logo=python&logoColor=white)
 ![PyPI - Status](https://img.shields.io/pypi/status/phaseshifts?logo=pypi&logoColor=white)
 ![GitHub License](https://img.shields.io/github/license/Liam-Deacon/phaseshifts?logo=github)
 [![Read the Docs](https://img.shields.io/readthedocs/phaseshifts?logo=readthedocs&logoColor=white)](https://phaseshifts.readthedocs.io/en/latest/)
@@ -58,7 +58,7 @@ iteratively generate phase shifts during model optimisation.
 
 ## First steps
 
-You need Python 3.8 or newer and the Fortran compiler `gfortran`. On macOS you get the compiler with `brew install gcc`,
+You need Python 3.9 or newer and the Fortran compiler `gfortran`. On macOS you get the compiler with `brew install gcc`,
 on Debian and Ubuntu with `sudo apt install gfortran`. Windows is described [below](#windows-installation).
 
 Make a new environment for Python in the current folder, and install this package in it:
@@ -275,7 +275,7 @@ uvx --from "phaseshifts>=1.0.1" phsh.py --help
 
 <!--lint enable MD026 -->
 
-For Python 3.8 or newer:
+For Python 3.9 or newer:
 
 ```bash
 pip install "phaseshifts>=1.0.1"
@@ -321,7 +321,7 @@ For Windows users, here's a step-by-step guide to install phaseshifts with all n
 
 #### Prerequisites
 
-1. **Install Python 3.8 or newer** from [python.org](https://www.python.org/downloads/windows/)
+1. **Install Python 3.9 or newer** from [python.org](https://www.python.org/downloads/windows/)
    - Make sure to check "Add Python to PATH" during installation
 
 2. **Install the Fortran compiler `gfortran`** for `phaseshifts fetch-bvh`. One of these ways is enough:
@@ -389,7 +389,7 @@ For Windows users, here's a step-by-step guide to install phaseshifts with all n
 
 ### Details
 
-The [phaseshifts](https://pypi.org/project/phaseshifts/) package needs Python 3.8 or newer and
+The [phaseshifts](https://pypi.org/project/phaseshifts/) package needs Python 3.9 or newer and
 [numpy](https://numpy.org). It is pure Python, so `pip` compiles nothing and does not fetch the programs.
 The programs of Barbieri and Van Hove, and a Fortran compiler, are only needed for calculations.
 

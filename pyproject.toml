@@ -5,7 +5,7 @@ authors = [{ name = "Liam Deacon", email = "liam.m.deacon@gmail.com" }]
 license = "MIT AND BSD-3-Clause AND CC-BY-SA-3.0"
 license-files = ["LICENSE.txt", "LICENSE-THIRD-PARTY.txt"]
 readme = "README.md"
-requires-python = ">=3.8"
+requires-python = ">=3.9"
 dependencies = ["numpy"]
 keywords = ["phaseshifts", "atomic scattering", "muffin-tin", "diffraction"]
 classifiers = [
@@ -15,6 +15,13 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Chemistry",
     "Topic :: Scientific/Engineering :: Physics",
 ]
@@ -31,7 +38,7 @@ phsh = "phaseshifts.phsh:main"
 "phsh.py" = "phaseshifts.phsh:main"
 
 [project.optional-dependencies]
-atorb = ["mendeleev", "elementy", "periodictable", "pydantic; python_version >= '3.9'"]
+atorb = ["mendeleev", "elementy", "periodictable", "pydantic"]
 gui = ["six", "qtpy", "pyside6", "pyqtgraph"]
 dev = ["black", "isort", "pre-commit", "ruff", "build"]
 test = ["pytest>=8.2", "pytest-cov", "scipy", "pyyaml>=6.0", "jsonschema>=4.0"]
@@ -87,7 +94,7 @@ exclude = [
 ]
 
 [tool.pyright]
-pythonVersion = "3.8"
+pythonVersion = "3.9"
 typeCheckingMode = "basic"
 include = ["phaseshifts"]
 exclude = [
@@ -116,7 +123,7 @@ disable = "C0114, C0115, C0116"
 max-line-length = 120
 
 [tool.ruff]
-target-version = "py38" # 3.8 is minimum
+target-version = "py39" # the oldest one of requires-python
 line-length = 120
 
 [tool.black]

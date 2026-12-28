@@ -19,16 +19,9 @@ IMPORT_ALL = """
 import os, pkgutil, socket, subprocess, sys
 
 def refuse(*args, **kwargs):
-    raise SystemExit("an import wants to use the network or a program: %r" % (args,))
+    raise SystemExit("an import wants to use the network or a program: %r" % (args[-1],))
 
-def start(process, command, *args, **kwargs):
-    if command != ("uname", "-p"):  # the module platform of Python 3.8 asks for the processor
-        refuse(command)
-    popen(process, command, *args, **kwargs)
-
-popen = subprocess.Popen.__init__
-subprocess.Popen.__init__ = start
-socket.socket.connect = os.system = refuse
+subprocess.Popen.__init__ = socket.socket.connect = os.system = refuse
 import phaseshifts
 names = ["phaseshifts"]
 for module in pkgutil.walk_packages(phaseshifts.__path__, "phaseshifts.", onerror=lambda name: None):
