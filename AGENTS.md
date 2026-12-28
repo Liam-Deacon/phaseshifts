@@ -57,7 +57,7 @@
 - **Tests:** Place in the `tests/` directory; use `pytest` or `unittest`.
 - **Docstrings:** Use the NumPy style. Everything on the page `docs/modules.rst` needs complete sections, because the
   build of the documentation checks them with numpydoc and stops at a warning. Other functions need one line. The files
-  `*.pyi` have only types.
+  `*.pyi` have only types. mypy compares them with `tests/test_types.py`, which uses the package as a user does.
 - **Compatibility:** Support Python 3.9 and later with only NumPy. Every public name of the older versions is in
   `tests/old_interface.txt`, and `tests/test_compatibility.py` checks it.
 - **Pre-commit:** Run `pre-commit` and `pytest` before commits.
