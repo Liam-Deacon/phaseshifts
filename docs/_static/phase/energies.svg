@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 302" width="100%" role="img" aria-labelledby="energy-title energy-desc">
+<title id="energy-title">One electron measured from three levels</title>
+<desc id="energy-desc">Sketch for Al with touching spheres. The electron is 100 eV above the Fermi level and 104.59 eV above the potential between spheres. The vacuum level is one work function above the Fermi level.</desc>
+<style>
+  text { font: 17px sans-serif; fill: #203650 }
+  .value { font-weight: bold; fill: #0067b1; text-anchor: middle }
+  .level { stroke: #70849d; stroke-width: 1.5 }
+  .rise { stroke: #0067b1; stroke-width: 2.5; fill: none; stroke-linejoin: round }
+</style>
+<rect width="500" height="302" rx="10" fill="#f6f8fb"/>
+<text x="22" y="32" style="font-weight:bold">Electron energy</text>
+<text x="475" y="32" text-anchor="end">Sketch, not to scale</text>
+<path d="M22 45H478" stroke="#0067b1" stroke-width="3"/>
+<text x="22" y="128">Vacuum level</text>
+<path d="M22 140H478" class="level" stroke-dasharray="6 5"/>
+<text x="22" y="198">Fermi level · 0 eV</text>
+<path d="M22 210H478" class="level"/>
+<text x="22" y="264" style="fill:#ad4517">Between spheres · −4.59 eV</text>
+<path d="M22 277H478" stroke="#ad4517" stroke-width="3"/>
+<path d="M177 146V204m-5-7 5 7 5-7M172 153l5-7 5 7" class="level" fill="none"/>
+<text x="22" y="166">Work function</text>
+<path class="rise" d="M287 210V116M287 76V50m-6 9 6-9 6 9M416 277V116M416 76V50m-6 9 6-9 6 9"/>
+<text class="value" x="287" y="92">E</text>
+<text class="value" x="287" y="111">100 eV</text>
+<text class="value" x="416" y="92">T</text>
+<text class="value" x="416" y="111">104.59 eV</text>
+</svg>

@@ -4,3 +4,5 @@ default: true
 MD013: false # line length
 MD033: false # inline HTML
 MD034: false # bare URLs
+MD024:
+  siblings_only: true # each version in CHANGELOG.md has the same headings

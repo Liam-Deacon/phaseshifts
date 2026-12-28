@@ -130,7 +130,7 @@ def test_whole_calculation(calculate, monkeypatch, tmp_path, structure):
     for charge, coulomb, radius in zip(data["charges"], data["coulomb"], data["radii"]):
 
         def exact(r):
-            shells = selftest.SHELLS[int(charge)]
+            shells = selftest.SHELLS[int(charge)]  # noqa: B023 - used at once
             return sum(-2 * n * np.exp(-k * r) * (1 / r + k / 2) for n, k in shells)
 
         inside = (crystal.MESH > 0.05) & (crystal.MESH < radius)

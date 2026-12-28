@@ -7,6 +7,7 @@ from . import programs
 
 
 def main(arguments=None):
+    """Run the command. Its options are those of ``python -m phaseshifts.bvh``."""
     return _main(arguments, programs)
 
 

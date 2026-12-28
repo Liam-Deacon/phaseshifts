@@ -1,15 +1,7 @@
 #! /usr/bin/env python3
-# -*- coding: utf-8 -*-
 
 # pylint: disable=consider-using-f-string
 
-from __future__ import (
-    absolute_import,
-    division,
-    print_function,
-    unicode_literals,
-    with_statement,
-)
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -40,8 +32,8 @@ from __future__ import (
 #                                                                            #
 ##############################################################################
 
-__doc__ = """
-phsh.py - quickly generate phase shifts
+"""
+The command ``phsh`` and the class which calculates phase shifts.
 
 Orchestrates the full phase shift calculation workflow for LEED (Low-Energy Electron Diffraction)
 and related surface science applications, following the Barbieri/Van Hove methodology.
@@ -80,12 +72,11 @@ import argparse
 import copy
 import datetime
 import errno
-from io import open
 import math
 import os
 import platform
 import shutil
-import subprocess
+import subprocess  # nosec B404
 import sys
 import tempfile
 import warnings
@@ -131,7 +122,19 @@ def _require_programs():
 
 
 def required_length(nmin, nmax):
-    """custom action to check range"""
+    """
+    Return an action for argparse which checks how many values an option has.
+
+    Parameters
+    ----------
+    nmin, nmax : int
+        The smallest and the largest possible number of values.
+
+    Returns
+    -------
+    type
+        The class for the argument ``action`` of ``add_argument``.
+    """
 
     class RequiredLength(argparse.Action):
         def __call__(self, parser, args, values, option_string=None):
@@ -149,24 +152,23 @@ MAX_ENERGIES = 250  # size of the arrays in phsh_rel
 MAX_L = 12  # highest l in the output of phsh_rel, it is 11 for phsh_cav and 8 for phsh_wil
 
 
-class Wrapper(object):
-    """Class for automating the Barbieri/Van Hove phase shift calculation workflow.
+class Wrapper:
+    """
+    The complete calculation of phase shifts with the programs of Barbieri and Van Hove.
 
-    This class provides methods to generate phase shift files from atomic and cluster input data,
-    handling all intermediate steps: atomic charge density, muffin-tin potential, phase shift calculation,
-    phase-jump removal, and output formatting. The files are for CLEED and similar programs.
+    The steps are the densities of the atoms, the muffin-tin potentials, the phase shifts, their jumps by multiples of
+    pi and the format of the files. The files are for CLEED and similar programs.
 
-    Notes
-    -----
-    Automating the workflow ensures reproducibility and correct sequencing of physical and computational steps,
-    as required for LEED surface structure analysis.
+    Parameters
+    ----------
+    **kwargs : dict, optional
+        Attributes for the object. The calculation does not use them.
 
     References
     ----------
     - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
       https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
     - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
-
     """
 
     def __init__(self, **kwargs):
@@ -191,7 +193,7 @@ class Wrapper(object):
                 models.append(Converter.import_CLEED(input_file, verbose=verbose, bulk=bulk, **other))
             else:
                 models.append(model.MTZ_model(model.Unitcell(1, 2, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), atoms=[]))
-                models[-1].load_from_file(input_file)
+                models[-1]._load_input_file(input_file)  # the calculation gives the warning about charges
         return models
 
     @staticmethod
@@ -375,7 +377,7 @@ class Wrapper(object):
     def _apply_energy_range(mufftin_filepath, energy_range):
         Wrapper._check_energy_range(energy_range)
         try:
-            with open(mufftin_filepath, mode="r", encoding="utf-8") as f:
+            with open(mufftin_filepath, encoding="utf-8") as f:
                 lines = [line for line in f]
 
             index = 1
@@ -454,7 +456,7 @@ class Wrapper(object):
 
     @staticmethod
     def _check_phasout(phasout_filepath, mufftin_filepath):
-        """The programs leave an empty phase file if they cannot use the muffin-tin file."""
+        """Raise an error for an empty phase file. The programs leave it if they cannot use the muffin-tin file."""
         if os.path.getsize(phasout_filepath) == 0:
             raise RuntimeError("No phase shifts were calculated for the muffin-tin file '%s'" % mufftin_filepath)
 
@@ -495,8 +497,8 @@ class Wrapper(object):
                 phasout_files = Conphas.split_phasout(filename=phasout_filepath, output_filenames=phasout_files)
                 phsh_files.extend(Wrapper._remove_pi_jumps(phasout_files, phaseshifts, out_format, lmax_dict))
 
-        except AttributeError:
-            raise AttributeError("MTZ_model has no NFORM (0-2) specified!")
+        except AttributeError as err:
+            raise AttributeError("MTZ_model has no NFORM (0-2) specified!") from err
 
         return phsh_files
 
@@ -521,52 +523,66 @@ class Wrapper(object):
     @staticmethod
     def autogen_from_input(bulk_file, slab_file, tmp_dir=None, model_name=None, **kwargs):
         """
-        Generate phase shifts from slab/cluster and bulk input files, following the Barbieri/Van Hove workflow.
+        Calculate the phase shifts for a crystal and its surface.
 
-        This method automates the full sequence described in:
+        The steps are:
 
-        - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
-          https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
-        - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
-
-        Steps:
-
-        1. Atomic charge density calculation (Dirac-Fock/Hartree-Fock)
-        2. Muffin-tin potential generation
-        3. Phase shift calculation (relativistic/non-relativistic)
-        4. Removal of phase discontinuities (pi-jumps)
-        5. Output formatting for LEED analysis
+        1. The densities of the atoms with ``hartfock`` (the relativistic equations)
+        2. The muffin-tin potentials of the bulk and of the slab
+        3. The phase shifts with the program which the slab file names (its number ``nform``)
+        4. The removal of jumps by multiples of pi
+        5. The files in the chosen format
 
         Parameters
         ----------
         bulk_file : str
-            Path to the bulk MTZ or CLEED input file.
+            Path of the bulk file, a file of CLEED or a cluster file for the muffin-tin program.
         slab_file : str
-            Path to the slab/cluster MTZ or CLEED input file.
+            Path of the slab file, also of one of these two kinds.
         tmp_dir : str, optional
             Folder for the intermediate files. They stay there, and densities ``at_*.i`` in it are used again. Two
             runs cannot use it at the same time. Without it each run has a new folder, which is deleted at the end.
         model_name : str, optional
-            Name of the model.
-        store : bool or str, optional
-            Whether to keep generated files and where to store them.
-        format : str, optional
-            Output format for phase shift files ('cleed', 'curve', etc.).
-        range : tuple(float, float, float), optional
-            Energy range for phase shift calculation (start, stop, step in eV).
+            Not used. The names of the files come from the input files.
+        **kwargs : dict, optional
+            These options:
+
+            format : str
+                Format of the phase shift files: 'cleed', 'curve', 'viper' or 'viperleed', see
+                :class:`phaseshifts.conphas.Conphas`. By default they have no header line.
+            lmax : int
+                The highest l for the atoms which have no own value (default: 10).
+            range : tuple(float, float, float)
+                The first energy, the last energy and the step in eV. This is only for the relativistic program. The
+                default is 20 to 300 eV in steps of 5 eV.
+            store : str
+                Folder for the copies of the phase shift files (default: the current folder). It is not used for the
+                format 'cleed', where the environment variable ``CLEED_PHASE`` can name the folder.
+            verbose : bool
+                True prints more about the model.
 
         Returns
         -------
-        output_files : list of str
-            List of generated phase shift output filenames, in the folder `tmp_dir`. Without this folder they are the
-            names of the copies.
+        list of str
+            The names of the phase shift files in the folder `tmp_dir`. Without this folder they are the names of the
+            copies.
 
-        Notes
-        -----
-        This workflow implements the full Barbieri/Van Hove methodology for LEED phase shift generation,
-        ensuring all physical and computational steps are performed in the correct order. For further details,
-        see the references above and the page https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
+        Raises
+        ------
+        ValueError
+            If an input file is wrong, or if the calculation would replace it.
+        OSError
+            If a file cannot be read or written.
+        phaseshifts.bvh.ProgramsNotInstalled
+            If the programs are not installed.
+        phaseshifts.bvh.ProgramError
+            If a calculation has no result.
 
+        References
+        ----------
+        - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
+          https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
+        - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
         """
         _ = model_name
         with work_folder(tmp_dir) as folder:
@@ -632,17 +648,24 @@ class Wrapper(object):
 
 
 class CLIError(Exception):
-    """Generic exception to raise and log different fatal errors."""
+    """
+    Generic exception to raise and log different fatal errors.
+
+    Parameters
+    ----------
+    msg : str
+        The message for the user. Its text gets "E: " in front.
+    """
 
     def __init__(self, msg):
-        super(CLIError).__init__(type(self))
+        super().__init__(msg)
         self.msg = "E: %s" % msg
 
     def __str__(self):
+        """Return the message with "E: " in front."""
         return self.msg
 
-    def __unicode__(self):
-        return self.msg
+    __unicode__ = __str__  # an old name from Python 2
 
 
 def _phase_shift_range(energy_range, optical_potential, default):
@@ -683,7 +706,7 @@ def _phase_shift_range(energy_range, optical_potential, default):
     return [start, start + step * (max(1, math.ceil((stop + shift - start) / step)) + 1), step]  # too many energies
 
 
-class _InputFiles(object):
+class _InputFiles:
     """
     The original content of the input files, which no calculation may destroy.
 
@@ -701,7 +724,7 @@ class _InputFiles(object):
                 path = os.path.abspath(find_file(name))
                 with open(path, "rb") as handle:
                     self.contents.setdefault(path, handle.read())
-            except (IOError, OSError):
+            except OSError:
                 continue
 
     @staticmethod
@@ -710,7 +733,7 @@ class _InputFiles(object):
         for name in [path] + ["%s.original%s" % (path, number or "") for number in range(100)]:
             try:
                 number = os.open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0), 0o600)
-            except (IOError, OSError) as err:
+            except OSError as err:
                 if err.errno == errno.EEXIST:
                     continue
                 break  # for example no permission to write in this folder, or the name is too long
@@ -734,11 +757,11 @@ class _InputFiles(object):
                 with open(path, "rb") as handle:
                     if handle.read() == content:
                         continue
-            except (IOError, OSError):
+            except OSError:
                 pass  # it was deleted
             try:
                 result = "Its original content is in '%s'" % self._save(path, content)
-            except (IOError, OSError) as err:
+            except OSError as err:
                 result = "Its original content could not be saved (%s)" % err
             errors.append(
                 "The input file '%s' changed during the calculation. %s. If you did not edit it, use another name for "
@@ -799,33 +822,18 @@ def _is_slab(path):
 
 
 def main(argv=None):
-    """Run the command-line interface for phase shift generation.
-
-    Parses user arguments, sets up the workflow, and executes the full Barbieri/Van Hove phase shift
-    calculation sequence. Supports options for input files, output formatting, energy range, and
-    intermediate file management.
+    """
+    Run the command ``phsh``.
 
     Parameters
     ----------
     argv : list of str, optional
-        Command-line arguments (default: sys.argv).
+        The name of the command and its arguments (default: ``sys.argv``). Type ``phsh --help`` to see them.
 
     Returns
     -------
     int
-        Exit code (0 for success).
-
-    Notes
-    -----
-    This CLI enables reproducible, automated phase shift generation for LEED analysis, following
-    best practices in surface science computation.
-
-    References
-    ----------
-    - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
-      https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
-    - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
-
+        The exit code, 0 for success.
     """
     inputs, result = _InputFiles(), 1
     try:
@@ -839,7 +847,7 @@ def main(argv=None):
     return 2 if errors else result
 
 
-def _run(argv, inputs):
+def _run(argv, inputs):  # noqa: C901 - the options one after the other
     """Do the work of main(). It adds the input files to `inputs` before the first file is written."""
     if argv is None:
         argv = sys.argv
@@ -854,12 +862,7 @@ def _run(argv, inputs):
     program_version = "v%s" % phaseshifts.__version__
     program_version_message = "%%(prog)s %s" % program_version
     indent = len(program_name) * " "
-    # Use this module's docstring or a static string for shortdesc
-    program_shortdesc = (
-        (__doc__ or "phsh.py - quickly generate phase shifts").split("\n")[1]
-        if (__doc__ and len((__doc__ or "").split("\n")) > 1)
-        else "phsh.py - quickly generate phase shifts"
-    )
+    program_shortdesc = "phsh.py - quickly generate phase shifts"
     program_license = """%s
 
       Created by Liam Deacon. Copyright 2013-%s Liam Deacon.
@@ -1037,12 +1040,7 @@ def _run(argv, inputs):
             args.input, args.slab = None, args.input
         inputs.add(args.input, args.bulk, args.slab, args.backend_params)
 
-        verbose = 0
-        try:
-            verbose = args.verbose
-        except AttributeError:
-            pass
-
+        verbose = args.verbose
         if verbose and len(unknown) > 0:
             for arg in unknown:
                 sys.stderr.write("phsh - warning: Unknown option '%s'\n" % arg)
@@ -1102,7 +1100,7 @@ def _run(argv, inputs):
                     args.input, tmp_dir=args.tmpdir, check=check_structured_input
                 )
             except ImportError as exc:
-                raise CLIError(str(exc))
+                raise CLIError(str(exc)) from exc
             args.bulk = bulk_file
             args.slab = slab_file
             if metadata.get("maximum_angular_momentum") and args.lmax is None:
@@ -1253,8 +1251,8 @@ def _run(argv, inputs):
         if verbose:
             print("phsh - starting subprocess: '{}'...".format(" ".join(leed_cmd)))
 
-        # execute subprocess
-        subprocess.check_call(leed_cmd)
+        # the user names this program
+        subprocess.check_call(leed_cmd)  # nosec B603
 
 
 if __name__ == "__main__":
@@ -1270,13 +1268,12 @@ if __name__ == "__main__":
         import cProfile
         import pstats
 
-        profile_filename = "wrapper_profile.txt"
-        cProfile.run("main()", profile_filename)
-        statsfile = open("profile_stats.txt", "wb")
-        p = pstats.Stats(profile_filename, stream=statsfile)
-        stats = p.strip_dirs().sort_stats("cumulative")
-        stats.print_stats()
-        statsfile.close()
-        sys.exit(0)
+        profile = cProfile.Profile()
+        try:
+            sys.exit(profile.runcall(main))  # cProfile.run() loses the status of the command
+        finally:
+            profile.dump_stats("wrapper_profile.txt")
+            with open("profile_stats.txt", "w") as statsfile:
+                pstats.Stats(profile, stream=statsfile).strip_dirs().sort_stats("cumulative").print_stats()
 
     sys.exit(main())

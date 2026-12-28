@@ -7,7 +7,7 @@ Installing the phaseshifts package
 TLDR;
 -----
 
-For Python 3.8 or newer, on macOS and Linux. The first two commands make a new environment for Python in the current
+For Python 3.9 or newer, on macOS and Linux. The first two commands make a new environment for Python in the current
 folder::
 
   python3 -m venv phaseshifts-env
@@ -29,7 +29,7 @@ The first calculation is on the page :doc:`running`.
 Details
 -------
 
-The `phaseshifts <https://pypi.org/project/phaseshifts/>`_ package needs Python 3.8 or newer and `numpy
+The `phaseshifts <https://pypi.org/project/phaseshifts/>`_ package needs Python 3.9 or newer and `numpy
 <https://numpy.org>`_. It is pure Python, so ``pip`` compiles nothing. The programs which calculate the phase shifts are
 not a part of it. You need them, and a Fortran compiler, for calculations only.
 

@@ -1,4 +1,4 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
+"""The programs which can calculate phase shifts, and the choice of one of them by its name."""
 
 import glob
 import importlib.util
@@ -27,7 +27,7 @@ class BackendError(Exception):
     """Error raised when backend selection or execution fails."""
 
 
-class PhaseShiftBackend(object):
+class PhaseShiftBackend:
     """Base interface for phase shift backends."""
 
     name = None
@@ -36,6 +36,7 @@ class PhaseShiftBackend(object):
         _ = kwargs
 
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, **kwargs):
+        """Calculate phase shifts from the input files. Each backend has its own way."""
         raise NotImplementedError
 
 
@@ -45,6 +46,7 @@ class BVHBackend(PhaseShiftBackend):
     name = "bvh"
 
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, **kwargs):
+        """Calculate phase shifts, see :meth:`phaseshifts.phsh.Wrapper.autogen_from_input`."""
         from phaseshifts.phsh import Wrapper
 
         return Wrapper.autogen_from_input(bulk_file, slab_file, tmp_dir=tmp_dir, **kwargs)
@@ -128,7 +130,7 @@ def _run_viperleed(parameters_file, slab_file, workdir, output_file, verbose=Fal
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
-        universal_newlines=True,
+        text=True,
         errors="replace",
         check=False,
     )
@@ -169,7 +171,7 @@ def _run_native_eeasisss(parameters_file, workdir, output_file, verbose=False, f
     try:
         eeasisss.programs.require()
     except eeasisss.ProgramsNotInstalled as error:
-        raise BackendError(str(error))
+        raise BackendError(str(error)) from error
     if not os.path.isfile(parameters_file):
         raise BackendError("There is no input file '{}' for EEASiSSS.".format(parameters_file))
     output_path = os.path.join(workdir, output_file)
@@ -178,13 +180,13 @@ def _run_native_eeasisss(parameters_file, workdir, output_file, verbose=False, f
     try:
         result = eeasisss.calculate(parameters_file, output_path if formatting[:5] == "viper" else None, log_path)
     except (eeasisss.ProgramError, ValueError) as error:
-        raise BackendError(str(error))
+        raise BackendError(str(error)) from error
     paths = [output_path]
     if formatting[:5] != "viper":
         try:
             paths = eeasisss.run.write_phases(result, os.path.dirname(output_path), formatting, [parameters_file])
         except ValueError as error:
-            raise BackendError(str(error))
+            raise BackendError(str(error)) from error
     print("Phase shifts of {} (not of the version in ViPErLEED): '{}'".format(result.program, "', '".join(paths)))
     if formatting[:5] == "viper":
         print("Order of the atoms: {}".format(eeasisss.run.order(result.atoms)))
@@ -217,6 +219,7 @@ class EEASiSSSBackend(PhaseShiftBackend):
         self.mode = mode or "auto"
 
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, **kwargs):
+        """Calculate phase shifts with the version of 2021 or with ViPErLEED, as the mode or the input says."""
         _ = bulk_file
         parameters_file = kwargs.get("backend_params")
         workdir = kwargs.get("backend_workdir") or tmp_dir or os.getcwd()

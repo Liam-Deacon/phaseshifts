@@ -12,6 +12,7 @@ eV and the phases for l = 0, 1, ... in radians, for each energy. The size is the
 with ``NON-RELATIVISTIC``, and the highest l for every other title.
 """
 
+import contextlib
 import getpass
 import itertools
 import math
@@ -343,7 +344,7 @@ def _content(lines):
 # ---------------------------------------------------------------------------------------------------------------------
 
 
-class Conphas(object):
+class Conphas:
     """
     Phase shifts without jumps by multiples of pi.
 
@@ -362,7 +363,7 @@ class Conphas(object):
         read 0.
     v0_params : list or tuple, optional
         Four parameters of the inner potential for the header of the ViPErLEED file.
-    **kwargs
+    **kwargs : dict
         Each other argument becomes an attribute.
     """
 
@@ -377,19 +378,52 @@ class Conphas(object):
         self.__dict__.update(kwargs)
 
     def set_input_files(self, input_files=None):
-        """Set the names of the input files. Nothing changes without a name."""
+        """
+        Set the names of the input files. Nothing changes without a name.
+
+        Parameters
+        ----------
+        input_files : str or list of str, optional
+            The names of the files.
+        """
         self.input_files = _names(input_files) or self.input_files
 
     def set_output_file(self, output_file):
-        """Set the name of the phase file."""
+        """
+        Set the name of the phase file.
+
+        Parameters
+        ----------
+        output_file : str
+            The name of the file.
+        """
         self.output_file = output_file
 
     def set_format(self, formatting=None):
-        """Set the format: ``cleed``, ``curve``, ``viper``, ``viperleed``, or ``None`` for no header."""
+        """
+        Set the format of the phase file.
+
+        Parameters
+        ----------
+        formatting : str, optional
+            ``cleed``, ``curve``, ``viper``, ``viperleed``, or ``None`` for no header.
+        """
         self.format = _format_name(formatting)
 
     def set_lmax(self, lmax):
-        """Set the highest l of the output. ``None`` changes nothing."""
+        """
+        Set the highest l of the output.
+
+        Parameters
+        ----------
+        lmax : int or None
+            A whole number of 0 or more. ``None`` changes nothing.
+
+        Raises
+        ------
+        ValueError
+            If it is another number or no number.
+        """
         if lmax is not None:
             self.lmax = _highest_l(lmax)
 
@@ -397,11 +431,16 @@ class Conphas(object):
         """
         Read a file with one table.
 
+        Parameters
+        ----------
+        filename : str
+            The name of the file.
+
         Returns
         -------
         tuple(float, float, int, int, list of float)
             The first energy and the step in eV, the number of energies, the highest l, and a list with the energy and
-            all phases of the first energy, then those of the second one, and so on.
+            all phases of the first energy, then those of the second one, and so on. The phases are in rad.
 
         Raises
         ------
@@ -422,11 +461,16 @@ class Conphas(object):
             raise ValueError("The table '%s' is wrong: %s" % (filename, error)) from None
 
     def read_datafile(self, filename):
-        """Keep the numbers of a table in the attribute ``data``. A file which does not exist changes nothing."""
-        try:
+        """
+        Keep the numbers of a table in the attribute ``data``. A file which does not exist changes nothing.
+
+        Parameters
+        ----------
+        filename : str
+            The name of a file with one table, see :meth:`load_data`.
+        """
+        with contextlib.suppress(FileNotFoundError):
             self.data = self.load_data(filename)[-1]
-        except FileNotFoundError:
-            pass
 
     @staticmethod
     def split_phasout(filename, output_filenames=None):

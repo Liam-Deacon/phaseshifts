@@ -2,6 +2,7 @@
 # The service pre-commit.ci only reports. It does not commit to the branch of a pull request.
 ci:
   autofix_prs: false
+  skip: [mypy] # its Python is too new for this NumPy. The workflow test-package.yml runs mypy
 # Each character matters in the input and the results of the programs, and in the files which the tests compare.
 exclude: '^(notebooks/data/|phaseshifts/examples/|docs/extra/|tests/.*(?<!\.py)$)'
 repos:
@@ -13,11 +14,24 @@ repos:
       - id: check-yaml
       - id: debug-statements
       - id: requirements-txt-fixer
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.3.0
+  # The settings of Ruff and mypy are in pyproject.toml, with a reason for each rule which is switched off.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.10
     hooks:
-      - id: flake8
-        args: ['--max-line-length=120']
+      - id: ruff-check
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.9.2
+    hooks:
+      - id: bandit
+        args: ['--quiet', '--configfile', 'bandit.yaml']
+        files: '^(phaseshifts|tools)/'
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.19.1
+    hooks:
+      - id: mypy
+        args: []
+        pass_filenames: false
+        additional_dependencies: ['numpy==2.2.6']
   - repo: https://github.com/psf/black-pre-commit-mirror
     rev: 25.12.0
     hooks:
@@ -34,8 +48,3 @@ repos:
       - id: markdownlint
         args: ['--config', '.markdownlint.yml']
         files: "\\.md$"
-# TODO(issue): enable ruff once support for Python <= 3.10 is dropped; ruff is not Python 2.7 compatible.
-# -   repo: https://github.com/astral-sh/ruff-pre-commit
-#     rev: v0.9.9
-#     hooks:
-#     -   id: ruff

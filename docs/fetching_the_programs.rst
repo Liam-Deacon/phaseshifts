@@ -90,7 +90,7 @@ muffin-tin zero has no place for it, because it is one plain number. The
 formats ``viperleed`` and ``none`` of ``phsh`` have no place for it either, and then there is a second warning.
 
 The same is done for a density which was calculated without all corrections, or which has no note about ``open-shells``
-in its second line. It can be from an older version, see :ref:`changes_in_version_1`.
+in its second line. It can be from an older version, see :ref:`old_densities`.
 
 .. _corrections_of_the_programs:
 
@@ -137,7 +137,7 @@ the place, a check sum and the new characters.
        which do not have only full shells. This correction is new in version 1.0.1, see :ref:`open_shells`.
      - outer level of Al without relativity: -0.031 Hartree, then -0.2099. The right value is -0.2100. Phases with
        relativity: 0.15 rad for Cr and 0.42 rad for Cr on Ni(100), then 0.002. These are examples, not upper limits, see
-       :ref:`changes_in_version_1`
+       :ref:`faults_1_0_1`
      - one factor at two places, and our own routine for it
    * - ``old-tail``
      - In ``hartfock`` a wave function keeps old values behind its end, also those of another atom in the same input. It
@@ -148,8 +148,8 @@ the place, a check sum and the new characters.
      - three lines which set them to zero
    * - ``moving-nodes``
      - The calculation of some atoms never ends, because the sign of a wave function beside a node changes in each round.
-       With the default input this is so for U, and with ``old-tail`` also for Ra and Lr. New in version 1.0.1, see
-       :ref:`settling`.
+       With the default input we saw this for U, and with ``old-tail`` also for Ra and Lr. Which atoms it is depends on the
+       build and on the mesh. New in version 1.0.1, see :ref:`settling`.
      - no result, then an energy like those of near meshes, which differ by up to 0.045 Hartree
      - one call of our own routine
 
@@ -199,7 +199,8 @@ mark if they are missing.
      - 0.0055 Ry for a heavy atom, then 0.0015
      - a density with exactly Z electrons
    * - ``madelung``
-     - The potential of charged atoms (with a valence) is only right for the first type. The arrays end at five types.
+     - The sum over the charges of all atoms (valences) is only right for the first type. The arrays end at five types.
+       Charged atoms are still wrong after it, see :ref:`charged_atoms`.
      - rock salt: 5.7 Ry for the second type, with eight types without any meaning. Then 0.0014
      - our own sum of Ewald
    * - ``sphere-radius``
@@ -335,16 +336,53 @@ level without a solution, for an atom which does not settle, and for a second ca
 
 A radius which does not belong to the potential in the file is also an error.
 
-Outside of the sphere ``phsh_rel`` uses the wave number of an electron without relativity, as many LEED programs do.
-With the relativistic one a phase differs by up to 0.002 rad at 300 eV.
+.. _not_corrected:
 
-The points of ``phsh_rel`` are too far apart for a large sphere at a high energy. The error is 0.002 rad for a radius of
-4.1 Bohr radii at 600 eV, but 0.013 rad for 3.35 and 0.07 rad for 4.1 at 1500 eV.
+Known and not corrected
+=======================
 
-.. note:: ``cavpot`` takes a positive valence in the cluster file as additional electrons of the atom. The usual sign of
-   ions, for example +2 for Ni and -2 for O, is the opposite one. This is how the program was made, so the files keep
-   it. The command line, the tags and the classes of this package use the usual sign, and change it when they write or
-   read the file. There is a warning for each file with valences which is not from this package.
+* **Charged atoms give wrong phase shifts**, by up to 1.56 rad for MgO. Calculate with neutral atoms, see the next
+  section.
+* Outside of the sphere ``phsh_rel`` uses the wave number of an electron without relativity, as many LEED programs do.
+  With the relativistic one a phase differs by up to 0.002 rad at 300 eV.
+* The points of ``phsh_rel`` are too far apart for a large sphere at a high energy. The error is 0.002 rad for a radius
+  of 4.1 Bohr radii at 600 eV, but 0.013 rad for 3.35 and 0.07 rad for 4.1 at 1500 eV.
+
+.. _charged_atoms:
+
+Charged atoms
+=============
+
+**Do not give a charge to an atom.** If you did, take it out and calculate again. This is for all versions of this
+package and for the original programs.
+
+An ion has other electrons than the neutral atom: Mg\ :sup:`2+` has 10 electrons around a nucleus with the charge 12.
+``cavpot`` (``phsh1``) keeps the 12 electrons of the neutral atom and adds the charge at the nucleus, so the electron of
+the LEED experiment meets a nucleus with the charge 14. The correction ``madelung`` calculates this same model for all
+atom types. It does not make it a real ion.
+
+- MgO with the charges +2 and -2 against neutral atoms, with this package: the phases change by up to 1.54 rad for Mg and
+  1.56 rad for O, on average by 0.44 and 0.43 rad.
+- The same crystal with calculated ions, which have their own electrons, against neutral atoms: about 0.03 to 0.2 rad.
+  This is from a new program of our own, and it is a model too. O\ :sup:`2-` does not exist alone, so something must keep
+  it together. We used a charged sphere with a radius of 2.0 to 3.5 Bohr, and the result depends on this radius.
+
+So neutral atoms are much nearer to calculated ions than this program with charges. The numbers are for l = 0 to 7 from 20 to
+300 eV, the lattice constant 7.9583 Bohr, and spheres of 2.00 Bohr (Mg) and 1.95 Bohr (O). We tried no other crystal
+with such ions. They are planned for version 2.
+
+Each calculation with a charge gives a warning, one for the bulk and the slab together if they have the same charged atoms.
+If the charges of a cell do not cancel, there is another warning about this. The results are written, and the exit status is 0. EEASiSSS of 2021
+(``--backend eeasisss``) does not read the charges, so it has no warning. These give a charge:
+
+- a name with a sign in a CLEED file, JSON or YAML: ``O_-2`` or ``O_2-``,
+- a line ``ox: O -2``, ``val: O -2`` or ``phs: O valence -2`` in a CLEED file,
+- the field ``valence`` in JSON or YAML,
+- ``Atom("O", valence=-2)`` in Python. Write ``valence=0`` and not nothing if the radius shall stay, because an atom
+  without ``valence`` has another default radius,
+- the third number of an atom type in a cluster file. A positive number is a number of additional electrons there, the
+  opposite of the usual sign of ions. This is how the program was made, so the files keep it. This package changes the
+  sign when it reads or writes them. If a file is not from this package, the warning also names the sign.
 
 If there is no compiler
 =======================

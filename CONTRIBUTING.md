@@ -10,6 +10,8 @@ Reading and following these guidelines will help us make the contribution proces
 - [Getting Started](#getting-started)
   - [Issues](#issues)
   - [Pull Requests](#pull-requests)
+- [Checks and Tests](#checks-and-tests)
+- [A New Release](#a-new-release)
 - [Getting Help](#getting-help)
 
 ## Code of Conduct
@@ -70,13 +72,56 @@ Please make sure your contribution meets these requirements before submitting:
   EEASiSSS. They are the work of other authors, and everybody gets them from the
   authors. `make check-archives` looks for copies, and `ORIGIN.md` says where each
   file is from.
-- Run lint and tests as appropriate for your changes:
-  - `flake8 . --max-line-length=120`
-  - `pytest tests/ --verbose`
-  - If your change concerns the calculations: `phaseshifts fetch-bvh`, then
-    run the tests again
+- Run the checks and the tests, see below.
 - Update documentation for user-visible changes (Sphinx sources live in
   `docs/`).
+- Add a line to the section "Unreleased" of `CHANGELOG.md`. If something which
+  worked before is different now, put it into the table "Breaking changes" with
+  the real message. If a result changes, write the size and who has to calculate
+  again.
+
+## Checks and Tests
+
+```bash
+pip install -e '.[dev,test,docs,input]'
+pre-commit run --all-files
+pytest tests/ --verbose
+```
+
+- `pre-commit` runs Ruff, Bandit, mypy and the formatters with fixed versions.
+  The same checks run for each pull request. For one of them, type for example
+  `pre-commit run ruff-check --all-files`.
+- Ruff looks for faults, Bandit for code which is not safe, and mypy checks the
+  types of the public interface in the files `*.pyi`. If a rule is wrong for one
+  line, write `# noqa: RULE - the reason` or `# nosec RULE` there. If it is wrong
+  for the whole code, switch it off in `pyproject.toml` with the reason. Never
+  change a calculation only to please a tool.
+- The build of the documentation checks the docstrings of the public interface
+  with numpydoc: each parameter, result and error needs a description, and
+  numbers need their unit. For a private function one line is enough.
+- If your change concerns the calculations, type `phaseshifts fetch-bvh` and run
+  the tests again. Without these programs the tests use recorded results.
+
+## A New Release
+
+1. Change `__version__` in `phaseshifts/__init__.py`.
+2. In `CHANGELOG.md`, the section of this version has the heading "not released
+   yet". Put the date there, and write `v1.1.0` in place of `HEAD` in its link at
+   the end. Look at the box "Do I have to calculate again?". A test checks the
+   versions, the dates and the links.
+3. Start the workflow "Publish Package" with this version.
+4. Use the section of the changelog as the text of the release at GitHub. For
+   example for 1.1.0:
+
+   ```bash
+   awk '/^## \[/ {p = index($0, "[1.1.0]")} /^\[.*\]: / {p = 1} p' CHANGELOG.md
+   ```
+
+   This prints the section and the addresses of its links.
+
+5. For the first change after it, start a new section `## [Unreleased]`, with a
+   link which compares the new version with `HEAD`. When the next number is
+   certain, write it in place of "Unreleased", with "not released yet".
 
 ## Getting Help
 

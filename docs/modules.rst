@@ -37,7 +37,6 @@ phaseshifts.atorb
 
 .. automodule:: phaseshifts.atorb
     :members:
-    :private-members:
     :undoc-members:
     :show-inheritance:
 
@@ -46,7 +45,6 @@ phaseshifts.conphas
 
 .. automodule:: phaseshifts.conphas
     :members:
-    :private-members:
     :undoc-members:
     :show-inheritance:
 
@@ -54,9 +52,8 @@ phaseshifts.elements
 ++++++++++++++++++++
 
 .. automodule:: phaseshifts.elements
-    :members:
-    :special-members:
-    :private-members:
+    :members: ELEMENTS, ElementsDict, Element, ElementError
+    :exclude-members: description, eleconfig_dict, eleshells, exactmass, neutrons, nominalmass
     :undoc-members:
     :show-inheritance:
 
@@ -65,7 +62,6 @@ phaseshifts.leed
 
 .. automodule:: phaseshifts.leed
     :members:
-    :private-members:
     :undoc-members:
     :show-inheritance:
 
@@ -74,7 +70,6 @@ phaseshifts.model
 
 .. automodule:: phaseshifts.model
     :members:
-    :private-members:
     :undoc-members:
     :show-inheritance:
 
@@ -83,6 +78,5 @@ phaseshifts.phsh
 
 .. automodule:: phaseshifts.phsh
     :members:
-    :private-members:
     :undoc-members:
     :show-inheritance:

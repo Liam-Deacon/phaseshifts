@@ -1,4 +1,4 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
+"""The input files of cleedpy."""
 
 from ..utils import write_text
 from . import IOAdapter
@@ -18,23 +18,28 @@ except ImportError:  # pragma: no cover - optional dependency
 
 
 class CleedpyYamlAdapter(IOAdapter):
+    """Read and write the input files of cleedpy (YAML). This needs PyYAML."""
+
     def _require_yaml(self):
         if yaml is None:
             raise ImportError("PyYAML is required for cleedpy YAML support")
 
     def read(self, path):
+        """Return the :class:`InputParameters` in a file."""
         self._require_yaml()
-        with open(path, "r") as handle:
+        with open(path) as handle:
             data = yaml.safe_load(handle)
         return self.to_model(data)
 
     def write(self, model, path):
+        """Write the :class:`InputParameters` into a file and return its path."""
         self._require_yaml()
         data = self.from_model(model)
         write_text(path, yaml.safe_dump(data, sort_keys=False))
         return path
 
     def to_model(self, data):
+        """Return the :class:`InputParameters` for the data of a file. A ValueError names the keys which are missing."""
         if not isinstance(data, dict):
             raise ValueError("Expected mapping data for cleedpy YAML input")
         required_keys = [
@@ -83,6 +88,7 @@ class CleedpyYamlAdapter(IOAdapter):
         )
 
     def from_model(self, model):
+        """Return the :class:`InputParameters` as a dictionary."""
         return model.to_dict()
 
     def _parse_atom(self, data):

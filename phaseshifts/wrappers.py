@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -29,15 +28,9 @@
 # DEALINGS IN THE SOFTWARE.                                                  #
 #                                                                            #
 ##############################################################################
-"""
-Provides wrapper classes for phaseshift calculation backends
-"""
-
-from __future__ import absolute_import, division, with_statement
-from __future__ import print_function, unicode_literals
+"""Provide the calculation of phase shifts as classes."""
 
 import os
-
 from abc import ABCMeta, abstractmethod
 
 from . import atorb, phsh
@@ -45,36 +38,30 @@ from ._compat import CHANGES, NotOffered
 from .utils import FileUtils, work_folder
 
 
-def _add_metaclass(metaclass):
-    """Create a class decorator for Py2/Py3 compatible metaclasses."""
-
-    def decorator(cls):
-        attrs = dict(cls.__dict__)
-        attrs.pop("__dict__", None)
-        attrs.pop("__weakref__", None)
-        return metaclass(cls.__name__, cls.__bases__, attrs)
-
-    return decorator
-
-
-@_add_metaclass(ABCMeta)
-class Wrapper(object):
-    """Abstract base wrapper class for generating phase shifts"""
+class Wrapper(metaclass=ABCMeta):
+    """Abstract base wrapper class for generating phase shifts."""
 
     @abstractmethod
     def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs):
+        """Calculate phase shifts from the input files of the bulk and of the slab."""
         pass
 
     @abstractmethod
     def autogen_atorbs(self, elements=None, output_dir="."):
         """
-        Abstract base method for generating atomic orbital input for
-        Eric Shirley's hartfock program.
+        Calculate the densities of atoms.
 
         Parameters
         ----------
-        elements : set of elements.Element objects.
-        output_dir : destination directory for generated files.
+        elements : iterable of Element or str
+            The elements.
+        output_dir : str
+            The folder for the files.
+
+        Returns
+        -------
+        dict
+            The path of the density for the symbol of each element.
         """
 
     @staticmethod
@@ -96,18 +83,19 @@ class EEASiSSSWrapper(Wrapper):
 
     def autogen_atorbs(self, elements=None, output_dir="."):
         """
-        Generates chgden input files for a set of elements and calculates their
-        atomic charge densities using the EEASiSS variant of Eric Shirley's
-        hartfock program.
+        Raise an error, because the atomic program of EEASiSSS is not a part of this package since version 1.0.
 
         Parameters
         ----------
-        elements : set of elements.Element objects.
-        output_dir : destination directory for generated files.
+        elements : iterable of Element or str
+            The elements. Without one the result is an empty dictionary, as before.
+        output_dir : str
+            The folder for the files.
 
         Returns
         -------
-        dictionary of atorb filepaths for all elements
+        dict
+            An empty dictionary, if there are no elements.
         """
         elements = elements or ()
         symbols = []
@@ -122,14 +110,10 @@ class EEASiSSSWrapper(Wrapper):
 
     @staticmethod
     def calculate_Q_density(elements, output_dir="."):
-        """
-        Convenience passthrough to the EEASiSSS-specific Atorb helper.
-        """
+        """Call the method of the same name in :class:`phaseshifts.atorb.EEASiSSSAtorb`."""
         return atorb.EEASiSSSAtorb.calculate_Q_density(elements=elements, output_dir=output_dir)
 
-    def autogen_from_input(  # noqa: MC0001
-        self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs
-    ):
+    def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs):
         """Raise an error which names the two ways with EEASiSSS. The arguments are those of :class:`BVHWrapper`."""
         raise NotOffered(
             "The class EEASiSSSWrapper needs an EEASiSSS inside of phaseshifts, which version 1.0 does not have. "
@@ -140,28 +124,26 @@ class EEASiSSSWrapper(Wrapper):
 
 
 class BVHWrapper(Wrapper):
-    """
-    Wrapper class to easily generate phase shifts
-    using the Barbieri - Van Hove backend.
-    """
+    """Phase shifts with the programs of Barbieri and Van Hove."""
 
     def __init__(self, **kwargs):
         self.__dict__.update(kwargs)
 
     def autogen_atorbs(self, elements=None, output_dir="."):
         """
-        Generates atomic orbital input files for a set of elements and
-        calculates their atomic charge densities according to the Barbieri /
-        Van Hove variant of Eric Shirley's hartfock program.
+        Calculate the densities of atoms with ``hartfock``. A file at_<symbol>.i which is there already is used.
 
         Parameters
         ----------
-        elements : set of elements.Element objects.
-        output_dir : destination directory for generated files.
+        elements : iterable of Element or str
+            The elements.
+        output_dir : str
+            The folder for the files.
 
         Returns
         -------
-        dictionary of atorb filepaths for all elements
+        dict
+            The path of the density for the symbol of each element.
         """
         elements = elements or []
         symbols = []
@@ -178,9 +160,7 @@ class BVHWrapper(Wrapper):
                 atomic_dict[elem] = at_file
         return atomic_dict
 
-    def autogen_from_input(  # noqa: MC0001
-        self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs
-    ):
+    def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, model_name=None, lmax=10, verbose=False, **kwargs):
         """
         Generate phase shifts from a slab/cluster input file.
 
@@ -213,7 +193,7 @@ class BVHWrapper(Wrapper):
             phsh_files, destination = self._calculate(bulk_file, slab_file, folder, lmax, verbose, **kwargs)
         return phsh_files if tmp_dir else [os.path.join(destination, os.path.basename(name)) for name in phsh_files]
 
-    def _calculate(self, bulk_file, slab_file, tmp_dir, lmax, verbose, **kwargs):  # noqa: MC0001
+    def _calculate(self, bulk_file, slab_file, tmp_dir, lmax, verbose, **kwargs):
         """Do the work of autogen_from_input. Return the names of the files and the folder of their copies."""
         out_format = (kwargs.pop("format", None) or "").lower() or None
         store = self._destination(kwargs.pop("store", "."), out_format)

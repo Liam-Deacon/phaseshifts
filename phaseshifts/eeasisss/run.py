@@ -78,7 +78,7 @@ def calculate(input_file, output_file=None, log_file=None, processes=None, _reco
         crystal = Crystal.read(text)
         crystal.distances()  # finds two atoms at one place before anything is calculated
     except ProgramError as error:
-        raise _shared._input_error(error, input_file)
+        raise _shared._input_error(error, input_file) from error
     mark = _shared._mark(record, programs)
     densities = {
         charge: (_densities or density)(charge) for charge in sorted(set(atom.charge for atom in crystal.atoms))
@@ -88,7 +88,7 @@ def calculate(input_file, output_file=None, log_file=None, processes=None, _reco
         try:
             size = radii(crystal, potentials)
         except ProgramError as error:
-            raise _shared._input_error(error, input_file)
+            raise _shared._input_error(error, input_file) from error
         limits = [(radius, radius, 1.0) for radius in size]  # nothing is left to choose for the program
     result = _calculate(record, crystal, densities, potentials, limits, processes or min(4, os.cpu_count() or 1), mark)
     if output_file is not None:

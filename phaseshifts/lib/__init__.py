@@ -37,8 +37,8 @@ def _pass_the_old_library():
     Load ``libphsh.py`` also beside a compiled ``libphsh`` of an older version.
 
     Older versions could compile this library at the first import. pip does not know the file, so it stays after an
-    update. Python takes a compiled file before the one with the same name in Python, and old scripts would still get the
-    wrong phase shifts.
+    update. Python takes a compiled file before the one with the same name in Python, and old scripts would still get
+    the wrong phase shifts.
     """
     folder = os.path.dirname(os.path.abspath(__file__))
     old = sorted(name for name in os.listdir(folder) if name in ["libphsh" + end for end in EXTENSION_SUFFIXES])

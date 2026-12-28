@@ -37,6 +37,7 @@ method allows importing CLEED input files as a MTZ_model class
 
 """
 
+import contextlib
 import json
 import os
 import sys
@@ -57,24 +58,30 @@ except ImportError:
 
 
 class CLEEDInputValidator:
-    """
-    Class for validation of CLEED input files
-    """
+    """Checks of input files for CLEED."""
 
     @staticmethod
     def is_cleed_file(filename):
         """
-        Determine if file is a CLEED input file
+        Decide from the name if a file is an input file of CLEED.
+
+        There is a message for other endings, but not for '.i'.
+
+        Parameters
+        ----------
+        filename : str
+            The path of the file. Wildcards and variables are possible, the first file counts.
 
         Returns
         -------
-        True
-            if a valid filename ending in any of .bul, .inp, .bsr, .bmin
+        bool
+            True if the file exists and its name ends in .bul, .bmin, .inp or .pmin.
 
-        False
-            otherwise
+        Raises
+        ------
+        OSError
+            If there is no such file or folder.
         """
-
         # expand filename string and match to first file found
         filename = find_file(filename)
 
@@ -99,10 +106,16 @@ class CLEEDInputValidator:
         Parameters
         ----------
         filename : str
-            Path to input file. Should be \*.bul , \*.ctr, \*.inp or \*.bmin
+            Path to input file. Should be \*.bul , \*.ctr, \*.inp or \*.bmin.
         aoi : bool
-            Check for angle of incidence parameters
+            Not used.
 
+        Raises
+        ------
+        ValueError
+            If a line has not all of its numbers.
+        OSError
+            If the file does not exist, or if it is not known what kind of file it is.
         """
         filename = find_file(filename)
 
@@ -165,7 +178,7 @@ class CLEEDInputValidator:
                 except ValueError as error:
                     raise ValueError(
                         "'%s' in line %i of '%s' is not valid: %s" % (line.strip(), number, filename, error)
-                    )
+                    ) from error
                 if key == "po" and filetype not in ["surface", "parameter"]:
                     sys.stderr.write("warning: line %i of a %s file is not used\n" % (number, filetype))
 
@@ -267,19 +280,16 @@ _CLEEDPY_SCHEMA = {
 
 
 class Converter:
-    """
-    Convert different input into phaseshift compatible input
-
-    """
+    """Read input files of CLEED and cleedpy, and make the models for the muffin-tin program."""
 
     @staticmethod
-    def import_CLEED(filename, **kwargs):
+    def import_CLEED(filename, **kwargs):  # noqa: C901 - one branch for each kind of line in the file
         """
-        Imports CLEED input file and converts model to muffin-tin input.
+        Read an input file of CLEED and return the model for the muffin-tin program.
 
         It assumes the following:
           * the basis vectors :math:`a_1`, :math:`a_2`, & :math:`a_3` are
-            :math:`x`,:math:`y`,:math:`z` cartezian coordinates
+            the Cartesian :math:`x`, :math:`y`, :math:`z` coordinates
           * a bulk file needs :math:`a_3`. For an overlayer file the maximum
             :math:`z` distance between atoms plus 10 Angstroms is used, so that
             the repeated slabs do not influence each other.
@@ -296,8 +306,8 @@ class Converter:
 
             1. First string segment is element or symbol, e.g. Ni
             2. Second string segment is the oxidation (valence), e.g. +2.
-               It has the usual sign, so Ni_+2 has two electrons less than
-               neutral Ni.
+               It has the usual sign. Better leave it out: a charge gives
+               wrong phase shifts and a warning, see :ref:`charged_atoms`.
 
             The valences of all atoms in a unit cell must have the sum zero.
             There is a warning if this is not the case (0.00005 for each atom
@@ -345,32 +355,39 @@ class Converter:
 
         Information given in this manner overrides any other input.
 
-
         Parameters
         ----------
         filename : str
-            Path to input file.
-        bulk : bool, optional
-            True for a bulk file with the atoms in 'pb:' lines, False for an overlayer file with the atoms in 'po:'
-            lines. Otherwise the file extension decides.
-        bulk_file : str, optional
-            CLEED bulk file which belongs to an overlayer file. The default is the file with the same name and the
-            extension '.bul', if it exists.
-        slab_file : str, optional
-            Overlayer file which belongs to a bulk file. The default is the file with the same name and the extension
-            '.inp', if it exists.
+            Path to input file. Wildcards and variables are possible, the first file counts.
+        **kwargs : dict, optional
+            These options:
+
+            bulk : bool
+                True for a bulk file with the atoms in 'pb:' lines, False for an overlayer file with the atoms in 'po:'
+                lines. Otherwise the file extension decides.
+            bulk_file : str
+                CLEED bulk file which belongs to an overlayer file. The default is the file with the same name and the
+                extension '.bul', if it exists.
+            slab_file : str
+                Overlayer file which belongs to a bulk file. The default is the file with the same name and the
+                extension '.inp', if it exists.
+            verbose : bool
+                True prints the lines of the bulk atoms.
 
         Returns
         -------
         phaseshifts.model.MTZ_model
+            The unit cell with the atoms and the settings of the file. All lengths are in Angstroms.
 
         Raises
         ------
-        IOError : filename invalid
-        ValueError : bad formatting of input
-
+        OSError
+            If the file does not exist or cannot be read.
+        ValueError
+            If a line of the file is not valid.
+        NameError
+            If the name of a phase shift file does not start with an element.
         """
-
         try:
             verbose = kwargs["verbose"]
         except KeyError:
@@ -425,8 +442,8 @@ class Converter:
         for line in [line for line in lines if line.startswith(("alpha:", "exchange:", "exc:"))][:1]:
             try:
                 alpha = float(line.split(":")[1].split("#")[0].split()[0])
-            except (ValueError, IndexError):
-                raise ValueError("'%s' in '%s' has no number for the exchange term" % (line.strip(), filename))
+            except (ValueError, IndexError) as err:
+                raise ValueError("'%s' in '%s' has no number for the exchange term" % (line.strip(), filename)) from err
 
         # unit cell
         # CLEED ignores a3 in an overlayer file
@@ -466,8 +483,8 @@ class Converter:
             for radius in minimum_radii:  # only a check, these radii are not used (there is a warning below)
                 tag, value = (t(s) for t, s in zip((str, float), radius.split()[:2]))
 
-        except ValueError:
-            raise ValueError("'rm: %s' is not valid, it needs a phase shift and a radius" % radius)
+        except ValueError as err:
+            raise ValueError("'rm: %s' is not valid, it needs a phase shift and a radius" % radius) from err
 
         # try to get lmax values for each phaseshift type
         try:
@@ -481,8 +498,10 @@ class Converter:
                     raise ValueError
                 lmax_dict[Converter._phase_name(tag)] = value
 
-        except ValueError:
-            raise ValueError("'lmax: %s' is not valid, it needs a phase shift and a number from 1 to 18" % lmax_str)
+        except ValueError as err:
+            raise ValueError(
+                "'lmax: %s' is not valid, it needs a phase shift and a number from 1 to 18" % lmax_str
+            ) from err
 
         files = [
             (filename, lines, "pb:" if is_bulk else "po:"),
@@ -500,8 +519,10 @@ class Converter:
             try:
                 id_str, x, y, z = (t(s) for t, s in zip((str, float, float, float), overlayer_atom.split()))
 
-            except ValueError:
-                raise ValueError("'po: %s' is not valid, it needs a phase shift and three coordinates" % overlayer_atom)
+            except ValueError as err:
+                raise ValueError(
+                    "'po: %s' is not valid, it needs a phase shift and three coordinates" % overlayer_atom
+                ) from err
 
             # extract further information from id string
             id_str = os.path.basename(os.path.expanduser(os.path.expandvars(id_str)))  # ensure path not included
@@ -515,10 +536,8 @@ class Converter:
             oxidation = charges.get(Converter._phase_name(id_str), Converter._valence_from_tag(id_str))
 
             rm = None
-            try:
+            with contextlib.suppress(KeyError):
                 rm = radii_dict[id_str]
-            except KeyError:
-                pass
 
             lmax = lmax_dict.get(Converter._phase_name(id_str)) or Converter._lmax_from_tag(id_str)
 
@@ -568,8 +587,10 @@ class Converter:
                 if element not in ELEMENTS:
                     raise NameError("Unknown element '%s' from phase shift name" "'%s'" % (element, id_str))
 
-            except ValueError:
-                raise ValueError("'pb: %s' is not valid, it needs a phase shift and three coordinates" % bulk_atom)
+            except ValueError as err:
+                raise ValueError(
+                    "'pb: %s' is not valid, it needs a phase shift and three coordinates" % bulk_atom
+                ) from err
 
             # try to determine oxidation state from string
             oxidation = charges.get(Converter._phase_name(id_str), Converter._valence_from_tag(id_str))
@@ -654,17 +675,18 @@ class Converter:
                         mtz_model.set_nform(int(value))
                     else:
                         raise ValueError
-            except ValueError:
+            except ValueError as err:
                 raise ValueError(
                     "'phs:%s' in '%s' has an unknown phase shift, name or value" % (line.rstrip(), filename)
-                )
+                ) from err
 
         for line in [line for line in all_lines if line.startswith("rm:")]:
             tag, value = line.split(":", 1)[1].split()[:2]
             tags = [atom.tag for atom in atoms if Converter._phase_name(atom.tag) == Converter._phase_name(tag)]
             for radius in {atom.radius for atom in atoms if atom.tag in tags}:
                 warnings.warn(
-                    "The radius in 'rm: %s %s' is not used, the calculation uses %.2f Angstroms" % (tag, value, radius)
+                    "The radius in 'rm: %s %s' is not used, the calculation uses %.2f Angstroms" % (tag, value, radius),
+                    stacklevel=2,
                 )
 
         return mtz_model  # converted muffin-tin potential model
@@ -682,8 +704,8 @@ class Converter:
         known, first = charges.setdefault(name, (value, source))
         if known != value:
             raise ValueError(
-                "'%s' has the charge %g in '%s' and %g in '%s'. All atoms with this name have the same phase shifts, so "
-                "they need one charge, or different names" % (name, known, first, value, source)
+                "'%s' has the charge %g in '%s' and %g in '%s'. All atoms with this name have the same phase shifts, "
+                "so they need one charge, or different names" % (name, known, first, value, source)
             )
 
     @staticmethod
@@ -759,8 +781,8 @@ class Converter:
                     numbers = [float(number) for number in line[2:].replace(":", "").split("#")[0].split()[:3]]
                     if len(numbers) < (3 if name == "a3" else 2):
                         raise ValueError
-                except ValueError:
-                    raise ValueError("'%s' is not a valid basis vector" % line.replace("\n", ""))
+                except ValueError as err:
+                    raise ValueError("'%s' is not a valid basis vector" % line.replace("\n", "")) from err
                 vectors[name] = (numbers + [0.0])[:3]  # CLEED does not need z = 0
                 if name in ("a1", "a2") and vectors[name][2] != 0.0:
                     raise ValueError("%s in '%s' is not parallel to the surface, z must be 0" % (name, filename))
@@ -827,14 +849,14 @@ class Converter:
                 )
                 if matrix and matrix != (bulk_matrix or identity):
                     raise ValueError(message)
-                warnings.warn(message + ", the one of the bulk file is used")
+                warnings.warn(message + ", the one of the bulk file is used", stacklevel=2)
         return cell
 
     @staticmethod
     def _load_structured_input(filename, yaml_loader=None):
         """Load structured input (JSON or YAML)."""
         ext = os.path.splitext(filename)[1].lower()
-        with open(filename, "r") as f:
+        with open(filename) as f:
             content = f.read()
 
         if ext == ".json":
@@ -857,8 +879,8 @@ class Converter:
         # fallback: try JSON parsing even if extension not json
         try:
             return json.loads(content)
-        except ValueError:
-            raise ImportError("PyYAML is required to read YAML input. Install pyyaml or provide JSON.")
+        except ValueError as err:
+            raise ImportError("PyYAML is required to read YAML input. Install pyyaml or provide JSON.") from err
 
     @staticmethod
     def _validate_structured_input(data):
@@ -867,6 +889,7 @@ class Converter:
             warnings.warn(
                 "jsonschema not installed; skipping structured input validation.",
                 RuntimeWarning,
+                stacklevel=2,
             )
             return
         try:
@@ -983,8 +1006,8 @@ class Converter:
                     Converter._add_charge(charges, fields.get("phase_file"), value, place)
                 elif re.match(r"(val(ence|ency)?|ox(idation)?(state|number)?|charge)s?$", name):
                     raise ValueError(
-                        "The field '%s' has no effect here. The charge of an atom is the field 'valence' of its entry in "
-                        "bulk_layers or overlayers" % field
+                        "The field '%s' has no effect here. The charge of an atom is the field 'valence' of its entry "
+                        "in bulk_layers or overlayers" % field
                     )
         return {name: value for name, (value, _) in charges.items()}
 
@@ -1009,31 +1032,43 @@ class Converter:
     @staticmethod
     def import_cleedpy_input(filename, superstructure=True, yaml_loader=None, **kwargs):
         """
-        Parse a cleedpy-style structured input file (JSON or YAML) into bulk and slab MTZ models.
+        Read an input file of cleedpy (YAML or JSON) and return the models of the bulk and of the slab.
 
         Parameters
         ----------
         filename : str
-            Path to cleedpy YAML input.
+            Path of the file.
         superstructure : bool, optional
             If True, apply the superstructure_matrix (m1/m2) to the in-plane
             basis vectors to construct the surface cell. The bulk layers are
             repeated in this cell, the bulk model has always the (1x1) cell.
             Defaults to True.
+        yaml_loader : callable, optional
+            A function which gets the text of the file and returns the data. By default this is ``yaml.safe_load``.
+        **kwargs : dict, optional
+            Not used.
 
         Returns
         -------
         tuple(model.MTZ_model, model.MTZ_model, dict)
-            (bulk_model, slab_model, metadata)
+            The model of the bulk, the model of the slab, and these entries of the file: ``system_name``,
+            ``optical_potential``, ``energy_range`` and ``maximum_angular_momentum``. A missing entry is None.
+
+        Raises
+        ------
+        ValueError
+            If the file does not have the right structure or has a wrong value.
+        ImportError
+            If the file is not JSON and PyYAML is not installed.
 
         Notes
         -----
-        This provides a bridge from cleedpy's YAML geometry to the Barbieri/Van
-        Hove phase-shift workflow by constructing equivalent muffin-tin models.
+        The slabs have a distance of 10 Angstroms, so that they do not influence each other.
 
         The charge of an atom is in the name of its phase_file, for example
         O_2-, or in the field ``valence`` of its entry, for example -2. The
-        field is for all atoms with this phase_file.
+        field is for all atoms with this phase_file. Better leave it out: a
+        charge gives wrong phase shifts and a warning, see :ref:`charged_atoms`.
         """
         data = Converter._load_structured_input(filename, yaml_loader=yaml_loader)
         if not isinstance(data, dict):
@@ -1078,17 +1113,31 @@ class Converter:
     @staticmethod
     def cleedpy_to_inputs(filename, tmp_dir=None, yaml_loader=None, check=None, **kwargs):
         """
-        Convert cleedpy YAML to temporary bulk/slab .i files for phase-shift generation.
+        Write the two input files for the muffin-tin program from an input file of cleedpy.
 
-        Without `tmp_dir` they are in a new folder.
-
-        The optional function `check` gets the list of the two names and the list of the two models before a file is
-        written. It can raise an exception.
+        Parameters
+        ----------
+        filename : str
+            Path of the file (YAML or JSON).
+        tmp_dir : str, optional
+            The folder for the new files. By default this is a new temporary folder.
+        yaml_loader : callable, optional
+            See :meth:`import_cleedpy_input`.
+        check : callable, optional
+            It gets the list of the two names and the list of the two models before a file is written. It can raise an
+            exception.
+        **kwargs : dict, optional
+            Other arguments of :meth:`import_cleedpy_input`.
 
         Returns
         -------
         tuple(str, str, dict)
-            Paths to generated bulk and slab input files, plus parsed metadata.
+            The paths of the files for the bulk and for the slab, and the entries as from :meth:`import_cleedpy_input`.
+
+        Raises
+        ------
+        ValueError
+            If the input is wrong, or if one of the new files would replace it.
         """
         bulk_model, slab_model, metadata = Converter.import_cleedpy_input(filename, yaml_loader=yaml_loader, **kwargs)
 
@@ -1117,17 +1166,46 @@ class Converter:
 
 
 class CSearch:
-    """class for csearch related data exchange"""
+    """
+    The log file of a search with the program csearch of CLEED.
+
+    Parameters
+    ----------
+    model_name : str
+        The path of the log file without its ending '.log'.
+    leed_command : str, optional
+        Not used.
+    """
 
     def __init__(self, model_name, leed_command=None):
         self.setModel(model_name)
         self._getResults()
 
     def setModel(self, name):
-        """sets the model name"""
+        """
+        Set the name of the model.
+
+        Parameters
+        ----------
+        name : str
+            The path of the log file without its ending '.log'.
+        """
         self.model = str(name)
 
     def getIteration(self, iteration):
+        """
+        Return a line with the parameters of the search.
+
+        Parameters
+        ----------
+        iteration : int
+            The number of the line, from 0. Only lines which start with '#' and have the word 'par' count.
+
+        Returns
+        -------
+        str or None
+            The line with its end, or None if there is no such line or no log file.
+        """
         try:
             with open(self.model + ".log") as f:
                 return [line for line in f if line.startswith("#") and "par" in line][int(iteration)]
@@ -1135,9 +1213,25 @@ class CSearch:
             return None
 
     def getRFactor(self, iteration):
+        """
+        Do nothing. The R factor is not read yet.
+
+        Parameters
+        ----------
+        iteration : int
+            Not used.
+        """
         pass
 
     def getTimeStamp(self, iteration):
+        """
+        Do nothing. The time is not read yet.
+
+        Parameters
+        ----------
+        iteration : int
+            Not used.
+        """
         pass
 
     def _getResults(self):
@@ -1152,6 +1246,18 @@ class CLEED_validator(CLEEDInputValidator):  # pylint: disable=invalid-name
 
     @staticmethod
     def is_CLEED_file(filename):  # pylint: disable=invalid-name
-        """Old name of CLEEDInputValidator.is_cleed_file."""
+        """
+        Call :meth:`CLEEDInputValidator.is_cleed_file`, this is the old name.
+
+        Parameters
+        ----------
+        filename : str
+            The path of the file.
+
+        Returns
+        -------
+        bool
+            True if it is an input file of CLEED.
+        """
         warn_renamed("phaseshifts.leed.CLEED_validator.is_CLEED_file", "CLEEDInputValidator.is_cleed_file")
         return CLEEDInputValidator.is_cleed_file(filename)

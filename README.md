@@ -2,7 +2,7 @@
 
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Liam-Deacon/phaseshifts/HEAD?labpath=tutorial.ipynb)
 ![PyPI - Version](https://img.shields.io/pypi/v/phaseshifts?logo=pypi&logoColor=white)
-![Python](https://img.shields.io/badge/python-3.8%20--%203.14-blue?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.9%20--%203.14-blue?logo=python&logoColor=white)
 ![PyPI - Status](https://img.shields.io/pypi/status/phaseshifts?logo=pypi&logoColor=white)
 ![GitHub License](https://img.shields.io/github/license/Liam-Deacon/phaseshifts?logo=github)
 [![Read the Docs](https://img.shields.io/readthedocs/phaseshifts?logo=readthedocs&logoColor=white)](https://phaseshifts.readthedocs.io/en/latest/)
@@ -39,6 +39,8 @@ not have the second command. [First steps](#first-steps) has all commands up to 
 > input files work as before.
 > [Changes in version 1](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html) says what stays,
 > what is different and what to do.
+> The [changelog](https://github.com/Liam-Deacon/phaseshifts/blob/master/CHANGELOG.md) has all versions, and says for
+> each if you have to calculate again.
 >
 > **Version 1.0.1 changes the numbers again.** If one atom of your structure has a partly filled shell, and its density
 > is from `phsh0` with the exchange of Hartree and Fock (the default), calculate all phase shifts of the structure
@@ -58,7 +60,7 @@ iteratively generate phase shifts during model optimisation.
 
 ## First steps
 
-You need Python 3.8 or newer and the Fortran compiler `gfortran`. On macOS you get the compiler with `brew install gcc`,
+You need Python 3.9 or newer and the Fortran compiler `gfortran`. On macOS you get the compiler with `brew install gcc`,
 on Debian and Ubuntu with `sudo apt install gfortran`. Windows is described [below](#windows-installation).
 
 Make a new environment for Python in the current folder, and install this package in it:
@@ -183,9 +185,14 @@ from the supplement of an article, and then `phsh.py --backend eeasisss --backen
 
 ## Notebooks
 
-Two [notebooks](https://github.com/Liam-Deacon/phaseshifts/tree/master/notebooks) explain the programs step by step, with
-pictures: the original programs of Barbieri and Van Hove (how to get, build, run and check them, and the same with
-this package), and EEASiSSS. You can read them without the programs.
+Start with [aluminium from the free atom to a CLEED file](https://github.com/Liam-Deacon/phaseshifts/blob/master/tutorial.ipynb).
+The [illustrated explanation](https://phaseshifts.readthedocs.io/en/latest/how_it_works.html) compares the equations and the results.
+All three notebooks can use recorded calculations without fetching the programs.
+
+| Notebook                                                                                                                                       | Run on Binder                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Original Barbieri and Van Hove programs](https://github.com/Liam-Deacon/phaseshifts/blob/master/notebooks/original_programs.ipynb)            | [![Launch the original programs notebook](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Liam-Deacon/phaseshifts/HEAD?labpath=notebooks%2Foriginal_programs.ipynb) |
+| [EEASiSSS with ViPErLEED and the 2021 version](https://github.com/Liam-Deacon/phaseshifts/blob/master/notebooks/eeasisss_with_viperleed.ipynb) | [![Launch the EEASiSSS notebook](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Liam-Deacon/phaseshifts/HEAD?labpath=notebooks%2Feeasisss_with_viperleed.ipynb)    |
 
 ## Running
 
@@ -275,7 +282,7 @@ uvx --from "phaseshifts>=1.0.1" phsh.py --help
 
 <!--lint enable MD026 -->
 
-For Python 3.8 or newer:
+For Python 3.9 or newer:
 
 ```bash
 pip install "phaseshifts>=1.0.1"
@@ -321,7 +328,7 @@ For Windows users, here's a step-by-step guide to install phaseshifts with all n
 
 #### Prerequisites
 
-1. **Install Python 3.8 or newer** from [python.org](https://www.python.org/downloads/windows/)
+1. **Install Python 3.9 or newer** from [python.org](https://www.python.org/downloads/windows/)
    - Make sure to check "Add Python to PATH" during installation
 
 2. **Install the Fortran compiler `gfortran`** for `phaseshifts fetch-bvh`. One of these ways is enough:
@@ -389,7 +396,7 @@ For Windows users, here's a step-by-step guide to install phaseshifts with all n
 
 ### Details
 
-The [phaseshifts](https://pypi.org/project/phaseshifts/) package needs Python 3.8 or newer and
+The [phaseshifts](https://pypi.org/project/phaseshifts/) package needs Python 3.9 or newer and
 [numpy](https://numpy.org). It is pure Python, so `pip` compiles nothing and does not fetch the programs.
 The programs of Barbieri and Van Hove, and a Fortran compiler, are only needed for calculations.
 
@@ -507,7 +514,7 @@ ask for it, and tell the version of this package:
 
 ```raw
 The phase shifts were calculated with the Barbieri/Van Hove phase shift package
-(A. Barbieri and M. A. Van Hove, private communication), through the Python package phaseshifts 1.0.1.
+(A. Barbieri and M. A. Van Hove, private communication), through the Python package phaseshifts 1.1.0.
 ```
 
 **Warranty:** This software is provided without warranty of any kind. Please compare your results with an

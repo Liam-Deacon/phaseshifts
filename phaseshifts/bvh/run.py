@@ -7,7 +7,6 @@ cannot end Python, and it leaves the files and the folder of the caller as they 
 """
 
 import copy
-import io
 import os
 import re
 import shutil
@@ -32,23 +31,24 @@ OPEN_SHELLS = "open-shells"
 ROUNDS = 500
 NOTE = "(phsh0 with %s)" % OPEN_SHELLS  # in line 2 of a density
 NOT_CERTAIN = OPEN_SHELLS + " not certain"
+CHARGED_ATOMS = "https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html#charged-atoms"
 
-_PhaseShifts = namedtuple("PhaseShifts", "name energies phases spin_up spin_down corrections")
+_PhaseShifts = namedtuple("_PhaseShifts", "name energies phases spin_up spin_down corrections")
 
 
 class PhaseShifts(_PhaseShifts):
     """
     The phase shifts of one atom type.
 
-    Attributes
+    Parameters
     ----------
     name : str
         The text of the potential file. ``phsh_wil`` has no names and gives "type 1" and so on.
     energies : numpy.ndarray
-        In eV above the muffin-tin zero.
+        The energies in eV above the muffin-tin zero.
     phases : numpy.ndarray
-        In rad, one row for each energy and one column for each l from 0. The relativistic program gives the mean of
-        both spins.
+        The phase shifts in rad, one row for each energy and one column for each l from 0. The relativistic program
+        gives the mean of both spins.
     spin_up, spin_down : numpy.ndarray or None
         The phases for j = l + 1/2 and j = l - 1/2. ``spin_down`` is on the branch next to ``spin_up``.
     corrections : str
@@ -60,9 +60,14 @@ class PhaseShifts(_PhaseShifts):
 
 
 class Number(float):
-    """A number in Rydberg. ``corrections`` is the same as in :class:`PhaseShifts`."""
+    """
+    A number in Rydberg. ``corrections`` is the same as in :class:`PhaseShifts`.
 
-    corrections = ""
+    ``charged`` is True if an atom of the crystal has a charge. There was a warning about it then.
+    """
+
+    corrections, charged = "", False
+    _told: "frozenset[str]" = frozenset()  # the names in the warning
 
 
 class Status(int):
@@ -89,7 +94,7 @@ def _name(name, default=None):
 
 
 def _read(path):
-    with io.open(path, "rb") as handle:
+    with open(path, "rb") as handle:
         return handle.read().decode("latin-1").replace("\r\n", "\n")
 
 
@@ -99,7 +104,7 @@ def _check_outputs(inputs, outputs):
     for path in outputs:
         folder = os.path.dirname(path) or os.curdir
         if not os.path.isdir(folder):
-            raise IOError("The folder of the output file '%s' does not exist." % path)
+            raise OSError("The folder of the output file '%s' does not exist." % path)
         check_writable(path)
         if any(same_file(path, other) for other in inputs):
             raise ValueError("The output file '%s' is also an input file. No file was written." % path)
@@ -115,7 +120,7 @@ def _write_all(files):
 
     def writer(text):
         def write(name):
-            with io.open(name, "wb") as handle:
+            with open(name, "wb") as handle:
                 handle.write(text.encode("latin-1", "replace"))
 
         return write
@@ -140,9 +145,7 @@ def _reason(error):
 
 
 def _calculate(record, program, files, answer="", watch=None):
-    """
-    Run a program with the input files {name: text}. Return the texts of all files in its folder, and what it writes.
-    """
+    """Run a program with input files {name: text}. Return the texts of all files in its folder and what it writes."""
     folder = tempfile.mkdtemp(prefix="phaseshifts-")
     try:
         for name, text in files.items():
@@ -168,7 +171,7 @@ def _start(record, program, folder, answer="", watch=None, arguments=(), kind=pr
         if current:
             return _start(current, program, folder, answer, watch, arguments, kind)
         name = os.path.splitext(program)[0]
-        raise ProgramError("%s has no result: %s." % (name, _reason(error)), 1, error.lines[-20:])
+        raise ProgramError("%s has no result: %s." % (name, _reason(error)), 1, error.lines[-20:]) from error
     except OSError as error:
         current = _built_again(record, command[0], kind)
         if current:
@@ -176,7 +179,7 @@ def _start(record, program, folder, answer="", watch=None, arguments=(), kind=pr
         raise programs.ProgramsNotInstalled(
             "The program '%s' does not start: %s.\nIt was built on %s. To build it again, type:\n  %s --force"
             % (command[0], error, record.get("system"), kind.FETCH_COMMAND)
-        )
+        ) from error
 
 
 def _built_again(record, executable, kind=programs):
@@ -237,9 +240,9 @@ def density_warning(mark, symbol, path):
     """Return the message for the user about a density with this mark."""
     if mark == NOT_CERTAIN:
         return (
-            "The density of %s in '%s' does not say if it has the correction open-shells. If it is from phsh0 and from a "
-            "version before 1.0.1, a partly filled shell is wrong in it. Then delete the file and calculate again. A "
-            "density from another source can stay." % (symbol, path)
+            "The density of %s in '%s' does not say if it has the correction open-shells. If it is from phsh0 and from "
+            "a version before 1.0.1, a partly filled shell is wrong in it. Then delete the file and calculate again. "
+            "A density from another source can stay." % (symbol, path)
         )
     return "The density of %s in '%s' is from programs which were built %s. Delete the file and calculate again." % (
         symbol,
@@ -323,8 +326,30 @@ def hartfock(input_file, _record=None, _inputs=(), _folder=""):
     """
     Calculate the electrons of an atom with the program phsh0 of Barbieri and Van Hove (by E. L. Shirley).
 
-    The input file has the names of the files for the densities. Return 0. Raise :class:`ProgramError` if there is no
-    result.
+    The input file has the names of the files for the densities. They are written if there was no error.
+
+    Parameters
+    ----------
+    input_file : str
+        The path of the input file, see :meth:`phaseshifts.atorb.Atorb.gen_input`. An empty name means "atorb".
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+    _inputs : sequence of str, optional
+        Only for this package: other files which the results must not replace.
+    _folder : str, optional
+        Only for this package: the folder for the results. By default this is the current folder.
+
+    Returns
+    -------
+    int
+        Always 0. The attribute ``corrections`` of this number is the same as in :class:`PhaseShifts`.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, for example because the levels do not settle.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     path = _name(input_file, "atorb")
@@ -386,21 +411,39 @@ def cavpot(
     _densities=(),
 ):
     """
-    Calculate the muffin-tin potentials of a crystal with the program phsh1, and return the muffin-tin zero in Rydberg.
+    Calculate the muffin-tin potentials of a crystal with the program phsh1.
 
-    For a slab this is also the mean between its own spheres. The potentials are relative to the zero of the bulk.
+    The potentials are relative to the muffin-tin zero of the bulk. The atoms must be neutral: there is a warning for a
+    valence which is not zero, because the program puts it on the nucleus and this gives wrong phase shifts.
 
     Parameters
     ----------
     mtz_string : str or float
-        The muffin-tin zero of the bulk, for a slab. It is not used for a bulk calculation. The number which this
-        function returned for the bulk also has its missing corrections, and the results for the slab name them.
+        The muffin-tin zero of the bulk in Rydberg, for a slab. It is not used for a bulk calculation. The number which
+        this function returned for the bulk also has its missing corrections, and the results for the slab name them.
     slab_flag : int
         1 for a slab and 0 for a bulk calculation.
     atomic_file, cluster_file : str
         The densities of the atoms, one behind the other, and the crystal.
     mufftin_file, output_file, info_file : str or None
         The files for the potentials, for the muffin-tin zero of a bulk, and for the details. None writes no file.
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+    _densities : sequence of str, optional
+        Only for this package: the files of the single densities, for the warnings about them.
+
+    Returns
+    -------
+    float
+        The muffin-tin zero in Rydberg. For a slab this is the mean between its own spheres. The attribute
+        ``corrections`` of this number is the same as in :class:`PhaseShifts`.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, or if an input file has a mistake.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     atomic_file, cluster_file = _name(atomic_file, "atomic.i"), _name(cluster_file, "cluster.i")
@@ -417,13 +460,19 @@ def cavpot(
     except ProgramError:
         raise
     except ValueError as error:
-        raise ProgramError(str(error))
-    log = _finish_log(log, mark, task.warnings, None)  # on the screen and in the log
+        raise ProgramError(str(error)) from error
+    charges, about = task.charge_warning(), task.charged_atoms() | set(task.crystal.sign_warning)
+    told = slab and about <= getattr(mtz_string, "_told", frozenset())
+    log = _finish_log(log, mark, task.warnings + ([] if told else charges), None)  # on the screen and in the log
+    if told:  # the warning of the bulk named all of these atoms, and one warning for both is enough
+        log = _finish_log(log, "", charges, "")
     # nothing reads the space behind the 16 letters of a name, or behind the end of a namelist
     names = [start - 3 for start, _ in _tables(potential.split("\n"), task.crystal.form, len(task.crystal.names))]
     potential = _mark_lines(potential, mark, *([0] if task.crystal.form == 1 else names))
     _write_all([(mufftin_file, potential), (output_file, "" if slab else "  %.16g\n" % zero), (info_file, log)])
-    return _with_mark(Number(zero), mark)
+    result = _with_mark(Number(zero), mark)
+    result.charged, result._told = bool(charges), frozenset(about)
+    return result
 
 
 def _bulk_zero(value):
@@ -473,8 +522,30 @@ class _Potential:
         self.crystal = crystal = check_crystal(record, cluster_name, cluster_text)
         self.atoms = _crystal.read_atoms(atomic_text, crystal, atomic_name)
         self.given = isinstance(self.atoms, tuple)  # potentials instead of densities
-        self.warnings += crystal.warnings
         self.atomic_name = atomic_name
+
+    def _symbol(self, index):
+        """Return the symbol of the element of an atom type, for messages."""
+        charge = int(round(self.crystal.charges[index]))
+        return ELEMENTS[charge].symbol if charge in ELEMENTS else self.crystal.label(index)
+
+    def charged_atoms(self):
+        """Return the set of the atoms with a charge, for example ``{"O -2"}``."""
+        valences = enumerate(self.crystal.valences)
+        return {"%s %+g" % (self._symbol(index), -value): None for index, value in valences if value}.keys()
+
+    def charge_warning(self):
+        """Return a list with one warning for all atoms with a charge, or an empty list."""
+        crystal, ions = self.crystal, self.charged_atoms()
+        if not ions:
+            return []
+        text = (
+            "Atoms with a charge: %s. The program of Barbieri and Van Hove keeps the electrons of the neutral atom and "
+            "puts the charge on the nucleus. This gives wrong phase shifts, by up to 1.56 rad for MgO."
+        ) % ", ".join(ions)
+        advice = "%s the charges and calculate with neutral atoms, see %s"
+        advice %= ("Or better, leave out" if crystal.sign_warning else "Leave out", CHARGED_ATOMS)
+        return [" ".join([text, *crystal.sign_warning, advice])]
 
     def check_densities(self, files):
         """
@@ -485,8 +556,7 @@ class _Potential:
         marks, densities = [], [] if self.given else self.atoms
         files = files if len(files) == len(densities) else [self.atomic_name] * len(densities)
         for index, (density, path) in enumerate(zip(densities, files)):
-            charge = int(round(self.crystal.charges[index]))
-            symbol = ELEMENTS[charge].symbol if charge in ELEMENTS else self.crystal.label(index)
+            symbol = self._symbol(index)
             for mark in density_marks(density.title):
                 if mark == programs.mark(self.record) or (mark == NOT_CERTAIN and OPEN_SHELLS not in self.used):
                     continue  # the results have a mark for the same reason
@@ -496,7 +566,7 @@ class _Potential:
                 self.warnings += [message] if message not in self.warnings else []
         return marks
 
-    def run(self, bulk_zero):
+    def run(self, bulk_zero):  # noqa: C901 - the steps of one calculation in their order
         """Return the texts of the potential and of the details, and the muffin-tin zero."""
         if self.given:
             return self._run_given_potentials()
@@ -547,6 +617,8 @@ class _Potential:
         else:
             log = _replace_zero(log, own_zero)
             potential = _replace_header(potential, crystal.form, zero, len(crystal.names))
+        if bulk_zero is not None and self.used:
+            log = _relate_to_bulk(log, zero, bulk_zero)
         if neutral is not self.crystal:
             log, potential = self._add_charges(log, potential, crystal.form)
         lines = potential.split("\n")  # the names of the atoms can have every text
@@ -567,9 +639,9 @@ class _Potential:
         neutral.valences = [0.0] * len(neutral.names)
         return neutral
 
-    def _add_charges(self, log, potential, form):
+    def _add_charges(self, log, potential, form, mesh=_crystal.MESH):
         functions = _crystal.point_charges(self.crystal)
-        log = _change_tables(log, lambda kind, r, h, x, _: (h, x, functions[kind](r)))
+        log = _change_tables(log, lambda kind, point, h, x, _: (h, x, functions[kind](mesh[point])))
         lines = potential.split("\n")
         for kind, (start, end) in enumerate(_tables(lines, form, len(functions))):
             if form == 2:
@@ -606,7 +678,7 @@ class _Potential:
         return float(re.findall(r"MUFFIN-TIN ZERO\?\s*(\S+)", log)[0])  # only with five decimals
 
     def _run_given_potentials(self):
-        """The program adds the Madelung potential, and we make the wanted format."""
+        """Return the results for given potentials. The program adds the Madelung potential, we make the format."""
         crystal = self.crystal
         mesh, tables = self.atoms
         mesh = np.array(mesh)
@@ -618,34 +690,59 @@ class _Potential:
         results = _calculate(self.record, "phsh1.for", {"atomic.i": self.atomic_text, "cluster.i": text}, "0\n")[0]
         potential, log = results["mufftin.d"], results["check.o"]
         if neutral is not crystal:
-            log, potential = self._add_charges(log, potential, 0)
+            log, potential = self._add_charges(log, potential, 0, mesh)
         if crystal.form != 0 and self.used:  # the program always uses the first format here
             potential = _other_format(potential, crystal.form, "sphere-radius" in self.used)
         return potential, 0.0, log
 
 
 def _replace_zero(log, zero):
-    """Put our muffin-tin zero into the details, instead of the rough one of the program which is not used."""
-    rough = re.search(r"AVERAGE HARTREE POTENTIAL\s*(\S+)\s+AVERAGE EXCHANGE POTENTIAL\s*(\S+)", log)
-    hartree, exchange = [float(value) for value in rough.groups()] if rough else (0.0, 0.0)
+    """
+    Put our muffin-tin zero into the details, instead of the rough one of the program which is not used.
+
+    The program calculates a rough one only for a crystal with one atom type, and its tables are relative to it.
+    """
     start = re.search(r"\n[^\n]*MUFFIN-TIN ZERO CALCULATION, SAMPLING.*?\n0MUFFIN-TIN ZERO\?[^\n]*", log, re.DOTALL)
+    rough = re.findall(r"AVERAGE \w+ POTENTIAL\?\s*(\S+)", start.group()) if start else (0, 0)
+    hartree, exchange = [float(value) for value in rough]
     place = start.start() if start else re.search(r"\n1[^\n]*POTENTIALS IN RYDBERGS", log).start()
     log = log[:place] + "\n" + zero.text() + log[start.end() + 1 if start else place + 1 :]
-    log = re.sub(r"(CORRECT TO MUFFIN-TIN ZERO\?)[^\n]*", r"\g<1>%8.4f" % zero.value, log)
     return _change_tables(
-        log, lambda kind, r, h, x, charges: (h + hartree - zero.hartree, x + exchange - zero.exchange, charges)
+        _name_zero(log, zero.value),
+        lambda kind, point, h, x, charges: (h + hartree - zero.hartree, x + exchange - zero.exchange, charges),
     )
 
 
+def _relate_to_bulk(log, zero, bulk_zero):
+    """Make the tables in the details of a slab relative to the zero of the bulk, as the potential file is."""
+    place = re.search(r"\n1[^\n]*POTENTIALS IN RYDBERGS", log).start()
+    text = (
+        "\n\n The tables and the potential file are relative to the zero of the bulk, %.5f Ry."
+        "\n The column of the Hartree potential has the difference to the zero of this cell." % bulk_zero
+    )
+    log = _name_zero(log[:place].replace("sum, used as zero", "sum              ") + text + log[place:], bulk_zero)
+    return _change_tables(log, lambda kind, point, h, x, charges: (h + zero - bulk_zero, x, charges))
+
+
+def _name_zero(log, zero):
+    """Put a muffin-tin zero into the headers of the tables of the details."""
+    return re.sub(r"(CORRECT TO MUFFIN-TIN ZERO\?)[^\n]*", r"\g<1>%8.4f" % zero, log)
+
+
 def _change_tables(log, function):
-    """Change the three parts of the potential in the tables of the details, and their sum."""
-    lines, kind = log.split("\n"), -1
+    """
+    Change the three parts of the potential in the tables of the details, and their sum.
+
+    The function gets the numbers of the atom type and of the point, because a small radius has only two digits here.
+    """
+    lines, kind, point = log.split("\n"), -1, 0
     for number, line in enumerate(lines):
         if "POTENTIALS IN RYDBERGS CORRECT TO" in line:
-            kind += 1
+            kind, point = kind + 1, 0
         elif kind >= 0 and re.match(r"\s*\d+\.\d{5}(\s+-?0?\.\d{6}E[-+]\d\d){4}\s*$", line):
-            radius, hartree, exchange, charges, _ = fields(line, "F12.5", "E20.6", "E20.6", "E20.6", "E20.6")
-            parts = function(kind, radius, hartree, exchange, charges)
+            _, hartree, exchange, charges, _ = fields(line, "F12.5", "E20.6", "E20.6", "E20.6", "E20.6")
+            parts = function(kind, point, hartree, exchange, charges)
+            point += 1
             lines[number] = line[:12] + "".join(_exponent(value, 20, 6, "E") for value in parts + (sum(parts),))
     return "\n".join(lines)
 
@@ -657,7 +754,7 @@ def _reach_radius(text, log, count):
     The details of the program have the next value above the radius, on another mesh.
     """
     lines, tables = text.split("\n"), [[] for _ in range(count)]
-    _change_tables(log, lambda kind, r, h, x, charges: tables[kind].append(h + x + charges) or (h, x, charges))
+    _change_tables(log, lambda kind, _, h, x, charges: tables[kind].append(h + x + charges) or (h, x, charges))
     for (start, end), table in reversed(list(zip(_tables(lines, 2, count), tables))):
         values = np.array([float(row[k : k + 14]) for row in lines[start:end] for k in range(0, len(row.rstrip()), 14)])
         mesh = _crystal.RELATIVISTIC_MESH[: len(values)]
@@ -795,13 +892,32 @@ def _phase_tables(text, shapes):
 
 def phsh_rel(mufftin_file, phasout_file=None, dataph_file=None, inpdat_file=None, _record=None):
     """
-    Calculate the phase shifts with the relativistic program phsh2rel. Return a list of :class:`PhaseShifts`.
+    Calculate the phase shifts with the relativistic program phsh2rel.
 
     The mesh of the program ends at the muffin-tin radius (correction "sphere-radius"), so it gets the potential of the
     file at the points of this mesh.
 
-    ``phasout_file`` gets the phases, ``dataph_file`` the phases for plots and ``inpdat_file`` the input and the
-    warnings. None writes no file, and a blank name means the usual name of the program.
+    Parameters
+    ----------
+    mufftin_file : str
+        The potentials from :func:`cavpot`.
+    phasout_file, dataph_file, inpdat_file : str or None
+        The files for the phases, for the phases as a table for plots, and for the input with the warnings. None writes
+        no file, and a blank name means the usual name of the program.
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+
+    Returns
+    -------
+    list of PhaseShifts
+        One item for each atom type, in the order of the file.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, or if the input file has a mistake.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     path = _name(mufftin_file, "mufftin.d")
@@ -811,7 +927,7 @@ def phsh_rel(mufftin_file, phasout_file=None, dataph_file=None, inpdat_file=None
     try:
         blocks, text = _check_relativistic(source, path, "sphere-radius" in record["corrections"])
     except ValueError as error:
-        raise _input_error(error, path)
+        raise _input_error(error, path) from error
     mark = _mark(record, source=source)
     phases, plot, log, others = _run_phases(record, "phsh2rel.for", text, path, ["phasout", "dataph.d", "inpdat"])
     tables = _phase_tables(phases, [(block["lmax"] + 1, block["count"]) for block in blocks])
@@ -893,7 +1009,7 @@ def _check_relativistic(source, path, to_radius):
 
 
 def _resonances(name, energies, difference):
-    """The mean of both spins has no meaning near a narrow resonance. Return a warning for each range of energies."""
+    """Return a warning for each range of energies where the mean of both spins has no meaning (a narrow resonance)."""
     messages = []
     for l in range(1, difference.shape[1]):
         wide = np.concatenate([[False], abs(difference[:, l]) > np.pi / 4, [False]])
@@ -934,9 +1050,31 @@ def _read_cavendish(text, path):
 
 def phsh_cav(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _record=None):
     """
-    Calculate the phase shifts with the non-relativistic program phsh2cav. Return a list of :class:`PhaseShifts`.
+    Calculate the phase shifts with the non-relativistic program phsh2cav.
 
-    The program has 45 fixed energies up to 12 Hartree and l = 0 to 11. The files are those of :func:`phsh_rel`.
+    The program has 45 fixed energies up to 12 Hartree and l = 0 to 11.
+
+    Parameters
+    ----------
+    mufftin_file : str
+        The potentials from :func:`cavpot`.
+    phasout_file, dataph_file, zph_file : str or None
+        The files for the phases, for the phases as a table for plots, and for the details. None writes no file, and a
+        blank name means the usual name of the program.
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+
+    Returns
+    -------
+    list of PhaseShifts
+        One item for each atom type, in the order of the file.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, or if the input file has a mistake.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     path = _name(mufftin_file, "mufftin.d")
@@ -947,7 +1085,7 @@ def phsh_cav(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _
         blocks = _read_cavendish(source, path)
         text = _check_cavendish(source, blocks, "radius-on-mesh" in record["corrections"])
     except ValueError as error:
-        raise _input_error(error, path)
+        raise _input_error(error, path) from error
     mark = _mark(record, source=source)
     phases, plot, log, _ = _run_phases(record, "phsh2cav.for", text, path, ["phasout", "dataph.d", "zph.o"])
     tables = _phase_tables(phases, [(12, 45)] * len(blocks))
@@ -1020,7 +1158,7 @@ WILLIAMS = {
 }
 
 
-def _read_williams(source, path):
+def _read_williams(source, path):  # noqa: C901 - one branch for each kind of line
     """Return the settings and for each atom type its values and its lines."""
     reader = Reader(source, path)
     settings = _group(reader, "NL2")
@@ -1077,9 +1215,31 @@ def _shorten(block):
 
 def phsh_wil(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _record=None):
     """
-    Calculate the phase shifts with the program phsh2wil of A. R. Williams. Return a list of :class:`PhaseShifts`.
+    Calculate the phase shifts with the program phsh2wil of A. R. Williams.
 
-    The files are those of :func:`phsh_rel`. The program has space for eight atom types, so more types need more runs.
+    The program has space for eight atom types, so more types need more runs.
+
+    Parameters
+    ----------
+    mufftin_file : str
+        The potentials from :func:`cavpot`.
+    phasout_file, dataph_file, zph_file : str or None
+        The files for the phases, for the phases as a table for plots, and for the details. None writes no file, and a
+        blank name means the usual name of the program.
+    _record : dict, optional
+        Only for this package: the installed programs, as from :func:`installed`.
+
+    Returns
+    -------
+    list of PhaseShifts
+        One item for each atom type, in the order of the file. The energies are in eV, also if the file has Rydberg.
+
+    Raises
+    ------
+    ProgramError
+        If there is no result, or if the input file has a mistake.
+    ProgramsNotInstalled
+        If the programs are not installed.
     """
     record = _record or programs.require()
     path = _name(mufftin_file, "mufftin.d")
@@ -1090,7 +1250,7 @@ def phsh_wil(mufftin_file, phasout_file=None, dataph_file=None, zph_file=None, _
         settings, blocks = _read_williams(source, path)
         texts = [_shorten(block) if "long-tables" in record["corrections"] else block[1] for block in blocks]
     except ValueError as error:
-        raise _input_error(error, path)
+        raise _input_error(error, path) from error
     mark = _mark(record, source=source)
     parts = []
     for start in range(0, len(blocks), 8):

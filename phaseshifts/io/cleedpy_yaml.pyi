@@ -1,7 +1,3 @@
-"""
-Type stubs for phaseshifts.io.cleedpy_yaml.
-"""
-
 from typing import Any
 
 from . import IOAdapter

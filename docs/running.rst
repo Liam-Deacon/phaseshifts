@@ -7,6 +7,8 @@ Running
 The command ``phsh`` does all steps from the input files to the phase shifts. Before the first calculation, install the
 package and get the programs of A. Barbieri and M. A. Van Hove once, see :doc:`installing_phaseshifts`.
 
+To see how an atomic density becomes a row of the CLEED file, see :doc:`how_it_works`.
+
 The first calculation
 =====================
 

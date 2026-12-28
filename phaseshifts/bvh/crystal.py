@@ -61,9 +61,10 @@ class Crystal:
         self.nh = 0 if reader.end() else reader.fields("I4")[0]
         self.types = np.repeat(np.arange(types), self.numbers)
         self.charges, self.radii = np.array(self.charges), np.array(self.radii)
-        self.warnings = sign_warning(text, self.valences)
+        self.sign_warning = sign_warning(text, self.valences)
 
     def label(self, index):
+        """Return the name of an atom type for messages."""
         return self.names[index].strip() or "type %i" % (index + 1)
 
     @property
@@ -73,10 +74,12 @@ class Crystal:
 
     @property
     def places(self):
+        """The positions of the atoms in Bohr radii, one row for each."""
         return self.unit * self.sites
 
     @property
     def volume(self):
+        """The volume of the unit cell in cubic Bohr radii."""
         return abs(np.linalg.det(self.cell))
 
     def text(self, nh=None):
@@ -522,7 +525,7 @@ def _fine_table(values):
 
 
 def _overlap(cell, places, radii, types):
-    """Do muffin-tin spheres overlap?"""
+    """Return True if muffin-tin spheres overlap."""
     for i, place in enumerate(places):
         reach = radii[types[i]] + radii[types].max()
         indices, vectors = images(cell, places - place, reach)
@@ -542,9 +545,11 @@ class MuffinTinZero:
 
     @property
     def value(self):
+        """The mean potential in Rydberg."""
         return self.hartree + self.exchange
 
     def text(self):
+        """Return the lines for the log."""
         lines = [
             "",
             " Mean potential between the spheres, from random points in all of the cell",

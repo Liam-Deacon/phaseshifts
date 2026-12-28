@@ -1,11 +1,14 @@
 import os
 import re
-from types import SimpleNamespace
 import warnings
+from copy import deepcopy
+from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
-from phaseshifts import atorb, bvh, model
+from phaseshifts import atorb, bvh, model, phsh
+from phaseshifts.tools import debye
 
 
 def test_calculate_mtz_accepts_existing_output_folder(monkeypatch, tmp_path):
@@ -162,7 +165,7 @@ def test_atoms_are_equal_if_their_hash_is_equal(options, equal):
 
     assert (atom == other) is equal
     assert (atom != other) is not equal
-    assert (hash(atom) == hash(other)) is equal
+    assert hash(atom) == hash(other) or not equal
     assert len({atom, other}) == (1 if equal else 2)
 
 
@@ -354,6 +357,7 @@ def test_an_ion_with_a_negative_valence_has_more_electrons(tmp_path):
                     handle.write(density.read())
         with warnings.catch_warnings():
             warnings.simplefilter("error")
+            warnings.filterwarnings("ignore", "Atoms with a charge")
             model.libphsh.cavpot("", 0, atomic, filename, *[str(tmp_path / name) for name in "mbi"])
         with open(str(tmp_path / "m")) as handle:
             tables = re.findall(r"(?m)^ *\d+ +[\d.]+ *\d+ *\n *(-\S+?E[-+]\d\d)", handle.read())
@@ -449,7 +453,7 @@ def empty_model():
 
 @pytest.mark.parametrize("name", sorted(CELLS))
 def test_a_model_is_the_same_after_it_is_written_and_read(tmp_path, name):
-    """The basis and the positions were in units of a after the reading, and the radii in Bohr. The next file was wrong."""
+    """The basis and the positions were in units of a after the reading, the radii in Bohr. The next file was wrong."""
     basis = CELLS[name]
     middle = [sum(vector[i] for vector in basis) / 2 for i in range(3)]
     atoms = [
@@ -520,3 +524,111 @@ def test_add_atom_uses_the_other_values():
     mtz_model = empty_model()
     mtz_model.add_atom("Ni", [0.0, 0.0, 1.0], radius=1.1, valence=2)
     assert [(a.tag, a.coordinates, a.radius, a.valence) for a in mtz_model.atoms] == [("Ni", [0.0, 0.0, 1.0], 1.1, 2)]
+
+
+def test_atoms_without_coordinates_do_not_share_them():
+    first, second = model.Atom("Cu"), model.Atom("Ni")
+    first.coordinates[2] = 1.8
+    assert second.coordinates == model.Atom("Cu").coordinates == [0.0, 0.0, 0.0]
+
+
+def unit_cell(height=3.6, **kwargs):
+    return model.Unitcell(3.6, height, np.diag([3.6, 3.6, height]), **kwargs)
+
+
+def crystal(x=1.8, element="Cu", height=3.6):
+    return model.MTZ_model(unit_cell(height), [model.Atom("Cu"), model.Atom(element, [x, 1.8, 0.0])])
+
+
+@pytest.mark.parametrize("kind", [unit_cell, crystal])
+def test_each_cell_and_each_model_is_its_own_key(kind):
+    """As in the older versions, but there a model was also not equal to itself, and an atom gave an AttributeError."""
+    first, second, other = kind(), kind(), kind(height=3.7)
+    assert first == first and first != second and first != other
+    assert first != model.Atom("Cu") and first != "text"
+    assert not first.__neq__(first) and first.__neq__(second)
+    results = {first: 1, second: 2, other: 3}
+    assert len(results) == 3 and deepcopy(first) not in results
+    for changed in (first, getattr(first, "unitcell", first)):
+        changed.alpha = 120.0  # the entry was lost
+    assert [results[key] for key in (first, second, other)] == [1, 2, 3]
+
+
+def test_a_model_with_another_exchange_is_another_key():
+    """The exchange and nh are not in the text of a model."""
+    first, second = crystal(), crystal()
+    first.set_exchange(0.7)
+    second.set_exchange(1.0)
+    assert repr(first) == repr(second) and len({first: "a", second: "b"}) == 2
+
+
+@pytest.mark.parametrize("digits", [3, 8, 17])
+def test_atoms_are_compared_with_all_digits(digits):
+    """The text of numbers from numpy depends on the options for printing."""
+    with np.printoptions(precision=digits):
+        near = np.nextafter(1.28, 2)
+        first, second = model.Atom("Cu", radius=np.array(1.28)), model.Atom("Cu", radius=np.array(near))
+        same = model.Atom("Cu", [1, 2, 3], radius=1.28, valence=0.0)
+        assert first != second and len({first, second}) == 2
+        assert first == same and len({first, same}) == 1
+    assert {first: 1}[same] == 1 and second not in {first: 1}
+
+
+def test_not_equal_has_the_name_of_its_argument():
+    assert model.Atom("Cu").__ne__(other=model.Atom("Ni")) is True
+    assert model.Atom("Cu").__ne__(other=model.Atom("Cu")) is False
+
+
+@pytest.mark.parametrize("kind", [list, tuple, np.array])
+def test_an_atom_and_a_cell_have_their_own_numbers(kind):
+    """The coordinates in Bohr radii did not follow if the caller changed the list."""
+    place, vectors = kind([1.0, 2.0, 3.0]), [[3.6, 0, 0], [0, 3.6, 0], [0, 0, 3.6]]
+    table = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]])
+    cell = model.Unitcell(3.6, 3.6, vectors)
+    part = model.MTZ_model(cell, [model.Atom("Cu", place), model.Atom("Cu", table[0])])
+    part.add_atom("Cu", place)
+    part.atoms[0].set_coordinates(place)
+    if kind is not tuple:
+        place[0] = 8.0
+    vectors[2][2] = table[0, 0] = 9.0
+    for atom in part.atoms:
+        assert list(atom.coordinates) == [1.0, 2.0, 3.0]
+        assert [value * 0.529 for value in atom._coordinates] == pytest.approx([1.0, 2.0, 3.0])
+    assert type(part.atoms[0].coordinates) is type(place) and cell.basis[2][2] == 3.6
+
+
+@pytest.mark.parametrize("kind", [model.CoordinatesError, phsh.CLIError, debye.CLIError])
+def test_the_errors_have_their_old_method(kind):
+    assert kind("text").__unicode__() == str(kind("text")) != "text"
+
+
+def test_number_of_atom_types_in_the_input_file(tmp_path):
+    """None stopped with an error, because the method for the number has another name."""
+    atoms = [model.Atom("Cu"), model.Atom("Cu", [1.8, 1.8, 0.0]), model.Atom("Ni", [0.0, 0.0, 1.8])]
+    crystal = model.MTZ_model(model.Unitcell(3.6, 3.6, [[3.6, 0, 0], [0, 3.6, 0], [0, 0, 3.6]]), atoms)
+    texts = []
+    for number, options in enumerate(({}, {"nineq_atoms": None}, {"nineq_atoms": 2})):
+        crystal.gen_input(filename=str(tmp_path / ("%i.i" % number)), **options)
+        texts.append((tmp_path / ("%i.i" % number)).read_text())
+    assert texts[0] == texts[1] == texts[2]
+    assert texts[0].splitlines()[5].split() == "2 # groups of equivalent atoms".split()
+
+
+def test_messages_name_the_file_and_the_cause(tmp_path):
+    crystal = model.MTZ_model(model.Unitcell(1, 1, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), atoms=[])
+    with pytest.raises(IOError, match="cannot read '.*missing'") as error:
+        crystal.get_MTZ(str(tmp_path / "missing"))
+    assert isinstance(error.value.__cause__, FileNotFoundError)
+    (tmp_path / "bad.i").write_text("title\nx\n")
+    with pytest.raises(ValueError, match="malformatted input in '.*bad.i'") as error:
+        crystal.load_from_file(str(tmp_path / "bad.i"))
+    assert "'x'" in str(error.value.__cause__)
+
+
+def test_a_warning_shows_the_line_of_the_caller(tmp_path):
+    atoms = [model.Atom("Cu", radius=1.5), model.Atom("Cu", [1.8, 1.8, 0.0], radius=1.5)]
+    crystal = model.MTZ_model(model.Unitcell(3.6, 3.6, [[3.6, 0, 0], [0, 3.6, 0], [0, 0, 3.6]]), atoms)
+    crystal.gen_input(filename=str(tmp_path / "cluster.i"))
+    with pytest.warns(UserWarning, match="overlap") as warned:
+        model.check_cluster_file(str(tmp_path / "cluster.i"))
+    assert warned[0].filename == __file__

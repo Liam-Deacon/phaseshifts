@@ -2,7 +2,8 @@
 The test of a new build of EEASiSSS before it replaces the old one.
 
 The crystal is like NiO, with densities which are sums of exponential functions. The right numbers come from our own
-calculation (tests/eeasisss/own_calculation.py): Poisson's equation, the self-energy by bisection, and the Dirac equation.
+calculation (tests/eeasisss/own_calculation.py): Poisson's equation, the self-energy by bisection, and the Dirac
+equation.
 """
 
 import os
@@ -58,7 +59,7 @@ def run(record):
     except TestFailed:
         raise
     except Exception as error:  # each error means that the program cannot be used
-        raise TestFailed("%s: %s" % (type(error).__name__, error))
+        raise TestFailed("%s: %s" % (type(error).__name__, error)) from error
     finally:
         shutil.rmtree(folder, ignore_errors=True)
     return "right answers for %i phases of 2 atoms. Largest errors: %.5f rad, %.4f eV" % (phases.size, largest, error)

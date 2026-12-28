@@ -42,15 +42,18 @@ def write_example(folder, factor=1.0):
     return folder
 
 
-def start(folder, **environment):
+@pytest.fixture
+def start(stop_later):
     """Start phsh in a folder as its own process."""
-    return subprocess.Popen(
-        [sys.executable, "-m", "phaseshifts.phsh"] + OPTIONS,
-        cwd=str(folder),
-        env=dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path), **environment),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        universal_newlines=True,
+    return lambda folder, **environment: stop_later(
+        subprocess.Popen(
+            [sys.executable, "-m", "phaseshifts.phsh"] + OPTIONS,
+            cwd=str(folder),
+            env=dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path), **environment),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            universal_newlines=True,
+        )
     )
 
 
@@ -75,7 +78,7 @@ def run(monkeypatch, *arguments):
 
 
 @pytest.mark.needs_programs
-def test_runs_at_the_same_time_do_not_mix(tmp_path):
+def test_runs_at_the_same_time_do_not_mix(tmp_path, start):
     """Of 12 runs 3 were right, 7 ended with an error, and 2 gave the phases of the other structure without an error."""
     (tmp_path / "temporary").mkdir()
     environment = {name: str(tmp_path / "temporary") for name in ("TMPDIR", "TEMP", "TMP")}

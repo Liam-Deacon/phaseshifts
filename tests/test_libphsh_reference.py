@@ -1635,10 +1635,11 @@ def test_atomic_calculation_without_convergence_is_an_error(tmp_path):
     code = "from phaseshifts.atorb import Atorb; Atorb.calculate_Q_density(input='atorb_He')"
 
     process = subprocess.run(
-        [sys.executable, "-c", code], cwd=str(tmp_path), timeout=60, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        [sys.executable, "-c", code], check=False, cwd=str(tmp_path), timeout=60, capture_output=True
     )
 
     message = process.stderr.decode("utf-8")
+    assert process.returncode == 1
     assert "the atom does not settle on this mesh. It was stopped after 501 rounds." in message
     # what the user can do, with the names which this package has
     assert "for example 1010 and not 1000" in message and "ngrid=1010 for Atorb.calculate_Q_density" in message

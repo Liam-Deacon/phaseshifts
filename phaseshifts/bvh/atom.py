@@ -27,6 +27,7 @@ REASONS = {
 
 
 def failed(status, detail=""):
+    """Return the error for a calculation which ended with this status."""
     text = "The atomic calculation failed: %s." % REASONS[status]
     return ProgramError(text + (" " + detail if detail else ""), status)
 
@@ -46,8 +47,10 @@ def not_settled(rounds, points, tolerance):
 
 class AtomInput:
     """
-    The prepared input: ``text``, the names of the ``files`` [(short name, name in the input, nuclear charge)], and the
-    ``calculations`` [(mixing ratio, number of points, tolerance)].
+    The prepared input for the atomic program.
+
+    ``text`` is the input, ``files`` has the tuples (short name, name in the input, nuclear charge), and
+    ``calculations`` has the tuples (mixing ratio, number of points, tolerance).
     """
 
     def __init__(self, text, better_mixing=True):
@@ -75,7 +78,7 @@ class AtomInput:
 
     def _values(self, *kinds):
         """Return the next values, which can be in more than one line. The rest of the last line is a comment."""
-        values, start = [], self._next
+        values = []
         while len(values) < len(kinds):
             for word in re.split(r"[\s,]+", self._take().strip()):
                 if word and len(values) < len(kinds):
@@ -83,13 +86,12 @@ class AtomInput:
                     try:
                         number = kinds[len(values)](re.sub("[dDqQ]", "e", number))
                         values += [number] * int(count or 1)
-                    except ValueError:
+                    except ValueError as err:
                         raise ProgramError(
                             "Line %i of the input of the atomic program needs %i numbers, but has '%s'."
                             % (self._next, len(kinds), self._lines[self._next - 1].strip()),
                             NO_VALUES,
-                        )
-        assert start < self._next
+                        ) from err
         return values[: len(kinds)]
 
     def _need(self, levels=1):

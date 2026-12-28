@@ -19,16 +19,9 @@ IMPORT_ALL = """
 import os, pkgutil, socket, subprocess, sys
 
 def refuse(*args, **kwargs):
-    raise SystemExit("an import wants to use the network or a program: %r" % (args,))
+    raise SystemExit("an import wants to use the network or a program: %r" % (args[-1],))
 
-def start(process, command, *args, **kwargs):
-    if command != ("uname", "-p"):  # the module platform of Python 3.8 asks for the processor
-        refuse(command)
-    popen(process, command, *args, **kwargs)
-
-popen = subprocess.Popen.__init__
-subprocess.Popen.__init__ = start
-socket.socket.connect = os.system = refuse
+subprocess.Popen.__init__ = socket.socket.connect = os.system = refuse
 import phaseshifts
 names = ["phaseshifts"]
 for module in pkgutil.walk_packages(phaseshifts.__path__, "phaseshifts.", onerror=lambda name: None):
@@ -68,9 +61,7 @@ def test_import_of_all_modules_fetches_and_compiles_nothing(tmp_path):
     folder = os.path.dirname(os.path.dirname(os.path.abspath(phsh.__file__)))
     environment["PYTHONPATH"] = folder
 
-    result = subprocess.run(
-        [sys.executable, "-B", "-c", IMPORT_ALL], env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE
-    )
+    result = subprocess.run([sys.executable, "-B", "-c", IMPORT_ALL], check=False, env=environment, capture_output=True)
 
     output = result.stdout.decode()
     assert result.returncode == 0, output + result.stderr.decode()
@@ -153,6 +144,7 @@ def test_fetch_bvh_without_a_terminal_only_says_what_to_type(compiler):
     environment = dict(os.environ, PYTHONPATH=os.path.dirname(os.path.dirname(os.path.abspath(phsh.__file__))))
     result = subprocess.run(
         [sys.executable, "-m", "phaseshifts", "fetch-bvh"],
+        check=False,
         env=environment,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,

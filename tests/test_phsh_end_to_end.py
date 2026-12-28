@@ -37,10 +37,10 @@ po: Ni_BVH  1.2450   0.7188  2.0300 dr3  0.025  0.025  0.025
 """
 
 # Phases for l = 0 to 8 at some energies in eV. The densities of Ni and Cu for them are from our own independent program
-# for the Hartree-Fock equations with relativity, not from phsh0. The potential and the phases are from phsh1 and phsh2rel
-# with all corrections. The tests in the folder bvh compare these two with exact answers.
-# In the versions up to 1.0.0 the electrons of 3d8 and 4s1 repelled themselves. The phases differed by up to 0.112 for Cu
-# and 0.067 for Ni.
+# for the Hartree-Fock equations with relativity, not from phsh0. The potential and the phases are from phsh1 and
+# phsh2rel with all corrections. The tests in the folder bvh compare these two with exact answers.
+# In the versions up to 1.0.0 the electrons of 3d8 and 4s1 repelled themselves. The phases differed by up to 0.112 for
+# Cu and 0.067 for Ni.
 EXPECTED = {
     "Ni_BVH.phs": {
         20: [-0.5873, -0.0559, -0.2245, 0.0128, 0.0006, 0.0000, 0.0000, 0.0000, 0.0000],
@@ -108,9 +108,7 @@ def test_an_old_density_of_the_bulk_is_named_in_the_files_of_the_slab(tmp_path):
     (tmp_path / "tmp").mkdir()
     headers, errors = [], []
     for _ in range(2):
-        result = subprocess.run(
-            command, cwd=str(tmp_path), env=child_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=True
-        )
+        result = subprocess.run(command, cwd=str(tmp_path), env=child_env, capture_output=True, check=True)
         errors.append(result.stderr.decode())
         headers.append((tmp_path / "Cu_BVH.phs").read_text().splitlines()[0])
         old = tmp_path / "tmp" / "at_Ni.i"

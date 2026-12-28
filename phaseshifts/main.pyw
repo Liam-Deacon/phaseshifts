@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -30,9 +29,7 @@
 #                                                                            #
 ##############################################################################
 
-"""
-Wrapper module for launching main window of GUI
-"""
+"""Wrapper module for launching main window of GUI."""
 import sys
 
 from phaseshifts.gui.__main__ import main

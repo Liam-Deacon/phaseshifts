@@ -304,7 +304,7 @@ def test_muffin_tin_zero(three, tmp_path, case):
     assert without > 0.01 and original > (0.2 if case == "oblique" else 0.02)
 
 
-@pytest.mark.filterwarnings("ignore:The program takes a positive valence")
+@pytest.mark.filterwarnings("ignore:Atoms with a charge")
 @pytest.mark.parametrize("types", [2, 8])
 def test_madelung(three, tmp_path, types):
     """The potential of charged atoms was only right for the first atom type."""
@@ -649,9 +649,9 @@ def test_moving_nodes(builds, tmp_path, monkeypatch, element):
     # the changes of the other two are as small as the tolerance, so without the correction it depends on the compiler
     if element == "U":
         monkeypatch.setenv("PHASESHIFTS_BVH_DIR", without)
-        with pytest.warns(UserWarning, match="built without moving-nodes"):
-            with pytest.raises(bvh.ProgramError, match="does not settle on this mesh. It was stopped after 501 rounds"):
-                bvh.hartfock("in")
+        stopped = pytest.raises(bvh.ProgramError, match="does not settle on this mesh. It was stopped after 501 rounds")
+        with pytest.warns(UserWarning, match="built without moving-nodes"), stopped:
+            bvh.hartfock("in")
         assert os.listdir(".") == ["in"]
 
 

@@ -166,7 +166,7 @@ def phases(data, number):
         values = r * (data["coulomb"][kind][: len(r)] + potentials[kind] - at_radius[kind])
 
         def potential(radii):  # relative to the one between the spheres
-            return cubic(np.log(r), values, np.log(np.atleast_1d(radii))) / radii
+            return cubic(np.log(r), values, np.log(np.atleast_1d(radii))) / radii  # noqa: B023 - used at once
 
         result.append(dirac(potential, data["charges"][kind], radius, energy - zero, highest))
     return zero * RYDBERG, np.array(result)

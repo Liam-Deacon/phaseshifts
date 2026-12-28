@@ -46,7 +46,7 @@ def read_list():
 OLD = read_list()
 
 
-class Source(object):
+class Source:
     """The names of a module from its source. For the modules which need PyQt, if it is not installed."""
 
     def __init__(self, module):
@@ -120,7 +120,7 @@ def signature(value):
         argument.annotation = None
     value.args.defaults = [ast.Constant(None) for _ in value.args.defaults]
     space = {}
-    exec(compile(ast.fix_missing_locations(ast.Module([value], [])), "<source>", "exec"), space)  # nosec
+    exec(compile(ast.fix_missing_locations(ast.Module([value], [])), "<source>", "exec"), space)
     return inspect.signature(space[value.name])
 
 

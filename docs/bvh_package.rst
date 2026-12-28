@@ -97,6 +97,7 @@ There is one file for the bulk and one for the slab. This is ``cluster_Ni.i`` wi
      0.7200                         # alpha of the exchange
      10                             # nh of the muffin-tin zero
 
+* The valence is 0. A charge gives wrong phase shifts, see :ref:`charged_atoms`.
 * The cell is repeated in all three directions. For a surface the slab needs empty space above and below, about 10
   Angstroms.
 * The spheres should touch and must not overlap by more than a little. There is a warning above 0.02 Angstroms.

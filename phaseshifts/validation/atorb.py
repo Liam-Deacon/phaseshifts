@@ -15,7 +15,6 @@ to crash or produce non-physical results.
 import os
 import re
 import warnings
-from typing import List
 
 from phaseshifts.utils import replace_file
 
@@ -33,7 +32,7 @@ if PydanticBaseModel is not None:
     BaseModel = PydanticBaseModel
 else:  # pragma: no cover - pydantic unavailable
 
-    class BaseModel(object):
+    class BaseModel:
         """Minimal shim to keep type signatures consistent without pydantic."""
 
         def __init__(self, **data):
@@ -42,14 +41,16 @@ else:  # pragma: no cover - pydantic unavailable
 
         @classmethod
         def model_validate(cls, data):
+            """Return an object with these values, without a check."""
             return cls(**data)
 
         def model_dump(self):
+            """Return the values as a dictionary."""
             return self.__dict__
 
 
 def coerce_model(model_cls, data):
-    """Helper to support pydantic v1/v2 or fallback shim."""
+    """Return an object of this class with the data, for each version of pydantic and also without it."""
     if hasattr(model_cls, "model_validate"):
         return model_cls.model_validate(data)  # pydantic v2 or shim
     if hasattr(model_cls, "parse_obj"):
@@ -61,15 +62,15 @@ def parse_relic(value):
     """Return relic as an integer, the number of frozen core levels. Accepts whole numbers such as 0, 0.0 and '0.0'."""
     try:
         number = float(value)
-    except (TypeError, ValueError):
-        raise ValidationError("relic must be a whole number, not {0!r}".format(value))
+    except (TypeError, ValueError) as err:
+        raise ValidationError("relic must be a whole number, not {0!r}".format(value)) from err
     if number < 0 or number % 1 != 0:  # also not true for infinity and NaN
         raise ValidationError("relic must be a whole number, not {0!r}".format(value))
     return int(number)
 
 
 class AtorbElectron(BaseModel):
-    """
+    r"""
     Representation of a single electron orbital state in the Dirac-Fock model.
 
     This class models the quantum numbers and occupancy of an atomic orbital,
@@ -78,13 +79,13 @@ class AtorbElectron(BaseModel):
     Attributes
     ----------
     n : int
-        Principal quantum number (:math:`n \\ge 1`). Determines the energy shell.
+        Principal quantum number (:math:`n \ge 1`). Determines the energy shell.
     l : int
-        Azimuthal quantum number (:math:`0 \\le l < n`). Determines orbital angular momentum.
+        Azimuthal quantum number (:math:`0 \le l < n`). Determines orbital angular momentum.
     m : int
         Magnetic quantum number. Typically unused (0) in spherical averages but required by format.
     j : float
-        Total angular momentum quantum number (:math:`j = l \\pm 1/2`).
+        Total angular momentum quantum number (:math:`j = l \pm 1/2`).
         Must be a half-integer.
     s : int
         Spin multiplicity/context flag. Typically 1.
@@ -101,13 +102,13 @@ class AtorbElectron(BaseModel):
     occ: float
 
     def ensure_valid(self):
-        """
+        r"""
         Run lightweight semantic checks on quantum numbers.
 
         Verifies:
         - :math:`n > 0`
-        - :math:`0 \\le l < n`
-        - :math:`s \\in \\{0, 1\\}`
+        - :math:`0 \le l < n`
+        - :math:`s \in \{0, 1\}`
         - Non-negative occupancy
         - :math:`j` is a half-integer
 
@@ -180,7 +181,7 @@ class AtorbInputModel(BaseModel):
     mixing_scf: float
     eigen_tol: float
     ech: int
-    orbitals: List[AtorbElectron]
+    orbitals: list[AtorbElectron]
     output: str
     header: str = ""
 
@@ -251,6 +252,7 @@ def _validate_comment_spacing(raw_line, line_no):
                 line_no, raw_line.rstrip()
             ),
             UserWarning,
+            stacklevel=2,
         )
 
 
@@ -276,7 +278,7 @@ def read_atorb_records(filename):
     name_positions = []
     command = None
     n_text_lines = 0
-    with open(filename, "r") as handle:
+    with open(filename) as handle:
         lines = handle.read().splitlines()
     for line in lines:
         if n_text_lines > 0:
@@ -322,7 +324,7 @@ def _clean_atorb_lines(filename):
     list of str
         Cleaned lines containing only data.
     """
-    with open(filename, "r") as handle:
+    with open(filename) as handle:
         for idx, raw_line in enumerate(handle.readlines()):
             _validate_comment_spacing(raw_line, idx + 1)
     return read_atorb_records(filename)[0]
@@ -354,76 +356,29 @@ def format_orbital_line(orbital):
 
 def _check_marker(lines, cursor, marker, description):
     """
-
-
     Verify the current line matches the expected marker.
 
-
-
-
-
     Parameters
-
-
     ----------
-
-
     lines : list of str
-
-
         The file content.
-
-
     cursor : int
-
-
         Current line index.
-
-
     marker : str
-
-
         Expected marker (e.g. 'd', 'x').
-
-
     description : str
-
-
         Description for error messages.
 
-
-
-
-
     Returns
-
-
     -------
-
-
     int
-
-
         The next cursor position.
 
-
-
-
-
     Raises
-
-
     ------
-
-
     ValueError
-
-
         If EOF is reached or marker doesn't match.
-
-
     """
-
     if cursor >= len(lines):
 
         raise ValueError("Unexpected end of file while expecting '{0}' line {1}".format(marker, description))
@@ -437,31 +392,28 @@ def _check_marker(lines, cursor, marker, description):
 
 def _parse_z_nr(line):
     """Parse atomic number (Z) and radial grid points (NR)."""
-
     try:
 
         return [int(tok) for tok in line.split()[:2]]
 
-    except (ValueError, IndexError):
+    except (ValueError, IndexError) as err:
 
-        raise ValueError("Unable to parse Z and NR from line: {0}".format(line))
+        raise ValueError("Unable to parse Z and NR from line: {0}".format(line)) from err
 
 
 def _parse_rel(line):
     """Parse relativistic flag."""
-
     try:
 
         return int(line.split()[0])
 
-    except (ValueError, IndexError):
+    except (ValueError, IndexError) as err:
 
-        raise ValueError("Unable to parse relativistic flag from line: {0}".format(line))
+        raise ValueError("Unable to parse relativistic flag from line: {0}".format(line)) from err
 
 
 def _parse_scf_params(line):
     """Parse Self-Consistent Field parameters."""
-
     try:
 
         parts = line.split()[:5]
@@ -474,14 +426,13 @@ def _parse_scf_params(line):
             int(parts[4]),
         )
 
-    except (ValueError, IndexError):
+    except (ValueError, IndexError) as err:
 
-        raise ValueError("Unable to parse SCF parameters from line: {0}".format(line))
+        raise ValueError("Unable to parse SCF parameters from line: {0}".format(line)) from err
 
 
 def _parse_orbitals(lines, start_cursor, nlevels):
     """Parse orbital definitions from the file lines."""
-
     orbitals = []
 
     for i in range(nlevels):
@@ -509,76 +460,37 @@ def _parse_orbitals(lines, start_cursor, nlevels):
                 }
             )
 
-        except Exception:
+        except Exception as err:
 
-            raise ValueError("Unable to parse orbital entry on line {0}: {1}".format(line_idx + 1, lines[line_idx]))
+            raise ValueError(
+                "Unable to parse orbital entry on line {0}: {1}".format(line_idx + 1, lines[line_idx])
+            ) from err
 
     return orbitals
 
 
 def _parse_atorb_file(filename):
     """
-
-
     Parse a raw text input file into an AtorbInputModel.
 
-
-
-
-
     Reads the strict line-based structure of the atorb input format,
-
-
     extracting global parameters and orbital definitions.
 
-
-
-
-
     Parameters
-
-
     ----------
-
-
     filename : str
-
-
         Path to the file to parse.
 
-
-
-
-
     Returns
-
-
     -------
-
-
     AtorbInputModel
-
-
         The parsed data model.
 
-
-
-
-
     Raises
-
-
     ------
-
-
     ValueError
-
-
         If the file structure does not match expected markers ('i', 'd', 'x', 'a', 'w').
-
-
     """
-
     lines = _clean_atorb_lines(filename)
 
     if not lines:
@@ -671,7 +583,7 @@ def validate_atorb_file(filename):
         If file content is invalid.
     """
     if not os.path.isfile(filename):
-        raise IOError("atorb input file not found: {0}".format(filename))
+        raise OSError("atorb input file not found: {0}".format(filename))
     return _parse_atorb_file(filename)
 
 

@@ -2,8 +2,8 @@
 Builds of EEASiSSS of 2021 for the tests in this folder.
 
 They need a compiler and the supplement of the article: PHASESHIFTS_EEASISSS_FILE names it, or it comes from the
-installed program. Without them these tests are skipped. With PHASESHIFTS_REQUIRE_EEASISSS=1 this is an error. This is not
-the variable for the programs of Barbieri and Van Hove, because nobody can fetch the supplement with a program.
+installed program. Without them these tests are skipped. With PHASESHIFTS_REQUIRE_EEASISSS=1 this is an error. This is
+not the variable for the programs of Barbieri and Van Hove, because nobody can fetch the supplement with a program.
 """
 
 import os

@@ -11,8 +11,6 @@ attempt which fails or is stopped changes nothing, and other processes see the o
 itself to the functions as ``kind``.
 """
 
-from __future__ import print_function
-
 import contextlib
 import datetime
 import hashlib
@@ -25,7 +23,7 @@ import re
 import shlex
 import shutil
 import signal
-import subprocess  # nosec
+import subprocess  # nosec B404
 import sys
 import tempfile
 import threading
@@ -147,7 +145,7 @@ def _executable(build, program):
 def _read_record(folder, kind=_THIS, gone=None):
     """Return the record of the installation with the path of its build, or None if it is missing or not complete."""
     try:
-        with io.open(os.path.join(folder, kind.RECORD_NAME), encoding="utf-8") as handle:
+        with open(os.path.join(folder, kind.RECORD_NAME), encoding="utf-8") as handle:
             record = json.load(handle)
         name = record["build"]
         if not name.startswith(kind.BUILD_PREFIX) or os.path.basename(name) != name:
@@ -164,10 +162,18 @@ def _read_record(folder, kind=_THIS, gone=None):
 
 def installed(kind=_THIS):
     """
-    Return what is installed as a dictionary, or None.
+    Return what is installed, or None.
 
-    The entries are the folder, the corrections which are used, those which were left out, the check sum of the
-    archive, the compiler with its version and options, the system and the date.
+    Parameters
+    ----------
+    kind : module
+        The module with the constants of the programs, by default those of Barbieri and Van Hove.
+
+    Returns
+    -------
+    dict or None
+        The folder, the corrections which are used, those which were left out, the check sum of the archive, the
+        compiler with its version and options, the system and the date.
     """
     return _read_record(programs_folder(kind), kind)
 
@@ -238,7 +244,7 @@ def run_process(command, folder, answer="", timeout=1800, watch=None, group=Fals
     environment["LC_ALL"] = "C"  # messages in English
     options = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": group}  # no window
     lines, late = [], []
-    process = subprocess.Popen(  # nosec
+    process = subprocess.Popen(  # nosec B603
         command,
         cwd=folder,
         stdin=subprocess.PIPE,
@@ -314,12 +320,14 @@ def _by_hand(command):
 
 def _download(command, timeout=30, total=120):
     """Return the bytes of the official archive."""
-    request = urllib.request.Request(ARCHIVE_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; phaseshifts)"})
+    request = urllib.request.Request(  # noqa: S310 - a constant address with https, see also _OfficialHostOnly
+        ARCHIVE_URL, headers={"User-Agent": "Mozilla/5.0 (compatible; phaseshifts)"}
+    )
     end = time.time() + total
     data = b""
     try:
         with contextlib.closing(
-            urllib.request.build_opener(_OfficialHostOnly).open(request, timeout=timeout)  # nosec: B310
+            urllib.request.build_opener(_OfficialHostOnly).open(request, timeout=timeout)  # nosec B310
         ) as answer:
             _check_address(answer.geturl())
             while True:
@@ -332,7 +340,7 @@ def _download(command, timeout=30, total=120):
                 if time.time() > end:
                     raise FetchError("The page of the authors is too slow. Try again later. " + _by_hand(command))
     except (OSError, ValueError, http.client.HTTPException) as error:  # OSError has all errors of the network
-        raise FetchError("The page of the authors does not answer: %s.\n%s" % (error, _by_hand(command)))
+        raise FetchError("The page of the authors does not answer: %s.\n%s" % (error, _by_hand(command))) from error
 
 
 def _read_archive(path):
@@ -343,7 +351,7 @@ def _read_archive(path):
         with open(path, "rb") as handle:
             return handle.read(ARCHIVE_LIMIT + 1)
     except OSError as error:
-        raise FetchError("The archive cannot be read: %s" % error)
+        raise FetchError("The archive cannot be read: %s" % error) from error
 
 
 def split_archive(data, command=FETCH_COMMAND):
@@ -387,7 +395,7 @@ def find_compiler(command=FETCH_COMMAND):
     try:
         lines = run_process([path] + parts[1:] + ["--version"], None, timeout=60)
     except (OSError, ProcessFailed) as error:
-        raise FetchError("The compiler '%s' does not run: %s" % (path, error))
+        raise FetchError("The compiler '%s' does not run: %s" % (path, error)) from error
     if not any("GNU Fortran" in line for line in lines[:3]):
         raise FetchError(
             "'%s' is not GNU Fortran. These programs were only tested with gfortran. Set FC to it or unset it." % path
@@ -423,7 +431,7 @@ def _compile(compiler, build, sources):
     static += [["-static-libgfortran", "-static-libgcc"], []]
     for program, (files, flags) in sources.items():
         for name, text in files.items():
-            with io.open(os.path.join(source, name), "w", encoding="latin-1", newline="\n") as handle:
+            with open(os.path.join(source, name), "w", encoding="latin-1", newline="\n") as handle:
                 handle.write("" + text)
         while True:
             options = flags + static[0]
@@ -435,7 +443,7 @@ def _compile(compiler, build, sources):
                 if len(static) == 1:
                     raise FetchError(
                         "The compiler could not build %s:\n  %s" % (program, "\n  ".join(error.lines[-15:]))
-                    )
+                    ) from error
                 del static[0]
         used[program] = options
     return used
@@ -443,7 +451,7 @@ def _compile(compiler, build, sources):
 
 def _open_lock(path, wait):
     """Return the open file with the lock, or None if another process has it."""
-    handle = open(path, "a+b")
+    handle = open(path, "a+b")  # noqa: SIM115 - it stays open as long as the lock is needed
     try:
         if os.name == "nt":
             import msvcrt
@@ -508,7 +516,7 @@ def _is_build(path, kind=_THIS):
     if not os.path.basename(path).startswith(kind.BUILD_PREFIX) or os.path.islink(path):
         return False
     try:
-        with io.open(os.path.join(path, kind.MARKER), encoding="utf-8", errors="replace") as handle:
+        with open(os.path.join(path, kind.MARKER), encoding="utf-8", errors="replace") as handle:
             return handle.readline().strip() == kind.READ_ME.split("\n")[0]
     except OSError:
         return False
@@ -516,7 +524,7 @@ def _is_build(path, kind=_THIS):
 
 def _own_files(build, kind=_THIS):
     """Return the paths of the files which the installation has made, from the list at the end of its READ_ME.txt."""
-    with io.open(os.path.join(build, kind.MARKER), encoding="utf-8", errors="replace") as handle:
+    with open(os.path.join(build, kind.MARKER), encoding="utf-8", errors="replace") as handle:
         names = handle.read().partition(FILE_LIST)[2].split()
     build = os.path.realpath(build)
     paths = [os.path.join(build, *name.split("/")) for name in names]
@@ -578,7 +586,7 @@ def _ask(names, command, yes, show, kind=_THIS):
 
 def fetch(source=None, yes=False, uncorrected=False, without=(), force=False, show=print, extra=(), kind=_THIS):
     """
-    Fetch, correct, compile and test the programs. Return the same dictionary as :func:`installed`.
+    Fetch, correct, compile and test the programs.
 
     Parameters
     ----------
@@ -597,7 +605,17 @@ def fetch(source=None, yes=False, uncorrected=False, without=(), force=False, sh
     extra : list of str
         Names of corrections to add which are off, for example "larger-cells".
     kind : module
-        The module with the constants of the programs, by default this one.
+        The module with the constants of the programs, by default those of Barbieri and Van Hove.
+
+    Returns
+    -------
+    dict
+        The same as from :func:`installed`.
+
+    Raises
+    ------
+    FetchError
+        If the programs were not installed. What was there before is unchanged.
     """
     names = choose(uncorrected, without, extra, kind)
     quote = shlex.quote if os.name != "nt" else lambda name: subprocess.list2cmdline([name])
@@ -628,7 +646,7 @@ def fetch(source=None, yes=False, uncorrected=False, without=(), force=False, sh
             _delete_builds(folder, record["build"], kind)
             record["folder"] = os.path.join(folder, record["build"])
     except OSError as error:
-        raise FetchError("The programs could not be installed in '%s': %s" % (folder, error))
+        raise FetchError("The programs could not be installed in '%s': %s" % (folder, error)) from error
     show("The programs are ready. To see what is installed: python -m %s status" % kind.MODULE)
     return record
 
@@ -651,7 +669,7 @@ def _install(folder, data, names, compiler, compiler_version, command, show, kin
     files += sorted("source/" + name for texts, _ in sources.values() for name in list(texts) + _module_files(texts))
     build = tempfile.mkdtemp(prefix=kind.BUILD_PREFIX, dir=folder)  # only the user can read it
     try:
-        with io.open(os.path.join(build, kind.MARKER), "w", encoding="utf-8") as handle:
+        with open(os.path.join(build, kind.MARKER), "w", encoding="utf-8") as handle:
             handle.write(kind.READ_ME + "\n" + FILE_LIST + "\n".join(files) + "\n")
         with open(os.path.join(build, kind.ARCHIVE_NAME), "wb") as handle:
             handle.write(data)
@@ -678,10 +696,10 @@ def _install(folder, data, names, compiler, compiler_version, command, show, kin
                 "The new programs do not give the right numbers, so they were deleted: %s\n"
                 "Please report this at https://github.com/Liam-Deacon/phaseshifts/issues with the line '%s'."
                 % (error, compiler_version)
-            )
+            ) from error
         show("  " + record["test"])
         new = os.path.join(build, kind.RECORD_NAME)
-        with io.open(new, "w", encoding="utf-8") as handle:
+        with open(new, "w", encoding="utf-8") as handle:
             handle.write("" + json.dumps(record, indent=2, sort_keys=True) + "\n")
         os.replace(new, os.path.join(folder, kind.RECORD_NAME))
     except BaseException:
@@ -691,7 +709,21 @@ def _install(folder, data, names, compiler, compiler_version, command, show, kin
 
 
 def remove(show=print, kind=_THIS):
-    """Delete the programs, the archive and the record. Other files in the folder are not touched."""
+    """
+    Delete the programs, the archive and the record. Other files in the folder are not touched.
+
+    Parameters
+    ----------
+    show : function
+        It gets each line of text for the user.
+    kind : module
+        The module with the constants of the programs, by default those of Barbieri and Van Hove.
+
+    Raises
+    ------
+    FetchError
+        If a file could not be deleted.
+    """
     folder = programs_folder(kind)
     if not os.path.isdir(folder) or not any(
         name in (kind.RECORD_NAME, kind.LOCK_NAME) or _is_build(os.path.join(folder, name), kind)
@@ -707,7 +739,7 @@ def remove(show=print, kind=_THIS):
             lock = os.path.join(folder, kind.LOCK_NAME)
             left = [n for n in os.listdir(folder) if n != kind.LOCK_NAME or os.path.getsize(lock)]
     except OSError as error:
-        raise FetchError("The programs in '%s' could not be deleted: %s" % (folder, error))
+        raise FetchError("The programs in '%s' could not be deleted: %s" % (folder, error)) from error
     show("The programs in %s are deleted." % folder)
     if left:
         show("These files are still there: %s" % ", ".join(sorted(left)))

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -29,8 +28,8 @@
 # DEALINGS IN THE SOFTWARE.                                                  #
 #                                                                            #
 ##############################################################################
-"""
-**atorb.py**
+r"""
+Input files and densities of free atoms.
 
 This module provides a high-level Python interface for generating input files and
 executing atomic structure calculations using the 'atorb' program (part of the
@@ -40,7 +39,7 @@ The core functionality allows users to:
 
 1.  Determine the ground-state electronic configuration of elements.
 2.  Write input files for the program ``hartfock``.
-3.  Calculate radial charge densities :math:`\\rho(r)` by solving the
+3.  Calculate radial charge densities :math:`\rho(r)` by solving the
     Dirac-Fock (relativistic) or Hartree-Fock (non-relativistic) equations
     for a free atom.
 
@@ -56,36 +55,33 @@ see the command ``phaseshifts fetch-bvh``.
 """
 
 import contextlib
-import io
 import os
 import re
 import shutil
 import sys
 import threading
-from configparser import ConfigParser
 from collections import OrderedDict
+from configparser import ConfigParser
 from functools import partial
+from io import StringIO
 from tempfile import mkdtemp
+from typing import Literal, Optional
 
-try:
-    from io import StringIO
-except ImportError:  # pragma: no cover
-    # => python 2.7 fallback
-    from StringIO import StringIO  # type: ignore
-
+from phaseshifts import elements
 from phaseshifts import elements as elements_module
 from phaseshifts._compat import not_offered
 from phaseshifts.utils import expand_filepath, replace_file, replace_files, write_text
+from phaseshifts.validation.atorb import (
+    AtorbElectron,
+    AtorbInputModel,
+    coerce_model,
+    parse_relic,
+    read_atorb_records,
+    render_atorb_file,
+    validate_atorb_file,
+)
 
-# TODO: Clean this up when the project officially drops support for Python 2.7
-try:
-    from typing import Optional  # noqa: F401
-    from typing_extensions import Literal
-
-    ElementBackendType = Literal["mendeleev", "elementy", "periodictable"]
-except ModuleNotFoundError:
-    # we are likely on an old version of python
-    ElementBackendType = str  # type: ignore
+ElementBackendType = Literal["mendeleev", "elementy", "periodictable"]
 
 try:
     import periodictable  # type: ignore [import-untyped]
@@ -102,27 +98,15 @@ try:
 except ImportError:
     mendeleev = None  # Need to install mendeleev
 
-from phaseshifts.validation.atorb import (
-    AtorbElectron,
-    AtorbInputModel,
-    coerce_model,
-    parse_relic,
-    read_atorb_records,
-    render_atorb_file,
-    validate_atorb_file,
-)
-
-from phaseshifts import elements
-
 
 # While a function of the caller runs, its folder is the current folder of all threads, so it runs alone.
 _ONE_FUNCTION_OF_A_CALLER = threading.RLock()
 
 eeasisss_hartfock = not_offered(
     "phaseshifts.atorb.eeasisss_hartfock",
-    "EEASiSSS is not a part of this package. Use phaseshifts.atorb.Atorb.calculate_Q_density for densities of atoms, or "
-    "for phase shifts --backend eeasisss --backend-mode native (the version of 2021, see: phaseshifts fetch-eeasisss) or "
-    "--backend viperleed with an installed ViPErLEED.",
+    "EEASiSSS is not a part of this package. Use phaseshifts.atorb.Atorb.calculate_Q_density for densities of atoms, "
+    "or for phase shifts --backend eeasisss --backend-mode native (the version of 2021, see: phaseshifts "
+    "fetch-eeasisss) or --backend viperleed with an installed ViPErLEED.",
 )
 
 elements_dict = OrderedDict(
@@ -249,70 +233,66 @@ elements_dict = OrderedDict(
 )
 
 
-def get_element(element, backend=None):  # type: (str, Optional[ElementBackendType]) -> object
+def get_element(element, backend: Optional[ElementBackendType] = None):
     """
-    Retrieve an element object from the specified chemical data backend.
+    Return the data of an element.
 
-    This function abstracts the details of various chemistry libraries
-    (mendeleev, elementy, periodictable) to provide a unified interface
-    for accessing atomic properties like proton count (Z) and electronic
-    configurations.
+    The table of this package is always the first one. The other libraries are only asked for an element which it does
+    not have.
 
     Parameters
     ----------
-    element : str or int
-        The symbol (e.g., 'Fe') or atomic number (e.g., 26) of the element.
-    backend : str, optional
-        The preferred backend library to use ('mendeleev', 'elementy', 'periodictable').
-        If None, tries available backends in order.
+    element : str, int or Element
+        The symbol (e.g., 'Fe'), the name or the atomic number (e.g., 26) of the element. An object of the class
+        :class:`phaseshifts.elements.Element` is returned as it is.
+    backend : {'mendeleev', 'elementy', 'periodictable'}, optional
+        The only other library to ask. By default all of them are asked in this order, if they are installed.
 
     Returns
     -------
     object
-        An object containing element data (attributes vary by backend but usually
-        include `protons`, `symbol`, `name`).
+        Usually a :class:`phaseshifts.elements.Element`, else the object of the other library. The attributes of these
+        differ, most have ``symbol`` and ``name``.
 
     Raises
     ------
     LookupError
-        If the element cannot be found in any available backend.
+        If no table has the element.
     """
-    ele_obj = elements.ELEMENTS.get(element)
-    if mendeleev and not ele_obj and backend in ("mandeleev", None):
-        elements_data = mendeleev.get_all_elements()
-        elements_data = {e.protons: e for e in elements_data}
-        elements_data.update({e.symbol: e for e in elements_data})
-        elements_data.update({e.name: e for e in elements_data})
-        ele_obj = elements_data.get(element)
-    if elementy and not ele_obj and backend in ("elementy", None):
-        periodic_table = elementy.PeriodicTable()
-        elements_data = {e.protons: e for e in periodic_table.elements}
-        elements_data.update({e.symbol: e for e in periodic_table.elements})
-        elements_data.update({e.name: e for e in periodic_table.elements})
-        ele_obj = elements_data.get(element)
-    if periodictable and not ele_obj and backend in ("periodtable", None):
-        ele_obj = getattr(periodictable, element, None) or getattr(periodictable, str(element).lower())
-    if ele_obj is None:
-        raise LookupError("Unable to match element {}".format(element))
-    return ele_obj
+    if isinstance(element, elements.Element):
+        return element
+    if element in elements.ELEMENTS:
+        return elements.ELEMENTS[element]
+    tables = []
+    # version 1.0 only knew the wrong names of two libraries, so these stay
+    if mendeleev and backend in ("mendeleev", "mandeleev", None):
+        tables.append(mendeleev.get_all_elements())
+    if elementy and backend in ("elementy", None):
+        tables.append(elementy.PeriodicTable().elements)
+    if periodictable and backend in ("periodictable", "periodtable", None):
+        tables.append(periodictable.elements)
+    for table in tables:
+        for entry in table:
+            number = entry.number if hasattr(entry, "number") else entry.protons
+            if element in (number, entry.symbol, entry.name, entry.name.title()):
+                return entry
+    raise LookupError("Unable to match element {}".format(element))
 
 
 def get_electron_config(element_obj):
     """
-    Extract the electronic configuration string from an element object.
-
-    Retrieves the standard ground-state configuration (e.g., '[Ar] 4s2 3d10 4p5')
-    from the backend-specific element object.
+    Return the electronic configuration of an element.
 
     Parameters
     ----------
     element_obj : object
-        The element object returned by `get_element`.
+        The element from :func:`get_element`.
 
     Returns
     -------
-    str
-        The electronic configuration string.
+    str or None
+        The configuration of the ground state as in the table of the element, for example '[Ar] 4s2 3d10 4p5'. None if
+        the object has no configuration.
     """
     electron_config = None
     if hasattr(element_obj, "orbitals"):
@@ -324,10 +304,22 @@ def get_electron_config(element_obj):
 
 def find_density(symbol, folder):
     """
-    Return the path of an existing charge density 'at_<symbol>.i' in a folder, or None if there is no such file.
+    Find an existing charge density 'at_<symbol>.i' in a folder.
 
     The muffin-tin program reads relativistic densities (RELA), the tables of Herman and Skillman (HERM) and functions
     of Clementi (CLEM). The last ones have no atomic number, but the program counts the electrons of all of them.
+
+    Parameters
+    ----------
+    symbol : str
+        The symbol of the element.
+    folder : str
+        The folder with the file.
+
+    Returns
+    -------
+    str or None
+        The path of the file, or None if there is no such file.
 
     Raises
     ------
@@ -337,7 +329,7 @@ def find_density(symbol, folder):
     filename = os.path.join(folder, "at_%s.i" % symbol)
     if not os.path.isfile(filename):
         return None
-    with io.open(filename, encoding="latin-1") as handle:
+    with open(filename, encoding="latin-1") as handle:
         lines = [handle.readline().rstrip() for _ in range(4)]
     kind, protons = lines[0][:4], elements.ELEMENTS[symbol].protons
     if kind not in ("RELA", "HERM", "CLEM"):
@@ -364,17 +356,38 @@ def find_density(symbol, folder):
     return filename
 
 
-class Atorb(object):
+class Atorb:
     r"""
-    Wrapper for the `atorb` atomic structure solver.
+    Input files and radial charge densities of free atoms, with the program ``hartfock``.
 
-    This class encapsulates the logic for interacting with the Barbieri/Van Hove
-    `atorb` program. It calculates atomic orbitals and radial charge densities
-    on a logarithmic grid.
+    The program is by Eric Shirley and a part of the package of Barbieri and Van Hove. It integrates the radial Dirac
+    equation, or the Schrödinger equation without relativistic effects, for each bound electron, until the levels do not
+    change any more.
 
-    The solver numerically integrates the radial Dirac equation (or Schrödinger
-    equation if relativistic effects are disabled) to find the eigenvalues
-    and eigenfunctions of the bound electrons.
+    The values of an object are only used by :meth:`gen_conf_file`. The methods :meth:`gen_input` and
+    :meth:`calculate_Q_density` are static. They need their own arguments and have their own default values.
+
+    Parameters
+    ----------
+    ngrid : int
+        Number of points of the radial grid.
+    rel : bool
+        True for the Dirac equation, False for the Schrödinger equation.
+    exchange : float
+        The exchange: 0.0 is Hartree-Fock, 1.0 is the local density approximation (LDA), and a negative number -a is the
+        X-alpha method with the factor a.
+    relic : int
+        Number of frozen core levels.
+    mixing_SCF : float
+        The part of the new values in each round of the self-consistent calculation, between 0 and 1.
+    tolerance : float
+        The calculation ends if the levels change by less than this value in Hartree.
+    xnum : float
+        The number behind the tolerance in the input file. It limits very large exchange terms between two levels.
+    ifil : int
+        1 if the program of EEASiSSS shall read ``vpert`` from the file ``vvalence``, else 0.
+    **kwargs : dict
+        Other attributes for the object, for example ``fmt``, the format of the input file.
 
     Notes
     -----
@@ -393,6 +406,7 @@ class Atorb(object):
         \rho(r_i) = \sum_{j=1}^{N_{orb}} \frac{occ_j \cdot |\phi_j(r_i)|^2}{4\pi r_i^2}
 
     where :math:`occ_j` is the occupancy of the :math:`j`-th orbital.
+    The files with the densities have :math:`4 \pi r^2 \rho(r)`, the electrons per Bohr radius.
 
     For relativistic calculations (Dirac-Fock), the orbital density includes
     both large (:math:`F`) and small (:math:`G`) components:
@@ -402,8 +416,6 @@ class Atorb(object):
 
     The Breit interaction is neglected, which is a valid approximation for
     valence states dominating the scattering potential in LEED.
-
-    The ``hartfock`` program was written by Eric Shirley.
     """
 
     atlib = "$ATLIB" if "ATLIB" in os.environ else "~/atlib/"
@@ -422,18 +434,11 @@ class Atorb(object):
         ifil=0,
         **kwargs,
     ):
-        """
-        Initialize the Atorb wrapper.
-
-        Parameters
-        ----------
-        **kwargs : dict
-            Arbitrary attributes to store on the instance.
-        """
+        """Set the values for :meth:`gen_conf_file`. A value of a wrong type becomes the default value."""
         # set private data members
         self.ngrid = ngrid if isinstance(ngrid, int) else 1000
         self.rel = rel if isinstance(rel, bool) else True
-        self.exchange = exchange if isinstance(exchange, float) or isinstance(exchange, int) else 0.0
+        self.exchange = exchange if isinstance(exchange, (float, int)) else 0.0
         self.relic = relic
         self.mixing_SCF = mixing_SCF if isinstance(mixing_SCF, float) else 0.05
         self.tolerance = tolerance if isinstance(tolerance, float) else 0.0005
@@ -446,143 +451,94 @@ class Atorb(object):
 
     @property
     def ngrid(self):
-        """Returns the number of points in the radial charge grid"""
+        """Number of points of the radial grid."""
         return self._ngrid
 
     @ngrid.setter
     def ngrid(self, ngrid):
-        """
-        Sets the number of points in the radial charge grid
-
-        Parameters
-        ----------
-        ngrid : int
-            Number of points in the radial grid.
-        """
-        try:
+        """Set the number of points. A text which is not a number changes nothing."""
+        with contextlib.suppress(ValueError):
             self._ngrid = abs(int(ngrid))
-        except ValueError:
-            pass
 
     @property
     def rel(self):
-        """Returns boolean value of whether to consider relativistic effects"""
+        """Whether the calculation is relativistic."""
         return self._rel
 
     @rel.setter
     def rel(self, rel):
-        """Sets flag to consider relativistic effects"""
+        """Set the flag. True, 1 and "rel" mean relativistic."""
         self._rel = rel == "rel" or rel is True or rel == 1
 
     @property
     def exchange(self):
-        """
-        Returns the exchange correlation value,
-        where 0.0=Hartree-Fock, 1.0=LDA or <float>=-alpha"""
+        """The exchange: 0.0 is Hartree-Fock, 1.0 is LDA and -a is X-alpha with the factor a."""
         return self._exchange
 
     @exchange.setter
     def exchange(self, exchange):
-        """
-        Sets the exchange correlation value.
-
-        Parameters
-        ----------
-        exchange : float
-            Exchange value for calculation. The value determines the
-            calculation method, where :code:`0.0` = Hartee-Fock,
-            :code:`1.0` = LDA or :code:`<float>` = -alpha .
-        """
-        try:
+        """Set the exchange. A text which is not a number changes nothing."""
+        with contextlib.suppress(ValueError):
             self._exchange = float(exchange)
-        except ValueError:
-            pass
 
     @property
     def tolerance(self):
-        """Returns the eigenvalue tolerance"""
+        """The largest change of a level in Hartree at the end of the calculation."""
         return self._tolerance
 
     @tolerance.setter
     def tolerance(self, tolerance):
-        """
-        Sets the eigenvalue tolerance
-
-        Parameters
-        ----------
-        tolerance : float
-            The eigenvalue tolerance value to set to.
-        """
-        try:
+        """Set the tolerance. A text which is not a number changes nothing."""
+        with contextlib.suppress(ValueError):
             self._tolerance = float(tolerance)
-        except ValueError:
-            pass
 
     @property
     def relic(self):
-        """Returns the relic value for calculation"""
+        """Number of frozen core levels."""
         return self._relic
 
     @relic.setter
     def relic(self, relic):
-        """
-        Sets the relic value for calculation.
-
-        Parameters
-        ----------
-        relic : int
-            Number of frozen core levels.
-        """
+        """Set the number of frozen core levels."""
         self._relic = parse_relic(relic)
 
     @property
     def mixing_SCF(self):
-        """Returns the self-consisting field value"""
+        """The part of the new values in each round of the self-consistent calculation."""
         return self._mixing_SCF
 
     @mixing_SCF.setter
     def mixing_SCF(self, mixing):
-        """Sets the self-consisting field value"""
-        try:
-            self._mixing_SCF = mixing
-        except ValueError:
-            pass
+        """Set the mixing ratio. None, or a text which is not a number, changes nothing."""
+        with contextlib.suppress(TypeError, ValueError):
+            self._mixing_SCF = float(mixing)
 
     @property
     def xnum(self):
-        """Returns xnum value"""
+        """The number behind the tolerance in the input file, a limit for very large exchange terms."""
         return self._xnum
 
     @xnum.setter
     def xnum(self, xnum):
-        """
-        Sets the xnum value.
-
-        Parameters
-        ----------
-        xnum : float
-            ???
-        """
-        try:
+        """Set the limit. A text which is not a number changes nothing."""
+        with contextlib.suppress(ValueError):
             self._xnum = float(xnum)
-        except ValueError:
-            pass
 
     def gen_conf_file(self, conf_file="hf.conf"):
         """
-        Generates conf file from Atorb() object instance.
+        Write the values of this object into a configuration file.
 
         Parameters
         ----------
         conf_file : str
-            Filepath for conf output file (default: 'hf.conf').
-
+            Path of the new file (default: 'hf.conf'). Its folder is made if it does not exist.
         """
         conf_file = expand_filepath(conf_file)
         os.makedirs(os.path.dirname(conf_file) or os.curdir, exist_ok=True)
         write_text(conf_file, self._conf_text())
 
     def _conf_text(self):
+        """Return the text of the configuration file."""
         config = ConfigParser(allow_no_value=True)
         config.set("DEFAULT", "# parameters common to all backends")
         config.set("DEFAULT", "ngrid", str(self.ngrid))
@@ -595,87 +551,96 @@ class Atorb(object):
 
         header = "hartfock config file"
         f = StringIO()
-        f.write(str("#").ljust(len(header) + 3, "#") + "\n")
+        f.write("#".ljust(len(header) + 3, "#") + "\n")
         f.write("# {} #\n".format(header))
-        f.write(str("#").ljust(len(header) + 3, "#") + "\n")
+        f.write("#".ljust(len(header) + 3, "#") + "\n")
         config.write(f)
         return f.getvalue()
 
     def update_config(self, conf):
         """
-        Updates Atorb() instance with arguments found from ``conf``.
+        Change the values of this object.
 
         Parameters
         ----------
         conf : str or dict
-            Either filepath to the user-specified ``*.conf`` file containing
-            the atomic charge density calculation parameters or else
-            a dictionary of the keyword arguments to update.
+            The path of a configuration file with the parameters of the calculation, or a dictionary with the names and
+            values. A file which does not exist changes nothing, and also a text which is not a number, or not a truth
+            value for ``rel``.
 
         Raises
         ------
-        ValueError if ``conf`` is neither a str or dict instance.
+        ValueError
+            If ``conf`` is neither a str nor a dict, or if ``relic`` is not a whole number. Then no value changes.
         """
         if isinstance(conf, str):
-            if os.path.isfile(conf):
-                self.__dict__.update(self._get_conf_parameters(conf))
-        elif isinstance(conf, dict):
-            self.__dict__.update(conf)
-        else:
-            raise ValueError("conf argument '{}' is neither a " "str or dict instance".format(conf))
+            conf = self._get_conf_parameters(conf) if os.path.isfile(expand_filepath(conf)) else {}
+        elif not isinstance(conf, dict):
+            raise ValueError("conf argument '{}' is neither a str or dict instance".format(conf))
+        before = dict(vars(self))
+        try:
+            for name, value in conf.items():
+                if name == "rel" and isinstance(value, str):
+                    value = {**ConfigParser.BOOLEAN_STATES, "rel": True}.get(value.lower(), self.rel)
+                setattr(self, "mixing_SCF" if name == "mixing_scf" else str(name), value)  # the file has small letters
+        except Exception:
+            vars(self).clear()
+            vars(self).update(before)
+            raise
 
     def _get_conf_lookup_dirs(self):
         """
-        Returns a list of lookup locations for configuration files.
+        Return the usual paths of 'hf.conf'. If there is more than one file then the values in the later one count.
 
-        Locations include (in order):
+        The order is:
 
-                1. :envvar:`ATLIB` or ``~/atlib/``
-                2. ``~/`` or ``%USERPROFILE%/``
-                3. ``~/.phaseshifts/`` or ``%APPDATA%/phaseshifts``
-                4. './'
-
+        1. :envvar:`ATLIB` or ``~/atlib/``
+        2. ``~/`` or ``%USERPROFILE%/``
+        3. ``~/.phaseshifts/`` or ``%APPDATA%/phaseshifts``
+        4. './'
         """
         filenames = [
             os.path.join(directory, "hf.conf")
-            for directory in [self.atlib, self.userhome, self.datalib, os.path.curdir]
+            for directory in [self.atlib, os.path.dirname(self.userhome), self.datalib, os.path.curdir]
         ]
         return [os.path.abspath(expand_filepath(f)) for f in filenames]
 
     def _get_conf_parameters(self, conf_file="hf.conf"):
+        """Return the values in a configuration file, or in the files at the usual places if it does not exist."""
+        conf_file = expand_filepath(conf_file)
+
+        config = ConfigParser()
+        if not config.read(conf_file):
+            config.read(self._get_conf_lookup_dirs())
+
+        return dict(config.items("DEFAULT"))
+
+    def get_conf_parameters(self, conf_file="hf.conf"):
         """
-        Reads ``*.conf`` file for Atorb.gen_input() user-specified defaults and
-        returns a dictionary of the relevant keyword arguments.
+        Read a configuration file.
 
         Parameters
         ----------
         conf_file : str
-            Path to ``*.conf`` file to read from. If the file does not exist
-            then the function will attempt to read ``hf.conf`` from normal
-            lookup storage locations, including (in order):
-
-                1. :envvar:`ATLIB` or ``~/atlib/``
-                2. ``~/`` or ``%USERPROFILE%/``
-                3. ``~/.phaseshifts/`` or ``%APPDATA%/phaseshifts``
-                4. './'
+            Path of the file. If it does not exist then the files ``hf.conf`` in the folders below are read. If more
+            than one has a value then the last one counts.
 
         Returns
         -------
-        Dictionary of Atorb.gen_input() keyword arguments.
+        list of tuple of str
+            The names and the values, ``dict(...)`` makes a dictionary of them. The names have small letters, and all
+            values are texts.
 
+        Notes
+        -----
+        The folders are:
+
+        1. :envvar:`ATLIB` or ``~/atlib/``
+        2. ``~/`` or ``%USERPROFILE%/``
+        3. ``~/.phaseshifts/`` or ``%APPDATA%/phaseshifts``
+        4. './'
         """
-        conf_file = expand_filepath(conf_file)
-
-        config = ConfigParser()
-        config.read([conf_file] + self._get_conf_lookup_dirs())
-
-        return config.items("DEFAULT")
-
-    def get_conf_parameters(self, conf_file="hf.conf"):
-        """
-        Public wrapper to read Atorb configuration parameters.
-        """
-        return self._get_conf_parameters(conf_file)
+        return list(self._get_conf_parameters(conf_file).items())
 
     @staticmethod
     def get_quantum_info(shell):  # (str) -> Tuple[int|float|List[int|float], ...]
@@ -718,7 +683,6 @@ class Atorb(object):
         Here, :math:`n=3`, :math:`l=2`. The states are :math:`d_{3/2}` (occupancy 4)
         and :math:`d_{5/2}` (occupancy 6).
         """
-
         subshell = "".join([s for s in shell if s.isalpha()])
         try:
             (n, nelectrons) = [t(s) for t, s in zip((int, int), shell.replace(subshell, " ").split())]
@@ -796,122 +760,87 @@ class Atorb(object):
         }
         core = electron_config.split()[0]
 
-        if core in cores:
-            config = electron_config.replace(core, cores.get(core))
-        else:
-            config = electron_config
-        return config
-
-    def _gen_input(self, element, conf_file=None):
-        if conf_file is not None:
-            self.update_config(self.get_conf_parameters(conf_file))
-
-        Atorb.gen_input(
-            element,
-            ngrid=self.ngrid,
-            rel=self.rel,
-            exchange_method=self.exchange,
-            relic=self.relic,
-            mixing_SCF=self.mixing_SCF,
-            tolerance=self.tolerance,
-            xnum=self.xnum,
-            atorb_file=(self.__dict__["atorb_file"] if "atorb_file" in self.__dict__ else None),
-            output=(self.__dict__["output"] if "output" in self.__dict__ else None),
-            header=(self.__dict__["header"] if "header" in self.__dict__ else None),
-            ifil=(0 if "ifil" not in self.__dict__ else int(self.__dict__["ifil"])),
-            fmt=("vht" if "fmt" not in self.__dict__ else self.__dict__["fmt"]),
-        )
+        return electron_config.replace(core, cores.get(core, core))
 
     @staticmethod
     def gen_input(element, **kwargs):
         """
-        Generate the input file for the 'atorb' atomic structure solver.
+        Write the input file of ``hartfock`` for an element.
 
-        This method constructs a formatted input file required by the Barbieri/Van Hove
-        'atorb' program (encapsulated in `libphsh`). It determines the electronic
-        configuration of the specified element, handles noble gas core expansion,
-        and sets up the radial grid and exchange-correlation parameters for the
-        Dirac-Fock calculation.
+        The levels are those of the ground state in the table of the element. A shell with l > 0 has two levels, and its
+        electrons are divided between them in the ratio of their number of states.
 
         Parameters
         ----------
-        element : str or int
-            The chemical symbol (e.g., 'Cu') or atomic number (e.g., 29) of the target element.
+        element : str, int or Element
+            The symbol (e.g., 'Cu'), name or atomic number (e.g., 29) of the element.
         **kwargs : dict, optional
-            Configuration options for the calculation:
+            Options for the calculation:
 
             output : str
-                Filename for the resulting charge density output (default: 'at_<symbol>.i').
+                Name of the file which ``hartfock`` writes with the density (default: 'at_<symbol>.i').
             ngrid : int
-                Number of points in the logarithmic radial grid (default: 1000).
-                Higher values provide better numerical resolution near the nucleus.
+                Number of points of the logarithmic radial grid (default: 1000).
             rel : int or bool
-                Relativistic flag (default: 1).
-                1 (or True): Solve Dirac equations (includes spin-orbit coupling).
-                0 (or False): Solve non-relativistic Schrödinger equations.
+                1 or True for the Dirac equation with spin-orbit coupling (default), 0 or False for the Schrödinger
+                equation.
             filename : str
-                Filename for the generated input text file (default: 'atorb_<symbol>.txt').
+                Name of the new input file (default: 'atorb_<symbol>.txt').
             header : str
-                Comment line at the top of the input file (default: auto-generated).
-            method : str
-                Exchange-correlation potential approximation (default: '0.d0' for Hartree-Fock).
-                '0.d0': Hartree-Fock (HF).
-                '1.d0': Local Density Approximation (LDA).
-                '-alpha': X-alpha method (requires providing alpha value).
+                Comment at the top of the input file (default: the name of the file).
+            method : str or float
+                The exchange: '0.d0' or 'HF' is Hartree-Fock (default), '1.d0' or 'LDA' is the local density
+                approximation, and a negative number -a is the X-alpha method with the factor a.
             relic : int
-                Number of frozen core levels, `nfc` in the Fortran program (default: 0).
+                Number of frozen core levels (default: 0).
             mixing_SCF : float
-                Mixing parameter for Self-Consistent Field convergence (default: 0.5).
+                The part of the new values in each round of the self-consistent calculation (default: 0.5).
             tolerance : float
-                Convergence tolerance for orbital eigenvalues (default: 0.0005 Hartrees).
+                The calculation ends if the levels change by less than this value in Hartree (default: 0.0005).
             ech : int
-                Parameter for the exchange potential (default: 100).
-            atorb_file : str or IO, optional
-                Override the destination for the generated input file. Accepts a file path
-                or a file-like object (e.g., StringIO) for buffered writes.
-            xnum : float, optional
-                Extra numeric parameter used by EEASiSSS input formatting (default: 100).
-            ifil : int, optional
-                Flag to read `vpert` from `vvalence`. Only used when fmt='rundgren' or 'eeasisss'
-                (default: 0).
-            fmt : str, optional
-                Format of generated atorb input file; use 'vht' for Barbieri/Van Hove
-                or 'rundgren'/'eeasisss' for EEASiSSS (default: 'vht').
-
-        Examples
-        --------
-        >>> Atorb.gen_input('H',rel=False,filename="atorb.txt",output='at_H.i')
-        >>> with open('atorb_H.txt', 'r') as f: print("".join(f.readlines())
-        C*********************************************************************
-        C  atorb input file: atorb_H.txt.
-        C*********************************************************************
-        i
-        1 1000                   ! atomic number, points of the radial grid
-        d
-        0                        ! relativistic: 1 yes, 0 no
-        x
-        0.d0                     ! exchange: 0.d0 Hartree-Fock, 1.d0 LDA, -a X-alpha with the factor a
-        a
-        0 1 0.5 0.0005 100       ! frozen levels, levels, mixing, tolerance, ech
-        1 0 0 -0.5 1 1.0         ! quantum numbers n l m -j s, electrons
-        w
-        at_H.i
-        q
+                A limit for very large exchange terms between two levels (default: 100).
+            atorb_file : str or file object
+                The same as `filename`. The text can also go into an open file or an ``io.StringIO``.
+            fmt : str
+                'vht' for the program of Barbieri and Van Hove (default), 'rundgren' or 'eeasisss' for the one of
+                EEASiSSS.
+            xnum : float
+                The same as `ech` for the format of EEASiSSS (default: 100).
+            ifil : int
+                1 if the program of EEASiSSS shall read ``vpert`` from the file ``vvalence`` (default: 0).
 
         Returns
         -------
         str
-            The path to the generated input file.
+            The path of the input file. For an open file this is its name, or 'atorb_<symbol>.txt' if it has none.
 
-        Notes
-        -----
-        The resulting file allows `libphsh` to solve the radial Dirac equation:
+        Raises
+        ------
+        LookupError
+            If the element is not known.
+        ValueError
+            If a value is not possible, for example a mesh without points.
 
-        .. math::
-            H \\Psi = E \\Psi
-
-        where density functional theory (DFT) or Hartree-Fock approximations define
-        the potential.
+        Examples
+        --------
+        >>> Atorb.gen_input('H', rel=False, filename="atorb_H.txt", output='at_H.i')
+        'atorb_H.txt'
+        >>> with open('atorb_H.txt') as f: print(f.read(), end="")
+        C*********************************************************************
+        C atorb input file: atorb_H.txt.
+        C*********************************************************************
+        i
+        1 1000                         ! atomic number, points of the radial grid
+        d
+        0                              ! relativistic: 1 yes, 0 no
+        x
+        0.d0                           ! exchange: 0.d0 Hartree-Fock, 1.d0 LDA, -a X-alpha with the factor a
+        a
+        0 1 0.5 0.0005 100             ! frozen levels, levels, mixing, tolerance, ech
+         1 0 0  -0.5 1     1.00000000  ! quantum numbers n l m -j s, electrons
+        w
+        at_H.i
+        q
         """
         ele = get_element(element, backend=None)
         Z = ele.protons
@@ -1134,27 +1063,23 @@ class Atorb(object):
     @staticmethod
     def calculate_Q_density(**kwargs):
         """
-        Execute the atomic structure calculation to obtain radial charge densities.
+        Calculate the radial charge density of an atom with ``hartfock``.
 
-        This method serves as the primary driver for the program ``hartfock``.
-        It either generates a new input file based on an element symbol or validates
-        an existing input file, then starts ``hartfock``.
-
-        The solver computes the radial wavefunctions :math:`\\phi_{n,l,j}(r)` and
-        constructs the total spherical charge density :math:`\\rho(r)`.
+        The input is either written for an element, or it is a file which is there already. With an element the function
+        also writes the input into the file 'atorb_<symbol>.txt' in the current folder, or into the output folder if the
+        first one has a file with other input.
 
         Parameters
         ----------
         **kwargs : dict, optional
-            Keyword arguments passed to :meth:`gen_input` if `element` is provided.
+            Either `element` or `input` is necessary. The other arguments are those of :meth:`gen_input` for an element.
 
-            element : str or int
-                Target element. If provided, an input file is generated on-the-fly.
+            element : str, int or Element
+                The element, see :meth:`gen_input`.
             input : str
-                Path to an existing atorb input file. Ignored if `element` is provided.
+                Path of an input file. It is not used if there is an `element`.
             output_dir : str
-                Directory where the output file (containing phase shifts or charge densities)
-                should be placed. Defaults to current directory.
+                The folder for the density. By default this is the current folder.
             subroutine : callable
                 A function of your own instead of ``hartfock``. It gets the path of the input file, and writes the
                 density into the current directory, which is `output_dir` during the call. This is so for all threads
@@ -1164,25 +1089,26 @@ class Atorb(object):
         Returns
         -------
         str
-            Path to the output file containing the calculated atomic charge densities.
+            Path of the file with the density. It has the electrons per Bohr radius at each point of the radial grid.
 
         Raises
         ------
         ValueError
-            If neither `element` nor `input` is specified.
-        IOError
-            If the output directory cannot be created or accessed.
+            If neither `element` nor `input` is there, or if the input has a mistake.
+        OSError
+            If the output folder cannot be made.
         phaseshifts.bvh.ProgramsNotInstalled
             If ``hartfock`` is not installed. The input file is there, and the text has the command to install it.
+        phaseshifts.bvh.ProgramError
+            If the calculation has no result.
 
         Examples
         --------
-        >>> Atorb.calculate_Q_density(input='atorb_C.txt')
+        >>> Atorb.calculate_Q_density(input='atorb_C.txt')  # doctest: +SKIP
         'at_C.i'
 
-        >>> Atorb.calculate_Q_density(element='H')
+        >>> Atorb.calculate_Q_density(element='H')  # doctest: +SKIP
         'at_H.i'
-
         """
         subroutine = kwargs.pop("subroutine", None)
         output_dir = kwargs.pop("output_dir", None)
@@ -1197,7 +1123,7 @@ class Atorb(object):
             try:
                 os.makedirs(folder or os.curdir, exist_ok=True)
             except OSError as err:
-                raise IOError("Unable to create output directory due to {!r}".format(err))  # noqa
+                raise OSError("Unable to create output directory due to {!r}".format(err)) from err
             if "element" in kwargs:
                 element = kwargs.pop("element")
                 if kwargs.get("filename") or kwargs.get("atorb_file"):
@@ -1226,6 +1152,20 @@ class Atorb(object):
 
 
 class EEASiSSSAtorb(Atorb):
+    """
+    The input files for the atomic program of EEASiSSS.
+
+    EEASiSSS is not a part of this package, and this class cannot start its atomic program. For densities use
+    :meth:`Atorb.calculate_Q_density`.
+
+    Parameters
+    ----------
+    ifil : int
+        1 if the program shall read ``vpert`` from the file ``vvalence``, else 0.
+    **kwargs : dict
+        The parameters of :class:`Atorb`. Here the default of ``ngrid`` is 2000.
+    """
+
     def __init__(self, ifil=0, **kwargs):
         # set higher default number of grid points for EEASiSSS
         kwargs.setdefault("ngrid", 2000)
@@ -1235,44 +1175,38 @@ class EEASiSSSAtorb(Atorb):
 
     @property
     def ifil(self):
-        """
-        Returns flag for reading :code:`vpert` array from file :file:`vvalence`
-        """
+        """Whether the program reads ``vpert`` from the file ``vvalence``, 1 or 0."""
         return self._ifil
 
     @ifil.setter
     def ifil(self, ifil):
-        """
-        Sets whether to read :code:`vpert` array from :file:`vvalence`
-        """
-        try:
+        """Set the flag. A text which is not a number changes nothing."""
+        with contextlib.suppress(ValueError):
             self._ifil = int(ifil)
-        except ValueError:
-            pass
 
     def gen_conf_file(
         self,
         conf_file=("$ATLIB/hf.conf" if "ATLIB" in os.environ else "~/atlib/hf.conf"),
     ):
         """
-        Generates hartfock conf file from EEASiSSSAtorb() object
+        Write the values of this object into a configuration file, with a section for EEASiSSS.
 
         Parameters
         ----------
         conf_file : str
-            Filepath for conf output file (default: '~/atlib/hf.conf').
+            Path of the new file (default: 'hf.conf' in the folder :envvar:`ATLIB` or in '~/atlib').
 
         Examples
         --------
         >>> from phaseshifts.atorb import EEASiSSSAtorb
-        >>> atorb = EEASiSSSAtorb()  # create an object instance
-        >>> # create a config file in the default location
-        >>> atorb.gen_conf_file()
+        >>> atorb = EEASiSSSAtorb(ngrid=3000)
+        >>> atorb.gen_conf_file('hf.conf')  # without a name it is for all calculations of the user
         """
         Atorb.gen_conf_file(self, conf_file)
 
     def _conf_text(self):
         # add new section specific to EEASiSSS
+        """Return the text of the configuration file. The section for EEASiSSS is behind the values for all programs."""
         config = ConfigParser(allow_no_value=True)
         config.add_section("EEASiSSS")
         config.set("EEASiSSS", "# parameters specific to EEASiSSS backend")
@@ -1284,111 +1218,52 @@ class EEASiSSSAtorb(Atorb):
         return Atorb._conf_text(self) + f.getvalue()
 
     def _get_conf_parameters(self, conf_file="~/atlib/hf.conf"):
+        """Return the values in the section for EEASiSSS of a configuration file, or the common ones."""
+        conf_file = expand_filepath(conf_file)
+
+        config = ConfigParser()
+        if not config.read(conf_file):
+            config.read(self._get_conf_lookup_dirs())
+
+        return dict(config.items("EEASiSSS" if config.has_section("EEASiSSS") else "DEFAULT"))
+
+    def get_conf_parameters(self, conf_file="~/atlib/hf.conf"):
         """
-        Reads ``*.conf`` file for Atorb.gen_input() user-specified defaults and
-        returns a dictionary of the relevant keyword arguments.
+        Read the values for EEASiSSS from a configuration file.
 
         Parameters
         ----------
         conf_file : str
-            Path to ``*.conf`` file to read from. If the file does not exist
-            then the function will attempt to read ``hf.conf`` from normal
-            storage locations, including (in order):
-
-                1. :envvar:`ATLIB` or ``~/atlib/``
-                2. ``~/`` or ``%USERPROFILE%/``
-                3. ``~/.phaseshifts/`` or ``%APPDATA%/phaseshifts``
-                4. './'
+            Path of the file. If it does not exist then the files at the usual places are read, see
+            :meth:`Atorb.get_conf_parameters`.
 
         Returns
         -------
-        Dictionary of keyword arguments for :py:meth:`Atorb.gen_input()`.
-
-        """
-        conf_file = expand_filepath(conf_file)
-
-        config = ConfigParser()
-        config.read([conf_file] + self._get_conf_lookup_dirs())
-
-        conf_dict = {}
-        conf_dict.update(config.items("DEFAULT"))
-        conf_dict.update(config.items("EEASiSSS"))
-        return conf_dict
-
-    def get_conf_parameters(self, conf_file="~/atlib/hf.conf"):
-        """
-        Public wrapper to read EEASiSSS-specific configuration parameters.
+        dict
+            The names and the values in the section 'EEASiSSS' and in 'DEFAULT'. The names have small letters, and all
+            values are texts.
         """
         return self._get_conf_parameters(conf_file)
-
-    def _gen_input(self, element, conf_file=None):
-        """Internal bound version of :py:meth:`EEEASiSSSAtorb.gen_input`"""
-        if conf_file is not None:
-            self.update_config(self.get_conf_parameters(conf_file))
-
-        EEASiSSSAtorb.gen_input(
-            element,
-            ngrid=self.ngrid,
-            rel=self.rel,
-            exchange_method=self.exchange,
-            relic=self.relic,
-            mixing_SCF=self.mixing_SCF,
-            tolerance=self.tolerance,
-            xnum=self.xnum,
-            ifil=self.ifil,
-            atorb_file=self.__dict__.get("atorb_file", "inputA"),
-            output=(self.__dict__["output"] if "output" in self.__dict__ else None),
-            header=(self.__dict__["header"] if "header" in self.__dict__ else None),
-            fmt=("eeasisss" if "fmt" not in self.__dict__ else self.__dict__["fmt"]),
-        )
 
     @staticmethod
     def gen_input(elements=None, atorb_file="inputA", **kwargs):
         """
-        :py:class:`EEASiSSSAtorb` override of :py:class:`Atorb` base class
-        method which produces an input file for a set of elements rather
-        than just individual ones.
+        Write one input file for a list of elements.
 
         Parameters
         ----------
         elements : list
-            List of elements to include in the generated input file. Each
-            element can be either the atomic number, symbol, name or an
-            :py:class:`phaseshifts.Element` instance.
-        output : str, optional
-            File string for atomic orbital output (default: 'at_<symbol>.i')
-        ngrid : int, optional
-            Number of points in radial grid (default: 1000)
-        rel : bool, optional
-            Specify whether to consider relativistic effects (default: True)
-        atorb_file : str, optional
-            Name for generated input file (default: 'inputA')
-        header : str, optional
-            Comment at beginning of input file (default: None)
-        method : str or float, optional
-            Exchange correlation method using either 0.0=Hartree-Fock,
-            1.0=LDA, -alpha = float (default: 0.0)
-        relic : int, optional
-            Number of frozen core levels (default: 0)
-        mixing_SCF : float, optional
-            Self consisting field value (default: 0.5)
-        tolerance : float, optional
-            Eigenvalue tolerance (default: 0.0005)
-        xnum : float, optional
-            ??? (default: 100)
-        ifil : int, optional
-            flag to read :code:`vpert` array from :file:`vvalence` - possibly
-            redundant. Only used when fmt='rundgren' or 'eeasisss' (default: 0)
+            The elements. Each one can be an atomic number, a symbol, a name or an object of the class
+            :class:`phaseshifts.elements.Element`. An element which is there twice is written once.
+        atorb_file : str
+            Path of the new input file (default: 'inputA').
+        **kwargs : dict, optional
+            The options of :meth:`Atorb.gen_input` for all elements, without `fmt`.
 
         Returns
         -------
-        Filename of input file once generated or else instance of StringIO
-        object containing written input text. :code:`None` will be returned if
-        the method failed to generate the input.
-
-        Notes
-        -----
-        output can also be a StringIO() object to avoid saving to file.
+        str
+            The value of `atorb_file`.
 
         Examples
         --------
@@ -1396,22 +1271,19 @@ class EEASiSSSAtorb(Atorb):
         >>>
         >>> # generate hartfock input file for InGaAs
         >>> InGaAs = ['In', 31, 'Arsenic']
-        >>> EEASiSSS.gen_input(elements=InGaAs, atorb_file='~/atlib/InGaAs.hf')
-        >>>
+        >>> EEASiSSSAtorb.gen_input(elements=InGaAs, atorb_file='InGaAs.hf')
+        'InGaAs.hf'
         >>> # generate hartfock input file for all halogens
         >>> halogens = [e for e in ELEMENTS if SERIES[e.series] == 'Halogens']
-        >>> EEASiSSS.gen_input(halogens, atorb_file='$ATLIB/halogens.hf')
-        >>>
-        >>> # do likewise for all non-metals, but using hf.conf file parameters
-        >>> non_metals = [e for e in ELEMENTS if SERIES[e.series] == 'Nonmetals']
-        >>> EEASiSSS.gen_input(non_metals, atorb_file='./nonmetals.hf')
+        >>> EEASiSSSAtorb.gen_input(halogens, atorb_file='halogens.hf')
+        'halogens.hf'
         """
         elements = elements or []
         io = StringIO()
         try:
             kwargs.pop("fmt", None)
             # generate buffer string of input for each element
-            for element in set(elements):
+            for element in dict.fromkeys(elements):  # each one once, in the order of the caller
                 Atorb.gen_input(element, atorb_file=io, fmt="eeasisss", **kwargs)
             # write buffered string to disk
             write_text(atorb_file, io.getvalue())
@@ -1428,7 +1300,7 @@ class EEASiSSSAtorb(Atorb):
         **kwargs,
     ):
         """
-        Not offered since version 1.0, because the library of EEASiSSS is not a part of this package. Nothing is written.
+        Raise an error, because the library of EEASiSSS is not a part of this package since version 1.0.
 
         :py:meth:`EEASiSSSAtorb.gen_input` still writes the input files, and :py:meth:`Atorb.calculate_Q_density`
         calculates the densities for the programs of Barbieri and Van Hove.
@@ -1441,6 +1313,18 @@ class EEASiSSSAtorb(Atorb):
             The path to the atorb input file.
         output_dir : str, optional
             The output directory for the densities.
+        **kwargs : dict, optional
+            Not used.
+
+        Returns
+        -------
+        list
+            An empty list, if there are no elements.
+
+        Raises
+        ------
+        NotImplementedError
+            If there is an element in the list.
         """
         return eeasisss_hartfock(atorb_input) if elements else []
 
@@ -1456,5 +1340,19 @@ if __name__ == "__main__":
 
 
 def get_substr_positions(string, substring="\n"):
-    """Return start indices for all substring occurrences."""
+    """
+    Return the places where a pattern is found in a text.
+
+    Parameters
+    ----------
+    string : str
+        The text.
+    substring : str
+        The pattern, a regular expression (default: the end of a line).
+
+    Returns
+    -------
+    list of int
+        The index of the first letter of each place.
+    """
     return [m.start() for m in re.finditer(substring, string)]

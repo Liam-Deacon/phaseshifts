@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -29,26 +28,15 @@
 # DEALINGS IN THE SOFTWARE.                                                  #
 #                                                                            #
 ##############################################################################
-"""
-**model.py**
+"""Models of crystals and slabs, and their input files for the programs of Barbieri and Van Hove."""
 
-Provides convenience functions for generating input and calculating
-atomic charge densities for use with the Barbieri/Van Hove phase
-shift calculation package.
-
-"""
-
-from __future__ import print_function
-from __future__ import division
-
-import errno
 import io
 import os
 import re
 import shutil
 import tempfile
 import warnings
-from copy import deepcopy
+from copy import copy, deepcopy
 from functools import partial
 from itertools import product
 from math import ceil, floor
@@ -71,62 +59,63 @@ def _unused_tag(tag, used_tags):
     return tag
 
 
-class Atom(object):
+class Atom:
     """
-    Atom class for input into cluster model for muffin-tin potential
-    calculations.
+    An atom of a model.
+
+    Two atoms are equal if they have the same element, tag, radius and valence. Such atoms are of one type and share
+    their phase shifts. The coordinates do not count.
+
+    Parameters
+    ----------
+    element : str or int
+        This is either the elemental symbol, name or atomic number.
+    coordinates : list[float, float, float] or ndarray
+        The position x, y, z in Angstroms (default: the origin).
+    **kwargs : dict, optional
+        These options. Any other name becomes an attribute.
+
+        tag : str
+            The name of the atom type, if atoms of one element are of different types. By default this is the symbol of
+            the element. The model class can add a number.
+        radius : float
+            The muffin-tin radius of the atom in Angstroms. By default this is the atomic radius of the element, or its
+            covalent radius if there is a `valence`, also if it is 0.
+        valence : float
+            Use 0, a neutral atom, which is the default. A charge gives wrong phase shifts and a warning, see
+            :ref:`charged_atoms`. It has the usual sign of ions, for example 2 for Ni and -2 for O, and the cluster file
+            has the opposite sign.
+        lmax : int
+            The highest l of the phase shifts of this atom type.
     """
 
-    def __init__(self, element, coordinates=[0.0, 0.0, 0.0], **kwargs):
-        """
-        Constructor for Atom class.
-
-        Parameters
-        ----------
-
-        element : str or int
-            This is either the elemental symbol, name or atomic number.
-        coordinates : list[float, float, float] or ndarray
-            The position x, y, z in Angstroms.
-        tag : str, optional
-            Add a name tag to this element (useful if dealing with multiple
-            atoms of the same element in a given model). Default is the
-            symbol for that element - numeric ids may be appended in the model
-            class.
-        radius : float, optional
-            The muffin-tin radius of the atom in Angstroms (default is to
-            lookup 'atmrad' in the element dictionary).
-        valence : int, optional
-            The charge of the ion with the usual sign, for example 2 for Ni and -2 for O. The atom has so many
-            electrons less than the neutral atom, which is the default. The cluster file has the opposite sign.
-        occupancy : float, optional
-            The fractional occupancy of the atom in the given site.
-
-        """
+    def __init__(self, element, coordinates=[0.0, 0.0, 0.0], **kwargs):  # noqa: B006 - set_coordinates copies the list
         self.element = elements.ELEMENTS[element]
-        self.coordinates = None  # dummy
         self.set_coordinates(coordinates)
         self.name = self.element.name.title()
+        self.symbol = self.element.symbol
         self.tag = self.element.symbol.title()
         self.Z = self.element.protons
         self.radius = self.element.atmrad
         self.valence = 0
-        if "valence" in kwargs:
-            if "radius" not in kwargs:
-                # assume covrad for non-zero valency
-                self.radius = self.element.covrad
+        if "valence" in kwargs and "radius" not in kwargs:
+            self.radius = self.element.covrad  # assume covrad for non-zero valency
         self.__dict__.update(kwargs)
 
-    # checks whether two atoms are of the same type, i.e. have the same name, tag, radius and valence as in the hash
+    def _type(self):
+        """Return the values which are the same for all atoms of one type."""
+        return self.name, self.tag, self.radius, self.valence
+
     def __eq__(self, other):
-        return isinstance(other, Atom) and repr(self) == repr(other)
+        """Return True for two atoms of one type, with the same name, tag, radius and valence."""
+        return isinstance(other, Atom) and self._type() == other._type()
 
-    # needed for Python 2
-    def __ne__(self, other):
-        return not self.__eq__(other)
+    def __ne__(self, other):  # Python has this one itself, but not with the name of the argument
+        """Return False for two atoms of one type."""
+        return not self == other
 
-    # reprinting of Atom object
     def __repr__(self):
+        """Return the name, tag, radius and valence."""
         return str("Atom(%s, tag='%s', radius=%s, " "valence=%s)") % (
             self.name,
             self.tag,
@@ -134,24 +123,41 @@ class Atom(object):
             self.valence,
         )
 
-    # redefine hash method for checking uniqueness of class instance
     def __hash__(self):
-        return hash(self.__repr__())
+        """Return the same number for all atoms with one name and tag, and so for all atoms of one type."""
+        return hash((self.name, self.tag))
 
-    # set the position of the atom in Angstroms
     def set_coordinates(self, coordinates):
-        self.coordinates = coordinates
+        """
+        Set the position of the atom.
+
+        Parameters
+        ----------
+        coordinates : list[float, float, float] or ndarray
+            The position x, y, z in Angstroms. The atom has its own copy.
+        """
+        self.coordinates = copy(coordinates)
         self._coordinates = [r / 0.529 for r in coordinates]
 
-    # set valence of atom
     def set_valence(self, valency):
-        """Set the charge of the ion with the usual sign, for example 2 for Ni and -2 for O."""
+        """
+        Set the charge of the ion. Every charge except 0 gives wrong phase shifts, see :ref:`charged_atoms`.
+
+        Parameters
+        ----------
+        valency : float
+            The charge with the usual sign, for example 2 for Ni and -2 for O.
+        """
         self.valence = float(valency)
 
-    # set muffin-tin radius of atom
     def set_mufftin_radius(self, radius):
         """
-        Sets the muffin-tin radius of the atom in Angstroms.
+        Set the muffin-tin radius of the atom.
+
+        Parameters
+        ----------
+        radius : float
+            The radius in Angstroms. A value which is not a number changes nothing.
         """
         try:
             self.radius = float(radius)
@@ -160,33 +166,27 @@ class Atom(object):
             return
 
 
-class Unitcell(object):
+class Unitcell:
     """
-    Unitcell class
+    The unit cell of a model.
+
+    The programs only use the basis vectors, and `a` as the unit of length in their input file. The angles are for the
+    user. A cell is only equal to itself, see :class:`Model`.
+
+    Parameters
+    ----------
+    a : float
+        The magnitude of the in-plane lattice vector in Angstroms.
+    c : float
+        The magnitude of the out-of-plane lattice vector in Angstroms. For cubic systems this
+        will be equal to a.
+    matrix_3x3 : list or ndarray
+        The x, y and z components of the three basis vectors in Angstroms, one vector in each row.
+    **kwargs : dict, optional
+        The angles `alpha`, `beta` and `gamma` in degrees (default: 90). Any other name becomes an attribute.
     """
 
     def __init__(self, a, c, matrix_3x3, **kwargs):
-        """
-        Constructor for the Unitcell class
-
-        Parameters
-        ----------
-        a : float
-            The in-plane lattice vector in Angstroms
-        c : float
-            The out-of-plane lattice vector in Angstroms. For cubic systems this
-            will be equal to a.
-        matrix_3x3: ndarray
-            A 3x3 matrix describing the x,y,z construction of a,b,c basis vectors
-            of the unitcell in Angstroms.
-        alpha : float, optional
-            Angle alpha in degrees.
-        beta : float, optional
-            Angle beta in degrees.
-        gamma : float, optional
-            Angle gamma in degrees.
-
-        """
         # Convert Angstrom input to Bohr radii
         self.set_a(a)
         self.set_c(c)
@@ -202,26 +202,13 @@ class Unitcell(object):
         # Update additional information
         self.__dict__.update(kwargs)
 
-    # checks if two class instances are equal w.r.t. name, radius & valence
-    def __eq__(self, other):
-        if isinstance(other, Atom):
-            return (
-                self.a == other.a
-                and self.c == other.c
-                and self.alpha == other.alpha
-                and self.beta == other.beta
-                and self.gamma == other.gamma
-            )
-        else:
-            return False
-
-    # checks if two class instances are not equal w.r.t. name, radius & valence
     def __neq__(self, other):
-        return not self.__eq__(other)
+        """Return True for another object. This is an old name which Python does not use."""
+        return self != other
 
-    # reprinting of class object
     def __repr__(self):
-        return str("Unitcell(a=%s, c=%s, alpha=%s, beta=%s, gamma=%s, basis=%s)") % (
+        """Return the lengths, angles and basis vectors."""
+        return "Unitcell(a=%s, c=%s, alpha=%s, beta=%s, gamma=%s, basis=%s)" % (
             self.a,
             self.c,
             self.alpha,
@@ -230,159 +217,143 @@ class Unitcell(object):
             self.basis,
         )
 
-    # redefine hash method for checking uniqueness of class instance
-    def __hash__(self):
-        return hash(self.__repr__())
-
-    # set basis vectors from (3x3) matrix in Angstroms
     def set_vectors(self, m3x3):
-        self.basis = m3x3
-
-    # set a lattice parameter
-    def set_a(self, a):
         """
-        Set the magnitude of the in-plane lattice vector a in Angstroms.
+        Set the basis vectors.
 
         Parameters
         ----------
-        a: float
-            The magnitude of the in-plane lattice vector in Angstroms
+        m3x3 : list or ndarray
+            The x, y and z components of the three vectors in Angstroms, one vector in each row. The cell has its own
+            copy.
+        """
+        self.basis = deepcopy(m3x3)
+
+    def set_a(self, a):
+        """
+        Set the magnitude of the in-plane lattice vector a.
+
+        Parameters
+        ----------
+        a : float
+            The magnitude of the in-plane lattice vector in Angstroms.
 
         Notes
         -----
-        To retrieve a in terms of Angstroms use 'unitcell.a', whereas the
-        internal parameter 'unitcell._a' converts a into Bohr radii
-        (1 Bohr = 0.529Å), which is used for the muffin-tin potential
-        calculations in libphsh (CAVPOT subroutine).
-
+        The attribute 'a' is in Angstroms. The attribute '_a' is the same length in Bohr radii (1 Bohr = 0.529 Å), as in
+        the input file of the muffin-tin program.
         """
         self.a = float(a)
         self._a = self.a / 0.529  # (1 Bohr = 0.529Å)
 
-    # set c lattice parameter
     def set_c(self, c):
         """
-        Set the magnitude of the out-of-plane lattice vector c in Angstroms.
+        Set the magnitude of the out-of-plane lattice vector c.
 
         Parameters
         ----------
         c : float
-            The magnitude of the out-of-plane lattice vector in Angstroms
+            The magnitude of the out-of-plane lattice vector in Angstroms.
 
         Notes
         -----
-        To retrieve c in terms of Angstroms use 'unitcell.c', whereas the
-        internal parameter 'unitcell._c' converts c into Bohr radii
-        (1 Bohr = 0.529Å), which is used for the muffin-tin potential
-        calculations in libphsh (CAVPOT subroutine).
-
+        The attribute 'c' is in Angstroms. The attribute '_c' is the same length in Bohr radii (1 Bohr = 0.529 Å).
         """
         self.c = float(c)
         self._c = self.c / 0.529  # (1 Bohr = 0.529Å)
 
-    # set angle alpha in degrees
     def set_alpha(self, alpha):
+        """
+        Set the angle alpha.
+
+        Parameters
+        ----------
+        alpha : float
+            The angle in degrees. It is changed to a value from 0 to 360.
+        """
         self.alpha = float(alpha) % 360.0
 
-    # set angle beta in degrees
     def set_beta(self, beta):
+        """
+        Set the angle beta.
+
+        Parameters
+        ----------
+        beta : float
+            The angle in degrees. It is changed to a value from 0 to 360.
+        """
         self.beta = float(beta) % 360.0
 
-    # set angle gamma in degrees
     def set_gamma(self, gamma):
+        """
+        Set the angle gamma.
+
+        Parameters
+        ----------
+        gamma : float
+            The angle in degrees. It is changed to a value from 0 to 360.
+        """
         self.gamma = float(gamma) % 360.0
 
 
 class CoordinatesError(Exception):
-    """Coordinate exception to raise and log duplicate coordinates."""
+    """
+    Coordinate exception to raise and log duplicate coordinates.
+
+    Parameters
+    ----------
+    msg : str
+        The message for the user.
+    """
 
     def __init__(self, msg):
-        super(CoordinatesError).__init__(type(self))
+        super().__init__(msg)
         self.msg = "CoordinatesError: %s" % msg
 
     def __str__(self):
+        """Return the message with the name of the exception."""
         return self.msg
 
-    def __unicode__(self):
-        return self.msg
+    __unicode__ = __str__  # an old name from Python 2
 
 
-class Model(object):
+class Model:
     """
-    Generic model class.
+    A unit cell with atoms.
+
+    A model is only equal to itself. Two models with the same atoms and the same cell are two keys of a dictionary.
+
+    Parameters
+    ----------
+    unitcell : Unitcell
+        An instance of the Unitcell class.
+    atoms : list of Atom
+        The atoms in the unit cell. Other objects in the list are left out.
+    **kwargs : dict, optional
+        Other attributes for the object.
     """
 
     def __init__(self, unitcell, atoms, **kwargs):
-        """
-        Constructor for Model class.
-
-        Parameters
-        ----------
-        unitcell : Unitcell
-            An instance of the Unitcell class.
-        atoms : list
-            Array of Atom class instances which constitute the model.
-
-        """
         self.atoms = []
         self.set_atoms(atoms)
         self.set_unitcell(unitcell)
         self.__dict__.update(kwargs)
 
-    # checks if two models are equal
-    def __eq__(self, other):
-        if isinstance(other, Atom):
-            return self.atoms == other.atoms and self.unitcell == other.unitcell
-        else:
-            return False
+    # Models and cells are equal if they are the same object. In all older versions two of them were never equal, so
+    # each was its own key of a dictionary. If the values counted then the results of two models in a dictionary could
+    # replace each other, also for models which differ in nh or in the exchange, and a model which changes would lose
+    # its entry.
 
-    # checks if two models are not equal
     def __neq__(self, other):
-        return not self.__eq__(other)
+        """Return True for another object. This is an old name which Python does not use."""
+        return self != other
 
-    # reprinting of Atom object
     def __repr__(self):
-        return str("Model(atoms=%s, unitcell=%s)") % (self.atoms, self.unitcell)
+        """Return the atoms and the unit cell."""
+        return "Model(atoms=%s, unitcell=%s)" % (self.atoms, self.unitcell)
 
-    # redefine hash method for checking uniqueness of class instance
-    def __hash__(self):
-        return hash(self.__repr__())
-
-    # estimate number of inequivalent atoms
     def _nineq_atoms(self):
-        """
-        Internal method for estimating the number of inequivalent atoms
-
-        Returns
-        -------
-        nineq_atoms, element_dict : tuple
-            nineq_atoms : The estimated number of inequivalent atoms based on
-                the valence and radius of each atom.
-            element_dict : a dictionary of each element in the atom list where
-                each element contains an atom dictionary of 'nineq_atoms',
-                'n_atoms' and a complete 'atom_list'
-
-        Examples
-        --------
-        >>> C1 = Atom('C', [0, 0, 0])
-        >>> Re1 = Atom('Re', [0, 0, 0], valence=2.0)
-        >>> Re2 = Atom('Re', [0, 0, 0], radius=1)
-        >>> uc = Unitcell(1, 2, [[1, 0, 0], [0, 1, 0], [0, 0, 1]])
-        >>> mtz = MTZ_model(uc, atoms=[C1, Re1, Re2])
-        >>> print(mtz._nineq_atoms())
-         (3, {'Carbon': {'n_atoms': 1, 'atom_list': [Atom(Carbon, tag='C',
-         coordinates=[0, 0, 0], Z=6, radius=0.91, valence=0)], 'nineq_atoms':
-         1,'nineq_atoms_list': set([Atom(Carbon, tag='C',
-         coordinates=[0, 0, 0], Z=6, radius=0.91, valence=0)])}, 'Rhenium': {
-         'n_atoms': 2, 'atom_list': [Atom(Rhenium, tag='Re',
-         coordinates=[0, 0, 0], Z=75, radius=1.97, valence=2.0), Atom(Rhenium,
-         tag='Re', coordinates=[0, 0, 0], Z=75, radius=1, valence=0)],
-         'nineq_atoms': 2, 'nineq_atoms_list': set([Atom(Rhenium, tag='Re',
-         coordinates=[0, 0, 0], Z=75, radius=1.97, valence=2.0),
-         Atom(Rhenium, tag='Re', coordinates=[0, 0, 0], Z=75, radius=1,
-         valence=0)])}})
-
-        """
+        """Return the number of atom types, and for each name of an element a dictionary with its atoms and numbers."""
         nineq_atoms = 0
         element_dict = {}
         atom_dict = {}
@@ -403,7 +374,7 @@ class Model(object):
 
     def add_atom(self, element, position, **kwargs):
         """
-        Append an Atom instance to the model
+        Add an atom to the model.
 
         Parameters
         ----------
@@ -411,19 +382,21 @@ class Model(object):
             Either an element name, symbol or atomic number.
         position : list(float) or ndarray
             The position x, y, z of the atom in Angstroms.
-
+        **kwargs : dict, optional
+            The options of :class:`Atom`.
         """
         self.atoms.append(Atom(element, position, **kwargs))
 
     def check_coordinates(self):
         """
-        Check for duplicate coordinates of different atoms in model.
+        Check that no two atoms of the model have the same coordinates.
+
+        Only equal numbers count. For distances see :func:`check_cluster_file`.
 
         Raises
         ------
-        CoordinateError : exception
-          If duplicate positions found.
-
+        CoordinatesError
+            If two atoms have the same coordinates.
         """
         positions = [str(atom.coordinates) for atom in self.atoms]
         info = ""
@@ -439,43 +412,29 @@ class Model(object):
 
     @property
     def name(self):
-        """Returns the model name"""
+        """The name of the model."""
         return getattr(self, "_name", "")
 
     @name.setter
     def name(self, name):
-        """Sets the name of the model"""
+        """Set the name of the model."""
         self._name = str(name) if not isinstance(name, str) else name
 
     @property
     def elements(self):
-        """Returns a list of unique elements within the model"""
+        """The set of the elements in the model."""
         return {atom.element for atom in self.atoms}
 
     @property
     def atoms(self):
-        """Returns a list of atoms within this model"""
+        """The list of the atoms in the model."""
         if not hasattr(self, "_atoms"):
             self._atoms = []
         return self._atoms
 
     @atoms.setter
     def atoms(self, atoms):
-        """
-        Set the atoms for the model.
-
-        Parameters
-        ----------
-        atoms : list(Atoms)
-            Array of Atom instances. Entries in the list which are
-            not of type Atom will be ignored.
-
-        Raises
-        ------
-        TypeError : exception
-          If atoms parameter is not a list.
-
-        """
+        """Set the atoms. Objects in the list which are not of the class Atom are left out."""
         if isinstance(atoms, list):
             self._atoms = [atom for atom in atoms if isinstance(atom, Atom)]
         else:
@@ -483,7 +442,8 @@ class Model(object):
 
     @property
     def unique_atoms(self):
-        """Returns one atom of each type in the order of the model.
+        """
+        One atom of each type in the order of the model.
 
         The Fortran programs identify the types by their position, so all files need the same order.
         """
@@ -501,23 +461,34 @@ class Model(object):
                     atom.tag = tags[index]
 
     def set_atoms(self, atoms):
-        """Set atoms via the property setter for backwards compatibility."""
+        """
+        Set the atoms of the model.
+
+        Parameters
+        ----------
+        atoms : list of Atom
+            The atoms in the unit cell. Other objects in the list are left out.
+
+        Raises
+        ------
+        TypeError
+            If it is not a list.
+        """
         self.atoms = atoms
 
     def set_unitcell(self, unitcell):
         """
-        Set the unitcell for the model
+        Set the unit cell of the model.
 
         Parameters
         ----------
         unitcell : Unitcell
-            Instance of Unitcell class to set to model.
+            An instance of the Unitcell class.
 
         Raises
         ------
-        TypeError : exception
-          If unitcell parameter is not a Unitcell.
-
+        TypeError
+            If it is not a Unitcell.
         """
         if isinstance(unitcell, Unitcell):
             self.unitcell = unitcell
@@ -560,7 +531,24 @@ def _fit_into_file(basis, sites, scale):
 
 
 def lmax_from_tag(tag):
-    """Return the highest l in the name of an atom type, for example 5 for Ni_+2_lmax5, or None."""
+    """
+    Return the highest l in the name of an atom type.
+
+    Parameters
+    ----------
+    tag : str
+        The name, for example Ni_+2_lmax5.
+
+    Returns
+    -------
+    int or None
+        The number behind '_lmax', for example 5, or None if there is none.
+
+    Raises
+    ------
+    ValueError
+        If the number is not between 1 and 18.
+    """
     number = re.search(r"_lmax(\d+)", os.path.basename(str(tag)).lower())
     if number and not 1 <= int(number.group(1)) <= 18:
         raise ValueError("The highest l in the name '%s' is not between 1 and 18" % tag)
@@ -606,11 +594,18 @@ def check_cluster_file(filename):
     There is a warning if the muffin-tin spheres overlap or if the cell is not neutral, because the potential is not
     defined for these cases.
 
+    Parameters
+    ----------
+    filename : str
+        The path of the file, as from :meth:`MTZ_model.gen_input`.
+
     Raises
     ------
-    CoordinatesError : exception
-        If two atoms are closer than 1 Angstrom, or closer than 0.5 Angstroms and one of them is hydrogen.
-
+    CoordinatesError
+        If two atoms are closer than 1 Angstrom, or closer than 0.5 Angstroms and one of them is hydrogen. Also if the
+        unit cell has no volume.
+    ValueError
+        If a number is not possible, for example a radius of zero.
     """
     cluster = MTZ_model(Unitcell(1, 1, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), atoms=[])
     cluster._load_input_file(filename)
@@ -622,7 +617,8 @@ def check_cluster_file(filename):
     if abs(charge) > 5e-5 * len(cluster.atoms) + 1e-9:  # not for valences which are rounded to four decimals
         warnings.warn(
             "The charge of the unit cell in '%s' is %+.4f, but the unit cell must be neutral. The phase shifts of a "
-            "charged slab depend on the empty space between the slabs" % (filename, charge)
+            "charged slab depend on the empty space between the slabs" % (filename, charge),
+            stacklevel=2,
         )
     inverse = np.linalg.inv(cell)
     overlaps = {}
@@ -644,7 +640,8 @@ def check_cluster_file(filename):
     if overlaps:
         warnings.warn(
             "The muffin-tin spheres in '%s' overlap: %s"
-            % (filename, ", ".join("%s by %.2f Angstroms" % overlap for overlap in sorted(overlaps.items())))
+            % (filename, ", ".join("%s by %.2f Angstroms" % overlap for overlap in sorted(overlaps.items()))),
+            stacklevel=2,
         )
 
 
@@ -663,41 +660,30 @@ def _shortest_distance(atom, other, cell, inverse, limit):
 
 class MTZ_model(Model):
     """
-    Muffin-tin potential Model subclass for producing input file
-    for muffin-tin calculations in the Barbieri/Van Hove phase
-    shift calculation package.
-    """
+    A crystal or a slab for the muffin-tin program of Barbieri and Van Hove.
 
-    def __init__(self, unitcell, atoms, **kwargs):
-        """
-        Constructor for Model class.
+    Parameters
+    ----------
+    unitcell : Unitcell
+        An instance of the Unitcell class.
+    atoms : list of Atom
+        The atoms in the unit cell. Other objects in the list are left out.
+    **kwargs : dict, optional
+        These options. Any other name becomes an attribute.
 
-        Parameters
-        ----------
-        unitcell : Unitcell
-            An instance of the Unitcell class.
-        atoms : list
-            Array of Atom class instances which constitute the model.
-        nh : int, optional
+        nh : int
             The muffin-tin zero is the mean of the potential at about 64 nh^3 points,
             which fill the unit cell evenly (default: 10). The points between
             the muffin-tin spheres count. The error was below 0.001 Ry for nh = 10
             in all tested crystals, and the info file has an estimate.
-        exchange : float, optional
-            Hartree type exchange term alpha (default: 0.7200).
-        c : float, optional
-            The height of the slab in Angstroms - if this is much larger
-            than the bulk c distance then there will be a large vacuum
-            and therefore should be used when calculating a thin slab
-            rather than a bulk muffin-tin potential. Default is to lookup
-            the out-of-plane basis vector bulk value.
-        nform : int or str, optional
-            The phase shift calculation type, which can be 0 or 'cav' for
-            using the cavpot subroutine, 1 or 'wil' for using the William's
-            method, and 2 or 'rel' for using relativistic calculations suitable
-            for the CLEED package.
+        exchange : float
+            The factor alpha of the exchange (default: 0.72).
+        nform : int
+            The program for the phase shifts: 0 is phsh2cav, 1 is phsh2wil and 2 is phsh2rel. The last one is
+            relativistic and the usual one for CLEED. For names such as 'rel' use :meth:`set_nform`.
+    """
 
-        """
+    def __init__(self, unitcell, atoms, **kwargs):
         self.atoms = []
         self.set_atoms(atoms)
         self.set_unitcell(unitcell)
@@ -707,32 +693,42 @@ class MTZ_model(Model):
         self.__dict__.update(kwargs)
 
     def set_nh(self, nh):
-        """Sets the parameter for the number of points for the muffin-tin zero, which is about 64 nh^3"""
+        """
+        Set the number for the mesh of the muffin-tin zero.
+
+        Parameters
+        ----------
+        nh : int
+            The mean is from about 64 nh^3 points.
+        """
         self.nh = int(nh)  # check this is not float
 
     def set_exchange(self, alpha):
-        """Sets the alpha exchange term for muffin-tin calculation"""
+        """
+        Set the factor alpha of the exchange.
+
+        Parameters
+        ----------
+        alpha : float
+            The factor. A value which is not a number changes nothing.
+        """
         try:
             self.exchange = float(alpha)
         except (TypeError, ValueError):
             return
 
-    # set form of muffin-tin calculation: 0=cav, 1=wil, 2=rel
     def set_nform(self, nform):
         """
-        Sets form of muffin-tin calculation
+        Set the program for the phase shifts.
 
         Parameters
         ----------
         nform : int or str
-          This governs the type of calculation, where nform can be:
+            One of these. Another value changes nothing.
 
-          **1.** "cav" or 0 - use Cavendish method
-
-          **2.** "wil" or 1 - use William's method
-
-          **3.** "rel" or 2 - Relativistic calculations
-
+            - 0 or "cav" is the program phsh2cav of the Cavendish Laboratory.
+            - 1 or "wil" is the program phsh2wil of A. R. Williams.
+            - 2 or "rel" is the relativistic program phsh2rel.
         """
         try:
             if isinstance(nform, int):
@@ -748,20 +744,18 @@ class MTZ_model(Model):
                 elif nform in ["0", "1", "2"]:
                     self.nform = int(nform)
         except Exception as exc:
-            raise TypeError(str(exc))  # pylint: disable=raise-missing-from
+            raise TypeError(str(exc)) from exc
 
     def set_slab_c(self, c):
-        """Set the maximum height of the slab in Angstroms.
+        """
+        Set the attribute `c`. It does not change the input file, which has the vectors of the unit cell.
 
-        If this is much larger than the bulk c distance then there will be a
-        large vacuum and therefore should be used when calculating a thin slab
-        rather than a bulk muffin-tin potential.
+        To change the distance of the slabs, set a unit cell with another third vector.
 
-        Examples
-        --------
-        For Re the bulk c distance is 2.76Å, whereas a possible slab c distance
-        could be ~10Å.
-
+        Parameters
+        ----------
+        c : float
+            The height in Angstroms. A value which is not a number changes nothing.
         """
         try:
             self.c = float(c)
@@ -770,27 +764,11 @@ class MTZ_model(Model):
             return
 
     def _load_input_file(self, filename):
-        """
-        Load an cluster/slab input file and update the class instance variables. All lengths are in Angstroms then.
-
-        Parameters
-        ----------
-        filename : str
-            The path of the input file (e.g. cluster*.i or *slab*.i)
-
-        Raises
-        ------
-        IOError : exception
-          If the file cannot be read.
-        TypeError : exception
-          If a input line cannot be parsed correctly.
-
-        """
-
+        """Load a cluster file and update the attributes. All lengths are in Angstroms then."""
         filename = find_file(filename)
 
         try:
-            with open(filename, "r") as f:
+            with open(filename) as f:
                 self.header = f.readline()
                 a = float(f.readline().split("#")[0].split()[0]) * 0.529
                 a1 = [t(s) for (t, s) in zip((float, float, float), f.readline().split("#")[0].split()[:3])]
@@ -818,7 +796,7 @@ class MTZ_model(Model):
                     element = line.split()[0].capitalize()
                     element = element if element in elements.ELEMENTS else int(Z)
 
-                    for i in range(0, n):
+                    for _ in range(n):
                         position = [a * float(number) for number in f.readline().split("#")[0].split()[:3]]
 
                         atom = Atom(
@@ -838,11 +816,11 @@ class MTZ_model(Model):
                 self.set_exchange(f.readline().split("#")[0].split()[0])
                 self.set_nh(f.readline().split("#")[0].split()[0])
 
-        except IOError:
-            raise IOError("cannot read '%s'" % filename)
+        except OSError as err:
+            raise OSError("cannot read '%s'" % filename) from err
 
-        except ValueError:
-            raise ValueError("malformatted input in '%s'" % filename)
+        except ValueError as err:
+            raise ValueError("malformatted input in '%s'" % filename) from err
 
         for atom in self.atoms:  # the file has no other place for this number
             if lmax_from_tag(atom.tag):
@@ -850,25 +828,25 @@ class MTZ_model(Model):
 
     def load_from_file(self, filename):
         """
-        Load an input file and update the class instance variables. All lengths are in Angstroms, also the vectors of the
-        cell and the positions of the atoms. The atoms get the usual sign of the valence, which is the opposite of the
-        sign in a cluster file. There is a warning for a file which is not from
+        Load an input file and replace the unit cell, the atoms and the settings of this model.
+
+        It can be a file of CLEED or a cluster file for the muffin-tin program. All lengths are in Angstroms, also the
+        vectors of the cell and the positions of the atoms. The atoms get the usual sign of the valence, which is the
+        opposite of the sign in a cluster file. There is a warning for a cluster file which is not from
         :meth:`gen_input`.
 
         Parameters
         ----------
         filename : str
-            The path of the input file (e.g. cluster*.i or *slab*.i)
+            The path of the file. Wildcards and variables are possible, the first file counts.
 
         Raises
         ------
-        IOError : exception
+        OSError
             If the file cannot be read.
-        TypeError : exception
-            If a input line cannot be parsed correctly.
-
+        ValueError
+            If a line of the file is not valid.
         """
-
         from phaseshifts.leed import Converter, CLEEDInputValidator
 
         filename = find_file(filename)
@@ -877,35 +855,37 @@ class MTZ_model(Model):
             self.__dict__.update(cleed_model.__dict__)
             return
         self._load_input_file(filename)
-        with io.open(filename, encoding="latin-1") as f:
+        with open(filename, encoding="latin-1") as f:
             for message in libphsh.crystal.sign_warning(f.read(), [atom.valence for atom in self.atoms]):
-                warnings.warn(message)
+                warnings.warn(message, stacklevel=2)
 
     def create_atorbs(self, **kwargs):
         """
-        Create Atorb input files for each element in model.
+        Write the input files of the atoms and calculate their densities.
+
+        The files are in the folder 'Atorb' in the output folder: 'atorb_<symbol>.i' is the input and 'at_<symbol>.i'
+        the density. A file which is there already is used again.
 
         Parameters
         ----------
-        output_dir : str
-            Path to output directory for files
-        library_dir : str
-            Path to library of input files. Use this if you've previously
-            created input files for a given element as it doesn't need to
-            recalculate the radial charge density every time - note this
-            is also a workaround to allow precalculated files if your machine's
-            output is drastically different from what is expected.
-        config : dict
-            See help(atorb.gen_input) for list of keywords and values.
+        **kwargs : dict, optional
+            One of these options:
+
+            output_dir : str
+                The output folder (default: the current folder).
+            library_dir : str
+                The output folder if there is no `output_dir`, for example one with densities from earlier calculations.
 
         Returns
         -------
-        output_files : dict
-            Dictionary list of atorb*.i input files for the Atorb class to
-            calculate the charge density from.
+        dict
+            'atorb_files' is the list of the input files and 'at_files' the list of the densities.
 
+        Raises
+        ------
+        phaseshifts.bvh.ProgramsNotInstalled
+            If a density is missing and the programs are not installed.
         """
-
         # check output path
         if "output_dir" in kwargs:
             output_dir = kwargs["output_dir"]
@@ -920,14 +900,7 @@ class MTZ_model(Model):
 
         # generate input files for atomic orbitals and charge densities
         for element in set([str(atom.element.symbol) for atom in self.atoms]):
-            if not os.path.isdir(os.path.join(output_dir, "Atorb")):
-                try:
-                    os.makedirs(os.path.join(output_dir, "Atorb"))
-                except OSError as e:
-                    # Only ignore "directory already exists" errors, re-raise others
-                    if e.errno != getattr(errno, "EEXIST", 17):
-                        raise
-
+            os.makedirs(os.path.join(output_dir, "Atorb"), exist_ok=True)
             atorb_file = os.path.join(output_dir, "Atorb", "atorb_%s.i" % element)
             if not os.path.isfile(atorb_file):  # create new atorb input file
                 atorb_file = atorb.Atorb.gen_input(element, filename=atorb_file)
@@ -946,37 +919,33 @@ class MTZ_model(Model):
 
     def gen_atomic(self, **kwargs):
         """
-        Create atomic*.i input file for MTZ input based on model or
-        list of files.
+        Write the densities of all atom types into one file, one behind the other.
 
         Parameters
         ----------
-        input_dir : str
-            Input directory where at*.i files are kept.
-        input_files : tuple
-            List of input files to generate atomic input file from.
-        output_file : str
-            The filename of the resulting atomic*.i output file, which is
-            simply a superimposed set of the radial charge densities from
-            the individual input files.
+        **kwargs : dict, optional
+            These options:
+
+            input_dir : str
+                The folder with the files at_<symbol>.i (default: the current folder).
+            input_files : list of str
+                The files with the densities, one for each atom type in the order of the cluster file. By default they
+                are the files at_<symbol>.i of the atoms in the model.
+            output_file : str
+                The path of the new file (default: 'atomic.i').
 
         Returns
         -------
-        output_file : str
-            Returns the output file path string.
+        str
+            The absolute path of the new file.
 
         Raises
         ------
-        IOError : exception
-            If either input directory or files do not exist.
-
-        Notes
-        -----
-        If 'input_files' is not given then the default list of input files are
-        inferred from the list of atoms in the model.
-
+        OSError
+            If the input folder or one of the files does not exist.
+        ValueError
+            If the output file is one of the input files.
         """
-
         # input
         if "input_dir" in kwargs:
             input_dir = os.path.abspath(find_file(kwargs["input_dir"]))
@@ -987,7 +956,7 @@ class MTZ_model(Model):
             input_dir = os.path.dirname(input_dir)
 
         if not os.path.isdir(input_dir):
-            raise IOError("'%s' is not a valid input directory - " "does not exist!" % input_dir)
+            raise OSError("'%s' is not a valid input directory - " "does not exist!" % input_dir)
 
         # output filename
         if "output_file" in kwargs:
@@ -1005,7 +974,7 @@ class MTZ_model(Model):
         densities = []
         for input_file in files:
             if input_file is None or not os.path.isfile(str(input_file)):
-                raise IOError("Radial charge density file " "'%s' does not exist!" % input_file)
+                raise OSError("Radial charge density file " "'%s' does not exist!" % input_file)
             if same_file(str(input_file), output_file):
                 raise ValueError("The output file '%s' is also an input file" % output_file)
             with open(input_file) as infile:
@@ -1023,46 +992,71 @@ class MTZ_model(Model):
             for name in [atomic_file] + files:
                 with open(name) as handle:
                     texts.append(handle.read())
-        except (IOError, ValueError):
+        except (OSError, ValueError):
             return []
         return files if texts[0] == "".join(texts[1:]) else []
 
     def get_MTZ(self, filename):
-        """Retrieves muffin-tin potential from file"""
+        """
+        Read the muffin-tin zero from a file into the attribute `mtz`.
+
+        Parameters
+        ----------
+        filename : str
+            The path of a file with the number in Rydberg in its first line, as from :meth:`calculate_MTZ`.
+
+        Raises
+        ------
+        OSError
+            If the file cannot be read.
+        ValueError
+            If the line is not a number.
+        """
         try:
-            with open(filename, "r") as f:
+            with open(filename) as f:
                 self.mtz = float([line for line in f][0])  # read first line
-        except IOError:
-            raise IOError
+        except OSError as err:
+            raise OSError("cannot read '%s'" % filename) from err
 
     def calculate_MTZ(self, mtz_string="", **kwargs):
         """
-        Calculate the muffin-tin potential (MTZ) for a given cluster file
+        Calculate the muffin-tin potentials and the muffin-tin zero for a cluster file.
+
+        The attribute `mtz` gets the muffin-tin zero in Rydberg. With the output file NAME.i there are also
+        NAME_mufftin.d with the potentials and NAME_info.txt with the details. An old output file gets the ending
+        '.bak'.
 
         Parameters
         ----------
         mtz_string : str or float
-            The muffin-tin zero of the bulk, for a slab. Best is the number ``mtz`` of the model of the bulk.
-        atomic_file : str
-            The path to the atomic input file. If this is omitted the default
-            is generate one using the MTZ_model.gen_atomic() method.
-        cluster_file : str
-            The path to the cluster input file which may be a bulk or slab
-            model.
-        slab : int or bool
-            Determines whether the MTZ calculation is for a slab model (True).
-            The default is a bulk calculation.
-        output : dict
-            Dictionary with the muffin-tin potential 'mtz', and with 'output_file',
-            the path to the MTZ output file.
+            The muffin-tin zero of the bulk in Rydberg, for a slab. Best is the number ``mtz`` of the model of the bulk.
+        **kwargs : dict, optional
+            These options:
+
+            cluster_file : str
+                The path of the cluster file for the bulk or for the slab (default: 'cluster.i').
+            atomic_file : str
+                The path of the file with the densities, see :meth:`gen_atomic`. By default the densities are calculated
+                in the folder of the cluster file.
+            slab : bool
+                True for a slab. The default is a bulk calculation.
+            output_file : str
+                The path of the file for the muffin-tin zero (default: 'mtz.i' with the option `slab`, else 'bmtz.i').
 
         Returns
         -------
-        output_files : list(str)
-            Paths to the MTZ output file.
+        str
+            The path of the output file.
 
+        Raises
+        ------
+        OSError
+            If an input file does not exist or a file cannot be written.
+        phaseshifts.bvh.ProgramError
+            If the calculation has no result.
+        phaseshifts.bvh.ProgramsNotInstalled
+            If the programs are not installed.
         """
-
         # check to see if cluster input exists
         if "cluster_file" in kwargs:
             cluster_file = os.path.abspath(find_file(kwargs["cluster_file"]))
@@ -1070,10 +1064,10 @@ class MTZ_model(Model):
             cluster_file = os.path.abspath("cluster.i")
 
         if not os.path.isfile(cluster_file):
-            raise IOError("MTZ cluster file '%s' does not exist!" % cluster_file)
+            raise OSError("MTZ cluster file '%s' does not exist!" % cluster_file)
 
         if not os.access(os.path.dirname(cluster_file), os.W_OK) and "atomic_file" not in kwargs:
-            raise IOError("Do not have write access to '%s'" % os.path.dirname(cluster_file))
+            raise OSError("Do not have write access to '%s'" % os.path.dirname(cluster_file))
 
         # determine type of calculation - bulk or slab
         if "slab" in kwargs:
@@ -1090,7 +1084,7 @@ class MTZ_model(Model):
 
         atomic_file = os.path.abspath(kwargs.get("atomic_file") or base + "_atomic.i")
         if "atomic_file" in kwargs and not os.path.isfile(atomic_file):
-            raise IOError("Appended radial charge densities file '%s' does not exist!" % atomic_file)
+            raise OSError("Appended radial charge densities file '%s' does not exist!" % atomic_file)
 
         folder = os.path.dirname(cluster_file)
         inputs, outputs = [cluster_file], [mufftin_file, output_file, info_file]
@@ -1122,60 +1116,73 @@ class MTZ_model(Model):
 
         # check to see if new file has been written
         if not os.path.isfile(output_file):
-            raise IOError("Failed to write muffin-tin potential file '%s'" % output_file)
+            raise OSError("Failed to write muffin-tin potential file '%s'" % output_file)
 
         return output_file
 
     @staticmethod
     def give_warnings(info_file):
-        """Give the warnings of a Fortran program to the user, and raise a ValueError if it has no result."""
+        """
+        Give the warnings of a Fortran program to the user.
+
+        Parameters
+        ----------
+        info_file : str
+            The file with the details from the program. Nothing happens if it does not exist.
+
+        Raises
+        ------
+        ValueError
+            If the file has the message of an error.
+        """
         if not os.path.isfile(info_file):
             return
-        with io.open(info_file, encoding="latin-1") as f:
+        with open(info_file, encoding="latin-1") as f:
             messages = [" ".join(line.split()) for line in f if line.startswith((" WARNING: ", " ERROR: "))]
         for message in messages:
             if message.startswith("ERROR: "):
                 raise ValueError(message[7:])
-            warnings.warn(message[9:])
+            warnings.warn(message[9:], stacklevel=2)
 
     def gen_input(self, **kwargs):
         """
-        Generate input file for use in the Barbieri/Van Hove phase shift
-        calculation package (phsh1 or libphsh)
+        Write the cluster file for the muffin-tin program.
 
         Parameters
         ----------
-        filename : str
-            The path of the generated file (e.g. 'cluster.i')
-        header : str
-            A file header string.
-        bulk : bool
-            Specify whether generated file is a bulk or slab model
-        pos_check : bool
-            If true, the positions of each atom will be checked and
-            any duplicates will cause a CoordinateError to be raised.
-        nform : int or str
-            Choose calculation type from either:
-              - Cavendish (0)
-              - Williams (1)
-              - Relativistic (2)
-        exchange : float
-            Hartree-Fock exchange term alpha.
-        nh : int
-            Term used to estimate the muffin-tin zero.
+        **kwargs : dict, optional
+            These options:
+
+            filename : str
+                The path of the new file. The default is 'cluster.i', or 'cluster_bulk.i' and 'cluster_slab.i' with
+                `bulk`.
+            header : str
+                The first line of the file.
+            bulk : bool
+                Only for the name of the file: whether this is the bulk or the slab.
+            pos_check : bool
+                If true, atoms with the same coordinates are an error.
+            nform : int or str
+                The program for the phase shifts, see :meth:`set_nform` (default: 2).
+            exchange : float
+                The factor alpha of the exchange (default: 0.72).
+            nh : int
+                The number for the mesh of the muffin-tin zero, see :meth:`set_nh` (default: 10).
+            nineq_atoms : int
+                The number of atom types in the file. By default they are counted.
+
+        Raises
+        ------
+        CoordinatesError
+            If atoms have the same coordinates and `pos_check` is true.
+        ValueError
+            If a number is not possible, for example a radius of zero, or if the unit cell does not fit into the file.
 
         Notes
         -----
         The atoms of the model are not changed. Atom types with the same tag
         get different tags in the file. Call label_types before, if the model
         needs these tags too.
-
-        Raises
-        ------
-        CoordinatesError : exception
-          if the model atoms have duplicate coordinates and the 'pos_check'
-          kwarg is set to True.
-
         """
         # work with copies, the atoms can belong to the caller or to another model
         atoms, self.atoms = self.atoms, deepcopy(self.atoms)
@@ -1223,9 +1230,8 @@ class MTZ_model(Model):
             filename = "cluster%s.i" % fid
 
         # determine if coordinate duplicates
-        if "pos_check" in kwargs:
-            if bool(kwargs["pos_check"]):
-                self.check_coordinates()
+        if kwargs.get("pos_check"):
+            self.check_coordinates()
 
         _check_numbers(self.atoms, self.nh, self.exchange)
 
@@ -1272,115 +1278,37 @@ class MTZ_model(Model):
                 + "# the last one gives the height of the cell\n"
             )
 
-            # TODO: better nineq_atoms prediction
-            try:
-                nineq_atoms = int(kwargs["nineq_atoms"])
-            except TypeError:
-                nineq_atoms = self.nineq_atoms()[0]
-            except KeyError:
-                nineq_atoms = len(set(self.atoms))
+            nineq_atoms = kwargs.get("nineq_atoms")
+            nineq_atoms = len(set(self.atoms)) if nineq_atoms is None else int(nineq_atoms)
+            f.write(str("%4i" % nineq_atoms).ljust(33) + "# groups of equivalent atoms\n")
 
-            tags = []
-
-            # check to see if nineq_atoms is estimated in code
-            if isinstance(nineq_atoms, tuple):
-                f.write(str("%4i" % nineq_atoms[0]).ljust(33) + "# groups of equivalent atoms\n")
-
-                # now loop through each inequivalent atom and add to file
-                elements_dict = nineq_atoms[1]
-                for element in elements_dict:
-                    atoms = elements_dict.get(element)["atom_list"]
-
-                    # Loop through each inequivalent atom type
-                    for ineq_atom in set(atoms):
-                        # get list of atoms of this type
-                        # i.e. same element, radius & valence
-                        ineq_atoms = [atom for atom in atoms if atom == ineq_atom]
-                        ineq_tags = {atom.tag for atom in ineq_atoms if atom.tag not in tags}
-
-                        # select first unused tag from list
-                        for tag in ineq_tags:
-                            if tag not in tags:
-                                ineq_atom.tag = tag
-                                break
-
-                        # avoid duplicate tags for different atoms
-                        while ineq_atom.tag in tags:
-                            number = "".join([ch for ch in ineq_atom.tag if ch.isdigit()])
-                            try:
-                                number = int(number)
-                                number += 1
-                            except ValueError:
-                                number = 1
-                            ineq_atom.tag = (
-                                "".join([ch for ch in ineq_atom.tag if ch.isalpha() or ch in ["_", "-", "+"]])
-                                + "_"
-                                + str(number)
-                            )
-
-                        f.write(
-                            "{0} {1}".format(ineq_atom.element.name.capitalize(), ineq_atom.tag).ljust(33)
-                            + "# element, name tag\n"
+            for atom in self.unique_atoms:
+                equal_atoms = [other for other in self.atoms if other == atom]
+                f.write("{0} {1}".format(atom.element.name.capitalize(), atom.tag).ljust(33) + "# element, name tag\n")
+                f.write(
+                    str(
+                        "%4i %s %7.4f %7.4f"
+                        % (
+                            len(equal_atoms),
+                            _format_charge(atom.Z),
+                            0.0 - atom.valence,
+                            atom.radius / 0.529,
                         )
-                        f.write(
-                            str(
-                                "%4i %s %7.4f %7.4f"
-                                % (
-                                    len(ineq_atoms),
-                                    _format_charge(ineq_atom.Z),
-                                    0.0 - ineq_atom.valence,
-                                    ineq_atom.radius / 0.529,
-                                )
-                            ).ljust(33)
-                            + _numbers_comment(ineq_atom)
-                        )
-
-                        # write each inequivalent atom list to file
-                        for atom in ineq_atoms:
-                            f.write(
-                                str(
-                                    " %7.4f %7.4f %7.4f"
-                                    % (
-                                        atom.coordinates[0] / a,
-                                        atom.coordinates[1] / a,
-                                        atom.coordinates[2] / a,
-                                    )
-                                ).ljust(33)
-                                + "# position in units of a\n"
-                            )
-
-            else:  # assume each element is an inequivalent atom
-                f.write(str("%4i" % nineq_atoms).ljust(33) + "# groups of equivalent atoms\n")
-
-                for atom in self.unique_atoms:
-                    equal_atoms = [other for other in self.atoms if other == atom]
-                    f.write(
-                        "{0} {1}".format(atom.element.name.capitalize(), atom.tag).ljust(33) + "# element, name tag\n"
-                    )
+                    ).ljust(33)
+                    + _numbers_comment(atom)
+                )
+                for equal_atom in equal_atoms:
                     f.write(
                         str(
-                            "%4i %s %7.4f %7.4f"
+                            " %7.4f %7.4f %7.4f"
                             % (
-                                len(equal_atoms),
-                                _format_charge(atom.Z),
-                                0.0 - atom.valence,
-                                atom.radius / 0.529,
+                                equal_atom.coordinates[0] / a,
+                                equal_atom.coordinates[1] / a,
+                                equal_atom.coordinates[2] / a,
                             )
                         ).ljust(33)
-                        + _numbers_comment(atom)
+                        + "# position in units of a\n"
                     )
-                    for equal_atom in equal_atoms:
-                        f.write(
-                            str(
-                                " %7.4f %7.4f %7.4f"
-                                % (
-                                    equal_atom.coordinates[0] / a,
-                                    equal_atom.coordinates[1] / a,
-                                    equal_atom.coordinates[2] / a,
-                                )
-                            ).ljust(33)
-                            + "# position in units of a\n"
-                        )
 
             f.write(str("%4i" % self.nform).ljust(33) + "# nform: 2 rel, 1 wil, 0 cav\n")
             f.write(str(" %7.4f" % self.exchange).ljust(33) + "# alpha of the exchange\n")
@@ -1388,5 +1316,12 @@ class MTZ_model(Model):
             write_text(filename, f.getvalue())
 
     def get_elements(self):
-        """Return the unique elements in model"""
+        """
+        Return the names of the elements in the model.
+
+        Returns
+        -------
+        set of str
+            The names, for example 'Nickel'.
+        """
         return set([atom.name for atom in self.atoms])

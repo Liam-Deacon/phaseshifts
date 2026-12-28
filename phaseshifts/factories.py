@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -30,14 +29,14 @@
 #                                                                            #
 ##############################################################################
 
-"""Provides an abstract factory class for phase shift calculations"""
+"""Provides an abstract factory class for phase shift calculations."""
 
 import sys
 
 from .wrappers import BVHWrapper, EEASiSSSWrapper
 
 
-class PhaseshiftFactory(object):
+class PhaseshiftFactory:
     """Class for backend selection."""
 
     backend = None  # type: object

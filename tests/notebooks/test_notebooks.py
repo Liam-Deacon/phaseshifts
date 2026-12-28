@@ -4,7 +4,8 @@ The programs which the notebooks explain are not part of this repository. So the
 
     PHASESHIFTS_TEST_ARCHIVE      path of phshift2007.zip, which you fetched from the page of its authors
     VIPERLEED, VIPERLEED_TENSORLEED  the command viperleed and the folder of its compiled Fortran part
-    PHASESHIFTS_EEASISSS_FILE     the supplement with EEASiSSS of 2021, which you saved. It also needs PHASESHIFTS_BVH_DIR
+    PHASESHIFTS_EEASISSS_FILE     the supplement with EEASiSSS of 2021, which you saved. It also needs
+                                  PHASESHIFTS_BVH_DIR
     PHASESHIFTS_TEST_REQUIRE      if set, a test which cannot run is an error and is not skipped
 
 Nothing is fetched from the internet.
@@ -179,6 +180,8 @@ def test_first_notebook_asks_no_other_page(tmp_path):
 
 
 def test_first_notebook_does_not_use_wrong_programs(tmp_path, monkeypatch):
+    if nbclient is None:
+        missing(WHY)
     archive = os.environ.get("PHASESHIFTS_TEST_ARCHIVE")
     if not archive or not shutil.which("gfortran"):
         missing("PHASESHIFTS_TEST_ARCHIVE is not set, or there is no gfortran")
@@ -282,7 +285,7 @@ def words(text):
 
 
 def test_nothing_of_the_archive_is_in_the_notebooks():
-    """No eight words or signs in a row, as in the programs or in their guide. Lines of numbers and simple input are left out."""
+    """No eight words or signs in a row are as in the programs or in their guide, except numbers and simple input."""
     archive = os.environ.get("PHASESHIFTS_TEST_ARCHIVE")
     if not archive:
         missing("PHASESHIFTS_TEST_ARCHIVE is not set")

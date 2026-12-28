@@ -11,7 +11,8 @@
 - **Run all tests:** `pytest tests/ --verbose`. The tests which need the programs of Barbieri and Van Hove are
   skipped if the programs are not installed. With `PHASESHIFTS_REQUIRE_PROGRAMS=1` they are errors.
 - **Run a single test:** `pytest tests/test_phshift2007.py::test_e2e`
-- **Lint:** `flake8 . --max-line-length=120`
+- **Lint:** `pre-commit run --all-files`. It runs Ruff, Bandit, mypy and the formatters. The settings of Ruff and mypy are in
+  `pyproject.toml`, with a reason for each rule which is switched off. The CI runs the same checks.
 - **Build wheel:** `make wheel`
 - **Build all:** `make build`
 - **Check the archives:** `make check-archives`, see `tools/check_archives.py`
@@ -49,15 +50,17 @@
 ## Code Style Guidelines
 
 - **Imports:** Use absolute imports; group stdlib, third-party, and local imports separately.
-- **Formatting:** Follow PEP8; max line length 120 (flake8 config).
+- **Formatting:** Follow PEP8; max line length 120.
 - **Types:** Use type hints where possible, especially for public APIs.
 - **Naming:** Use snake_case for functions/variables, PascalCase for classes.
 - **Error Handling:** Prefer explicit exceptions; use custom exceptions for CLI errors.
 - **Tests:** Place in the `tests/` directory; use `pytest` or `unittest`.
-- **Docstrings:** Use NumPy or Google style for functions/classes.
-- **Compatibility:** Support Python 3.8 and later with only NumPy. Every public name of the older versions is in
+- **Docstrings:** Use the NumPy style. Everything on the page `docs/modules.rst` needs complete sections, because the
+  build of the documentation checks them with numpydoc and stops at a warning. Other functions need one line. The files
+  `*.pyi` have only types. mypy compares them with `tests/test_types.py`, which uses the package as a user does.
+- **Compatibility:** Support Python 3.9 and later with only NumPy. Every public name of the older versions is in
   `tests/old_interface.txt`, and `tests/test_compatibility.py` checks it.
-- **Pre-commit:** Use flake8 and pytest for linting and testing before commits.
+- **Pre-commit:** Run `pre-commit` and `pytest` before commits.
 
 ## The programs of Barbieri and Van Hove, and EEASiSSS
 
@@ -71,7 +74,8 @@
   does not allow programs to fetch it. The other version of EEASiSSS is used only through an installed ViPErLEED. Always
   say which version made a result.
 - Tests without the programs take the recorded results of `tests/stand_in.py`.
-- Correct numbers come first. Write down each correction which changes a result in the `ChangeLog`, with its size.
+- Correct numbers come first. Write down each correction which changes a result in `CHANGELOG.md`,
+  with its size, and say there who has to calculate again.
 
 ## Agentic Coding Guidelines
 

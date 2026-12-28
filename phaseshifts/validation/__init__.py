@@ -1,6 +1,6 @@
 """Validation utilities for phaseshifts."""
 
-from phaseshifts.validation.atorb import (  # noqa: F401
+from phaseshifts.validation.atorb import (
     AtorbElectron,
     AtorbInputModel,
     coerce_model,

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # phaseshifts documentation build configuration file, created by
 # sphinx-quickstart on Fri Oct 25 08:47:43 2013.
@@ -23,7 +22,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, PROJECT_ROOT)
 
 try:
-    import phaseshifts  # noqa: F401,F403
+    import phaseshifts
 except ImportError:
     phaseshifts = None  # type: ignore
 
@@ -50,6 +49,9 @@ extensions = [
 
 # check this
 numpydoc_show_class_members = False
+# Each object on the page modules.rst needs a complete docstring. These sections are optional: the longer summary
+# (ES01), the examples (EX01) and "See Also" (SA01). A finding is a warning, and the option -W makes it an error.
+numpydoc_validation_checks = {"all", "ES01", "EX01", "SA01"}
 
 # links to headings in CONTRIBUTING.md, as at GitHub
 myst_heading_anchors = 3
@@ -75,7 +77,7 @@ copyright = "2013-{}, Liam Deacon".format(datetime.date.today().year)
 # built documents.
 #
 # The full version.
-release = getattr(phaseshifts, "__version__", None) or "1.0.1"
+release = getattr(phaseshifts, "__version__", None) or "1.1.0"
 # The short X.Y version.
 version = ".".join(release.split(".")[:2])
 

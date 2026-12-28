@@ -2,24 +2,28 @@
 
 import io
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
+import types
 
 import pytest
 
+import phaseshifts
 from phaseshifts import atorb, bvh, cli, phsh, phshift2007, settings
-from phaseshifts.phsh import Wrapper
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.dirname(os.path.dirname(os.path.abspath(phsh.__file__)))
 RE_DIR = os.path.join(HERE, "Re0001")
+RECORDING = "docs/_static/phase/Al.phs"
 
 # the options in 0.1.8, in the last development version, or in both
-OPTIONS = """--action --atom_dir --atorbs-only --backend --backend-params --backend-workdir --bulk --format --generate-only
---input --lmax --log --method --ngrid --output-dir --output-dirpath --package --range --rel --slab --store --tmpdir
---verbose --version --wheelhouse --widget -S -V -W -a -b -f -g -i -l -p -r -s -t -v""".split()
+OPTIONS = """--action --atom_dir --atorbs-only --backend --backend-params --backend-workdir --bulk --format
+--generate-only --input --lmax --log --method --ngrid --output-dir --output-dirpath --package --range --rel --slab
+--store --tmpdir --verbose --version --wheelhouse --widget -S -V -W -a -b -f -g -i -l -p -r -s -t -v""".split()
 tested = set()
 
 NICKEL = {  # a structured input in the style of cleedpy
@@ -113,7 +117,7 @@ def test_option_for_the_version(monkeypatch, capsys, option):
     with pytest.raises(SystemExit) as error:
         run(monkeypatch, option)
     assert not error.value.code
-    assert "phsh.py v1.0" in capsys.readouterr().out
+    assert capsys.readouterr().out == "phsh.py v%s\n" % phaseshifts.__version__
 
 
 def test_options_of_the_backend(work, monkeypatch, capsys):
@@ -155,7 +159,7 @@ def test_option_for_the_folder_of_wheels(tmp_path):
     """There are no compiled wheels any more. An old workflow must not take this as a check which passed."""
     tested.add("--wheelhouse")
     command = [sys.executable, "-m", "phaseshifts.tools.post_cibuildwheel_check", "--wheelhouse", str(tmp_path)]
-    result = subprocess.run(command, stderr=subprocess.PIPE, universal_newlines=True)
+    result = subprocess.run(command, check=False, stderr=subprocess.PIPE, text=True)
     assert result.returncode == 1
     assert "not offered since version 1.0" in result.stderr and "tools/check_archives.py" in result.stderr
 
@@ -241,7 +245,7 @@ def test_variable_for_all_atoms(tmp_path):
     output = subprocess.check_output(command, env=environment, stderr=subprocess.STDOUT)
     assert b"Set PHASESHIFTS_RUN_FULL_ATORB=1" in output
     environment["PHASESHIFTS_RUN_FULL_ATORB"] = "1"
-    result = subprocess.run(command, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    result = subprocess.run(command, check=False, env=environment, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     assert result.returncode == 1
     assert b"is not offered since version 1.0" in result.stdout
 
@@ -258,7 +262,7 @@ def test_script_of_the_readme(work):
         ">>> from phaseshifts.phsh import Wrapper as phsh\n>>> phsh.autogen_from_input(bulk_file, slab_file)\n"
     )
     for line in lines:
-        exec(line.replace(">>> ", ""), names)  # nosec
+        exec(line.replace(">>> ", ""), names)
 
 
 def test_scripts_with_the_library(work, programs):
@@ -267,9 +271,8 @@ def test_scripts_with_the_library(work, programs):
 
     shutil.copy(os.path.join(RE_DIR, "atorb_Re"), "atorb_Re")
     assert libphsh.hartfock("atorb_Re") == 0
-    with open("atomic.i", "w") as handle:
-        with open("at_Re.i") as density:
-            handle.write(density.read() * 2)
+    with open("atomic.i", "w") as handle, open("at_Re.i") as density:
+        handle.write(density.read() * 2)
     zero = libphsh.cavpot("", 0, "atomic.i", "bulk.i", "bulk.d", "bulk.o", "bulk.txt")
     if programs is bvh:  # an independent sum over all atoms. The recorded result is for the density in atomic_Re.i
         assert zero == pytest.approx(-1.4879, abs=1e-3)
@@ -295,7 +298,7 @@ def test_commands_of_the_documentation(tmp_path, arguments):
     """README, docs/running.rst, docs/installing_phaseshifts.rst and the tutorial notebook."""
     environment = dict(os.environ, PYTHONPATH=SOURCE)
     result = subprocess.run(
-        [sys.executable] + arguments, cwd=str(tmp_path), env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        [sys.executable] + arguments, check=False, cwd=str(tmp_path), env=environment, capture_output=True
     )
     assert result.returncode == 0, result.stderr.decode()
     assert len(result.stdout) > 5
@@ -314,22 +317,49 @@ def test_search_with_cleed(work, monkeypatch):
     assert len(files(work / "phases")) >= 2
 
 
-def test_code_of_the_tutorial_notebook(work, monkeypatch):
-    """The code cells of tutorial.ipynb which are Python. The notebook starts in the folder of the source."""
-    path = os.path.join(SOURCE, "tutorial.ipynb")
+@pytest.mark.parametrize("live", [False, pytest.param(True, marks=pytest.mark.needs_programs)])
+def test_code_of_the_tutorial_notebook(tmp_path, monkeypatch, live):
+    """The code cells of tutorial.ipynb, with the recorded results as on Binder and with the programs."""
+    path, recording = [os.path.join(SOURCE, *name.split("/")) for name in ("tutorial.ipynb", RECORDING)]
     if not os.path.isfile(path):
         pytest.skip("the notebook is only in the source")
     with open(path, encoding="utf-8") as handle:
         cells = [cell for cell in json.load(handle)["cells"] if cell["cell_type"] == "code"]
-    code = "".join("".join(cell["source"]) + "\n" for cell in cells)
-    python = [line.rstrip("?") for line in code.splitlines() if line.strip() and line.lstrip()[0] not in "!%"]
+    shown = []
+    page = types.SimpleNamespace(FileLink=str, Markdown=str, display=shown.append)  # also without IPython
+    monkeypatch.setitem(sys.modules, "IPython.display", page)
+    for name in [name for name in os.environ if name.startswith("BINDER_")]:
+        monkeypatch.delenv(name)
+    if not live:
+        monkeypatch.setenv("BINDER_SERVICE_HOST", "x")
+    (tmp_path / RECORDING).parent.mkdir(parents=True)
+    shutil.copy(recording, str(tmp_path / RECORDING))
+    monkeypatch.chdir(tmp_path)
+
     names = {}
-    folder = work / "tutorial"  # the notebook writes the input of its atom beside itself
-    shutil.copytree(os.path.join(SOURCE, "phaseshifts", "examples"), str(folder / "phaseshifts" / "examples"))
-    monkeypatch.chdir(folder)
-    before = set(files())
-    exec("\n".join(python), names)  # nosec
-    assert names["Wrapper"] is Wrapper
-    assert any(name.endswith(".phs") for name in files(names["folder"]))
-    assert set(files()) - before <= {"atorb_W.txt"}
-    shutil.rmtree(names["folder"])
+    exec("\n".join("".join(cell["source"]) for cell in cells), names)
+
+    assert names["live"] is live and len(shown) == 2
+    found, expected = [
+        [[float(number) for number in re.findall(r"-?\d+\.\d+", line)] for line in text.splitlines()[1:]]
+        for text in (names["output"].read_text(), (tmp_path / RECORDING).read_text())
+    ]
+    assert [len(row) for row in found] == [1, 9] * 57
+    for row, other in zip(found, expected):
+        assert all(abs((x - y + math.pi / 2) % math.pi - math.pi / 2) < 2e-3 for x, y in zip(row, other))
+    names["run"].cleanup()
+    assert files("build") == [] and set(files()) <= {"atorb_Al.txt", "build", "docs"}
+
+
+@pytest.mark.parametrize(
+    "arguments, status", [(["--version"], 0), (["-b"], 2), (["-b", "missing.bul", "-s", "missing.inp"], 2)]
+)
+def test_the_status_of_the_command_stays_with_the_profile(tmp_path, arguments, status):
+    """A wrong option or a missing file was a success with PHASESHIFTS_PROFILE=1."""
+    for profile in ("0", "1"):
+        environment = dict(os.environ, PYTHONPATH=SOURCE, PHASESHIFTS_PROFILE=profile)
+        command = [sys.executable, "-m", "phaseshifts.phsh"] + arguments
+        result = subprocess.run(command, cwd=str(tmp_path), env=environment, capture_output=True, check=False)
+        assert result.returncode == status, result.stderr.decode()
+    assert "function calls" in (tmp_path / "profile_stats.txt").read_text()
+    assert (tmp_path / "wrapper_profile.txt").stat().st_size > 1000

@@ -1,5 +1,7 @@
 """
-Created on 31 Jan 2014
+The window for updates of the package.
+
+Created on 31st January 2014.
 
 @author: Liam Deacon
 
@@ -32,15 +34,13 @@ SOFTWARE.
 
 import os
 import sys
-import subprocess  # nosec
+import subprocess  # nosec B404
 
 from qtpy import QtWidgets, uic
 
 
 class UpdateDialog(QtWidgets.QDialog):
-    """
-    Dialog class for updating sequences
-    """
+    """Dialog class for updating sequences."""
 
     def __init__(
         self,
@@ -49,7 +49,7 @@ class UpdateDialog(QtWidgets.QDialog):
         server="http://pypi.python.org/pypi",
         proxy=None,
     ):
-        super(UpdateDialog, self).__init__(parent)
+        super().__init__(parent)
 
         # set dictionary
         self.package = package or "phaseshifts"
@@ -88,7 +88,7 @@ class UpdateDialog(QtWidgets.QDialog):
             self.ui.closeEvent()
 
         try:
-            subprocess.check_call(  # nosec: B603
+            subprocess.check_call(  # nosec B603
                 [
                     sys.executable,
                     "-m",

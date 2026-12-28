@@ -15,7 +15,7 @@ def warn_renamed(old, new, stacklevel=3):
 
 
 def renamed(module, names):
-    """Return a function ``__getattr__`` for a module with old names: {old name: (new name, function which gives it)}."""
+    """Return ``__getattr__`` for a module with old names: {old name: (new name, function which gives the value)}."""
 
     def __getattr__(name):
         if name in names:

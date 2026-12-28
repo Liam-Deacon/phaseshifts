@@ -57,12 +57,14 @@ class Reader:
             self.lines.pop()
 
     def line(self):
+        """Return the next line."""
         if self.number >= len(self.lines):
             raise ValueError("'%s' ends too early, after line %i" % (self.name, self.number))
         self.number += 1
         return self.lines[self.number - 1]
 
     def end(self):
+        """Return True if there is no other line."""
         return self.number >= len(self.lines)
 
     def finish(self):
@@ -74,11 +76,12 @@ class Reader:
             )
 
     def fields(self, *formats):
+        """Return the values of the next line in columns with these Fortran formats."""
         line = self.line()
         try:
             return fields(line, *formats)
         except ValueError as error:
-            raise ValueError("line %i of '%s': %s" % (self.number, self.name, error))
+            raise ValueError("line %i of '%s': %s" % (self.number, self.name, error)) from error
 
     def table(self, number, columns, form):
         """Return numbers which fill lines with the given number of columns."""

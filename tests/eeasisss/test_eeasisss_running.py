@@ -160,7 +160,7 @@ def test_resonance(stand_in):
 
 @pytest.mark.parametrize("size, warning", [(0.012, False), (0.03, True)])
 def test_the_two_ways_do_not_agree(stand_in, size, warning):
-    """The second way is only a check. It is wrong by up to 0.023 rad for elements such as Ra, and the first one is right."""
+    """The second way is only a check. It is wrong by up to 0.023 rad for Ra and others, and the first one is right."""
     stand_in.values = lambda *given: [part + size * k for k, part in enumerate(stand_in.phases(*given))]
     with warnings.catch_warnings(record=True) as found:
         warnings.simplefilter("always")
@@ -385,9 +385,7 @@ def test_file_in_the_real_viperleed(stand_in, last, accepted):
     for filament in (2.65, 4.5):  # of LaB6 and tungsten, the values of ViPErLEED
         command_line = [sys.executable, "-c", READ_BY_VIPERLEED, "300", str(filament), "Ni", "O"]
         environment = dict(os.environ, PYTHONPATH="")
-        output = subprocess.run(
-            command_line, env=environment, stdout=subprocess.PIPE, universal_newlines=True, check=True
-        )
+        output = subprocess.run(command_line, env=environment, stdout=subprocess.PIPE, text=True, check=True)
         first, answer = output.stdout.splitlines()[-2:]
         make_new, energies, *phases = answer.split()
         assert make_new == str(not accepted) and int(energies) == len(result.incident)
@@ -481,7 +479,8 @@ def test_mode_auto(stand_in, monkeypatch, capsys):
     monkeypatch.setattr(backends, "_run_viperleed", lambda *given, **options: used.append("viperleed"))
     options = {"backend_params": "inputX", "backend_workdir": "."}
     for there, slab, right in ((True, "POSCAR", "viperleed"), (True, None, None), (False, "POSCAR", None)):
-        monkeypatch.setattr(backends, "_viperleed_command", lambda: ["viperleed"] if there else None)
+        command = ["viperleed"] if there else None
+        monkeypatch.setattr(backends, "_viperleed_command", lambda command=command: command)
         del used[:], stand_in.inputs[:]
         backends.get_backend("eeasisss").autogen_from_input(None, slab, **options)
         assert (used, len(stand_in.inputs)) == ((["viperleed"], 0) if right else ([], 1))
@@ -520,11 +519,12 @@ def test_real_files(calculate, tmp_path):
 
 
 @pytest.mark.skipif(os.name == "nt", reason="uses signals")
-def test_ctrl_c_leaves_nothing(builds, tmp_path):
+def test_ctrl_c_leaves_nothing(builds, tmp_path, stop_later):
     folder = builds.folder()
     path = eeasisss.write_input(str(tmp_path / "in"), *INPUT, energies=(20, 700, 1), lmax=20, bulk=True)
-    code = (
-        "import sys; sys.path[:] = %r; from phaseshifts.eeasisss import run, selftest; run.density = selftest.density; "
+    code = (  # Ctrl-C is ignored if pytest runs in the background of a shell, so the handler is set again
+        "import signal, sys; signal.signal(signal.SIGINT, signal.default_int_handler); "
+        "sys.path[:] = %r; from phaseshifts.eeasisss import run, selftest; run.density = selftest.density; "
         "print('go', flush=True); run.calculate(%r)" % (sys.path, path)
     )
     (tmp_path / "temporary").mkdir()
@@ -532,6 +532,7 @@ def test_ctrl_c_leaves_nothing(builds, tmp_path):
         [sys.executable, "-c", code], stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True,
         env=dict(os.environ, TMPDIR=str(tmp_path / "temporary"), PHASESHIFTS_EEASISSS_DIR=folder),
     )  # fmt: skip
+    stop_later(process)
     process.stdout.readline()
     for _ in range(200):
         if list((tmp_path / "temporary").glob("*/thread1/threadno")):

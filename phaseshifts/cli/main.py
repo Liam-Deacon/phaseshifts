@@ -1,3 +1,5 @@
+"""The command ``phaseshifts``."""
+
 import argparse
 import runpy
 import sys
@@ -5,6 +7,7 @@ from phaseshifts import phsh
 
 
 def main():
+    """Run the command. Without a subcommand it is the same as ``phsh``."""
     parser = argparse.ArgumentParser(
         prog="phaseshifts",
         description="Phase shifts and atomic orbital library generator CLI.",

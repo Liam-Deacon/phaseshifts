@@ -1,2 +1,5 @@
-assert_used:
-  skips: ['*_test.py', '*test_*.py']
+# The settings of Bandit for the hook in .pre-commit-config.yaml and for Codacy. No rule is switched off. Each exception
+# is in the code: "# nosec" with the number of the rule, and the reason beside it if it is not clear.
+
+# The tests need assert, and they start the programs and run the examples of the documentation.
+exclude_dirs: ['tests', 'docs', 'notebooks']

@@ -5,8 +5,14 @@ class ProgramError(ValueError, RuntimeError):
     """
     A program gives no result for this input. No file of the caller was changed.
 
-    ``status`` is the number which the function returned for this error in older versions, or 1. ``log`` has the last
-    lines which the program wrote.
+    Parameters
+    ----------
+    text : str
+        The message for the user.
+    status : int
+        The number which the function returned for this error in older versions, or 1.
+    log : sequence of str
+        The last lines which the program wrote.
     """
 
     def __init__(self, text, status=1, log=()):

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# encoding: utf-8
 
 ##############################################################################
 # Author: Liam Deacon                                                        #
@@ -32,8 +31,6 @@
 #                                                                            #
 ##############################################################################
 """Utility helpers for filesystem paths and file copying."""
-from __future__ import print_function, unicode_literals
-from __future__ import absolute_import, division, with_statement
 
 import contextlib
 import errno
@@ -49,7 +46,7 @@ from shutil import copy, copy2, copymode, rmtree
 
 
 def expand_filepath(path):
-    """Expands the filepath for environment and user variables"""
+    """Return the path with the values of its variables, and with the home folder instead of '~'."""
     return os.path.normpath(os.path.expanduser(os.path.expandvars(path)))
 
 
@@ -58,7 +55,7 @@ def find_file(path):
     name = os.path.expanduser(os.path.expandvars(path))
     names = [name] if os.path.exists(name) else sorted(glob(name))
     if not names:
-        raise IOError("filename '%s' not found" % path)
+        raise OSError("filename '%s' not found" % path)
     return names[0]
 
 
@@ -195,6 +192,7 @@ class WorkFolder(str):
     """
 
     def __new__(cls, name=None):
+        """Make the folder, and lock it if it has a name."""
         folder = str.__new__(cls, name or tempfile.mkdtemp(prefix="phsh_"))
         folder.lock, folder.private, folder.made = None, not name, None
         if name:
@@ -211,11 +209,11 @@ class WorkFolder(str):
             try:
                 with open(os.open(path, os.O_CREAT | os.O_EXCL | os.O_RDWR, 0o600)) as handle:
                     self.made = os.fstat(handle.fileno())
-            except FileExistsError:  # from a run which is still going, or which was killed
+            except FileExistsError as err:  # from a run which is still going, or which was killed
                 with contextlib.suppress(FileNotFoundError):
                     status = os.lstat(path)
                     if not stat.S_ISREG(status.st_mode) or status.st_size:
-                        raise RuntimeError("'%s' is not from phsh, so it stays. Use another folder" % path)
+                        raise RuntimeError("'%s' is not from phsh, so it stays. Use another folder" % path) from err
             except PermissionError:
                 if os.name != "nt" or not wait:
                     raise
@@ -268,7 +266,7 @@ def work_folder(name=None):
         folder.close(failed)
 
 
-class FileUtils(object):
+class FileUtils:
     """Class for performing phase shift related file operations."""
 
     @staticmethod

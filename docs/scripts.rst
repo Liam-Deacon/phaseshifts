@@ -128,11 +128,11 @@ will produce a list of command line options::
       phsh.py --backend viperleed --backend-params PARAMETERS --slab POSCAR --format viperleed
 
 .. warning::
-   Breaking change in ``0.1.9``: the ``-i`` option for specifying the slab file is
+   Breaking change in version 1.0.0: the ``-i`` option for specifying the slab file is
    now ``-s``. The new ``-i`` flag is reserved for structured input (JSON/YAML).
    When ``--input`` is provided, any ``--bulk``/``--slab`` arguments are ignored
-   (a warning is emitted). A slab file (``.inp``, ``.pmin`` or ``.i``) after ``-i`` works again
-   since version 1.0, with a message.
+   (a warning is emitted). A slab file (``.inp``, ``.pmin`` or ``.i``) after ``-i`` still works,
+   with a message.
 
 .. note::
    See :doc:`input_files` for a compact reference of input and output files.
@@ -166,17 +166,21 @@ after execution. When operating in this mode, the following assumptions are made
  5. The element and oxidation of each atom in a model is guessed by reading the phase
     shift tag from the CLEED input file. For example::
 
-        po:  O_-2_COOH ...
+        po:  O_COOH ...
 
-    will be interpreted as a Oxygen with a -2 oxidation state and with a unique name
-    tag of ``O_-2_COOH`` to show it is in a carboxylic group. The sign can also be
-    after the number, as in ``O_2-_COOH``. A number without a sign is not used. If no
-    oxidation state is given then the atom is assumed to have zero charge.
+    is a neutral oxygen atom with the name ``O_COOH``, to show that it is in a carboxylic
+    group.
 
-    The sign is the usual one, so ``O_-2`` has two electrons more than neutral oxygen. In
+    **Do not give a charge.** ``O_-2_COOH`` and ``O_2-_COOH`` are oxygen with the charge -2,
+    and also the lines ``ox: O -2``, ``val: O -2`` and ``phs: O valence -2`` and the field
+    ``valence`` in JSON and YAML give one. The program calculates wrong phase shifts for
+    charged atoms, and there is a warning, see :ref:`charged_atoms`. A number without a sign
+    is not used.
+
+    The next lines are only for old input files with charges. The sign is the usual one, so ``O_-2`` has two electrons more than neutral oxygen. In
     the versions before 1.0 it had two electrons less. The cluster file for the program
-    (``\*.i``) counts added electrons, so it has the opposite sign, and the comment behind
-    the numbers says it. If you write such a file yourself, there is a warning about the sign.
+    (``*.i``) counts added electrons, so it has the opposite sign, and the comment behind
+    the numbers says it. If you write such a file yourself, the warning also names the sign.
 
     The charges of all atoms in the unit cell must have the sum zero, so a charge on one
     type needs opposite charges on other atoms. The program prints a warning if this is

@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 # elements.py
 
 # Copyright (c) 2005-2013, Christoph Gohlke
@@ -40,7 +39,7 @@ and descriptive properties of the elements are stored as instance attributes.
 
 Requirements
 ------------
-* `CPython 2.7, 3.2 or 3.3 <http://www.python.org>`_
+* `CPython 3.9 or newer <https://www.python.org>`_
 
 References
 ----------
@@ -51,38 +50,40 @@ References
 
 Examples
 --------
->>> from elements import ELEMENTS
+>>> from phaseshifts.elements import ELEMENTS
 >>> len(ELEMENTS)
-109
+112
 >>> str(ELEMENTS[109])
 'Meitnerium'
 >>> ele = ELEMENTS['C']
 >>> ele.number, ele.symbol, ele.name, ele.eleconfig
 (6, 'C', 'Carbon', '[He] 2s2 2p2')
 >>> ele.eleconfig_dict
-{(1, 's'): 2, (2, 'p'): 2, (2, 's'): 2}
->>> sum(ele.mass for ele in ELEMENTS)
-14659.1115599
+{(1, 's'): 2, (2, 's'): 2, (2, 'p'): 2}
+>>> round(sum(ele.mass for ele in ELEMENTS), 4)
+15463.528
 >>> for ele in ELEMENTS:
 ...     ele.validate()
 ...     ele = eval(repr(ele))
 
 """
 
-from __future__ import division, print_function
-
-try:
-    from collections.abc import Mapping
-except ImportError:  # python 2 location is different
-    from collections import Mapping  # noqa
+from collections.abc import Mapping
 
 __version__ = "2013.03.18"
 __docformat__ = "restructuredtext en"
 __all__ = ["ELEMENTS"]
 
 
-class lazyattr(object):
-    """Lazy object attribute whose value is computed on first access."""
+class lazyattr:
+    """
+    An attribute whose value is calculated when it is used for the first time.
+
+    Parameters
+    ----------
+    func : callable
+        The method which returns the value.
+    """
 
     __slots__ = ["func"]
 
@@ -97,70 +98,79 @@ class lazyattr(object):
         return result
 
 
-class Element(object):
-    """Chemical element.
+class ElementError(ValueError, AssertionError):
+    """The error for a wrong place in the periodic table. It is an AssertionError too, as in the older versions."""
+
+
+class Element:
+    """
+    A chemical element.
+
+    The table has 0.0 for an unknown value.
+
+    Parameters
+    ----------
+    number : int
+        The atomic number.
+    symbol : str
+        The chemical symbol.
+    name : str
+        The English name.
+    **kwargs : dict
+        The other attributes of the table.
 
     Attributes
     ----------
-    number : int
-        Atomic number
-    symbol : str of length 1 or 2
-        Chemical symbol
-    name : str
-        Name in english
     group : int
-        Group in periodic table
+        Group in the periodic table.
     period : int
-        Period in periodic table
-    block : int
-        Block in periodic table
+        Period in the periodic table.
+    block : str
+        Block in the periodic table: s, p, d or f.
     series : int
-        Index to chemical series
+        Number of the chemical series, a key of ``SERIES``.
     protons : int
-        Number of protons
+        Number of protons.
     neutrons : int
-        Number of neutrons in the most abundant naturally occurring stable
-        isotope
+        Number of neutrons in the most abundant isotope which occurs in nature.
     nominalmass : int
-        Mass number of the most abundant naturally occurring stable isotope
+        Mass number of the most abundant isotope which occurs in nature.
     electrons : int
-        Number of electrons
+        Number of electrons.
     mass : float
-        Relative atomic mass. Ratio of the average mass of atoms
-        of the element to 1/12 of the mass of an atom of 12C
+        Relative atomic mass, the average mass of the atoms divided by 1/12 of the mass of an atom of 12C.
     exactmass : float
-        Relative atomic mass calculated from the isotopic composition
+        Relative atomic mass which is calculated from the isotopes.
     eleneg : float
-        Electronegativity (Pauling scale)
+        Electronegativity on the scale of Pauling.
     covrad : float
-        Covalent radius in Angstrom
-    atmrad :
-        Atomic radius in Angstrom
+        Covalent radius in Angstrom.
+    atmrad : float
+        Atomic radius in Angstrom.
     vdwrad : float
-        Van der Waals radius in Angstrom
+        Van der Waals radius in Angstrom.
     tboil : float
-        Boiling temperature in K
+        Boiling temperature in K.
     tmelt : float
-        Melting temperature in K
+        Melting temperature in K.
     density : float
-        Density at 295K in g/cm3 respectively g/L
+        Density at 295 K in g/cm3, for gases in g/L.
     oxistates : str
-        Oxidation states
+        Oxidation states.
     eleaffin : float
-        Electron affinity in eV
+        Electron affinity in eV.
     eleconfig : str
-        Ground state electron configuration
+        Electron configuration of the ground state.
     eleconfig_dict : dict
-        Ground state electron configuration (shell, subshell): electrons
-    eleshells : int
-        Number of electrons per shell
-    ionenergy : tuple
-        Ionization energies in eV
+        The same configuration: the number of electrons for each (shell, subshell).
+    eleshells : tuple of int
+        Number of electrons in each shell.
+    ionenergy : tuple of float
+        Ionization energies in eV.
     isotopes : dict
-        Isotopic composition.
-        keys: isotope mass number
-        values: Isotope(relative atomic mass, abundance)
-
+        The object of the class ``Isotope`` for each mass number.
+    description : str
+        A text about the element.
     """
 
     def __init__(self, number, symbol, name, **kwargs):
@@ -254,11 +264,19 @@ class Element(object):
         return _descriptions(self.symbol)
 
     def validate(self):
-        """Check consistency of data. Raise Error on failure."""
-        assert self.period in PERIODS
-        assert self.group in GROUPS
-        assert self.block in BLOCKS
-        assert self.series in SERIES
+        """
+        Check the data of the element.
+
+        Raises
+        ------
+        ElementError
+            If the period, the group, the block or the series does not exist.
+        ValueError
+            If other values do not fit together, for example the mass and the isotopes.
+        """
+        for name, table in (("period", PERIODS), ("group", GROUPS), ("block", BLOCKS), ("series", SERIES)):
+            if getattr(self, name) not in table:
+                raise ElementError("%s - there is no %s %r" % (self.symbol, name, getattr(self, name)))
 
         if self.number != self.protons:
             raise ValueError("%s - atomic number must equal proton number" % self.symbol)
@@ -276,8 +294,19 @@ class Element(object):
             raise ValueError("%s - sum of isotope abundances != 1.0" % self.symbol)
 
 
-class Isotope(object):
-    """Isotope massnumber, relative atomic mass, and abundance."""
+class Isotope:
+    """
+    An isotope of an element.
+
+    Parameters
+    ----------
+    mass : float
+        Relative atomic mass.
+    abundance : float
+        The part of the atoms in nature, 1.0 is all.
+    massnumber : int
+        Mass number.
+    """
 
     __slots__ = ["massnumber", "mass", "abundance"]
 
@@ -298,7 +327,30 @@ class Isotope(object):
 
 
 class ElementsDict(Mapping):
-    """Ordered dict of Elements with lookup by number, symbol, and name."""
+    """
+    The elements in their order, with the atomic number, the symbol or the name as the key.
+
+    A slice has the atomic numbers of the first element and of the one after the last element, and gives a list.
+
+    Parameters
+    ----------
+    *elements : Element
+        The elements in the order of their atomic numbers, without a gap.
+
+    Raises
+    ------
+    ValueError
+        If the elements are not in their order.
+
+    Examples
+    --------
+    >>> [ele.symbol for ele in ELEMENTS[1:4]]
+    ['H', 'He', 'Li']
+    >>> [ele.symbol for ele in ELEMENTS[110:]]
+    ['Ds', 'Rg', 'Cn']
+    >>> len(ELEMENTS[:])
+    112
+    """
 
     def __init__(self, *elements):
         self._list = []
@@ -327,14 +379,15 @@ class ElementsDict(Mapping):
         return len(self._list)
 
     def __getitem__(self, key):
-        try:
+        """Return an element, or the list of the elements for a slice of atomic numbers without the last one."""
+        if not isinstance(key, slice):
             return self._dict[key]
-        except KeyError:
-            try:
-                start, stop, step = key.indices(len(self._list))
-                return self._list[slice(start - 1, stop - 1, step)]
-            except Exception:
-                raise KeyError
+        table = [None, *self._list]  # the atomic number is the index
+        try:
+            start = 1 if key.start is None and (key.step is None or key.step > 0) else key.start
+            return [element for element in table[start : key.stop : key.step] if element is not None]
+        except (TypeError, ValueError):
+            raise KeyError(key) from None
 
 
 ELEMENTS = ElementsDict(
@@ -4699,7 +4752,7 @@ def _descriptions(symbol):
         "Centre for Heavy Ion Research near Darmstadt, Germany. It is named "
         "after the physicist Wilhelm Röntgen (also spelled Roentgen)."
     )
-    e["Cn"].descirption = (
+    e["Cn"].description = (
         "Extremely radioactive synthetic transactinide element that can only "
         "be created in a laboratory. The most stable known isotope, "
         "copernicium-285, has a half-life of approximately 29 seconds, but it "
@@ -4713,7 +4766,13 @@ def _descriptions(symbol):
 
 
 def sqlite_script():
-    """Return SQL script to create sqlite database of elements.
+    """
+    Return the commands which make a database of the elements.
+
+    Returns
+    -------
+    str
+        The commands of SQL for SQLite.
 
     Examples
     --------
@@ -4725,7 +4784,6 @@ def sqlite_script():
     ...     str(r[0])
     'Carbon'
     >>> con.close()
-
     """
     sql = [
         """
@@ -4801,21 +4859,18 @@ def sqlite_script():
     """
     ]
 
+    # B608 (SQL from text) is allowed here: all values are the constant tables of this file
     for key, label in PERIODS.items():
-        sql.append("""INSERT INTO "period" VALUES (%i, '%s', NULL);""" % (key, label))
+        sql.append("""INSERT INTO "period" VALUES (%i, '%s', NULL);""" % (key, label))  # nosec B608
 
     for key, (label, descr) in GROUPS.items():
-        sql.append(
-            """INSERT INTO "group" VALUES (%i, '%s', '%s');""" % (key, label, descr)
-        )  # nosec - static data, not user input
+        sql.append("""INSERT INTO "group" VALUES (%i, '%s', '%s');""" % (key, label, descr))  # nosec B608
 
     for data in BLOCKS.items():
-        sql.append("""INSERT INTO "block" VALUES ('%s', '%s');""" % data)
+        sql.append("""INSERT INTO "block" VALUES ('%s', '%s');""" % data)  # nosec B608
 
     for series in sorted(SERIES):
-        sql.append(
-            """INSERT INTO "series" VALUES (%i, '%s', '');""" % (series, SERIES[series])
-        )  # nosec - static data, not user input
+        sql.append("""INSERT INTO "series" VALUES (%i, '%s', '');""" % (series, SERIES[series]))  # nosec B608
 
     for ele in ELEMENTS:
         sql.append(
@@ -4825,7 +4880,7 @@ def sqlite_script():
             %.4f, %.4f, %.4f, %.8f,
             '%s', '%s',
             '%s'
-        );"""
+        );"""  # nosec B608
             % (
                 ele.number,
                 ele.symbol,
@@ -4857,29 +4912,46 @@ def sqlite_script():
     for ele in ELEMENTS:
         for iso in ele.isotopes.values():
             sql.append(
-                """INSERT INTO "isotope" VALUES (%i, %i, %.10f, %.8f);"""
+                """INSERT INTO "isotope" VALUES (%i, %i, %.10f, %.8f);"""  # nosec B608
                 % (ele.number, iso.massnumber, iso.mass, iso.abundance)
-            )  # nosec - static data, not user input
+            )
 
     for ele in ELEMENTS:
         for (shell, subshell), count in ele.eleconfig_dict.items():
             sql.append(
-                """INSERT INTO "eleconfig" VALUES (%i, %i, '%s', %i);"""  # nosec - static data, not user input
+                """INSERT INTO "eleconfig" VALUES (%i, %i, '%s', %i);"""  # nosec B608
                 % (ele.number, shell, subshell, count)
             )
 
     for ele in ELEMENTS:
         for i, ionenergy in enumerate(ele.ionenergy):
             sql.append(
-                """INSERT INTO "ionenergy" VALUES (%i, %i, %.4f);"""  # nosec - static data, not user input
-                % (ele.number, i + 1, ionenergy)
+                """INSERT INTO "ionenergy" VALUES (%i, %i, %.4f);""" % (ele.number, i + 1, ionenergy)  # nosec B608
             )
 
     return "\n".join(sql).replace("        ", "")
 
 
 def word_wrap(text, linelen=80, indent=0, joinstr="\n"):
-    """Return string, word wrapped at linelen."""
+    """
+    Return a text with short lines.
+
+    Parameters
+    ----------
+    text : str
+        The text. A line break in it counts as a blank.
+    linelen : int
+        The length which a line does not reach.
+    indent : int
+        The first line can have so many characters more.
+    joinstr : str
+        The text between two lines.
+
+    Returns
+    -------
+    str
+        The same words in lines, or the text itself if it is short.
+    """
     if len(text) < linelen:
         return text
     result = []

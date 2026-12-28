@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-# encoding: utf-8
 """
-atorb.py
+A window with the periodic table (Qt).
 
 @author: Liam Deacon
 
@@ -36,10 +35,10 @@ ELEMENTS_DICT = OrderedDict([(element.symbol, element.name) for element in ELEME
 
 # Create a class for our main window
 class PeriodicTableDialog(QtWidgets.QFrame):
-    """Periodic table dialog class"""
+    """Periodic table dialog class."""
 
     def __init__(self, parent=None, toggle=True):  # pylint: disable=unused-argument
-        super(PeriodicTableDialog, self).__init__(parent)
+        super().__init__(parent)
 
         # Or more dynamically
         self.ui = uic.loadUi(os.path.join(os.path.dirname(__file__), "PeriodicTable.ui"), self)

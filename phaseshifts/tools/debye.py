@@ -1,7 +1,8 @@
 #!/usr/bin/env python
-# encoding: utf-8
 """
-Created on 26 Feb 2014
+An unfinished command for Debye-Waller factors.
+
+Created on 26th February 2014.
 
 @author: Liam Deacon
 
@@ -24,13 +25,11 @@ __updated__ = "2014-02-23"
 __contact__ = phaseshifts.__contact__
 
 
-class Debye_Waller(object):
+class Debye_Waller:
     """Debye_Waller is a class for calculating Debye-Waller factors."""
 
     def debye_waller_factor(self):
-        """
-        Calculate the Debye-Waller factor
-        """
+        """Calculate the Debye-Waller factor."""
         pass
 
 
@@ -38,19 +37,18 @@ class CLIError(Exception):
     """Generic exception to raise and log different fatal errors."""
 
     def __init__(self, msg):
-        super(CLIError).__init__(type(self))
+        super().__init__(msg)
         self.msg = "E: %s" % msg
 
     def __str__(self):
+        """Return the message with "E: " in front."""
         return self.msg
 
-    def __unicode__(self):
-        return self.msg
+    __unicode__ = __str__  # an old name from Python 2
 
 
 def main(argv=None):
     """Command line options."""
-
     if argv is None:
         argv = sys.argv
     else:
