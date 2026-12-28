@@ -5,6 +5,7 @@ Every test compares three builds with an independent answer from solvers.py or f
 corrections, without the one of the test, and the untouched programs.
 """
 
+import os
 import re
 import subprocess
 import warnings
@@ -14,6 +15,7 @@ import pytest
 
 import solvers
 from phaseshifts import bvh
+from phaseshifts.atorb import Atorb
 from phaseshifts.bvh import corrections, programs, run
 
 CORE = [(10, 20.0), (4, 1.6)]  # shells of an atom with 14 electrons
@@ -422,10 +424,16 @@ def levels(text):
 
 
 def free_atom(charge, lines, exchange=0.0, points=1000, relativistic=0):
-    """Return the total energy, the levels and the density of an atom. The energy is infinite without a solution."""
+    """Return the total energy, the levels and the density of an atom. The energy is infinite without a result."""
     text = ["i", "%i %i" % (charge, points), "d", "%i" % relativistic, "x", "%.1f" % exchange, "a"]
     text += ["0 %i 0.3 0.000001 100" % len(lines)] + lines + ["w", "density", "q", ""]
-    results, output = run._calculate(programs.require(), "phsh0.for", {"atorb": "\n".join(text)})
+    text = "\n".join(text)
+    limit = run._limit_of_rounds(run.atom.AtomInput(text))
+    try:
+        results, output = run._calculate(programs.require(), "phsh0.for", {"atorb": text}, watch=limit)
+    except bvh.ProgramError as error:
+        assert "the atom does not settle" in str(error)
+        return np.inf, None, None
     energy = [re.search(r"-\d+\.\d{6}", line).group() for line in output if "TOTAL ENERGY" in line]
     if not energy:
         return np.inf, None, None
@@ -533,11 +541,79 @@ def test_a_level_without_electrons_changes_nothing(installed):
     ],
 )
 @pytest.mark.parametrize("relativistic", [0, 1])
-def test_open_shells_do_not_change_other_atoms(three, charge, lines, exchange, relativistic):
-    """All digits are equal."""
-    options = {"exchange": exchange, "relativistic": relativistic}
-    good, without, original = three("open-shells", lambda: free_atom(charge, lines, **options))
-    assert good == without == original and good[2]
+def test_open_shells_do_not_change_other_atoms(builds, monkeypatch, charge, lines, exchange, relativistic):
+    """All digits are equal. "old-tail" changes the last ones, so the untouched program is compared without it."""
+    only_this = builds.without("old-tail", "moving-nodes")
+    for pair in ((only_this, builds.original()), (builds.complete(), builds.without("open-shells"))):
+        results = []
+        for folder in pair:
+            monkeypatch.setenv("PHASESHIFTS_BVH_DIR", folder)
+            with warnings.catch_warnings():
+                warnings.filterwarnings("ignore", "The phase shift programs in")
+                results.append(free_atom(charge, lines, exchange=exchange, relativistic=relativistic))
+        assert results[0] == results[1]
+    assert results[0][2]
+
+
+def test_old_tail(three):
+    """
+    Behind its end 1s kept the values of the round before, and for a heavy atom each round made them larger.
+
+    Known: the series -Z^2 + 5 Z / 8 - 0.1110 for the Hartree-Fock energy of two electrons. The next part is 0.001 / Z.
+    """
+    right, meshes = -(80**2) + 5 * 80 / 8.0 - 0.1110, range(950, 1000, 5)
+
+    def error(points):
+        return abs(free_atom(80, levels("1s2"), points=points)[0] - right)
+
+    # which meshes are wrong depends on the compiler. Here 28 of the 50 from 950 to 999 are
+    good, without, original = three("old-tail", lambda: [error(points) for points in meshes])
+    assert max(good) < 0.003
+    assert max(without) > 1 and max(original) > 1
+
+
+@pytest.mark.parametrize("element", ["Ra", "U", "Lr"])
+def test_moving_nodes(builds, tmp_path, monkeypatch, element):
+    """
+    A node beside a point of the mesh changed the sign of this point in each round, so these atoms never came to an end.
+
+    Known: the energy with 1010 points, where they end without the correction. Near meshes differ by up to 0.045.
+    """
+    monkeypatch.chdir(tmp_path)
+
+    def energy(points):
+        name = Atorb.gen_input(element, ngrid=points, atorb_file="in", output="density")
+        with open(name) as handle:
+            task = run.atom.AtomInput(handle.read())
+        limit = run._limit_of_rounds(task)
+        _, output = run._calculate(programs.require(), "phsh0.for", {"atorb": task.text}, watch=limit)
+        return [float(re.search(r"-\d+\.\d{6}", line).group()) for line in output if "TOTAL ENERGY" in line][0]
+
+    without = builds.without("moving-nodes")
+    monkeypatch.setenv("PHASESHIFTS_BVH_DIR", without)
+    right = energy(1010)
+    monkeypatch.setenv("PHASESHIFTS_BVH_DIR", builds.complete())
+    assert abs(energy(1000) - right) < 0.05
+    # the changes of the other two are as small as the tolerance, so without the correction it depends on the compiler
+    if element == "U":
+        monkeypatch.setenv("PHASESHIFTS_BVH_DIR", without)
+        with pytest.warns(UserWarning, match="built without moving-nodes"):
+            with pytest.raises(bvh.ProgramError, match="does not settle on this mesh. It was stopped after 501 rounds"):
+                bvh.hartfock("in")
+        assert os.listdir(".") == ["in"]
+
+
+@pytest.mark.parametrize("element", ["Cu", "Yb", "Au"])
+def test_other_atoms_settle_as_before(builds, tmp_path, monkeypatch, element):
+    """All digits are equal. In Yb one sign changes 17 times before the end, more than in all other elements."""
+    name = Atorb.gen_input(element, atorb_file=str(tmp_path / "in"), output="out")
+    with open(name) as handle:
+        text = run.atom.AtomInput(handle.read()).text
+    results = []
+    for folder in (builds.complete(), builds.without("moving-nodes")):
+        monkeypatch.setenv("PHASESHIFTS_BVH_DIR", folder)
+        results.append(run._calculate(programs.require(), "phsh0.for", {"atorb": text}))
+    assert results[0] == results[1] and "TOTAL ENERGY" in "".join(results[0][1])
 
 
 def test_larger_cells(builds, tmp_path, monkeypatch):

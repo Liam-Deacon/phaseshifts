@@ -122,6 +122,16 @@ CORRECTIONS = [
         ],
     ),
     Correction(
+        "old-tail",
+        "phsh0: a wave function is zero behind its end, and has no values of the steps before",
+        [Lines("phsh0.for", 850, "86048f4aee4db6f7", ["      PHI(3:NR)=0"])],
+    ),
+    Correction(
+        "moving-nodes",
+        "phsh0: a sign which changes in each step does not keep the calculation of an atom from its end",
+        [Lines("phsh0.for", 310, "ec098b36ddcf488c", ["      CALL PSNODE(I,NR,EV(I),PHE(1,I))"])],
+    ),
+    Correction(
         "larger-cells",
         "phsh1: space for 1000 atoms of 99 types in the cell, not only for 40 atoms of 10 types",
         [
@@ -138,7 +148,7 @@ CORRECTIONS = [
     ),
 ]
 
-# our own routines for the corrections "open-shells" and "spin-mean", compiled beside the programs
+# our own routines for the corrections "open-shells", "moving-nodes" and "spin-mean", compiled beside the programs
 OWN_FORTRAN = {
     "phsh0.for": """\
 ! Our own routine, not a part of the official programs.
@@ -168,6 +178,27 @@ subroutine pshell(nel, no, nl, xnj, occ, alfa, share)
     share(k) = states*whole*(2*electrons - whole - 1)/((states - 1)*electrons**2)  ! exactly 1 for a full shell
   end do
 end subroutine pshell
+
+! A relativistic wave function has the size of both components and the sign of the large one, so it jumps at a node. If
+! the node is very near to a point of the mesh, the sign of this point can change the exchange so that the next step has
+! the other sign, for ever. Keep the sign of a point beside a node after 100 changes. Atoms which come to an end have up
+! to 35, and more only with a mixing ratio below 0.1. The density has no signs. The energy is 0 in the first step.
+subroutine psnode(level, points, energy, wave)
+  implicit none
+  integer, intent(in) :: level, points
+  double precision, intent(in) :: energy
+  double precision, intent(inout) :: wave(points)
+  logical, save :: positive(4000, 33)
+  integer, save :: changes(4000, 33)
+  integer :: k
+  if (energy == 0) changes(:, level) = -1
+  do k = 2, points - 1
+    if (changes(k, level) >= 0 .and. ((wave(k) > 0) .eqv. positive(k, level))) cycle
+    changes(k, level) = changes(k, level) + 1
+    if (changes(k, level) > 100 .and. wave(k - 1)*wave(k + 1) < 0) wave(k) = -wave(k)
+    positive(k, level) = wave(k) > 0
+  end do
+end subroutine psnode
 """,
     "phsh2rel.for": """\
 ! Our own routine, not a part of the official programs.

@@ -70,9 +70,9 @@ class Builds:
     def original(self):
         return self._make("original", uncorrected=True)
 
-    def without(self, name):
-        assert name in corrections.NAMES
-        return self._make("without " + name, without=[name])
+    def without(self, *names):
+        assert set(names) <= set(corrections.NAMES)
+        return self._make("without " + " ".join(names), without=list(names))
 
     def like_version_019(self):
         """Double precision, spheres which ended at a point of the mesh, and electrons which repel themselves."""
