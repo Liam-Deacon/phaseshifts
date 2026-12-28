@@ -9,6 +9,7 @@ import sys
 
 import pytest
 
+import phaseshifts
 from phaseshifts import atorb, bvh, cli, phsh, phshift2007, settings
 from phaseshifts.phsh import Wrapper
 
@@ -113,7 +114,7 @@ def test_option_for_the_version(monkeypatch, capsys, option):
     with pytest.raises(SystemExit) as error:
         run(monkeypatch, option)
     assert not error.value.code
-    assert "phsh.py v1.0" in capsys.readouterr().out
+    assert capsys.readouterr().out == "phsh.py v%s\n" % phaseshifts.__version__
 
 
 def test_options_of_the_backend(work, monkeypatch, capsys):
