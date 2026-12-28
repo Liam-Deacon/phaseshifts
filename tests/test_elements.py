@@ -65,6 +65,16 @@ def test_other_tables_have_the_elements_after_cn(monkeypatch, backend):
         atorb.get_element("Xx", backend)
 
 
+def test_input_for_an_object_of_the_table(tmp_path):
+    """This was a LookupError. The input is the same as for the symbol."""
+    texts = []
+    for element in (ELEMENTS["Fe"], "Fe", 26):
+        path = atorb.Atorb.gen_input(element, filename=str(tmp_path / "atorb_Fe.txt"), output="at_Fe.i")
+        with open(path) as f:
+            texts.append(f.read())
+    assert texts[0] == texts[1] == texts[2] and "at_Fe.i" in texts[0]
+
+
 def test_no_other_table(monkeypatch):
     for name in ("mendeleev", "elementy", "periodictable"):
         monkeypatch.setattr(atorb, name, None)

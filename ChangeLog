@@ -16,8 +16,8 @@ LD/2026-12-28:
     "python -O".
   - Atorb.update_config() had no effect and Atorb.get_conf_parameters() returned a list. A file hf.conf in the usual
     folders replaced the values of the file which was given. No calculation used these settings.
-  - EEASiSSSAtorb.gen_input() writes the elements in the order of the caller. The order was another one in each run. It
-    also accepts the objects of phaseshifts.elements.
+  - EEASiSSSAtorb.gen_input() writes the elements in the order of the caller. The order was another one in each run.
+  - Atorb and EEASiSSSAtorb accept the objects of phaseshifts.elements. Before, these were a LookupError.
   - Atoms which were made without coordinates shared one list of coordinates. Two equal Unitcell or Model objects were
     never equal.
   - PHASESHIFTS_PROFILE writes its file.
