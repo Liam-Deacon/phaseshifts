@@ -22,6 +22,7 @@ Contents:
    introduction
    changes_in_version_1
    choosing
+   how_it_works
    installing_phaseshifts
    fetching_the_programs
    running
