@@ -1,33 +1,97 @@
 #phase-control {
-  padding: .6rem 1rem;
+  padding: 0.6rem 1rem;
   margin-bottom: 1rem;
-  border-left: .25rem solid #087565;
+  border-left: 0.25rem solid #087565;
 }
-#phase-control p { margin: 0; }
-#phase-control label, #phase-control output { display: block; }
-#phase-control input { width: 100%; height: 2.5rem; margin: 0; }
-#phase-control button { margin: .5rem 0; min-height: 2.5rem; }
-#how-phase-shifts-are-calculated details { margin: 1rem 0 1.6rem; }
-#how-phase-shifts-are-calculated summary { cursor: pointer; font-weight: bold; padding: .5rem 0; }
-#how-phase-shifts-are-calculated .math { overflow-x: auto; }
-#how-phase-shifts-are-calculated a { overflow-wrap: anywhere; }
-.wy-table-responsive .methods td, .wy-table-responsive .methods th { padding: .45rem .32rem; }
+#phase-control p {
+  margin: 0;
+}
+#phase-control label,
+#phase-control output {
+  display: block;
+}
+#phase-control input {
+  width: 100%;
+  height: 2.5rem;
+  margin: 0;
+}
+#phase-control button {
+  margin: 0.5rem 0;
+  min-height: 2.5rem;
+}
+#how-phase-shifts-are-calculated details {
+  margin: 1rem 0 1.6rem;
+}
+#how-phase-shifts-are-calculated summary {
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0.5rem 0;
+}
+#how-phase-shifts-are-calculated .math {
+  overflow-x: auto;
+}
+#how-phase-shifts-are-calculated a {
+  overflow-wrap: anywhere;
+}
+.wy-table-responsive .methods td,
+.wy-table-responsive .methods th {
+  padding: 0.45rem 0.32rem;
+}
 @media (max-width: 580px), (min-width: 769px) and (max-width: 930px) {
-  .wy-table-responsive table.methods, .methods tbody, .methods tr, .methods td { display: block; }
-  .methods thead { position: absolute; width: 1px; height: 1px; overflow: hidden; }
-  .methods tr { margin-bottom: 1rem; }
-  .wy-table-responsive .methods td { display: grid; grid-template-columns: 6rem 1fr; border: 0; }
-  .methods td::before { font-weight: bold; }
-  .methods td:nth-child(1)::before { content: "Model"; }
-  .methods td:nth-child(2)::before { content: "Setting"; }
-  .methods td:nth-child(3)::before { content: "s (rad)"; }
-  .methods td:nth-child(4)::before { content: "|Δ| (rad)"; }
-  .methods td:nth-child(5)::before { content: "Source"; }
+  .wy-table-responsive table.methods,
+  .methods tbody,
+  .methods tr,
+  .methods td {
+    display: block;
+  }
+  .methods thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .methods tr {
+    margin-bottom: 1rem;
+  }
+  .wy-table-responsive .methods td {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    border: 0;
+  }
+  .methods td::before {
+    font-weight: bold;
+  }
+  .methods td:nth-child(1)::before {
+    content: 'Model';
+  }
+  .methods td:nth-child(2)::before {
+    content: 'Setting';
+  }
+  .methods td:nth-child(3)::before {
+    content: 's (rad)';
+  }
+  .methods td:nth-child(4)::before {
+    content: '|Δ| (rad)';
+  }
+  .methods td:nth-child(5)::before {
+    content: 'Source';
+  }
 }
 @media (min-width: 581px) and (max-width: 768px), (min-width: 931px) {
-  .methods td:nth-child(3), .methods td:nth-child(4) { text-align: right; font-variant-numeric: tabular-nums; }
-  .methods td:last-child a, .wy-table-responsive table.methods code { white-space: nowrap; overflow-wrap: normal; }
+  .methods td:nth-child(3),
+  .methods td:nth-child(4) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .methods td:last-child a,
+  .wy-table-responsive table.methods code {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
 }
 @media (max-width: 350px) {
-  #how-phase-shifts-are-calculated td, #how-phase-shifts-are-calculated th { padding: .35rem; }
+  #how-phase-shifts-are-calculated td,
+  #how-phase-shifts-are-calculated th {
+    padding: 0.35rem;
+  }
 }

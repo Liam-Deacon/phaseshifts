@@ -189,10 +189,10 @@ Start with [aluminium from the free atom to a CLEED file](https://github.com/Lia
 The [illustrated explanation](https://phaseshifts.readthedocs.io/en/latest/how_it_works.html) compares the equations and the results.
 All three notebooks can use recorded calculations without fetching the programs.
 
-| Notebook | Run on Binder |
-| --- | --- |
-| [Original Barbieri and Van Hove programs](https://github.com/Liam-Deacon/phaseshifts/blob/master/notebooks/original_programs.ipynb) | [![Launch the original programs notebook](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Liam-Deacon/phaseshifts/HEAD?labpath=notebooks%2Foriginal_programs.ipynb) |
-| [EEASiSSS with ViPErLEED and the 2021 version](https://github.com/Liam-Deacon/phaseshifts/blob/master/notebooks/eeasisss_with_viperleed.ipynb) | [![Launch the EEASiSSS notebook](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Liam-Deacon/phaseshifts/HEAD?labpath=notebooks%2Feeasisss_with_viperleed.ipynb) |
+| Notebook                                                                                                                                       | Run on Binder                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Original Barbieri and Van Hove programs](https://github.com/Liam-Deacon/phaseshifts/blob/master/notebooks/original_programs.ipynb)            | [![Launch the original programs notebook](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Liam-Deacon/phaseshifts/HEAD?labpath=notebooks%2Foriginal_programs.ipynb) |
+| [EEASiSSS with ViPErLEED and the 2021 version](https://github.com/Liam-Deacon/phaseshifts/blob/master/notebooks/eeasisss_with_viperleed.ipynb) | [![Launch the EEASiSSS notebook](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/Liam-Deacon/phaseshifts/HEAD?labpath=notebooks%2Feeasisss_with_viperleed.ipynb)    |
 
 ## Running
 

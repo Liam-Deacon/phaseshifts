@@ -23,7 +23,8 @@ ALPHA = 0.72
 
 def bulk(symbol, z, side, form):
     """One atom in a primitive fcc cell. Lengths in Bohr, potential in Ry."""
-    Path("cluster.i").write_text(f"""fcc {symbol}
+    Path("cluster.i").write_text(
+        f"""fcc {symbol}
 {side:8.4f}
   0.0000  0.5000  0.5000
   0.5000  0.0000  0.5000
@@ -35,11 +36,13 @@ def bulk(symbol, z, side, form):
 {form:4}
 {ALPHA:8.4f}
   10
-""")
+"""
+    )
     return bvh.cavpot("", 0, f"at_{symbol}.i", "cluster.i", "mufftin.d")
 
 
 def plot(name, title, description, body, height=272):
+    """Write a figure with its title and description."""
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 {height}" width="100%" role="img"
      aria-labelledby="{name}-title {name}-desc" class="phase-plot">
 <title id="{name}-title">{title}</title>
@@ -58,19 +61,23 @@ def plot(name, title, description, body, height=272):
 
 
 def label(x, y, text, anchor="middle"):
+    """Return a text of the figure."""
     return f'<text x="{x:.1f}" y="{y}" text-anchor="{anchor}">{text}</text>\n'
 
 
 def line(x, y, color, extra=""):
+    """Return a line through the points."""
     points = " ".join(f"{a:.2f},{b:.2f}" for a, b in zip(x, y))
     return f'<path stroke="var(--{color})" {extra} d="M{points}"/>\n'
 
 
 def key(x, text, color, dash=False, y=26):
+    """Return an entry of the legend."""
     return line([x, x + 32], [y - 5] * 2, color, 'class="dash"' if dash else "") + label(x + 40, y, text, "start")
 
 
 def axes(xticks, yticks, x, y, caption, top=52, bottom=211, right=470):
+    """Return the grid, the numbers of the axes and the caption."""
     body = ""
     for tick in yticks:
         v = y(tick)
@@ -88,8 +95,8 @@ def interior(k, delta):
     The potential file holds r U in Ry Bohr. The integration uses Hartree.
     """
     rows = Path("mufftin.d").read_text().splitlines()[3:]
-    rv = np.array([float(row[i:i + 14]) for row in rows for i in range(0, len(row.rstrip()), 14)])
-    mesh = crystal.RELATIVISTIC_MESH[:len(rv)]
+    rv = np.array([float(row[i : i + 14]) for row in rows for i in range(0, len(row.rstrip()), 14)])
+    mesh = crystal.RELATIVISTIC_MESH[: len(rv)]
     x, h = np.linspace(np.log(mesh[0]), np.log(RADIUS), 4097, retstep=True)
     r = np.exp(x)
     strength = np.linspace(0, 1, 41)
@@ -126,6 +133,7 @@ def interior(k, delta):
 
 
 def wave(delta):
+    """Draw the s wave at 100 eV with and without aluminium."""
     k = np.sqrt(100 / 13.6)
     radii, u = interior(k, delta)
 
@@ -143,8 +151,10 @@ def wave(delta):
     body += axes(np.arange(0, 6.1, 1.2), [-1, 0, 1], x, y, "Distance from nucleus (Bohr)", 105, 241, x(6))
     body += '<text transform="translate(21 173) rotate(-90)" text-anchor="middle">Amplitude</text>'
     body += f'<path stroke="var(--atom)" d="M{x(RADIUS)} 43V241" style="stroke-width:1.5"/>'
-    for start, stop, style, color in [(0, 6, 'class="dash"', "ink"),
-                                      (RADIUS, 6, f'id="shifted-wave" data-phase="{delta}"', "wave")]:
+    for start, stop, style, color in [
+        (0, 6, 'class="dash"', "ink"),
+        (RADIUS, 6, f'id="shifted-wave" data-phase="{delta}"', "wave"),
+    ]:
         r = np.linspace(start, stop, round((stop - start) / 0.02) + 1)
         body += line(x(r), y(np.sin(k * r + (delta if start else 0))), color, style)
     body += line(x(radii), y(u), "wave", 'id="inside-wave"')
@@ -154,15 +164,21 @@ def wave(delta):
 </g>
 <text id="crest-distance" x="352" y="62" text-anchor="middle">1.84 Bohr inwards</text>
 """
-    plot("wave", "Aluminium s wave at 100 eV",
-         "The sphere extends from the nucleus to 2.4 Bohr. Attraction draws a crest in by 1.84 Bohr.", body, 304)
+    plot(
+        "wave",
+        "Aluminium s wave at 100 eV",
+        "The sphere extends from the nucleus to 2.4 Bohr. Attraction draws a crest in by 1.84 Bohr.",
+        body,
+        304,
+    )
 
 
 def atom():
+    """Draw the radial density of the free atom."""
     rows = Path("at_Al.i").read_text().replace("D", "E").splitlines()
     first, last, count = float(rows[3][:15]), float(rows[3][15:30]), int(rows[3][30:35])
     r = np.geomspace(first, last, count + 1)[1:]
-    q = np.array(rows[4:4 + count], float)
+    q = np.array(rows[4 : 4 + count], float)
     print("Electrons", np.dot(q, r) * np.log(last / first) / count)
 
     def x(s):
@@ -216,11 +232,16 @@ def potential(zero):
     body += line(x(np.r_[left, RADIUS, d - RADIUS, d - left[::-1]]), y(after), "pot")
     body += line(x(s), y(before), "ink", 'class="dash"')
     body += label(264, 60, "Gap")
-    plot("potential", "Between two nearest neighbours in Al",
-         "Potential relative to the interstitial mean. Averaging leaves a flat gap with a step on each side.", body)
+    plot(
+        "potential",
+        "Between two nearest neighbours in Al",
+        "Potential relative to the interstitial mean. Averaging leaves a flat gap with a step on each side.",
+        body,
+    )
 
 
 def inner():
+    """Draw the inner potential of aluminium with EEASiSSS."""
     h = AL * 0.529177 / 2  # Angstrom
     energy = np.arange(20, 301, 5)
 
@@ -234,18 +255,30 @@ def inner():
     body += axes([20, 100, 200, 300], [-9, -6, -3, 0], x, y, "Energy above the Fermi level (eV)")
     body += label(20, 58, "eV")
     for overlap in [0, 0.3]:
-        eeasisss.write_input("inputX", [(0, h, h), (h, 0, h), (h, h, 0)], [(13, [(0, 0, 0)], overlap)],
-                             energies=(20, 300, 5), lmax=8, bulk=True)
+        eeasisss.write_input(
+            "inputX",
+            [(0, h, h), (h, 0, h), (h, h, 0)],
+            [(13, [(0, 0, 0)], overlap)],
+            energies=(20, 300, 5),
+            lmax=8,
+            bulk=True,
+        )
         result = eeasisss.calculate("inputX", processes=1)
         atom = result.atoms[0]
         phase = np.interp(100, atom.energies, np.unwrap(2 * atom.phases[:, 0]) / 2)
         print(result.program, result.radii, result.inner_potential[[0, 16, -1]], "s at 100 eV above gap", phase)
         body += line(x(energy), y(result.inner_potential), "pot", 'class="dash"' if overlap else "")
-    plot("inner", "Inner potential of aluminium, EEASiSSS 2021",
-         "The potential becomes less attractive with energy. Larger spheres give a shallower potential.", body)
+    plot(
+        "inner",
+        "Inner potential of aluminium, EEASiSSS 2021",
+        "The potential becomes less attractive with energy. Larger spheres give a shallower potential.",
+        body,
+    )
 
 
 def phases():
+    """Draw the phase shifts against the energy."""
+
     def x(e):
         return 58 + (e - 20) * 362 / 280
 
@@ -277,8 +310,12 @@ def phases():
             elif symbol == "Al":
                 potential(zero)
     body += label(450, 144, "Al") + label(450, 203, "Au")
-    plot("phases", "Continuous s phases of aluminium and gold",
-         "The two curves nearly coincide for Al. For Au the Dirac phase lies above the Schrödinger phase.", body)
+    plot(
+        "phases",
+        "Continuous s phases of aluminium and gold",
+        "The two curves nearly coincide for Al. For Au the Dirac phase lies above the Schrödinger phase.",
+        body,
+    )
 
 
 if __name__ == "__main__":
