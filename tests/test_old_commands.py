@@ -2,20 +2,23 @@
 
 import io
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
+import types
 
 import pytest
 
 import phaseshifts
 from phaseshifts import atorb, bvh, cli, phsh, phshift2007, settings
-from phaseshifts.phsh import Wrapper
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = os.path.dirname(os.path.dirname(os.path.abspath(phsh.__file__)))
 RE_DIR = os.path.join(HERE, "Re0001")
+RECORDING = "docs/_static/phase/Al.phs"
 
 # the options in 0.1.8, in the last development version, or in both
 OPTIONS = """--action --atom_dir --atorbs-only --backend --backend-params --backend-workdir --bulk --format
@@ -314,25 +317,38 @@ def test_search_with_cleed(work, monkeypatch):
     assert len(files(work / "phases")) >= 2
 
 
-def test_code_of_the_tutorial_notebook(work, monkeypatch):
-    """The code cells of tutorial.ipynb which are Python. The notebook starts in the folder of the source."""
-    path = os.path.join(SOURCE, "tutorial.ipynb")
+@pytest.mark.parametrize("live", [False, pytest.param(True, marks=pytest.mark.needs_programs)])
+def test_code_of_the_tutorial_notebook(tmp_path, monkeypatch, live):
+    """The code cells of tutorial.ipynb, with the recorded results as on Binder and with the programs."""
+    path, recording = [os.path.join(SOURCE, *name.split("/")) for name in ("tutorial.ipynb", RECORDING)]
     if not os.path.isfile(path):
         pytest.skip("the notebook is only in the source")
     with open(path, encoding="utf-8") as handle:
         cells = [cell for cell in json.load(handle)["cells"] if cell["cell_type"] == "code"]
-    code = "".join("".join(cell["source"]) + "\n" for cell in cells)
-    python = [line.rstrip("?") for line in code.splitlines() if line.strip() and line.lstrip()[0] not in "!%"]
+    shown = []
+    page = types.SimpleNamespace(FileLink=str, Markdown=str, display=shown.append)  # also without IPython
+    monkeypatch.setitem(sys.modules, "IPython.display", page)
+    for name in [name for name in os.environ if name.startswith("BINDER_")]:
+        monkeypatch.delenv(name)
+    if not live:
+        monkeypatch.setenv("BINDER_SERVICE_HOST", "x")
+    (tmp_path / RECORDING).parent.mkdir(parents=True)
+    shutil.copy(recording, str(tmp_path / RECORDING))
+    monkeypatch.chdir(tmp_path)
+
     names = {}
-    folder = work / "tutorial"  # the notebook writes the input of its atom beside itself
-    shutil.copytree(os.path.join(SOURCE, "phaseshifts", "examples"), str(folder / "phaseshifts" / "examples"))
-    monkeypatch.chdir(folder)
-    before = set(files())
-    exec("\n".join(python), names)
-    assert names["Wrapper"] is Wrapper
-    assert any(name.endswith(".phs") for name in files(names["folder"]))
-    assert set(files()) - before <= {"atorb_W.txt"}
-    shutil.rmtree(names["folder"])
+    exec("\n".join("".join(cell["source"]) for cell in cells), names)
+
+    assert names["live"] is live and len(shown) == 2
+    found, expected = [
+        [[float(number) for number in re.findall(r"-?\d+\.\d+", line)] for line in text.splitlines()[1:]]
+        for text in (names["output"].read_text(), (tmp_path / RECORDING).read_text())
+    ]
+    assert [len(row) for row in found] == [1, 9] * 57
+    for row, other in zip(found, expected):
+        assert all(abs((x - y + math.pi / 2) % math.pi - math.pi / 2) < 2e-3 for x, y in zip(row, other))
+    names["run"].cleanup()
+    assert files("build") == [] and set(files()) <= {"atorb_Al.txt", "build", "docs"}
 
 
 @pytest.mark.parametrize(
