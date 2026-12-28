@@ -76,7 +76,14 @@ __all__ = ["ELEMENTS"]
 
 
 class lazyattr:
-    """Lazy object attribute whose value is computed on first access."""
+    """
+    An attribute whose value is calculated when it is used for the first time.
+
+    Parameters
+    ----------
+    func : callable
+        The method which returns the value.
+    """
 
     __slots__ = ["func"]
 
@@ -91,70 +98,79 @@ class lazyattr:
         return result
 
 
+class ElementError(ValueError, AssertionError):
+    """The error for a wrong place in the periodic table. It is an AssertionError too, as in the older versions."""
+
+
 class Element:
-    """Chemical element.
+    """
+    A chemical element.
+
+    The table has 0.0 for an unknown value.
+
+    Parameters
+    ----------
+    number : int
+        The atomic number.
+    symbol : str
+        The chemical symbol.
+    name : str
+        The English name.
+    **kwargs : dict
+        The other attributes of the table.
 
     Attributes
     ----------
-    number : int
-        Atomic number
-    symbol : str of length 1 or 2
-        Chemical symbol
-    name : str
-        Name in english
     group : int
-        Group in periodic table
+        Group in the periodic table.
     period : int
-        Period in periodic table
-    block : int
-        Block in periodic table
+        Period in the periodic table.
+    block : str
+        Block in the periodic table: s, p, d or f.
     series : int
-        Index to chemical series
+        Number of the chemical series, a key of ``SERIES``.
     protons : int
-        Number of protons
+        Number of protons.
     neutrons : int
-        Number of neutrons in the most abundant naturally occurring stable
-        isotope
+        Number of neutrons in the most abundant isotope which occurs in nature.
     nominalmass : int
-        Mass number of the most abundant naturally occurring stable isotope
+        Mass number of the most abundant isotope which occurs in nature.
     electrons : int
-        Number of electrons
+        Number of electrons.
     mass : float
-        Relative atomic mass. Ratio of the average mass of atoms
-        of the element to 1/12 of the mass of an atom of 12C
+        Relative atomic mass, the average mass of the atoms divided by 1/12 of the mass of an atom of 12C.
     exactmass : float
-        Relative atomic mass calculated from the isotopic composition
+        Relative atomic mass which is calculated from the isotopes.
     eleneg : float
-        Electronegativity (Pauling scale)
+        Electronegativity on the scale of Pauling.
     covrad : float
-        Covalent radius in Angstrom
-    atmrad :
-        Atomic radius in Angstrom
+        Covalent radius in Angstrom.
+    atmrad : float
+        Atomic radius in Angstrom.
     vdwrad : float
-        Van der Waals radius in Angstrom
+        Van der Waals radius in Angstrom.
     tboil : float
-        Boiling temperature in K
+        Boiling temperature in K.
     tmelt : float
-        Melting temperature in K
+        Melting temperature in K.
     density : float
-        Density at 295K in g/cm3 respectively g/L
+        Density at 295 K in g/cm3, for gases in g/L.
     oxistates : str
-        Oxidation states
+        Oxidation states.
     eleaffin : float
-        Electron affinity in eV
+        Electron affinity in eV.
     eleconfig : str
-        Ground state electron configuration
+        Electron configuration of the ground state.
     eleconfig_dict : dict
-        Ground state electron configuration (shell, subshell): electrons
-    eleshells : int
-        Number of electrons per shell
-    ionenergy : tuple
-        Ionization energies in eV
+        The same configuration: the number of electrons for each (shell, subshell).
+    eleshells : tuple of int
+        Number of electrons in each shell.
+    ionenergy : tuple of float
+        Ionization energies in eV.
     isotopes : dict
-        Isotopic composition.
-        keys: isotope mass number
-        values: Isotope(relative atomic mass, abundance)
-
+        The object of the class ``Isotope`` for each mass number.
+    description : str
+        A text about the element.
     """
 
     def __init__(self, number, symbol, name, **kwargs):
@@ -248,10 +264,19 @@ class Element:
         return _descriptions(self.symbol)
 
     def validate(self):
-        """Check consistency of data. Raise Error on failure."""
+        """
+        Check the data of the element.
+
+        Raises
+        ------
+        ElementError
+            If the period, the group, the block or the series does not exist.
+        ValueError
+            If other values do not fit together, for example the mass and the isotopes.
+        """
         for name, table in (("period", PERIODS), ("group", GROUPS), ("block", BLOCKS), ("series", SERIES)):
             if getattr(self, name) not in table:
-                raise ValueError("%s - there is no %s %r" % (self.symbol, name, getattr(self, name)))
+                raise ElementError("%s - there is no %s %r" % (self.symbol, name, getattr(self, name)))
 
         if self.number != self.protons:
             raise ValueError("%s - atomic number must equal proton number" % self.symbol)
@@ -270,7 +295,18 @@ class Element:
 
 
 class Isotope:
-    """Isotope massnumber, relative atomic mass, and abundance."""
+    """
+    An isotope of an element.
+
+    Parameters
+    ----------
+    mass : float
+        Relative atomic mass.
+    abundance : float
+        The part of the atoms in nature, 1.0 is all.
+    massnumber : int
+        Mass number.
+    """
 
     __slots__ = ["massnumber", "mass", "abundance"]
 
@@ -291,7 +327,30 @@ class Isotope:
 
 
 class ElementsDict(Mapping):
-    """Ordered dict of Elements with lookup by number, symbol, and name."""
+    """
+    The elements in their order, with the atomic number, the symbol or the name as the key.
+
+    A slice has the atomic numbers of the first element and of the one after the last element, and gives a list.
+
+    Parameters
+    ----------
+    *elements : Element
+        The elements in the order of their atomic numbers, without a gap.
+
+    Raises
+    ------
+    ValueError
+        If the elements are not in their order.
+
+    Examples
+    --------
+    >>> [ele.symbol for ele in ELEMENTS[1:4]]
+    ['H', 'He', 'Li']
+    >>> [ele.symbol for ele in ELEMENTS[110:]]
+    ['Ds', 'Rg', 'Cn']
+    >>> len(ELEMENTS[:])
+    112
+    """
 
     def __init__(self, *elements):
         self._list = []
@@ -320,14 +379,15 @@ class ElementsDict(Mapping):
         return len(self._list)
 
     def __getitem__(self, key):
-        try:
+        """Return an element, or the list of the elements for a slice of atomic numbers without the last one."""
+        if not isinstance(key, slice):
             return self._dict[key]
-        except (KeyError, TypeError):  # a slice has a hash only since Python 3.12
-            try:
-                start, stop, step = key.indices(len(self._list))
-                return self._list[slice(start - 1, stop - 1, step)]
-            except Exception:
-                raise KeyError(key) from None
+        table = [None, *self._list]  # the atomic number is the index
+        try:
+            start = 1 if key.start is None and (key.step is None or key.step > 0) else key.start
+            return [element for element in table[start : key.stop : key.step] if element is not None]
+        except (TypeError, ValueError):
+            raise KeyError(key) from None
 
 
 ELEMENTS = ElementsDict(

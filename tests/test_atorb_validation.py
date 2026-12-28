@@ -428,15 +428,41 @@ def test_settings_from_a_file(kind, tmp_path, monkeypatch):
     kind(ngrid=300, relic=2).gen_conf_file("hf.conf")
     saved = {"ngrid": 500, "rel": False, "exchange": 1.0, "relic": 1, "mixing_SCF": 0.3, "tolerance": 0.001, "xnum": 50}
     kind(**saved).gen_conf_file("own.conf")
-    for name in ("own.conf", kind(**saved).get_conf_parameters("own.conf"), saved):
+    for name in ("own.conf", dict(kind(**saved).get_conf_parameters("own.conf")), saved):
         settings = kind()
         settings.update_config(name)
         assert {name: getattr(settings, name) for name in saved} == saved
-    assert kind().get_conf_parameters("missing.conf")["ngrid"] == "300"
+    assert dict(kind().get_conf_parameters("missing.conf"))["ngrid"] == "300"
     settings.update_config("missing.conf")
     assert settings.ngrid == 500
+    monkeypatch.setenv("PLACE", str(tmp_path))
+    settings.update_config("$PLACE/hf.conf")
+    assert settings.ngrid == 300
     with pytest.raises(ValueError, match="neither a str or dict"):
         settings.update_config(None)
+
+
+def test_the_settings_are_pairs_or_a_dictionary_as_in_version_1_0(tmp_path):
+    name = str(tmp_path / "own.conf")
+    EEASiSSSAtorb(ngrid=321).gen_conf_file(name)
+    pairs = Atorb().get_conf_parameters(name)
+    assert type(pairs) is list and pairs[0] == ("ngrid", "321")
+    assert [name for name, value in pairs][:3] == ["ngrid", "rel", "exchange"]
+    assert EEASiSSSAtorb().get_conf_parameters(name) == {**dict(pairs), "ifil": "0"}
+
+
+@pytest.mark.parametrize("kind", [Atorb, EEASiSSSAtorb])
+def test_wrong_settings_change_nothing(kind):
+    settings = kind(ngrid=300, rel=False, mixing_SCF=0.3)
+    settings.mixing_SCF = None  # no error in version 1.0
+    settings.update_config({"mixing_SCF": None, "ngrid": "many", "rel": "x", 1: 3})
+    assert (settings.mixing_SCF, settings.ngrid, settings.rel) == (0.3, 300, False)
+    with pytest.raises(ValueError, match="relic must be a whole number"):
+        settings.update_config({"ngrid": 200, "own": 1, "relic": "x"})
+    assert settings.ngrid == 300 and not hasattr(settings, "own")
+    for text, value in (("REL", True), ("0", False), ("yes", True), ("no", False), ("True", True), ("off", False)):
+        settings.update_config({"rel": text})
+        assert settings.rel is value
 
 
 def test_input_for_several_elements(tmp_path):

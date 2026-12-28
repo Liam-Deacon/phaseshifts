@@ -264,11 +264,12 @@ def get_element(element, backend: Optional[ElementBackendType] = None):
     if element in elements.ELEMENTS:
         return elements.ELEMENTS[element]
     tables = []
-    if mendeleev and backend in ("mendeleev", None):
+    # version 1.0 only knew the wrong names of two libraries, so these stay
+    if mendeleev and backend in ("mendeleev", "mandeleev", None):
         tables.append(mendeleev.get_all_elements())
     if elementy and backend in ("elementy", None):
         tables.append(elementy.PeriodicTable().elements)
-    if periodictable and backend in ("periodictable", None):
+    if periodictable and backend in ("periodictable", "periodtable", None):
         tables.append(periodictable.elements)
     for table in tables:
         for entry in table:
@@ -508,8 +509,8 @@ class Atorb:
 
     @mixing_SCF.setter
     def mixing_SCF(self, mixing):
-        """Set the mixing ratio. A text which is not a number changes nothing."""
-        with contextlib.suppress(ValueError):
+        """Set the mixing ratio. None, or a text which is not a number, changes nothing."""
+        with contextlib.suppress(TypeError, ValueError):
             self._mixing_SCF = float(mixing)
 
     @property
@@ -564,21 +565,28 @@ class Atorb:
         ----------
         conf : str or dict
             The path of a configuration file with the parameters of the calculation, or a dictionary with the names and
-            values. A file which does not exist changes nothing.
+            values. A file which does not exist changes nothing, and also a text which is not a number, or not a truth
+            value for ``rel``.
 
         Raises
         ------
         ValueError
-            If ``conf`` is neither a str nor a dict.
+            If ``conf`` is neither a str nor a dict, or if ``relic`` is not a whole number. Then no value changes.
         """
         if isinstance(conf, str):
-            conf = self._get_conf_parameters(conf) if os.path.isfile(conf) else {}
+            conf = self._get_conf_parameters(conf) if os.path.isfile(expand_filepath(conf)) else {}
         elif not isinstance(conf, dict):
             raise ValueError("conf argument '{}' is neither a str or dict instance".format(conf))
-        for name, value in conf.items():
-            if name == "rel" and isinstance(value, str):
-                value = value.lower() in ("rel", "true", "yes", "on", "1")
-            setattr(self, "mixing_SCF" if name == "mixing_scf" else name, value)  # the file has small letters
+        before = dict(vars(self))
+        try:
+            for name, value in conf.items():
+                if name == "rel" and isinstance(value, str):
+                    value = {**ConfigParser.BOOLEAN_STATES, "rel": True}.get(value.lower(), self.rel)
+                setattr(self, "mixing_SCF" if name == "mixing_scf" else str(name), value)  # the file has small letters
+        except Exception:
+            vars(self).clear()
+            vars(self).update(before)
+            raise
 
     def _get_conf_lookup_dirs(self):
         """
@@ -619,8 +627,9 @@ class Atorb:
 
         Returns
         -------
-        dict
-            The names and the values. The names have small letters, and all values are texts.
+        list of tuple of str
+            The names and the values, ``dict(...)`` makes a dictionary of them. The names have small letters, and all
+            values are texts.
 
         Notes
         -----
@@ -631,7 +640,7 @@ class Atorb:
         3. ``~/.phaseshifts/`` or ``%APPDATA%/phaseshifts``
         4. './'
         """
-        return self._get_conf_parameters(conf_file)
+        return list(self._get_conf_parameters(conf_file).items())
 
     @staticmethod
     def get_quantum_info(shell):  # (str) -> Tuple[int|float|List[int|float], ...]

@@ -13,7 +13,7 @@ from phaseshifts.elements import ELEMENTS
 
 def test_examples_in_the_text(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)  # some examples write a file
-    assert doctest.testmod(elements) == (0, 14)
+    assert doctest.testmod(elements) == (0, 17)
     assert doctest.testmod(atorb)[0] == 0
 
 
@@ -40,14 +40,51 @@ def test_a_wrong_place_in_the_table(name, value):
     element = copy.copy(ELEMENTS["Cu"])
     element.validate()
     setattr(element, name, value)
-    with pytest.raises(ValueError, match="Cu - there is no %s %r" % (name, value)):
-        element.validate()
+    for kind in (ValueError, AssertionError):  # the second one is the error of version 1.0, but not with "python -O"
+        with pytest.raises(kind, match="Cu - there is no %s %r" % (name, value)):
+            element.validate()
 
 
 def test_unknown_element():
     with pytest.raises(KeyError, match="Xx"):
         ELEMENTS["Xx"]
-    assert [element.symbol for element in ELEMENTS[1:4]] == ["H", "He", "Li"]
+    assert ELEMENTS.get("Xx") is None and "Xx" not in ELEMENTS
+
+
+@pytest.mark.parametrize("key", [[], {}, [1, 2]])
+def test_a_key_which_cannot_be_one_is_still_a_type_error(key):
+    with pytest.raises(TypeError):
+        ELEMENTS[key]
+
+
+@pytest.mark.parametrize("step", [None, 1, 2, 50, -1, -3])
+def test_a_slice_has_the_atomic_numbers_as_index(step):
+    """The last element, or all of them, were lost without a start or a stop."""
+    for start in (None, 0, 1, 2, 4, 110, 112, 113, 200, -1, -3, -200):
+        for stop in (None, 0, 1, 4, 112, 113, 200, -1, -3, -200):
+            numbers = [None, *range(1, 113)][1 if start is None and (step or 1) > 0 else start : stop : step]
+            assert [element.number for element in ELEMENTS[start:stop:step]] == [number for number in numbers if number]
+
+
+def test_usual_slices():
+    symbols = [element.symbol for element in ELEMENTS]
+    assert len(symbols) == 112 and symbols[:3] + symbols[-3:] == ["H", "He", "Li", "Ds", "Rg", "Cn"]
+
+    def cut(*args):
+        return [element.symbol for element in ELEMENTS[slice(*args)]]
+
+    assert cut(None) == cut(1, None) == cut(0, None) == cut(1, 113) == symbols
+    assert cut(None, None, -1) == symbols[::-1]
+    assert cut(1, 4) == cut(4) == cut(0, 4) == ["H", "He", "Li"]
+    assert cut(110, 113) == cut(-3, None) == ["Ds", "Rg", "Cn"]
+    assert cut(None, None, 50) == ["H", "Sb", "Md"] and cut(3, 0, -1) == ["Li", "He", "H"]
+    assert cut(4, 4) == cut(200, None) == []
+
+
+@pytest.mark.parametrize("key", [slice(1, 4, 0), slice("H", "Li"), slice(None, None, "a")])
+def test_a_wrong_slice_is_a_key_error(key):
+    with pytest.raises(KeyError):
+        ELEMENTS[key]
 
 
 @pytest.mark.parametrize("backend", ["mendeleev", "elementy", "periodictable", None])
@@ -60,6 +97,8 @@ def test_other_tables_have_the_elements_after_cn(monkeypatch, backend):
     monkeypatch.setattr(atorb, "periodictable", SimpleNamespace(elements=[lower]))
     for name in (113, "Nh", "Nihonium"):
         assert atorb.get_element(name, backend) is (lower if backend == "periodictable" else own)
+        assert atorb.get_element(name, "mandeleev") is own  # these two spellings were the only ones in version 1.0
+        assert atorb.get_element(name, "periodtable") is lower
     assert atorb.get_element("Cu", backend) is ELEMENTS["Cu"]
     with pytest.raises(LookupError, match="Unable to match element Xx"):
         atorb.get_element("Xx", backend)

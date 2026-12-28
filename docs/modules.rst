@@ -52,7 +52,7 @@ phaseshifts.elements
 ++++++++++++++++++++
 
 .. automodule:: phaseshifts.elements
-    :members:
+    :members: ELEMENTS, ElementsDict, Element, ElementError
     :undoc-members:
     :show-inheritance:
 
