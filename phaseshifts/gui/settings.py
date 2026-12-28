@@ -32,10 +32,71 @@ SOFTWARE.
 """
 
 import ast
+import configparser
+import contextlib
+import json
 import sys
 from os.path import expandvars, join
 
 ERROR_LOADING_CONFIG = "Error loading %s in config file - %s\n"
+
+
+def read_config(filename):
+    """
+    Read a settings file.
+
+    Parameters
+    ----------
+    filename : str
+        The path of the file.
+
+    Returns
+    -------
+    configparser.ConfigParser
+        The sections of the file. The sign % has no meaning in a value, because paths can have it.
+
+    Raises
+    ------
+    OSError
+        If the file cannot be opened.
+    configparser.Error, UnicodeError
+        If it is not a settings file.
+    """
+    config = configparser.ConfigParser(interpolation=None)
+    with open(filename, encoding="utf-8-sig") as handle:
+        config.read_file(handle)
+    return config
+
+
+def text_for_file(text):
+    """
+    Return a text as :func:`load_options` needs it to give the same text back.
+
+    Parameters
+    ----------
+    text : str
+        Any text, for example a path.
+
+    Returns
+    -------
+    str
+        The same text, or a text of JSON if the file would lose something, for example a blank at the end.
+    """
+    same = text == text.strip() and text.isprintable() and not text.startswith('"')
+    return text if same else json.dumps(text)
+
+
+def _value(text, kind):
+    """Return the value of this type for a text in the settings file. The text is never run as code."""
+    if kind is str:
+        with contextlib.suppress(ValueError):  # quotation marks from another source stay
+            if text.startswith('"') and text_for_file(json.loads(text)) == text:
+                return json.loads(text)
+        return text
+    value = ast.literal_eval(text)
+    if kind is bool and value not in (0, 1):
+        raise ValueError("%s is not True or False" % text)
+    return kind(value)
 
 
 def load_options(config, section, options):
@@ -50,7 +111,7 @@ def load_options(config, section, options):
         The name of the section.
     options : dict
         For each name the type of its value and a function which gets the value. A number or a truth value is a literal
-        of Python, for example ``0.5`` or ``True``. A text is as it is in the file.
+        of Python, for example ``0.5`` or ``True``. A text is as it is in the file, see :func:`text_for_file`.
 
     Notes
     -----
@@ -58,8 +119,7 @@ def load_options(config, section, options):
     """
     for option, (kind, use) in options.items():
         try:
-            text = config.get(section, option)
-            use(text if kind is str else kind(ast.literal_eval(text)))
+            use(_value(config.get(section, option), kind))
         except Exception as err:  # pylint: disable=broad-except
             sys.stderr.write(ERROR_LOADING_CONFIG % (option, err))
             sys.stderr.flush()

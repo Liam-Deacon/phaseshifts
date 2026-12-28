@@ -5,7 +5,7 @@ import re
 
 import pytest
 
-from phaseshifts.gui.settings import Settings, load_options
+from phaseshifts.gui.settings import Settings, load_options, read_config, text_for_file
 
 CODE = "__import__('pathlib').Path('was_run').touch()"
 FILE = """
@@ -65,11 +65,67 @@ def test_values(text, kind, value):
     assert type(load(text, kind)[0]) is kind
 
 
-@pytest.mark.parametrize("text", [CODE, "1) or %s or (1" % CODE, "true", "one", ""])
+@pytest.mark.parametrize("text", [CODE, "1) or %s or (1" % CODE, "true", "one", "", "[]", "None", "''"])
 @pytest.mark.parametrize("kind", [bool, int, float])
 def test_code_and_wrong_values_are_a_message(text, kind, capsys):
     assert load(text, kind) == []
     assert capsys.readouterr().err.startswith("Error loading name in config file - ")
+
+
+@pytest.mark.parametrize("text", ["'False'", "2", "1e3"])
+def test_a_truth_value_is_true_or_false(text, capsys):
+    """The text 'False' was read as True."""
+    assert load(text, bool) == []
+    assert "is not True or False" in capsys.readouterr().err
+
+
+# paths with the signs of the settings file, of Python and of other languages
+TEXTS = [
+    "",
+    ".",
+    "50% done",
+    "%USERPROFILE%\\new",
+    "%(grid)s",
+    "$HOME/a",
+    "~/a b",
+    "# a",
+    ";a",
+    "[a]",
+    "a = b: c",
+    "a ; b",
+]
+TEXTS += [
+    " a",
+    "a ",
+    "\ta",
+    "a\nb = c",
+    "a\r",
+    "\xa0a",
+    "'a'",
+    '"a"',
+    '"C:\\new"',
+    "'",
+    "''",
+    "''" + "'a",
+    "ö/λ/原子",
+    "True",
+    CODE,
+]
+
+
+@pytest.mark.parametrize("text", TEXTS)
+def test_a_text_comes_back_the_same(text, tmp_path, capsys):
+    config, values = configparser.ConfigParser(interpolation=None), []
+    config["PART"] = {"name": text_for_file(text), "last": "1"}
+    with open("own.ini", "w", encoding="utf-8") as handle:
+        config.write(handle)
+    load_options(read_config("own.ini"), "PART", {"name": (str, values.append), "last": (int, values.append)})
+    assert values == [text, 1] and capsys.readouterr().err == ""
+
+
+@pytest.mark.parametrize("text", ['"C:\\old"', "'C:\\new'", '"a"', '"a', '"a", "b"', "'a'", "'a"])
+def test_quotation_marks_in_a_file_from_an_editor_stay(text):
+    assert load(text, str) == [text]
 
 
 def test_a_wrong_value_does_not_stop_the_others(capsys):
@@ -138,6 +194,123 @@ def test_open_and_save_a_settings_file(qt, dialog, tmp_path, monkeypatch, capsys
     dialog.loadConfig()
     assert values(dialog) == loaded
     assert "Error" not in capsys.readouterr().err
+
+
+def use_file(qt, monkeypatch, name):
+    for function in ("getOpenFileName", "getSaveFileName"):
+        monkeypatch.setattr(qt.QFileDialog, function, lambda *args: (str(name), ""))
+
+
+def messages(qt, monkeypatch):
+    texts = []
+    monkeypatch.setattr(qt.QMessageBox, "critical", lambda *args: texts.append(args[-1]))
+    return texts
+
+
+@pytest.mark.parametrize("exchange", [-100.0, -1.0, -0.7, -0.67, -0.01, 0.0, 0.01, 0.5, 1.0, 100.0])
+def test_the_exchange_comes_back_the_same(qt, dialog, tmp_path, monkeypatch, exchange):
+    """A saved -0.7 came back as -1.0, because the method X-alpha has this usual value."""
+    use_file(qt, monkeypatch, tmp_path / "own.ini")
+    dialog.ui.spinExchange.setValue(exchange)
+    assert values(dialog)["atorb_exchange"] == exchange  # also for a number which the user types
+    dialog.saveConfig()
+    for other in (0.0, 2.0, -2.0):
+        dialog.ui.spinExchange.setValue(other)
+        dialog.loadConfig()
+        assert values(dialog)["atorb_exchange"] == exchange
+        method = "Hartree-Fock" if exchange == 0 else "LDA" if exchange > 0 else "xalpha"
+        assert dialog.ui.comboMethod.currentText() == method
+    dialog.ui.spinExchange.setValue(2.0)
+    dialog.resetSettings()  # to the values of the last "Apply"
+    assert values(dialog)["atorb_exchange"] == exchange
+
+
+def test_the_method_gives_its_usual_exchange(dialog):
+    for method, exchange in (("LDA", 1.0), ("xalpha", -1.0), ("Hartree-Fock", 0.0)):
+        dialog.ui.comboMethod.setCurrentText(method)
+        assert values(dialog)["atorb_exchange"] == exchange
+
+
+@pytest.mark.parametrize("method", ["Cavendish", "William's", "Relativistic"])
+@pytest.mark.parametrize("path", ["50% done", "%USERPROFILE%", " a ", "ö/λ"])
+def test_each_field_comes_back_the_same(qt, dialog, tmp_path, monkeypatch, capsys, method, path):
+    from phaseshifts.gui.SettingsDialog import SettingsDialog
+
+    use_file(qt, monkeypatch, tmp_path / "own.ini")
+    flag = method == "Cavendish"
+    ui = dialog.ui
+    ui.spinGrid.setValue(2300)
+    ui.spinMuffinTinZero.setValue(7)
+    for number, field in enumerate((ui.spinMixing, ui.spinTolerence, ui.spinEch, ui.spinRelic, ui.spinAlpha)):
+        field.setValue(0.37 + number)
+    ui.spinExchange.setValue(-0.7)
+    for field in (ui.checkRelativistic, ui.checkWriteFiles, ui.checkDelete, ui.checkLog):
+        field.setChecked(flag)
+        flag = not flag
+    ui.lineWritePath.setText(path)
+    ui.lineLogFile.setText(path + ".log")
+    dialog.updatePhaseMethod(method)
+    ui.comboFormat.setCurrentText("None" if flag else "CLEED")
+    saved = values(dialog)
+    assert (saved["mixing"], saved["tolerence"], saved["mufpot_exchange"]) == (0.37, 1.37, 4.37)
+    assert (saved["phsh_method"], saved["filepath"], saved["logfile"]) == (method, path, path + ".log")
+    dialog.saveConfig()
+    other = SettingsDialog()
+    assert values(other) != saved
+    other.loadConfig()
+    assert values(other) == saved and capsys.readouterr().err == ""
+
+
+DAMAGED = [
+    b"no section\n",
+    b"[GENERAL\npath = a\n",
+    b"[GENERAL]\npath = a\npath = b\n",
+    b"\xff\xfe[\x00G\x00",
+    b"[GENERAL]\nxy\n",
+]
+
+
+@pytest.mark.parametrize("content", DAMAGED)
+def test_a_damaged_file_is_a_message(qt, dialog, tmp_path, monkeypatch, content):
+    before, texts = values(dialog), messages(qt, monkeypatch)
+    (tmp_path / "own.ini").write_bytes(content)
+    use_file(qt, monkeypatch, tmp_path / "own.ini")
+    dialog.loadConfig()
+    assert len(texts) == 1 and texts[0].startswith("Unable to read ini file '%s'" % (tmp_path / "own.ini"))
+    assert values(dialog) == before and (tmp_path / "own.ini").read_bytes() == content
+
+
+def test_a_missing_file_is_a_message(qt, dialog, tmp_path, monkeypatch):
+    before, texts = values(dialog), messages(qt, monkeypatch)
+    use_file(qt, monkeypatch, tmp_path / "none.ini")
+    dialog.loadConfig()
+    assert len(texts) == 1 and values(dialog) == before and list(tmp_path.iterdir()) == []
+
+
+def test_a_file_stays_if_the_new_one_cannot_be_written(qt, dialog, tmp_path, monkeypatch):
+    from phaseshifts import utils
+
+    texts = messages(qt, monkeypatch)
+    (tmp_path / "own.ini").write_bytes(DAMAGED[0])
+    use_file(qt, monkeypatch, tmp_path / "own.ini")
+
+    def full(*args):
+        raise OSError("no space")
+
+    monkeypatch.setattr(utils.os, "replace", full)
+    dialog.saveConfig()
+    assert len(texts) == 1 and "Unable to write settings file" in texts[0]
+    assert (tmp_path / "own.ini").read_bytes() == DAMAGED[0]
+
+
+def test_an_unknown_method_or_format_is_a_message(qt, dialog, tmp_path, monkeypatch, capsys):
+    before = values(dialog)
+    (tmp_path / "own.ini").write_text(FILE.replace("Cavendish", "own").replace("CLEED", "own"))
+    use_file(qt, monkeypatch, tmp_path / "own.ini")
+    dialog.loadConfig()
+    assert [values(dialog)[name] == before[name] for name in ("phsh_method", "phsh_format")] == [True, True]
+    err = capsys.readouterr().err
+    assert "Invalid phase shift method 'Own'" in err and "Invalid phaseshift format 'own'" in err
 
 
 def test_code_in_a_settings_file(qt, dialog, tmp_path, monkeypatch, capsys):

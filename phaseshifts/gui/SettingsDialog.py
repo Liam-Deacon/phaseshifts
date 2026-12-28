@@ -41,7 +41,13 @@ from time import gmtime, strftime
 from qtpy import QtCore, QtWidgets, uic
 
 from ..utils import write_text
-from .settings import ERROR_LOADING_CONFIG, Settings, load_options  # noqa: F401 - the first one is an old name
+from .settings import (
+    ERROR_LOADING_CONFIG,  # noqa: F401 - an old name of this module
+    Settings,
+    load_options,
+    read_config,
+    text_for_file,
+)
 
 ERROR_TITLE = "Error!"
 UNABLE_CREATE_DIR = "Unable to create directory '%s'"
@@ -180,7 +186,6 @@ class SettingsDialog(QtWidgets.QDialog):
 
     def loadConfig(self):
         """Load the settings from a file."""
-        config = configparser.ConfigParser()
         default = os.path.join(
             str(QtCore.QStandardPaths.standardLocations(QtCore.QStandardPaths.StandardLocation.AppConfigLocation)[0]),
             ".phaseshifts",
@@ -192,9 +197,9 @@ class SettingsDialog(QtWidgets.QDialog):
             return  # user abort
 
         try:
-            config.read(filepath)
-        except OSError:
-            QtWidgets.QMessageBox.critical(self, ERROR_TITLE, "Unable to read ini file '%s'" % filepath)
+            config = read_config(filepath)
+        except (OSError, UnicodeError, configparser.Error) as err:
+            QtWidgets.QMessageBox.critical(self, ERROR_TITLE, "Unable to read ini file '%s'\n\n%s" % (filepath, err))
             return
 
         load_options(
@@ -233,7 +238,8 @@ class SettingsDialog(QtWidgets.QDialog):
         )
 
     def saveConfig(self):
-        config = configparser.ConfigParser()
+        """Save the settings to a file."""
+        config = configparser.ConfigParser(interpolation=None)  # a path can have the sign %
         default = os.path.join(
             str(QtCore.QStandardPaths.standardLocations(QtCore.QStandardPaths.StandardLocation.AppConfigLocation)[0]),
             ".phaseshifts",
@@ -289,7 +295,7 @@ class SettingsDialog(QtWidgets.QDialog):
 
         for option in general_dict:
             value = general_dict.get(option)
-            config.set("GENERAL", option, str(value))
+            config.set("GENERAL", option, text_for_file(str(value)))
 
         for option in phsh_dict:
             value = phsh_dict.get(option)
@@ -298,7 +304,7 @@ class SettingsDialog(QtWidgets.QDialog):
         try:
             configfile = io.StringIO()
             config.write(configfile)
-            write_text(filepath, configfile.getvalue())
+            write_text(filepath, configfile.getvalue(), encoding="utf-8")
         except OSError:
             QtWidgets.QMessageBox.critical(self, ERROR_TITLE, "Unable to write settings file '%s'" % filepath)
 
@@ -335,6 +341,7 @@ class SettingsDialog(QtWidgets.QDialog):
         self.ui.spinTolerence.setValue(self.settings.tolerence)
         self.ui.spinEch.setValue(self.settings.ech)
         self.ui.spinRelic.setValue(self.settings.relic)
+        self.ui.spinExchange.setValue(self.settings.atorb_exchange)
         self.ui.checkRelativistic.setChecked(self.settings.relativistic_atorb)
 
         # debugging
@@ -363,15 +370,12 @@ class SettingsDialog(QtWidgets.QDialog):
         self.ech = self.sender().value()
 
     def updateExchange(self):
-        """Update exchange correlation value."""
-        self.exchange = self.sender().value()
-
-        if self.sender().value() == 0.0:
-            self.ui.comboMethod.setCurrentIndex(0)
-        elif self.sender().value() >= 0.0:
-            self.ui.comboMethod.setCurrentIndex(1)
-        elif self.sender().value() <= 0.0:
-            self.ui.comboMethod.setCurrentIndex(2)
+        """Update exchange correlation value and show its method."""
+        self.exchange = self.ui.spinExchange.value()
+        method = 0 if self.exchange == 0.0 else 1 if self.exchange > 0.0 else 2
+        self.ui.comboMethod.blockSignals(True)  # else updateMethod() replaces the value by the usual one of the method
+        self.ui.comboMethod.setCurrentIndex(method)
+        self.ui.comboMethod.blockSignals(False)
 
     def updateFormat(self, formatting=None):
         """Update formatting of phase shift files."""
@@ -439,6 +443,9 @@ class SettingsDialog(QtWidgets.QDialog):
             elif method == str(self.ui.radioRelativistic.text()):
                 self.phaseMethod = method
                 self.ui.radioRelativistic.click()
+            else:
+                sys.stderr.write("Invalid phase shift method '%s'\n" % method)
+                sys.stderr.flush()
 
     def updateRelativistic(self):
         """Update whether atorb calculations are relativistic."""
