@@ -66,7 +66,8 @@ class Number(float):
     ``charged`` is True if an atom of the crystal has a charge. There was a warning about it then.
     """
 
-    corrections, charged, _told = "", False, frozenset()
+    corrections, charged = "", False
+    _told: "frozenset[str]" = frozenset()  # the names in the warning
 
 
 class Status(int):

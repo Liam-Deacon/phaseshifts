@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-latest, python: '3.9' }
+          - { os: ubuntu-24.04, python: '3.9' } # there is no Python 3.9 for the newer images of Ubuntu
           - os: ubuntu-latest
             python: '3.11'
             more: nbclient ipykernel matplotlib # for the notebooks
