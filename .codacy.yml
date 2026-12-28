@@ -1,18 +1,9 @@
 ---
-engines:
-  pylint:
-    python_version: 3
-    disable_checks:
-      # NOTE: Consider enabling these in future if codacy becomes too noisy
-      # - C0114 # Missing module docstring
-      # - C0115 # Missing class docstring
-      # - C0116 # Missing function or method docstring
-      - C0103 # Invalid name
-      - C0301 # Line too long
-  flake8:
-    base_sub_dir: '.'
+# Codacy reads the settings of Ruff in pyproject.toml, of Bandit in bandit.yaml and of Prospector in .prospector.yaml if
+# "configuration file" is chosen for them on the page "Code patterns" of Codacy.
 exclude_paths:
   - 'tests/**'
   - 'docs/**'
   - 'build/**'
   - 'dist/**'
+  - 'phaseshifts/gui/res_rc.py'

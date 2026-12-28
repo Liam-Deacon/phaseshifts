@@ -1,0 +1,14 @@
+---
+# Only for Codacy. The docstrings have the style of NumPy, so these rules of pydocstyle do not apply. This is its
+# convention "numpy". Some of them contradict each other, for example D212 and D213.
+pydocstyle:
+  disable:
+    - D107
+    - D203
+    - D212
+    - D213
+    - D402
+    - D413
+    - D415
+    - D416
+    - D417
