@@ -44,6 +44,9 @@ not have the second command. [First steps](#first-steps) has all commands up to 
 > phase shifts of the structure again. It corrects one more fault of the original programs. In our examples the phases
 > change by up to 0.17 rad in crystals and by up to about 0.5 rad for atoms on a surface, and these are not upper
 > limits. After the update type `phaseshifts fetch-bvh` again, and delete old densities (`at_*.i`).
+> A structure which was fitted with a free inner potential often does not have to be determined again: in ten examples
+> its distances changed by at most 0.006 Angstrom. The page above says when to look again. This is only about this
+> fault, not about the wrong phase shifts of the versions before 1.0.
 
 The aim of this package is to both automate and simplify the generation of
 phase shift files in a manner that is easy for the computational hitch-hiker,

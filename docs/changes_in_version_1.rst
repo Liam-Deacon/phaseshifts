@@ -20,6 +20,18 @@ These results do not change: structures in which all atoms have only full shells
 gases, and densities with a local exchange. So EEASiSSS of 2021 is not concerned, because its densities have a local
 exchange.
 
+**A structure which is already fitted** often stays as it is. We calculated intensities with the new phases for ten
+surfaces and fitted them with the old phases: Cu, Fe, Cr, MgO and NiO (100), O on Ni(100) and Ni(111), Cu and K on
+Ni(111), and Na on Ni(100), with 1500 to 2200 eV of data in 5 to 10 beams. With a free inner potential the distances
+changed by at most 0.006 Angstrom, and usual error bars are 0.009 to 0.025 Angstrom. The R factor of Pendry at the
+minimum was at most 0.027. So a structure of these kinds does not have to be determined again. Look at it again if the
+inner potential was not fitted (0.02 Angstrom for Cu(100)), if only low energies were used (0.012 Angstrom for Na with
+20 to 160 eV), or if a conclusion depends on less than about 0.01 Angstrom. New calculations should always use the new
+densities. We did not test 4d, 5d and 4f metals, semiconductors, molecules, the choice between adsorption sites and
+fitted vibrations. All this is only about this fault. The faults which version 1.0 corrected are larger, for example up
+to 1.57 rad in the relativistic phases of older versions of this package, and up to 0.87 rad from the sign of the
+potential in ``phsh_rel``. For them the advice stays: calculate again, see `Results which are different`_.
+
 Programs which were built with version 1.0.0 are not used any more. Each calculation stops with a message until you
 type this again::
 
@@ -32,7 +44,7 @@ It takes the archive which is already on your computer. If you use the files fro
 density which you give. A new file has the note ``(phsh0 with open-shells)`` in its second line. For a file without this
 note there is a warning with its name, and the results have the text ``(not certain: open-shells. Delete at_Cu.i if from
 phsh0)`` in a title line. A density from another source can stay, but it gets the same text. The formats ``viperleed``
-and ``none`` have no place for it.
+and ``none`` have no place for it. An old potential (``mufftin.d``) has no such warning, so make it again too.
 
 The next table has examples. **They are not upper limits.** The phases of adsorbed atoms change by up to 0.4 or
 0.5 rad near 20 eV, and by up to about 0.15 rad from 50 eV on. If the spheres of two atoms overlap, it can be
