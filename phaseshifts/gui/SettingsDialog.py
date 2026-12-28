@@ -30,23 +30,18 @@ SOFTWARE.
 
 # pylint: disable=invalid-name,super-with-arguments,consider-using-f-string
 
+import configparser
 import io
 import os
 import sys
 from time import gmtime, strftime
 
-try:
-    import configparser
-except ImportError:  # pragma no-cover
-    import ConfigParser as configparser  # TODO: Remove when python 2.7 support is removed
-
 from qtpy import QtCore, QtWidgets, uic
 
 from ..utils import write_text
-from .settings import Settings
+from .settings import ERROR_LOADING_CONFIG, Settings, load_options  # noqa: F401 - the first one is an old name
 
 ERROR_TITLE = "Error!"
-ERROR_LOADING_CONFIG = "Error loading %s in config file - %s\n"
 UNABLE_CREATE_DIR = "Unable to create directory '%s'"
 
 
@@ -148,8 +143,8 @@ class SettingsDialog(QtWidgets.QDialog):
 
     def getLogPath(self):
         """use file dialog to set path to log file"""
-        logfile = str(
-            QtWidgets.QFileDialog.getSaveFileName(self, "Save Log File...", "log.txt", "Text document (*.txt)")
+        logfile, _ = QtWidgets.QFileDialog.getSaveFileName(
+            self, "Save Log File...", "log.txt", "Text document (*.txt)"
         )
 
         if logfile != "":  # check for empty path
@@ -166,7 +161,7 @@ class SettingsDialog(QtWidgets.QDialog):
                     timestamp = strftime("%Y-%m-%d_%H%M", gmtime())
                     logfile, extension = os.path.splitext(logfile)
                     # append time-stamp to filename
-                    logfile = logfile + "_" + timestamp + "." + extension
+                    logfile = logfile + "_" + timestamp + extension
 
             elif not os.path.exists(os.path.dirname(logfile)):
                 # no parent directory
@@ -193,7 +188,7 @@ class SettingsDialog(QtWidgets.QDialog):
             ".phaseshifts",
             "config.ini",
         )
-        filepath = str(QtWidgets.QFileDialog.getOpenFileName(self, "Open ini file...", default))
+        filepath, _ = QtWidgets.QFileDialog.getOpenFileName(self, "Open ini file...", default)
 
         if filepath == "":
             return  # user abort
@@ -204,57 +199,40 @@ class SettingsDialog(QtWidgets.QDialog):
             QtWidgets.QMessageBox.critical(self, ERROR_TITLE, "Unable to read ini file '%s'" % filepath)
             return
 
-        general_dict = {
-            "write_files": "self.ui.checkWriteFiles.setChecked(bool(%s))",
-            "delete_files": "self.ui.checkDelete.setChecked(bool(%s))",
-            "path": 'self.ui.lineWritePath.setText("%s")',
-            "logging": "self.ui.checkLog.setChecked(bool(%s))",
-            "logfile": 'self.ui.lineLogFile.setText("%s")',
-        }
-
-        atorb_dict = {
-            "grid": "self.ui.spinGrid.setValue(int(%s))",
-            "mixing": "self.ui.spinMixing.setValue(float(%s))",
-            "tolerence": "self.ui.spinTolerence.setValue(float(%s))",
-            "ech": "self.ui.spinEch.setValue(float(%s))",
-            "relic": "self.ui.spinRelic.setValue(float(%s))",
-            "exchange": "self.ui.spinExchange.setValue(float(%s))",
-            "relativistic": "self.ui.checkRelativistic.setChecked(bool(%s))",
-        }
-
-        phsh_dict = {
-            "alpha_exchange": "self.ui.spinAlpha.setValue(float(%s))",
-            "phase_method": 'self.updatePhaseMethod(method="%s")',
-            "nh": "self.ui.spinMuffinTinZero.setValue(int(%s))",
-            "phase_format": 'self.updateFormat(formatting="%s")',
-        }
-
-        for option in general_dict:  # load each setting from general section
-            try:
-                value = config.get("GENERAL", option)
-                line = general_dict.get(option)
-                eval(line % value)  # pylint: disable=eval-used
-            except Exception as err:  # pylint: disable=broad-except
-                sys.stderr.write(ERROR_LOADING_CONFIG % (option, err))
-                sys.stderr.flush()
-
-        for option in atorb_dict:  # load each setting from atorb section
-            try:
-                value = config.get("ATORB", option)
-                line = atorb_dict.get(option)
-                eval(line % value)  # pylint: disable=eval-used
-            except Exception as err:  # pylint: disable=broad-except
-                sys.stderr.write(ERROR_LOADING_CONFIG % (option, err))
-                sys.stderr.flush()
-
-        for option in phsh_dict:  # load each setting from phaseshifts section
-            try:
-                value = config.get("PHASESHIFTS", option)
-                line = phsh_dict.get(option)
-                eval(line % value)  # pylint: disable=eval-used
-            except Exception as err:  # pylint: disable=broad-except
-                sys.stderr.write(ERROR_LOADING_CONFIG % (option, str(err)))
-                sys.stderr.flush()
+        load_options(
+            config,
+            "GENERAL",
+            {
+                "write_files": (bool, self.ui.checkWriteFiles.setChecked),
+                "delete_files": (bool, self.ui.checkDelete.setChecked),
+                "path": (str, self.ui.lineWritePath.setText),
+                "logging": (bool, self.ui.checkLog.setChecked),
+                "logfile": (str, self.ui.lineLogFile.setText),
+            },
+        )
+        load_options(
+            config,
+            "ATORB",
+            {
+                "grid": (int, self.ui.spinGrid.setValue),
+                "mixing": (float, self.ui.spinMixing.setValue),
+                "tolerence": (float, self.ui.spinTolerence.setValue),
+                "ech": (float, self.ui.spinEch.setValue),
+                "relic": (float, self.ui.spinRelic.setValue),
+                "exchange": (float, self.ui.spinExchange.setValue),
+                "relativistic": (bool, self.ui.checkRelativistic.setChecked),
+            },
+        )
+        load_options(
+            config,
+            "PHASESHIFTS",
+            {
+                "alpha_exchange": (float, self.ui.spinAlpha.setValue),
+                "phase_method": (str, self.updatePhaseMethod),
+                "nh": (int, self.ui.spinMuffinTinZero.setValue),
+                "phase_format": (str, self.updateFormat),
+            },
+        )
 
     def saveConfig(self):
         config = configparser.ConfigParser()
@@ -263,7 +241,7 @@ class SettingsDialog(QtWidgets.QDialog):
             ".phaseshifts",
             "config.ini",
         )
-        filepath = str(QtWidgets.QFileDialog.getSaveFileName(self, "Save ini file...", default))
+        filepath, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Save ini file...", default)
 
         if filepath == "":
             return  # user abort
@@ -271,9 +249,9 @@ class SettingsDialog(QtWidgets.QDialog):
         # try to create parent directory if it doesn't exist
         if not os.path.exists(os.path.dirname(filepath)):
             try:
-                os.makedirs(filepath)
+                os.makedirs(os.path.dirname(filepath))
             except IOError:
-                QtWidgets.QMessageBox.critical(self, ERROR_TITLE, UNABLE_CREATE_DIR % filepath)
+                QtWidgets.QMessageBox.critical(self, ERROR_TITLE, UNABLE_CREATE_DIR % os.path.dirname(filepath))
                 return
 
         config.add_section("GENERAL")

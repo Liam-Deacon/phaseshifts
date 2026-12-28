@@ -399,25 +399,18 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def getChildItemsDict(self, obj):
         try:
-            if isinstance(obj, QtGui.QTreeWidget):
+            if isinstance(obj, QtWidgets.QTreeWidget):
                 root = obj.invisibleRootItem()
-            elif isinstance(obj, QtGui.QTreeWidgetItem):
+            elif isinstance(obj, QtWidgets.QTreeWidgetItem):
                 root = obj
-            child_count = root.childCount()
-            topLevelDict = {}
-            for i in range(child_count):
-                item = root.child(i)
-                var = str(item.text(0))
-                exec("%s = i" % var)  # pylint: disable=exec-used
-                topLevelDict.update({var: eval(var)})  # pylint: disable=eval-used
-            return topLevelDict
+            return {str(root.child(i).text(0)): i for i in range(root.childCount())}
         except Exception as err:  # pylint: disable=broad-except
             self.logger.error(str(err))
 
     def getChildItemHandle(self, obj, name=str):
-        if isinstance(obj, QtGui.QTreeWidget):
+        if isinstance(obj, QtWidgets.QTreeWidget):
             root = obj.invisibleRootItem()
-        elif isinstance(obj, QtGui.QTreeWidgetItem):
+        elif isinstance(obj, QtWidgets.QTreeWidgetItem):
             root = obj
 
         item = None
