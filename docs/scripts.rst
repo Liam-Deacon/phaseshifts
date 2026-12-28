@@ -179,7 +179,7 @@ after execution. When operating in this mode, the following assumptions are made
 
     The next lines are only for old input files with charges. The sign is the usual one, so ``O_-2`` has two electrons more than neutral oxygen. In
     the versions before 1.0 it had two electrons less. The cluster file for the program
-    (``\*.i``) counts added electrons, so it has the opposite sign, and the comment behind
+    (``*.i``) counts added electrons, so it has the opposite sign, and the comment behind
     the numbers says it. If you write such a file yourself, the warning also names the sign.
 
     The charges of all atoms in the unit cell must have the sum zero, so a charge on one
