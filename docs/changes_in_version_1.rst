@@ -24,8 +24,8 @@ or fetch anything again.
   * With charges in the cluster file (valences) the table was wrong by up to 0.5 % of the potential of the charge, at
     radii below 0.01 Bohr.
 
-* Some small faults outside of the calculations are repaired, for example ``Atorb.update_config()`` had no effect. The
-  file ``ChangeLog`` has the list.
+* Some small faults outside of the calculations are repaired. For example ``ELEMENTS[:]`` was empty, and
+  ``Atorb.update_config()`` had no effect. The file ``ChangeLog`` has the list.
 * :ref:`The reference <api>` describes all arguments, results, errors and units of the public functions.
 
 Version 1.0.1

@@ -26,8 +26,9 @@ LD/2026-12-28:
     nothing. mixing_SCF is a number now, also if it is given as a text.
   - Atorb.get_conf_parameters(): a file hf.conf in the usual folders replaced the values of the file which was given.
     For EEASiSSSAtorb a file without its own section was a NoSectionError. No calculation used these settings.
-  - atorb.get_element() asks mendeleev and periodictable for the elements after Cn, if they are installed. Their names
-    had a mistake (mandeleev, periodtable), which is still accepted. An unknown element is always a LookupError.
+  - atorb.get_element() accepts the names mendeleev and periodictable for the libraries with the elements after Cn. The
+    code had two mistakes in them (mandeleev, periodtable), which still work. An unknown element is always a
+    LookupError.
   - EEASiSSSAtorb.gen_input() writes the elements in the order of the caller. The order was another one in each run.
   - Atorb and EEASiSSSAtorb accept the objects of phaseshifts.elements. Before, these were a LookupError.
   - An atom has its own copy of its coordinates, and a unit cell one of its vectors. Before, a change of the list of the

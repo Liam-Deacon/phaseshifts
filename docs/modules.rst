@@ -53,6 +53,7 @@ phaseshifts.elements
 
 .. automodule:: phaseshifts.elements
     :members: ELEMENTS, ElementsDict, Element, ElementError
+    :exclude-members: description, eleconfig_dict, eleshells, exactmass, neutrons, nominalmass
     :undoc-members:
     :show-inheritance:
 
