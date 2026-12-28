@@ -363,15 +363,16 @@ atom types. It does not make it a real ion.
 
 - MgO with the charges +2 and -2 against neutral atoms, with this package: the phases change by up to 1.54 rad for Mg and
   1.56 rad for O, on average by 0.44 and 0.43 rad.
-- The same crystal with real ions, which have their own electrons, against neutral atoms: about 0.03 to 0.2 rad. This is
-  from a new program of our own. It depends on the way to keep O\ :sup:`2-` together, which does not exist alone. We
-  used a charged sphere with a radius of 2.0 to 3.5 Bohr.
+- The same crystal with calculated ions, which have their own electrons, against neutral atoms: about 0.03 to 0.2 rad.
+  This is from a new program of our own, and it is a model too. O\ :sup:`2-` does not exist alone, so something must keep
+  it together. We used a charged sphere with a radius of 2.0 to 3.5 Bohr, and the result depends on this radius.
 
-So neutral atoms are much nearer to real ions than this program with charges. The numbers are for l = 0 to 7 from 20 to
+So neutral atoms are much nearer to calculated ions than this program with charges. The numbers are for l = 0 to 7 from 20 to
 300 eV, the lattice constant 7.9583 Bohr, and spheres of 2.00 Bohr (Mg) and 1.95 Bohr (O). We tried no other crystal
-with real ions. They are planned for version 2.
+with such ions. They are planned for version 2.
 
-Each calculation with a charge gives one warning. The results are written, and the exit status is 0. EEASiSSS of 2021
+Each calculation with a charge gives a warning, one for the bulk and the slab together if they have the same charged atoms.
+If the charges of a cell do not cancel, there is another warning about this. The results are written, and the exit status is 0. EEASiSSS of 2021
 (``--backend eeasisss``) does not read the charges, so it has no warning. These give a charge:
 
 - a name with a sign in a CLEED file, JSON or YAML: ``O_-2`` or ``O_2-``,

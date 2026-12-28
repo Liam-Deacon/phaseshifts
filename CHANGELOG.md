@@ -33,7 +33,7 @@ Phase shifts for atoms with a charge were always wrong, and now a warning says s
 
 ### Added
 
-- Charges: each calculation with a charged atom has one warning, on the screen and in the details file. It names the atoms and says what to do. This is for `phsh` with all kinds of input, `MTZ_model.calculate_MTZ` and `cavpot`. The results are the same as before, and the exit status is 0.
+- Charges: each calculation with a charged atom has a warning, on the screen and in the details file. It names the atoms and says what to do. This is for `phsh` with all kinds of input, `MTZ_model.calculate_MTZ` and `cavpot`. The results are the same as before, and the exit status is 0.
 - Documentation: [how phase shifts are calculated](https://phaseshifts.readthedocs.io/en/latest/how_it_works.html), with pictures, equations and sources, from the free atom to the CLEED file.
 - Documentation: [a tutorial](https://github.com/Liam-Deacon/phaseshifts/blob/master/tutorial.ipynb) with aluminium, which also runs in the browser with Binder.
 - Documentation: this changelog, [the page for the upgrade][upgrade], and [the list of all corrected faults with their size][faults].

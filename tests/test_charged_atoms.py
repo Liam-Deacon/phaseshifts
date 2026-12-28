@@ -143,3 +143,13 @@ def test_models_and_cavpot_give_one_warning(work):
         crystal.calculate_MTZ(crystal.mtz, slab=True, output_file="slab.i", **options)
     with pytest.warns(UserWarning, match="Atoms with a charge"):
         bvh.cavpot("-1.0", 1, "atomic.i", "cluster.i")  # nothing is known about the bulk
+
+    # a slab with other charges than the bulk, and one with the charges of the chemistry books: these are not known yet
+    text = (work / "cluster.i").read_text()
+    for atom in atoms:
+        atom.valence /= 2
+    crystal.gen_input(filename="other.i")
+    (work / "sign.i").write_text(text.replace("added electrons", "valence"))
+    for cluster, expected in (("other.i", r"Mg \+1, O -1\."), ("sign.i", r"Mg \+2, O -2\. .*change the sign")):
+        with pytest.warns(UserWarning, match="Atoms with a charge: " + expected):
+            bvh.cavpot(crystal.mtz, 1, "atomic.i", cluster)

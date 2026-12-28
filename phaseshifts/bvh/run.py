@@ -66,7 +66,7 @@ class Number(float):
     ``charged`` is True if an atom of the crystal has a charge. There was a warning about it then.
     """
 
-    corrections, charged = "", False
+    corrections, charged, _told = "", False, frozenset()
 
 
 class Status(int):
@@ -460,16 +460,17 @@ def cavpot(
         raise
     except ValueError as error:
         raise ProgramError(str(error)) from error
-    charges, told = task.charge_warning(), slab and getattr(mtz_string, "charged", False)
+    charges, about = task.charge_warning(), task.charged_atoms() | set(task.crystal.sign_warning)
+    told = slab and about <= getattr(mtz_string, "_told", frozenset())
     log = _finish_log(log, mark, task.warnings + ([] if told else charges), None)  # on the screen and in the log
-    if told:  # the bulk had charges too, and one warning for both is enough
+    if told:  # the warning of the bulk named all of these atoms, and one warning for both is enough
         log = _finish_log(log, "", charges, "")
     # nothing reads the space behind the 16 letters of a name, or behind the end of a namelist
     names = [start - 3 for start, _ in _tables(potential.split("\n"), task.crystal.form, len(task.crystal.names))]
     potential = _mark_lines(potential, mark, *([0] if task.crystal.form == 1 else names))
     _write_all([(mufftin_file, potential), (output_file, "" if slab else "  %.16g\n" % zero), (info_file, log)])
     result = _with_mark(Number(zero), mark)
-    result.charged = bool(charges)
+    result.charged, result._told = bool(charges), frozenset(about)
     return result
 
 
@@ -527,16 +528,20 @@ class _Potential:
         charge = int(round(self.crystal.charges[index]))
         return ELEMENTS[charge].symbol if charge in ELEMENTS else self.crystal.label(index)
 
+    def charged_atoms(self):
+        """Return the set of the atoms with a charge, for example ``{"O -2"}``."""
+        valences = enumerate(self.crystal.valences)
+        return {"%s %+g" % (self._symbol(index), -value): None for index, value in valences if value}.keys()
+
     def charge_warning(self):
         """Return a list with one warning for all atoms with a charge, or an empty list."""
-        crystal = self.crystal
-        ions = ["%s %+g" % (self._symbol(index), -value) for index, value in enumerate(crystal.valences) if value]
+        crystal, ions = self.crystal, self.charged_atoms()
         if not ions:
             return []
         text = (
             "Atoms with a charge: %s. The program of Barbieri and Van Hove keeps the electrons of the neutral atom and "
             "puts the charge on the nucleus. This gives wrong phase shifts, by up to 1.56 rad for MgO."
-        ) % ", ".join(dict.fromkeys(ions))
+        ) % ", ".join(ions)
         advice = "%s the charges and calculate with neutral atoms, see %s"
         advice %= ("Or better, leave out" if crystal.sign_warning else "Leave out", CHARGED_ATOMS)
         return [" ".join([text, *crystal.sign_warning, advice])]
