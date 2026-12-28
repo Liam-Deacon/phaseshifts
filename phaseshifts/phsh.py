@@ -193,7 +193,7 @@ class Wrapper:
                 models.append(Converter.import_CLEED(input_file, verbose=verbose, bulk=bulk, **other))
             else:
                 models.append(model.MTZ_model(model.Unitcell(1, 2, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), atoms=[]))
-                models[-1].load_from_file(input_file)
+                models[-1]._load_input_file(input_file)  # the calculation gives the warning about charges
         return models
 
     @staticmethod

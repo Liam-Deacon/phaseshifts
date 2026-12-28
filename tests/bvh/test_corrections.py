@@ -304,7 +304,7 @@ def test_muffin_tin_zero(three, tmp_path, case):
     assert without > 0.01 and original > (0.2 if case == "oblique" else 0.02)
 
 
-@pytest.mark.filterwarnings("ignore:The program takes a positive valence")
+@pytest.mark.filterwarnings("ignore:Atoms with a charge")
 @pytest.mark.parametrize("types", [2, 8])
 def test_madelung(three, tmp_path, types):
     """The potential of charged atoms was only right for the first atom type."""

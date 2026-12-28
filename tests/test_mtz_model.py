@@ -357,6 +357,7 @@ def test_an_ion_with_a_negative_valence_has_more_electrons(tmp_path):
                     handle.write(density.read())
         with warnings.catch_warnings():
             warnings.simplefilter("error")
+            warnings.filterwarnings("ignore", "Atoms with a charge")
             model.libphsh.cavpot("", 0, atomic, filename, *[str(tmp_path / name) for name in "mbi"])
         with open(str(tmp_path / "m")) as handle:
             tables = re.findall(r"(?m)^ *\d+ +[\d.]+ *\d+ *\n *(-\S+?E[-+]\d\d)", handle.read())

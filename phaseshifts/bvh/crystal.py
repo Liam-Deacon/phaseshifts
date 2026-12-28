@@ -61,7 +61,7 @@ class Crystal:
         self.nh = 0 if reader.end() else reader.fields("I4")[0]
         self.types = np.repeat(np.arange(types), self.numbers)
         self.charges, self.radii = np.array(self.charges), np.array(self.radii)
-        self.warnings = sign_warning(text, self.valences)
+        self.sign_warning = sign_warning(text, self.valences)
 
     def label(self, index):
         """Return the name of an atom type for messages."""
