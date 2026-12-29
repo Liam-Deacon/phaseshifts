@@ -37,7 +37,7 @@ not have the second command. [First steps](#first-steps) has all commands up to 
 > The programs of Barbieri and Van Hove are not a part of this package any more, because their authors ask that
 > everybody gets them from their page. The second command does this. After it, your old scripts, commands and
 > input files work as before.
-> [Changes in version 1](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html) says what stays,
+> [Changes in version 1](https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html) says what stays,
 > what is different and what to do.
 > The [changelog](https://github.com/Liam-Deacon/phaseshifts/blob/master/CHANGELOG.md) has all versions, and says for
 > each if you have to calculate again.
@@ -92,7 +92,7 @@ This takes some seconds. The results are the files `Ni_metal.phs` and `Cu_top.ph
 shifts for l = 0 to 10 and for 117 energies from 20 to 600 eV. CLEED reads them as they are. Their names are those of the
 atoms in the two input files. If the environment variable `CLEED_PHASE` names the folder in which CLEED looks for phase
 shifts, `phsh` writes them there. For your own surface, change the two input files. They have comments, and
-[Running](https://phaseshifts.readthedocs.io/en/latest/running.html) says more.
+[Running](https://liam-deacon.github.io/phaseshifts/running.html) says more.
 
 ## Contributing
 
@@ -108,7 +108,7 @@ other authors and not a part of this package. The Python modules provide a more 
 interface to automate a lot of the work for the end user.
 
 **Which one?** For most calculations take the programs of Barbieri and Van Hove with our corrections, the normal way.
-[Which phase shifts to choose?](https://phaseshifts.readthedocs.io/en/latest/choosing.html) compares all ways, with reasons.
+[Which phase shifts to choose?](https://liam-deacon.github.io/phaseshifts/choosing.html) compares all ways, with reasons.
 
 ### Barbieri/Van Hove backend
 
@@ -126,7 +126,7 @@ during the 1970's & 1980's. It works in four steps:
 corrects known faults on your computer, compiles the programs and tests them. You need a Fortran compiler. Nothing
 is fetched or compiled without this command. Without the programs you can still read and write all input files, and a
 calculation says what to type. More is on the page
-[Fetching the programs](https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html).
+[Fetching the programs](https://liam-deacon.github.io/phaseshifts/fetching_the_programs.html).
 
 <!--lint disable no-unused-definitions-->
 
@@ -159,7 +159,7 @@ from the first backend in these points:
 There are two versions which give different numbers. `phaseshifts fetch-eeasisss` says how to get the version of 2021
 from the supplement of an article, and then `phsh.py --backend eeasisss --backend-mode native` uses it.
 [ViPErLEED](https://www.viperleed.org) has the version of 2006, and `phsh.py --backend viperleed` starts it. See the
-[EEASiSSS page](https://phaseshifts.readthedocs.io/en/latest/eeasisss_package.html) of the documentation.
+[EEASiSSS page](https://liam-deacon.github.io/phaseshifts/eeasisss_package.html) of the documentation.
 
 [^1]: J Rundgren, Phys. Rev. B 68, 125405 (2003).
 
@@ -186,7 +186,7 @@ from the supplement of an article, and then `phsh.py --backend eeasisss --backen
 ## Notebooks
 
 Start with [aluminium from the free atom to a CLEED file](https://github.com/Liam-Deacon/phaseshifts/blob/master/tutorial.ipynb).
-The [illustrated explanation](https://phaseshifts.readthedocs.io/en/latest/how_it_works.html) compares the equations and the results.
+The [illustrated explanation](https://liam-deacon.github.io/phaseshifts/how_it_works.html) compares the equations and the results.
 All three notebooks can use recorded calculations without fetching the programs.
 
 | Notebook                                                                                                                                       | Run on Binder                                                                                                                                                                        |
@@ -432,9 +432,9 @@ explain the general use of the library.
 If you aren't familiar with the phase shift calculation process, you can
 read further information in the `docs/` folder:
 
-- [The Barbieri/Van Hove package](https://phaseshifts.readthedocs.io/en/latest/bvh_package.html) - a brief description of the
+- [The Barbieri/Van Hove package](https://liam-deacon.github.io/phaseshifts/bvh_package.html) - a brief description of the
   programs and their input files.
-- [phaseshifts API](https://phaseshifts.readthedocs.io/en/latest/modules.html) - a more detailed overview of the library functions
+- [phaseshifts API](https://liam-deacon.github.io/phaseshifts/modules.html) - a more detailed overview of the library functions
   and how to calculate phase shifts using the convenience functions in
   this package. This is not yet finished and so the reader is referred
   to the above document for the time being.
@@ -466,7 +466,7 @@ print(files)
 For your own surface, write one file for the bulk and one for the slab. The file `cluster_Ni.i` has comments for each
 line. The positions of the atoms are in units of the lattice parameter _a_ in the second line, not in fractions of the
 cell. With `-f none`, or in Python without `format`, the files `.phs` have only the numbers, without the first line which
-CLEED needs. All options are in [the documentation](https://phaseshifts.readthedocs.io/en/latest/scripts.html).
+CLEED needs. All options are in [the documentation](https://liam-deacon.github.io/phaseshifts/scripts.html).
 
 <!--lint disable no-unused-definitions-->
 
@@ -522,14 +522,14 @@ independent calculation or with published phase shifts.
 
 ### Alternatives
 
-[Which phase shifts to choose?](https://phaseshifts.readthedocs.io/en/latest/choosing.html) compares the ways to phase
+[Which phase shifts to choose?](https://liam-deacon.github.io/phaseshifts/choosing.html) compares the ways to phase
 shifts which this package offers, with reasons, and names other methods. These programs of others also calculate phase
 shifts, or need them:
 
 - EEASiSSS by John Rundgren takes another approach: optimised muffin-tin potentials for surface slabs. The source code of
   the version of 2021 is public, in the [supplement](https://iopscience.iop.org/article/10.1088/2399-6528/ac2c31/data) of
   _J. Rundgren, B. E. Sernelius and W. Moritz, J. Phys. Commun. 5, 105012 (2021)_. `phaseshifts fetch-eeasisss` corrects
-  and compiles it, see [EEASiSSS](https://phaseshifts.readthedocs.io/en/latest/eeasisss_package.html).
+  and compiles it, see [EEASiSSS](https://liam-deacon.github.io/phaseshifts/eeasisss_package.html).
 - [ViPErLEED](https://www.viperleed.org) is a LEED I(V) workflow from the images of the spots to the structure. It makes
   its phase shifts with EEASiSSS of 2006.
 - [AQuaLEED](https://jan.lachnitt.cz/aqualeed.en.html) by Jan Lachnitt determines structures from I(V) curves. It has

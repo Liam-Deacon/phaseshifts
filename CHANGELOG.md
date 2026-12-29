@@ -34,10 +34,10 @@ Phase shifts for atoms with a charge were always wrong, and now a warning says s
 ### Added
 
 - Charges: each calculation with a charged atom has a warning, on the screen and in the details file. It names the atoms and says what to do. This is for `phsh` with all kinds of input, `MTZ_model.calculate_MTZ` and `cavpot`. The results are the same as before, and the exit status is 0.
-- Documentation: [how phase shifts are calculated](https://phaseshifts.readthedocs.io/en/latest/how_it_works.html), with pictures, equations and sources, from the free atom to the CLEED file.
+- Documentation: [how phase shifts are calculated](https://liam-deacon.github.io/phaseshifts/how_it_works.html), with pictures, equations and sources, from the free atom to the CLEED file.
 - Documentation: [a tutorial](https://github.com/Liam-Deacon/phaseshifts/blob/master/tutorial.ipynb) with aluminium, which also runs in the browser with Binder.
 - Documentation: this changelog, [the page for the upgrade][upgrade], and [the list of all corrected faults with their size][faults].
-- Python interface: [the descriptions of all public functions and classes](https://phaseshifts.readthedocs.io/en/latest/modules.html) have their arguments, results, errors and units. They also say what has no effect, for example `MTZ_model.set_slab_c()` on the input file.
+- Python interface: [the descriptions of all public functions and classes](https://liam-deacon.github.io/phaseshifts/modules.html) have their arguments, results, errors and units. They also say what has no effect, for example `MTZ_model.set_slab_c()` on the input file.
 - Python interface: `Atorb` and `EEASiSSSAtorb` accept the objects of `phaseshifts.elements`. This was a `LookupError`.
 - Python interface: `atorb.get_element()` accepts the names `mendeleev` and `periodictable` for these libraries. The old names with a mistake, `mandeleev` and `periodtable`, still work.
 - Python interface: an atom has the attribute `symbol`.
@@ -175,8 +175,8 @@ These are the most important ones. [The page for the upgrade][upgrade] has all o
 
 ### Added
 
-- Installation: `phaseshifts fetch-bvh` shows the terms, asks, gets the official archive, corrects it, compiles it and tests it. [What it corrects](https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html).
-- Installation: `phaseshifts fetch-eeasisss --from FILE` compiles EEASiSSS of 2021 by J. Rundgren. You save this file by hand from the page of the publisher, which does not allow programs to fetch it. Without `--from` the command says where it is. [What it corrects](https://phaseshifts.readthedocs.io/en/latest/eeasisss_package.html).
+- Installation: `phaseshifts fetch-bvh` shows the terms, asks, gets the official archive, corrects it, compiles it and tests it. [What it corrects](https://liam-deacon.github.io/phaseshifts/fetching_the_programs.html).
+- Installation: `phaseshifts fetch-eeasisss --from FILE` compiles EEASiSSS of 2021 by J. Rundgren. You save this file by hand from the page of the publisher, which does not allow programs to fetch it. Without `--from` the command says where it is. [What it corrects](https://liam-deacon.github.io/phaseshifts/eeasisss_package.html).
 - Command line: `--input` for JSON and YAML, `--backend`, `--backend-mode`, `--backend-params`, `--backend-workdir`, `--package`, `--atorbs-only`, and the formats `viperleed` and `none`.
 - Command line: `phsh`, `phsh.py` and `phaseshifts` are all installed. Version 0.1.8 had only `phsh.py`, and 0.1.9 only `phaseshifts`.
 - Crystals: larger cells with `phaseshifts fetch-bvh --with larger-cells`, up to 1000 atoms of 99 types.
@@ -194,13 +194,13 @@ These are the most important ones. [The page for the upgrade][upgrade] has all o
 ### Deprecated
 
 - `phaseshifts.leed.CLEED_validator` is an old name of `CLEEDInputValidator`, and `is_CLEED_file` of `is_cleed_file`. Both work, with a `DeprecationWarning`.
-- Four names in `phaseshifts.gui` have new names, see [the table](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#old-names-with-a-hint).
+- Four names in `phaseshifts.gui` have new names, see [the table](https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#old-names-with-a-hint).
 
 ### Removed
 
 - The Fortran source and the compiled library, and the translations `phaseshifts.lib.hartfock` and `phaseshifts.lib.phsh`. The five functions `hartfock`, `cavpot`, `phsh_cav`, `phsh_wil` and `phsh_rel` stay.
 - The build at the first import, with `PHASESHIFTS_COMPILE_MISSING`.
-- 13 examples from the official archive, for Rh and for molecules on Ni and Rh, and `examples/CLEED/rubenz`. The others are made new, with the same names. The icon and resource files for Windows, and two files of `phaseshifts.gui`, are also gone. [The list with all names](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#files-which-are-not-in-the-package-any-more).
+- 13 examples from the official archive, for Rh and for molecules on Ni and Rh, and `examples/CLEED/rubenz`. The others are made new, with the same names. The icon and resource files for Windows, and two files of `phaseshifts.gui`, are also gone. [The list with all names](https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#files-which-are-not-in-the-package-any-more).
 - `phaseshifts.contrib.xmlrpc_urllib2_transport`, which needed Python 2.
 
 ### Fixed
@@ -216,7 +216,7 @@ These are the most important ones. [The page for the upgrade][upgrade] has all o
 - Crystals: an atom could get the density of another element, different from run to run.
 - Files: the energy range was used only for the first type. The others had 20 to 300 eV.
 - Files: two runs at the same time could give each other's results.
-- Command line: `phsh` 0.1.8 and 0.1.9 ended with a `NameError` or `TypeError` for every calculation which we tried with Python 3.11 on macOS. [What we tried](https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#old-commands-and-scripts-tried-with-three-versions).
+- Command line: `phsh` 0.1.8 and 0.1.9 ended with a `NameError` or `TypeError` for every calculation which we tried with Python 3.11 on macOS. [What we tried](https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#old-commands-and-scripts-tried-with-three-versions).
 
 ## Versions before 1
 
@@ -255,10 +255,10 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 [1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
-[upgrade]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html
-[faults]: https://phaseshifts.readthedocs.io/en/latest/corrected_faults.html
-[file-version]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#with-which-version-was-a-file-made
-[old-densities]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html#old-densities-and-potentials
-[open-shells]: https://phaseshifts.readthedocs.io/en/latest/corrected_faults.html#the-corrections-of-version-1-0-1
-[charged]: https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html#charged-atoms
-[settling]: https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html#atoms-which-do-not-settle
+[upgrade]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html
+[faults]: https://liam-deacon.github.io/phaseshifts/corrected_faults.html
+[file-version]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#with-which-version-was-a-file-made
+[old-densities]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#old-densities-and-potentials
+[open-shells]: https://liam-deacon.github.io/phaseshifts/corrected_faults.html#the-corrections-of-version-1-0-1
+[charged]: https://liam-deacon.github.io/phaseshifts/fetching_the_programs.html#charged-atoms
+[settling]: https://liam-deacon.github.io/phaseshifts/fetching_the_programs.html#atoms-which-do-not-settle
