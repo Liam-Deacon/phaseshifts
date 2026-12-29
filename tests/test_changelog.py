@@ -12,7 +12,7 @@ from phaseshifts.bvh.run import CHARGED_ATOMS
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
 REPOSITORY = "https://github.com/Liam-Deacon/phaseshifts"
-PAGES = "https://phaseshifts.readthedocs.io/en/latest/"
+PAGES = "https://liam-deacon.github.io/phaseshifts/"
 OLD_VERSIONS = ["0.1.9", "0.1.8", "0.1.7"] + ["0.1.%i-dev" % number for number in range(5, -1, -1)]
 
 

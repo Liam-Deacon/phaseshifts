@@ -31,7 +31,7 @@ OPEN_SHELLS = "open-shells"
 ROUNDS = 500
 NOTE = "(phsh0 with %s)" % OPEN_SHELLS  # in line 2 of a density
 NOT_CERTAIN = OPEN_SHELLS + " not certain"
-CHARGED_ATOMS = "https://phaseshifts.readthedocs.io/en/latest/fetching_the_programs.html#charged-atoms"
+CHARGED_ATOMS = "https://liam-deacon.github.io/phaseshifts/fetching_the_programs.html#charged-atoms"
 
 _PhaseShifts = namedtuple("_PhaseShifts", "name energies phases spin_up spin_down corrections")
 

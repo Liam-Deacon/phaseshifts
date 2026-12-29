@@ -2,7 +2,7 @@
 
 import warnings
 
-CHANGES = "https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html"
+CHANGES = "https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html"
 
 
 class NotOffered(NotImplementedError):

@@ -57,7 +57,7 @@ References
 ----------
 - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
   https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
-- See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
+- See also: https://liam-deacon.github.io/phaseshifts/bvh_package.html
 
 Examples
 --------
@@ -168,7 +168,7 @@ class Wrapper:
     ----------
     - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
       https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
-    - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
+    - See also: https://liam-deacon.github.io/phaseshifts/bvh_package.html
     """
 
     def __init__(self, **kwargs):
@@ -582,7 +582,7 @@ class Wrapper:
         ----------
         - A. Barbieri and M. A. Van Hove, private communication. The programs and their guide are at
           https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html
-        - See also: https://phaseshifts.readthedocs.io/en/latest/bvh_package.html
+        - See also: https://liam-deacon.github.io/phaseshifts/bvh_package.html
         """
         _ = model_name
         with work_folder(tmp_dir) as folder:
