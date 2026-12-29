@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 372" role="img">
+<title>Two programs calculate the same crystal</title>
+<desc>One crystal goes into two columns, the original programs on the left and this library on the right. Each has a free atom, a crystal potential and phases. At the end the phases are compared.</desc>
+<rect width="560" height="372" rx="12" fill="#edf6f3"/>
+<path d="M210 34H140V88l-6-8m6 8 6-8M350 34H420V88l-6-8m6 8 6-8M140 172v20l-6-7m6 7 6-7M420 172v20l-6-7m6 7 6-7M140 236v20l-6-7m6 7 6-7M420 236v20l-6-7m6 7 6-7M140 300V338H190l-8-6m8 6-8 6M420 300V338H370l8-6m-8 6 8 6" stroke="#466969" stroke-width="2" fill="none"/>
+<g fill="#ffffff" stroke="#466969" stroke-width="2"><rect x="210" y="12" width="140" height="44" rx="8"/><rect x="190" y="316" width="180" height="44" rx="22"/></g>
+<g fill="#f8d0ae" stroke="#98420d" stroke-width="2"><rect x="60" y="128" width="160" height="44" rx="8"/><rect x="60" y="192" width="160" height="44" rx="8"/><rect x="60" y="256" width="160" height="44" rx="8"/></g>
+<g fill="#b7e3d5" stroke="#006a5b" stroke-width="2"><rect x="340" y="128" width="160" height="44" rx="8"/><rect x="340" y="192" width="160" height="44" rx="8"/><rect x="340" y="256" width="160" height="44" rx="8"/></g>
+<g font-family="sans-serif" font-size="22" text-anchor="middle" fill="#123e44">
+<text x="280" y="42">Crystal</text><text x="280" y="345">Difference?</text>
+<text x="140" y="113">Original, Fortran</text><text x="420" y="113">This library, Rust</text>
+<text x="140" y="157">Free atom</text><text x="140" y="221">Potential</text><text x="140" y="285">Phases</text>
+<text x="420" y="157">Free atom</text><text x="420" y="221">Potential</text><text x="420" y="285">Phases</text>
+</g></svg>

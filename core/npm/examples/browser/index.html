@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LEED phase shifts</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        color: #162c38;
+        background: #f6f7f5;
+        font:
+          100%/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 55rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0 0 0.75rem;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 5vw, 2.8rem);
+        letter-spacing: -0.04em;
+      }
+      h2 {
+        font-size: 1.25rem;
+      }
+      form {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 1rem;
+        margin: 1.5rem 0 0.75rem;
+      }
+      label {
+        display: grid;
+        gap: 0.35rem;
+        font-weight: 600;
+        flex: 1 1 12rem;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        padding: 0.5rem 0.75rem;
+        height: 2.9rem;
+        min-width: 0;
+        box-sizing: border-box;
+        background: white;
+        border: 1px solid #708592;
+        color: inherit;
+        border-radius: 0.35rem;
+      }
+      button {
+        background: #006454;
+        color: white;
+        font-weight: 650;
+        cursor: pointer;
+        padding-inline: 1.6rem;
+      }
+      button:hover {
+        background: #00483d;
+      }
+      :focus-visible {
+        outline: 3px solid #173eb5;
+        outline-offset: 3px;
+      }
+      #status {
+        min-height: 1.5rem;
+        color: #415667;
+      }
+      #warnings {
+        color: #8a3500;
+      }
+      figure,
+      table {
+        background: white;
+        border: 1px solid #ccd7da;
+      }
+      figure {
+        padding: 1rem;
+        border-radius: 0.5rem;
+        margin: 1rem 0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        font: 16px system-ui;
+        fill: currentColor;
+      }
+      figcaption {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem 1.5rem;
+        justify-content: center;
+      }
+      figcaption span {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      span svg {
+        width: 2rem;
+      }
+      a {
+        color: #005d57;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+      }
+      caption {
+        text-align: left;
+        margin-bottom: 0.5rem;
+        font-weight: 650;
+      }
+      td,
+      th {
+        padding: 0.45rem 0.7rem;
+        border-bottom: 1px solid #dce4e6;
+      }
+      thead {
+        background: #e2eeec;
+      }
+      tbody tr:nth-child(even) {
+        background: #f3f7f7;
+      }
+      @media (max-width: 36rem) {
+        main {
+          padding: 0 0.5rem;
+          margin-top: 1rem;
+        }
+        figure {
+          padding: 0.5rem;
+        }
+        td,
+        th {
+          padding: 0.45rem 0.15rem;
+          font-size: clamp(0.68rem, 3.4vw, 0.9rem);
+        }
+        svg {
+          font-size: 21px;
+        }
+      }
+    </style>
+    <script type="module" src="./page.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1>LEED phase shifts</h1>
+      <p>
+        One neutral atom per primitive cell in a face-centred cubic crystal. The lattice constant is the
+        side of the conventional cube.
+      </p>
+      <form>
+        <label>Element<select id="element" required></select></label>
+        <label
+          >Lattice constant (Å)<input
+            id="lattice"
+            type="number"
+            required
+            min="1.5"
+            max="12"
+            aria-describedby="range"
+            step="any"
+            value="3.615"
+        /></label>
+        <button type="submit">Calculate</button>
+        <button type="button" id="cancel" hidden>Cancel</button>
+      </form>
+      <p id="range">
+        For this example, enter 1.5 to 12 Å. Check for nanometres or Bohr before calculating.
+      </p>
+      <p id="status" role="status"></p>
+      <div id="warnings" role="alert"></div>
+      <section id="result" hidden>
+        <h2 id="title"></h2>
+        <p>
+          Spin-averaged phases in radians at vacuum energies from 50 to 300 eV. Each curve starts at 50
+          eV. Multiples of π are added for continuity.
+        </p>
+        <a href="#values">Skip to values</a>
+        <figure>
+          <svg
+            id="plot"
+            viewBox="0 0 720 320"
+            role="img"
+            aria-label="Mean phase in radians against vacuum energy in eV. Values rounded to five decimal places are in the table below."
+          ></svg>
+          <figcaption id="legend"></figcaption>
+        </figure>
+        <table id="values" tabindex="-1">
+          <caption>
+            Mean phases (rad) by orbital angular momentum l
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">eV</th>
+              <th scope="col">l = 0</th>
+              <th scope="col">l = 1</th>
+              <th scope="col">l = 2</th>
+              <th scope="col">l = 3</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <noscript>This page needs JavaScript and WebAssembly.</noscript>
+    </main>
+  </body>
+</html>

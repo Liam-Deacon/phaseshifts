@@ -1,0 +1,5 @@
+dist/
+.work/
+examples/browser/*.js
+package-lock.json
+LICENSE*

@@ -1,0 +1,18 @@
+[package]
+name = "phaseshifts-python"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.85"
+license = "MIT"
+description = "Python interface of phaseshifts-core"
+publish = false
+
+[lib]
+name = "phaseshifts_python"
+crate-type = ["cdylib"]
+doc = false
+
+[dependencies]
+phaseshifts = { package = "phaseshifts-core", path = ".." }
+# abi3: one wheel for all Python versions from 3.9, the lowest one of this version of PyO3
+pyo3 = { version = "0.30", features = ["abi3-py39"] }
