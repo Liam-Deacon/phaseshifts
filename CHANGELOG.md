@@ -17,9 +17,9 @@ Do you still use a version below 1? [The page for the upgrade][upgrade] has a re
 
 ### Added
 
-You can [record the inputs to a phase file](docs/phase_origin.rst), check the file and reuse its exact bytes in a cache
-of your choice. Python can also read a checked, all-electron density from the dftatom `atoms` driver.
-Both options leave the command defaults and phase file formats unchanged. Existing results need no recalculation.
+[Calculate phases for a neutral atom in a one-site bulk cell][phase-origin] and save the inputs
+beside the phase file. An optional cache reuses the file bytes. The Python adapter for dftatom checks
+the declared density form and units, electron count and near-nucleus slope. It does not run the driver.
 
 ## [2.0.0] - 2026-12-29
 
@@ -316,6 +316,7 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 [1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
+[phase-origin]: https://liam-deacon.github.io/phaseshifts/phase_origin.html
 [upgrade]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html
 [faults]: https://liam-deacon.github.io/phaseshifts/corrected_faults.html
 [file-version]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#with-which-version-was-a-file-made

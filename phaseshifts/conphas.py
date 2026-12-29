@@ -253,17 +253,14 @@ def _phase_rows(energies, sites):
     return lines
 
 
-def _cleed(remarks, energies, sites):
-    try:
-        user = _ascii(getpass.getuser())[:20]
-    except (KeyError, ImportError, OSError):  # a computer without names of users, for example a container
-        user = "somebody"
-    header = "%i %i neng lmax (calculated by %s on %s)" % (
-        len(energies),
-        len(sites[0].rows[0]) - 1,
-        user,
-        time.strftime("%Y-%m-%d at %H:%M:%S", time.gmtime()),
-    )
+def _cleed(remarks, energies, sites, *, attribution=True):
+    header = "%i %i neng lmax" % (len(energies), len(sites[0].rows[0]) - 1)
+    if attribution:
+        try:
+            user = _ascii(getpass.getuser())[:20]
+        except (KeyError, ImportError, OSError):  # a computer without names of users, for example a container
+            user = "somebody"
+        header += " (calculated by %s on %s)" % (user, time.strftime("%Y-%m-%d at %H:%M:%S", time.gmtime()))
     text, space = " ".join(remarks), 199 - len(header)
     if len(text) > space:  # CLEED reads 255 characters, and takes the rest for the first energy
         text = text[: space - len(", ...)")]

@@ -3,17 +3,26 @@
 import hashlib
 import json
 import math
+import os
 import re
-from collections.abc import Callable
+import warnings
+from copy import deepcopy
+from importlib.util import find_spec
+from io import BytesIO
 from pathlib import Path
+from tempfile import NamedTemporaryFile, TemporaryFile
+from types import SimpleNamespace
 from typing import Optional, Union
 
-from phaseshifts.utils import check_different, replace_file, replace_files
+import numpy as np
 
-KEY_VERSION = 1
+from phaseshifts import __version__, conphas, core
+from phaseshifts.utils import check_different, check_writable, replace_files
+
+KEY_VERSION = 2
 _Path = Union[str, Path]
 _HEX = r"[0-9a-f]{64}"
-_MAGIC = b"PhaseCacheV1\n"
+_MAGIC = b"PhaseCacheV2\n"
 
 
 def _canonical(value):
@@ -37,59 +46,100 @@ def _digest(value):
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def _require(data, names):
-    if not isinstance(data, dict):
-        raise ValueError("Expected an object with " + names)
-    for name in names.split():
-        value = data.get(name)
-        if value is None or value == "" or (isinstance(value, (dict, list, tuple)) and not value):
-            raise ValueError("Missing phase input: " + name)
+_CHOICES = dict(
+    length_unit=("bohr", "angstrom"), energy_unit=("ev", "hartree"), zero=("vacuum", "interstitial"),
+    constant=("mean", "mean_density"), model=("local", "imported"), format=("rad", "cleed"),
+)
+_FIELDS = set(_CHOICES).union(
+    "Z cell position radius energies probe_exchange points lmax speed_of_light density".split()
+)
 
 
-def _identity(inputs):
-    _require(inputs, "cell length_unit sites exchange correlation probe_exchange energies energy_unit lmax")
-    _require(inputs, "provider backend core_version format output")
-    _require(inputs["provider"], "name version sha256")
-    _require(inputs["backend"], "name version")
-    digest = inputs["provider"]["sha256"]
-    if not isinstance(digest, str) or not re.fullmatch(_HEX, digest):
-        raise ValueError("Expected a lowercase provider SHA-256 digest.")
-    for site in inputs["sites"]:
-        _require(site, "Z position occupancy radius configuration net_charge")
-    for name in ("temperature", "damping"):
-        if name not in inputs:
-            raise ValueError("Provide " + name + " or set it to None.")
-        if inputs[name] is not None:
-            _require(inputs[name], "value unit")
-    return {"schema": "PhaseOriginV1", "key_version": KEY_VERSION, "inputs": inputs}
+def _validate(x):
+    if not isinstance(x, dict) or not all(isinstance(k, str) for k in x):
+        raise ValueError("Expected phase inputs with string keys.")
+    if diff := _FIELDS.symmetric_difference(x):
+        raise ValueError(f"Missing or unsupported phase fields: {sorted(diff)}")
+    for field, choices in _CHOICES.items():
+        if x[field] not in choices:
+            raise ValueError(f"Expected {field} in {choices}.")
+    for field, low, high in (("Z", 1, 103), ("lmax", 0, core.MAX_L), ("points", 7, None)):
+        if type(x[field]) is not int or x[field] < low or (high and x[field] > high):
+            raise ValueError(f"Invalid {field}.")
+    for field in ("speed_of_light", "probe_exchange", "radius"):
+        if type(x[field]) not in (int, float) or x[field] <= 0:
+            raise ValueError(f"Expected positive {field}.")
+    for field, shape in (("cell", (3, 3)), ("position", (3,)), ("energies", None)):
+        numbers = np.asarray(x[field], dtype=object)
+        if any(type(v) not in (int, float) for v in numbers.flat) or (shape and numbers.shape != shape):
+            raise ValueError(f"Invalid {field}.")
+    energies = np.asarray(x["energies"])
+    if energies.ndim != 1 or not energies.size or energies[0] <= 0 or (np.diff(energies) <= 0).any():
+        raise ValueError("Expected increasing positive energies.")
+    if (x["density"] is None) != (x["model"] == "local"):
+        raise ValueError("Supply a density only for the imported model.")
+
+
+def _prepare(inputs):
+    from phaseshifts.dftatom import radial_density
+
+    x = deepcopy(inputs)
+    _validate(x)
+    ps, version = core.library()
+    binary = Path(find_spec("phaseshifts_core.phaseshifts_core").origin)
+    provider = dict(name="phaseshifts-core", version=version, sha256=hashlib.sha256(binary.read_bytes()).hexdigest())
+    record = x["density"]
+    density = None
+    if record is None:
+        x.update(configuration=[list(a) for a in ps.configuration(x["Z"])], exchange="Slater", correlation="VWN (NIST)")
+    else:
+        density = radial_density(record)
+        if density.protons != x["Z"] or record["net_charge"] != 0:
+            raise ValueError("Expected a neutral density of the requested Z.")
+        x.update(configuration=record["occupations"], density=record["output_sha256"],
+                 exchange=record["exchange"], correlation=record["correlation"])
+    x.update(provider=provider, backend=dict(name="core", version=__version__), numpy_version=np.__version__)
+    identity = dict(schema="PhaseOriginV1", key_version=KEY_VERSION, inputs=x)
+    return identity, ps, density
 
 
 def phase_key(inputs: dict) -> str:
-    """Return a SHA-256 key for one output, including every input and its units."""
-    return _digest(_identity(inputs))
+    """
+    Return the exact key of a single-site calculation without solving it.
+
+    Parameters
+    ----------
+    inputs : dict
+        Same geometry, energies, units and model as for :func:`cached_phase`.
+
+    Returns
+    -------
+    str
+        SHA-256 digest including installed versions and the density identity.
+    """
+    return _digest(_prepare(inputs)[0])
 
 
-def _record(inputs, data):
-    if not isinstance(data, bytes) or not data:
-        raise ValueError("Expected a nonempty phase file in bytes.")
-    record = _identity(inputs)
-    record["key"] = _digest(record)
-    record["phase_sha256"] = hashlib.sha256(data).hexdigest()
-    record["record_sha256"] = _digest(record)
-    return record
-
-
-def _writer(record):
-    text = json.dumps(record, indent=2, sort_keys=True, allow_nan=False) + "\n"
-    return lambda name: Path(name).write_text(text, encoding="utf-8")
-
-
-def write_record(path: _Path, inputs: dict) -> dict:
-    """Write path.json for an existing phase file, preserving its bytes and input units."""
-    record = _record(inputs, Path(path).read_bytes())
-    check_different([str(path), str(path) + ".json"])
-    replace_file(str(path) + ".json", _writer(record))
-    return record
+def _calculate(x, ps, density):
+    c = x["speed_of_light"]
+    if density is None:
+        density = ps.free_atom(x["Z"], shells=x["configuration"], model=x["model"], speed_of_light=c)
+    site = ps.Site(x["position"], 0, x["radius"])
+    crystal = ps.crystal(
+        [density.atom()], x["cell"], [site], length_unit=x["length_unit"], exchange=x["probe_exchange"],
+        points=x["points"], constant=x["constant"],
+    )
+    if x["zero"] == "vacuum":
+        kinetic = crystal.energies_hartree(x["energies"], energy_unit=x["energy_unit"])
+    else:
+        kinetic = np.asarray(x["energies"]) / (core.EV if x["energy_unit"] == "ev" else 1)
+    rows = ps.phases(crystal.potential(0), kinetic, x["lmax"], energy_unit="hartree", speed_of_light=c).mean_rad
+    if x["format"] == "cleed":
+        table = SimpleNamespace(rows=conphas._smooth("site", np.asarray(kinetic) * core.EV, rows, x["lmax"]))
+        return conphas._content(conphas._cleed([], kinetic, [table], attribution=False))
+    stream = BytesIO()
+    np.savetxt(stream, np.column_stack([kinetic, rows]))
+    return stream.getvalue()
 
 
 def _unique(pairs):
@@ -100,13 +150,29 @@ def _unique(pairs):
 
 
 def verify_record(path: _Path, inputs: Optional[dict] = None) -> dict:
-    """Check the phase bytes, origin and optionally the expected inputs including units."""
+    """
+    Check a phase file and its JSON record.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Phase file with energies in Hartree and phases in radians.
+    inputs : dict, optional
+        Check against these inputs and the installed library too.
+
+    Returns
+    -------
+    dict
+        Verified record.
+    """
     try:
         record = json.loads(Path(str(path) + ".json").read_text(encoding="utf-8"), object_pairs_hook=_unique)
-        expected = _record(record["inputs"], Path(path).read_bytes())
-        if _digest(record) != _digest(expected):
+        identity = dict(schema="PhaseOriginV1", key_version=KEY_VERSION, inputs=record["inputs"])
+        key = _digest(identity)
+        expected = dict(identity, key=key, phase_sha256=hashlib.sha256(Path(path).read_bytes()).hexdigest())
+        if _digest(record) != _digest(dict(expected, record_sha256=_digest(expected))):
             raise ValueError("The phase file and its origin do not match.")
-        if inputs is not None and phase_key(inputs) != expected["key"]:
+        if inputs is not None and phase_key(inputs) != key:
             raise ValueError("The phase inputs do not match.")
     except (TypeError, KeyError, ValueError, RecursionError) as error:
         raise ValueError(f"Invalid phase record for {path}: {error}") from error
@@ -129,40 +195,102 @@ def _read(path, key):
 
 
 def _store(path, key, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    replace_file(str(path), lambda name: Path(name).write_bytes(_entry(key, data)))
+    # Linking a finished temporary file publishes it only if the name is still free.
+    with NamedTemporaryFile(dir=path.parent, prefix=".phasecache-") as temp:
+        temp.write(_entry(key, data))
+        temp.flush()
+        try:
+            os.link(temp.name, path)
+        except FileExistsError:
+            if _read(path, key) != data:
+                raise ValueError("Different phase bytes for the same key. Kept the first entry.") from None
 
 
 def cache_entries(folder: _Path, *, remove: bool = False) -> dict[str, int]:
-    """List valid phase keys and sizes in bytes, optionally removing only those entries."""
+    """
+    List verified cache entries and their sizes in bytes.
+
+    Parameters
+    ----------
+    folder : str or pathlib.Path
+        Directory chosen for the cache.
+    remove : bool, optional
+        Remove the listed entries. Skip links, damaged and inaccessible files.
+
+    Returns
+    -------
+    dict
+        Phase keys and sizes in bytes.
+    """
     entries = {}
     for path in Path(folder).glob("*.phasecache"):
-        if path.is_symlink() or not path.is_file() or not re.fullmatch(_HEX, path.stem):
-            continue
-        try:
-            _read(path, path.stem)
-        except ValueError:
-            continue  # an unrelated file can have the same suffix
-        entries[path.stem] = path.stat().st_size
-        if remove:
-            path.unlink()
+        if re.fullmatch(_HEX, path.stem):
+            try:
+                _read(path, path.stem)
+                size = path.stat().st_size
+                if remove:
+                    path.unlink()
+                entries[path.stem] = size
+            except (ValueError, OSError):
+                continue
     return entries
 
 
-def cached_phase(
-    path: _Path, inputs: dict, calculate: Callable[[], bytes], *, cache_dir: Optional[_Path] = None
-) -> dict:
-    """Write phase bytes and their origin using declared units. Only cache if given a folder."""
-    key = phase_key(inputs)
+def _check_output(path, sidecar):
+    for name in (path, sidecar):
+        if name.is_symlink() or (name.exists() and not name.is_file()):
+            raise ValueError(f"Expected a regular output file at {name}.")
+        check_writable(str(name))
+    if sidecar.exists():
+        verify_record(path)
+
+
+def cached_phase(path: _Path, inputs: dict, *, cache_dir: Optional[_Path] = None) -> dict:
+    """
+    Solve one bulk site and write its phase file and JSON record.
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Output file for kinetic energies in Hartree and phases in radians.
+    inputs : dict
+        Complete calculation in the units specified in :doc:`phase_origin`.
+    cache_dir : str or pathlib.Path, optional
+        Directory for verified phase bytes. Omit to disable caching.
+
+    Returns
+    -------
+    dict
+        Record of the actual calculation.
+    """
+    identity, ps, density = _prepare(inputs)
+    key = _digest(identity)
+    path, sidecar = Path(path), Path(str(path) + ".json")
+    _check_output(path, sidecar)
+    with TemporaryFile(dir=path.parent) as probe:
+        probe.write(b"0")
     entry = Path(cache_dir) / (key + ".phasecache") if cache_dir is not None else None
     if entry is not None:
-        check_different([str(path), str(path) + ".json", str(entry)])
+        check_different([str(path), str(sidecar), str(entry)])
     hit = entry is not None and (entry.is_symlink() or entry.exists())
-    data = _read(entry, key) if hit else calculate()
-    record = _record(inputs, data)
-    if record["key"] != key:
-        raise ValueError("The inputs changed during the phase calculation.")
     if entry is not None and not hit:
-        _store(entry, key, data)
-    replace_files([(str(path), lambda name: Path(name).write_bytes(data)), (str(path) + ".json", _writer(record))])
+        entry.parent.mkdir(parents=True, exist_ok=True)
+        with TemporaryFile(dir=entry.parent) as probe:
+            probe.write(b"0")
+    data = _read(entry, key) if hit else _calculate(identity["inputs"], ps, density)
+    if _digest(identity) != key:
+        raise ValueError("The inputs changed during the phase calculation.")
+    record = dict(identity, key=key, phase_sha256=hashlib.sha256(data).hexdigest())
+    record["record_sha256"] = _digest(record)
+    text = json.dumps(record, sort_keys=True, indent=2) + "\n"
+    _check_output(path, sidecar)
+    replace_files([
+        (str(path), lambda name: Path(name).write_bytes(data)),
+        (str(sidecar), lambda name: Path(name).write_text(text, encoding="utf-8")),
+    ])
+    if entry is not None and not hit:
+        try:
+            _store(entry, key, data)
+        except (OSError, ValueError) as error:
+            warnings.warn(f"Output saved. Cannot cache {entry}: {error}", RuntimeWarning, stacklevel=2)
     return record

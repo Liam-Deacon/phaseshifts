@@ -2,14 +2,13 @@
 
 import hashlib
 import json
-import subprocess
 from pathlib import Path
 
 import numpy as np
 import pytest
 
 from phaseshifts import dftatom as da
-from phaseshifts.core import BOHR
+from phaseshifts.core import BOHR, library
 from phaseshifts.provenance import _digest
 
 
@@ -19,8 +18,8 @@ def seal(record):
     return record
 
 
-def hydrogen(form="n", unit="bohr", power=None):
-    r = np.geomspace(1e-6, 40, 4097)
+def hydrogen(form="n", unit="bohr", power=None, end=40, size=4097):
+    r = np.geomspace(1e-6, end, size)
     scale = BOHR if unit == "angstrom" else 1.0
     n = np.exp(-2 * r) / np.pi / scale**3
     radius = r * scale
@@ -70,8 +69,7 @@ def hydrogen(form="n", unit="bohr", power=None):
 def test_hydrogen(unit):
     n, d = [da.radial_density(hydrogen(form, unit)) for form in ("n", "D")]
     for atom in (n, d):
-        for count in (atom.original_count, atom.converted_count):
-            assert abs(count - 1) < 1e-10
+        assert abs(atom.converted_count - 1) < 1e-10
     assert abs(n.converted_count / d.converted_count - 1) < 1e-10
     np.testing.assert_allclose(n.density_per_bohr3, d.density_per_bohr3, atol=0, rtol=1e-14)
     np.testing.assert_allclose(n.density_per_bohr3, np.exp(-2 * n.r_bohr) / np.pi, atol=0, rtol=5e-14)
@@ -131,13 +129,41 @@ def test_missing(field):
 def test_wrong_metadata(field, value):
     record = hydrogen()
     record[field] = value
-    with pytest.raises(ValueError):
+    if field in ("exchange", "correlation", "form", "occupations"):
+        origin = record["origin"]
+        origin["input"][field] = value
+        origin["input_sha256"] = _digest(origin["input"])
+        if field == "form":
+            origin["form"] = value
+    reason = {
+        "form": "integrated charge",
+        "value_unit": "Expected electrons/bohr",
+        "net_charge": "this charge",
+        "electrons": "this charge",
+        "occupations": "wrong electron number",
+    }.get(field, field)
+    with pytest.raises(ValueError, match=reason):
         da.radial_density(seal(record))
 
 
-@pytest.mark.parametrize(
-    "issue", ["negative", "reversed", "repeated", "zero", "short", "late", "unequal", "tail", "wrong count"]
-)
+SAMPLE_ERRORS = {
+    "negative": "Negative density",
+    "reversed": "increasing",
+    "repeated": "increasing",
+    "zero": "positive radii",
+    "short": "Radial range",
+    "late": "Radial range",
+    "unequal": "shape",
+    "tail": "density tail",
+    "wrong count": "Wrong electron number",
+    "swap": "increasing",
+    "coarse": "integral is unresolved",
+    "spike": "cusp",
+    "Gaussian": "cusp",
+}
+
+
+@pytest.mark.parametrize("issue", SAMPLE_ERRORS)
 def test_samples(issue):
     record = hydrogen()
     r, y = record["r"], record["values"][0][0]
@@ -147,19 +173,39 @@ def test_samples(issue):
         r.reverse()
     if issue == "repeated":
         r[3] = r[2]
+    if issue == "swap":
+        r[5], r[6] = r[6], r[5]
+        y[5], y[6] = y[6], y[5]
     if issue == "zero":
         r[0] = 0
     if issue == "short":
-        del r[3000:], y[3000:]
+        record = hydrogen(end=9.0)
     if issue == "late":
         del r[:1000], y[:1000]
     if issue == "unequal":
         y.pop()
     if issue == "tail":
-        y[-1] = 1e-6
+        record = hydrogen(end=11.0)
+    if issue == "coarse":
+        record = hydrogen(size=140)
     if issue == "wrong count":
-        record["values"] = [[[value * 0.99 for value in y]]]
-    with pytest.raises(ValueError):
+        record["values"] = [[[value * 0.99999 for value in y]]]
+    if issue == "spike":
+        y[:200] = [value * 1000 for value in y[:200]]
+    if issue == "Gaussian":
+        y[:] = (np.exp(-(np.array(r) ** 2)) / np.pi**1.5).tolist()
+    with pytest.raises(ValueError, match=SAMPLE_ERRORS[issue]):
+        da.radial_density(seal(record))
+
+
+@pytest.mark.parametrize("form", ["n", "D"])
+def test_relabel(form):
+    record = hydrogen(form)
+    record["value_unit"] = "electrons/angstrom" + ("^3" if form == "n" else "")
+    origin = record["origin"]
+    record["length_unit"] = origin["input"]["length_unit"] = "angstrom"
+    origin["input_sha256"] = _digest(origin["input"])
+    with pytest.raises(ValueError, match="cusp"):
         da.radial_density(seal(record))
 
 
@@ -175,7 +221,23 @@ def test_stored():
 
 
 @pytest.mark.parametrize(
-    "issue", ["input", "samples", "evidence", "failed", "functional", "form", "hash", "config", "stride", "empty"]
+    "issue",
+    [
+        "input",
+        "samples",
+        "evidence",
+        "failed",
+        "functional",
+        "form",
+        "hash",
+        "config",
+        "intervals",
+        "empty",
+        "mode",
+        "count",
+        "executable",
+        "case",
+    ],
 )
 def test_bad_origin(issue):
     record = stored()
@@ -192,8 +254,20 @@ def test_bad_origin(issue):
         origin["form"] = "D"
     if issue == "config":
         record["occupations"] = [[2, 0, 1.0]]
-    if issue == "stride":
-        origin["stride"] = 1
+    if issue == "intervals":
+        record["r"].pop()
+    if issue == "mode":
+        origin["input"]["mode"] = "rlda"
+        origin["input_sha256"] = _digest(origin["input"])
+    if issue == "count":
+        origin["electrons_dftatom"] = 0.99999
+    if issue == "executable":
+        origin["executable_sha256"] = "0" * 64
+    if issue == "case":
+        origin["program"] = " DFTATOM "
+        origin["input"].update({k: record[k] for k in ("exchange", "correlation", "length_unit", "form")})
+        origin["executable_sha256"] = origin["input"]["executable_sha256"] = "none"
+        origin["input_sha256"] = _digest(origin["input"])
     if issue == "empty":
         origin["convergence"]["evidence"] = " "
     if issue == "hash":
@@ -201,7 +275,23 @@ def test_bad_origin(issue):
     seal(record)
     if issue == "samples":
         record["r"][1] += 1e-15
-    with pytest.raises(ValueError):
+    reasons = {
+        "input": "input SHA",
+        "samples": "output SHA",
+        "evidence": "convergence",
+        "failed": "convergence",
+        "empty": "convergence",
+        "functional": "NIST VWN",
+        "form": "original density form",
+        "hash": "raw_sha256",
+        "config": "occupations",
+        "intervals": "interval count",
+        "mode": "neutral dftatom",
+        "count": "dftatom electron count",
+        "executable": "differs from the request",
+        "case": "executable_sha256",
+    }
+    with pytest.raises(ValueError, match=reasons[issue]):
         da.radial_density(record)
 
 
@@ -217,7 +307,7 @@ def test_driver_request_types():
     origin = record["origin"]
     origin["input"]["intervals"] = float(origin["input"]["intervals"])
     origin["input_sha256"] = _digest(origin["input"])
-    with pytest.raises(ValueError, match="integer"):
+    with pytest.raises(ValueError, match="interval count"):
         da.radial_density(seal(record))
 
 
@@ -251,27 +341,48 @@ def test_raw_table(tmp_path):
     assert result["r"] == record["r"] and result["values"] == record["values"]
     with pytest.raises(ValueError, match="occupations"):
         da.read_dftatom(path, **dict(arguments, occupations=[[2, 0, 1]]))
-    path.write_bytes(path.read_bytes()[:-30])
+    path.write_text("\n".join(header + rows[:-1]))
     with pytest.raises(ValueError, match="SHA-256"):
         da.read_dftatom(path, **arguments)
     arguments["raw_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-    with pytest.raises(ValueError, match="dftatom"):
+    with pytest.raises(ValueError, match="N\\+1 finite rows"):
+        da.read_dftatom(path, **arguments)
+    header[1] = "mode rlda"
+    path.write_text("\n".join(header + rows))
+    arguments["raw_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="Unexpected dftatom atom, model"):
         da.read_dftatom(path, **arguments)
 
 
-def test_bad_executable(tmp_path, monkeypatch):
-    record = stored()
-    path = tmp_path / "unrelated"
-    path.write_bytes(b"wrong")
-    with pytest.raises(ValueError, match="SHA-256"):
-        da.repeat_dftatom(path, record)
-
-    def fail(args, **kwargs):
-        raise subprocess.CalledProcessError(1, args)
-
-    monkeypatch.setattr(subprocess, "run", fail)
-    origin = record["origin"]
-    origin["executable_sha256"] = origin["input"]["executable_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
-    origin["input_sha256"] = _digest(origin["input"])
-    with pytest.raises(subprocess.CalledProcessError):
-        da.repeat_dftatom(path, seal(record))
+@pytest.mark.parametrize("wrong", ["length", "element"])
+def test_copper_cusp(wrong):
+    pytest.importorskip("phaseshifts_core")
+    ps, _ = library()
+    z = 29 if wrong == "length" else 30
+    atom = ps.free_atom(z, model="local", speed_of_light=1e6)
+    unit = "angstrom" if wrong == "length" else "bohr"
+    inputs = dict(
+        Z=29, occupations=ps.configuration(29), exchange="Slater", correlation="VWN (NIST)", length_unit=unit, form="n"
+    )
+    record = dict(
+        da._ATOM,
+        **inputs,
+        element="Cu",
+        electrons=29.0,
+        net_charge=0.0,
+        value_unit="electrons/" + unit + "^3",
+        r=atom.r_bohr.tolist(),
+        values=[[(atom.density_per_bohr3 * (29 / z)).tolist()]],
+    )
+    record["origin"] = dict(
+        program="test",
+        version="1",
+        revision="1",
+        functional="local",
+        form="n",
+        input=inputs,
+        input_sha256=_digest(inputs),
+        convergence=dict(converged=True, evidence=f"Converged in {atom.summary.iterations} steps."),
+    )
+    with pytest.raises(ValueError, match="cusp"):
+        da.radial_density(seal(record))

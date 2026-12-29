@@ -4,9 +4,7 @@ import copy
 import hashlib
 import math
 import re
-import subprocess  # nosec B404
 from pathlib import Path
-from tempfile import TemporaryDirectory
 from typing import NamedTuple
 
 import numpy as np
@@ -16,29 +14,19 @@ from phaseshifts.elements import ELEMENTS
 from phaseshifts.provenance import _digest
 
 _LIMIT = 1e-7  # electrons
-_ATOM = {
-    "schema": "RadialV1",
-    "kind": "atom_density",
-    "scope": "atom",
-    "spin": "summed",
-    "parts": "AE_total",
-    "core": "relaxed",
-    "relativity": {"core": "none", "valence": "none"},
-    "soc": False,
-    "nucleus": "point",
-    "zero": "NA",
-    "corrections": [],
-}
+_ATOM = dict(
+    schema="RadialV1", kind="atom_density", scope="atom", spin="summed", parts="AE_total", core="relaxed",
+    relativity={"core": "none", "valence": "none"}, soc=False, nucleus="point", zero="NA", corrections=[],
+)
 
 
 class Density(NamedTuple):
-    """Validated radii in bohr, number density in electrons/bohr³ and two electron counts."""
+    """Validated radii in bohr, number density in electrons/bohr³ and integrated electrons."""
 
     r_bohr: np.ndarray
     density_per_bohr3: np.ndarray
     protons: int
     electrons: float
-    original_count: float
     converted_count: float
 
     def atom(self):
@@ -80,12 +68,10 @@ def _check_driver(record, origin):
         raise ValueError("Expected dftatom nonrelativistic Slater and NIST VWN.")
     if record["form"] != "n" or record["length_unit"] != "bohr":
         raise ValueError("The dftatom driver supplies n in electrons/bohr^3.")
-    if type(request["Z"]) is not int or type(request["intervals"]) is not int:
-        raise ValueError("Expected an integer atomic number and interval count.")
-    if request["Z"] != record["Z"] or record["net_charge"] != 0 or request["mode"] != "lda":
+    if type(request["Z"]) is not int or request["mode"] != "lda" or record["net_charge"] != 0:
         raise ValueError("Expected the requested neutral dftatom atom.")
-    if request["occupations"] != record["occupations"]:
-        raise ValueError("The dftatom occupations differ from the requested configuration.")
+    if type(request["intervals"]) is not int or len(record["r"]) != request["intervals"] + 1:
+        raise ValueError("The density grid differs from the requested interval count.")
     if request["executable_sha256"] != origin["executable_sha256"]:
         raise ValueError("The dftatom executable SHA-256 differs from the request.")
     for name in ("raw_sha256", "executable_sha256"):
@@ -93,9 +79,6 @@ def _check_driver(record, origin):
             raise ValueError("Missing dftatom SHA-256 for " + name)
     if abs(origin["electrons_dftatom"] - record["Z"]) >= _LIMIT:
         raise ValueError("Wrong dftatom electron count.")
-    stride = origin.get("stride", 1)
-    if type(stride) is not int or stride < 1 or (len(record["r"]) - 1) * stride != request["intervals"]:
-        raise ValueError("The density grid does not match the requested interval count.")
 
 
 def _check_origin(record):
@@ -103,11 +86,7 @@ def _check_origin(record):
     for name in ("program", "version", "revision", "functional"):
         if not isinstance(origin[name], str) or not origin[name].strip():
             raise ValueError("Missing provider " + name)
-    if (
-        not isinstance(origin["input"], dict)
-        or not origin["input"]
-        or _digest(origin["input"]) != origin["input_sha256"]
-    ):
+    if _digest(origin["input"]) != origin["input_sha256"]:
         raise ValueError("RadialV1 input SHA-256 mismatch.")
     if _digest({k: v for k, v in record.items() if k != "output_sha256"}) != record["output_sha256"]:
         raise ValueError("RadialV1 output SHA-256 mismatch.")
@@ -116,12 +95,14 @@ def _check_origin(record):
         raise ValueError("Missing convergence evidence.")
     if origin["form"] != record["form"]:
         raise ValueError("The original density form differs from the samples.")
-    if origin["program"] == "dftatom":
+    if origin["program"].strip().casefold() == "dftatom":
         _check_driver(record, origin)
+        names = ("Z", "occupations")
     else:
-        for name in ("Z", "occupations", "exchange", "correlation", "length_unit", "form"):
-            if origin["input"][name] != record[name]:
-                raise ValueError("Provider input differs from the record: " + name)
+        names = ("Z", "occupations", "exchange", "correlation", "length_unit", "form")
+    for name in names:
+        if origin["input"][name] != record[name]:
+            raise ValueError("Provider input differs from the record: " + name)
 
 
 def _identity(record):
@@ -134,22 +115,16 @@ def _identity(record):
     z, electrons = record["Z"], record["electrons"]
     if type(z) is not int or z not in ELEMENTS or record["element"] != ELEMENTS[z].symbol:
         raise ValueError("Inconsistent element and atomic number.")
-    if (
-        type(electrons) not in (int, float)
-        or type(record["net_charge"]) not in (int, float)
-        or not 0 < electrons
-        or abs(z - record["net_charge"] - electrons) >= _LIMIT
-    ):
+    charge = record["net_charge"]
+    if type(electrons) not in (int, float) or type(charge) not in (int, float):
+        raise ValueError("Expected numbers for electrons and net_charge.")
+    if electrons <= 0 or abs(z - charge - electrons) >= _LIMIT:
         raise ValueError("Wrong electron number for this charge.")
     shells = {}
     for n, l, population in record["occupations"]:
-        if (
-            type(n) is not int
-            or type(l) is not int
-            or not 0 <= l < n
-            or type(population) not in (int, float)
-            or not 0 < population <= 4 * l + 2
-        ):
+        if type(n) is not int or type(l) is not int or not 0 <= l < n:
+            raise ValueError("Invalid shell quantum numbers.")
+        if type(population) not in (int, float) or not 0 < population <= 4 * l + 2:
             raise ValueError("Invalid shell occupation.")
         if (n, l) in shells:
             raise ValueError("Repeated shell.")
@@ -174,25 +149,44 @@ def _convert(record):
     if r.dtype.kind not in "iuf" or values.dtype.kind not in "iuf":
         raise ValueError("Expected real radii and density.")
     r, y = r.astype(float), values[0, 0].astype(float)
-    if not np.isfinite(r).all() or r[0] <= 0 or not (np.diff(r) > 0).all():
+    if r[0] <= 0 or not (np.diff(r) > 0).all():
         raise ValueError("Expected strictly increasing positive radii.")
-    if not np.isfinite(y).all() or (y < 0).any():
-        raise ValueError("Negative or nonfinite density.")
+    if (y < 0).any():
+        raise ValueError("Negative density.")
     if r[0] * length > 1e-5 or r[-1] * length < 10:
         raise ValueError("Radial range too short. Cover 1e-5 to 10 bohr and the tail.")
     weight = 4 * math.pi * r**2
-    original = _count(r, y if form == "D" else y * weight)
     density = (y / weight if form == "D" else y) / length**3
     bohr = r * length
     converted = _count(bohr, 4 * math.pi * bohr**2 * density)
-    if not (abs(original - electrons) < _LIMIT and abs(converted - electrons) < _LIMIT):
-        raise ValueError(f"Wrong electron number: expected {electrons}, integrated {original} and {converted}.")
+    if not abs(converted - electrons) < _LIMIT:
+        raise ValueError(f"Wrong electron number: expected {electrons}, integrated {converted}.")
+    _cusp(bohr, density, z)
     bohr.flags.writeable = density.flags.writeable = False
-    return Density(bohr, density, z, electrons, original, converted)
+    return Density(bohr, density, z, electrons, converted)
+
+
+def _cusp(r, n, z):
+    """Check the log-density slope in inverse bohr for a nonrelativistic point nucleus."""
+    i = np.searchsorted(r, max(0.001 / z, 2 * r[0]))
+    if min(n[0], n[i]) <= 0 or abs(1 + (math.log(n[i]) - math.log(n[0])) / (2 * z * (r[i] - r[0]))) >= 0.0002:
+        raise ValueError("Density cusp inconsistent with Z or the radial unit.")
 
 
 def radial_density(record: dict) -> Density:
-    """Validate an isolated RadialV1 record and return n in electrons/bohr³."""
+    """
+    Validate an isolated atom and convert its samples to electrons per cubic bohr.
+
+    Parameters
+    ----------
+    record : dict
+        RadialV1 number density or radial distribution in bohr or angstrom units.
+
+    Returns
+    -------
+    Density
+        Radii in bohr, density, atomic number and electron counts.
+    """
     try:
         _check_origin(record)
         with np.errstate(over="raise", invalid="raise", divide="raise"):
@@ -209,8 +203,6 @@ def _table(raw, z, intervals):
     if [row[0] for row in header[3:]] != ["etot_hartree", "electrons_dftatom"]:
         raise ValueError("Missing dftatom energy or electron count.")
     energy, count = (float(row[1]) for row in header[3:])
-    if not math.isfinite(energy) or not abs(count - z) < _LIMIT:
-        raise ValueError("Invalid dftatom energy or electron number.")
     marker = lines.index("# density: r_bohr dr_dt n_per_bohr3 v_total_hartree")
     shells = []
     for line in lines[5:marker]:
@@ -225,18 +217,34 @@ def _table(raw, z, intervals):
 
 
 def read_dftatom(
-    path: Path,
-    *,
-    z: int,
-    intervals: int,
-    occupations: list,
-    version: str,
-    revision: str,
-    executable_sha256: str,
-    raw_sha256: str,
-    convergence: dict,
+    path: Path, *, z: int, intervals: int, occupations: list, version: str, revision: str,
+    executable_sha256: str, raw_sha256: str, convergence: dict,
 ) -> dict:
-    """Check an atoms driver file (bohr, electrons/bohr³, Hartree) and return its RadialV1 record."""
+    """
+    Read a nonrelativistic atoms table in bohr, electrons per cubic bohr and Hartree.
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        Native output file.
+    z : int
+        Nuclear charge in elementary charges.
+    intervals : int
+        Number of radial intervals.
+    occupations : list
+        Expected triples of principal number, angular momentum and electrons.
+    version, revision : str
+        Driver version and source revision.
+    executable_sha256, raw_sha256 : str
+        Driver and output file digests from the run log.
+    convergence : dict
+        Success flag and evidence of convergence.
+
+    Returns
+    -------
+    dict
+        Validated RadialV1 atom record.
+    """
     if type(z) is not int or z not in ELEMENTS or type(intervals) is not int or intervals < 6:
         raise ValueError("Invalid atomic number or grid size.")
     raw = Path(path).read_bytes()
@@ -246,74 +254,18 @@ def read_dftatom(
         shells, table, energy, count = _table(raw, z, intervals)
     except (IndexError, ValueError) as error:
         raise ValueError(f"Invalid dftatom output: {error}") from error
-    settings = {
-        "Z": z,
-        "mode": "lda",
-        "intervals": intervals,
-        "executable_sha256": executable_sha256,
-        "occupations": [list(shell) for shell in occupations],
-    }
-    origin = {
-        "program": "dftatom",
-        "version": version,
-        "revision": revision,
-        "executable_sha256": executable_sha256,
-        "input": settings,
-        "input_sha256": _digest(settings),
-        "raw_sha256": raw_sha256,
-        "functional": "lda",
-        "form": "n",
-        "convergence": copy.deepcopy(convergence),
-        "total_hartree": energy,
-        "electrons_dftatom": count,
-    }
+    settings = dict(Z=z, mode="lda", intervals=intervals, executable_sha256=executable_sha256,
+                    occupations=[list(shell) for shell in occupations])
+    origin = dict(
+        program="dftatom", version=version, revision=revision, functional="lda", form="n",
+        input=settings, input_sha256=_digest(settings), convergence=copy.deepcopy(convergence),
+        executable_sha256=executable_sha256, raw_sha256=raw_sha256, total_hartree=energy, electrons_dftatom=count,
+    )
     record = dict(
-        **copy.deepcopy(_ATOM),
-        Z=z,
-        element=ELEMENTS[z].symbol,
-        electrons=float(z),
-        net_charge=0.0,
-        occupations=shells,
-        exchange="Slater",
-        correlation="VWN (NIST)",
-        length_unit="bohr",
-        form="n",
-        value_unit="electrons/bohr^3",
-        r=table[:, 0].tolist(),
-        values=[[table[:, 2].tolist()]],
-        origin=origin,
+        **copy.deepcopy(_ATOM), Z=z, element=ELEMENTS[z].symbol, electrons=float(z), net_charge=0.0, occupations=shells,
+        exchange="Slater", correlation="VWN (NIST)", length_unit="bohr", form="n", value_unit="electrons/bohr^3",
+        r=table[:, 0].tolist(), values=[[table[:, 2].tolist()]], origin=origin,
     )
     record["output_sha256"] = _digest(record)
     radial_density(record)
     return record
-
-
-def repeat_dftatom(executable: Path, record: dict) -> dict:
-    """Run an explicit atoms driver and verify the full result in bohr, electrons/bohr³ and Hartree."""
-    radial_density(record)
-    origin = record["origin"]
-    if origin["program"] != "dftatom":
-        raise ValueError("Expected a dftatom record.")
-    program = Path(executable).resolve(strict=True)
-    if hashlib.sha256(program.read_bytes()).hexdigest() != origin["executable_sha256"]:
-        raise ValueError("The dftatom executable SHA-256 does not match.")
-    request = origin["input"]
-    with TemporaryDirectory() as folder:
-        output = Path(folder).resolve() / "atom.dat"
-        subprocess.run(  # nosec B603
-            [str(program), str(request["Z"]), "lda", str(request["intervals"]), str(output)],
-            cwd=folder,
-            stdin=subprocess.DEVNULL,
-            check=True,
-        )
-        return read_dftatom(
-            output,
-            z=request["Z"],
-            intervals=request["intervals"],
-            occupations=request["occupations"],
-            version=origin["version"],
-            revision=origin["revision"],
-            executable_sha256=origin["executable_sha256"],
-            raw_sha256=origin["raw_sha256"],
-            convergence=origin["convergence"],
-        )
