@@ -17,9 +17,11 @@ Do you still use a version below 1? [The page for the upgrade][upgrade] has a re
 
 ### Added
 
-[Calculate phases for a neutral atom in a one-site bulk cell][phase-origin] and save the inputs
-beside the phase file. An optional cache reuses the file bytes. The Python adapter for dftatom checks
-the declared density form and units, electron count and near-nucleus slope. It does not run the driver.
+[Calculate phases for a crystal or isolated slab][phase-origin] and save one record for all
+files. Equivalent sites can share a file after a phase comparison. The optional cache reuses
+the whole set and repeats its warnings. The next package version number determines the cache
+key along with the inputs and library build. The dftatom adapter checks the radial density,
+electron count and near-nucleus slope without running the driver.
 
 ## [2.0.0] - 2026-12-29
 

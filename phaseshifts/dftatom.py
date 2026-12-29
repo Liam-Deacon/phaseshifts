@@ -15,8 +15,17 @@ from phaseshifts.provenance import _digest
 
 _LIMIT = 1e-7  # electrons
 _ATOM = dict(
-    schema="RadialV1", kind="atom_density", scope="atom", spin="summed", parts="AE_total", core="relaxed",
-    relativity={"core": "none", "valence": "none"}, soc=False, nucleus="point", zero="NA", corrections=[],
+    schema="RadialV1",
+    kind="atom_density",
+    scope="atom",
+    spin="summed",
+    parts="AE_total",
+    core="relaxed",
+    relativity={"core": "none", "valence": "none"},
+    soc=False,
+    nucleus="point",
+    zero="NA",
+    corrections=[],
 )
 
 
@@ -49,12 +58,12 @@ def _integral(r, y):
     return float(np.sum(width * np.sum(weights * y[indices], axis=1)))
 
 
-def _count(r, distribution):
+def _count(r, distribution, electrons):
     count = _integral(r, distribution)
     coarse = np.arange(0, len(r), 2)
     if coarse[-1] != len(r) - 1:
         coarse = np.append(coarse, len(r) - 1)
-    if len(coarse) < 6 or not abs(_integral(r[coarse], distribution[coarse]) - count) < _LIMIT:
+    if len(coarse) < 6 or not abs(_integral(r[coarse], distribution[coarse]) - count) < _LIMIT * electrons:
         raise ValueError("The electron integral is unresolved on this radial grid.")
     outer = max(0, np.searchsorted(r, 0.8 * r[-1]) - 1)
     if len(r) - outer < 6 or not abs(_integral(r[outer:], distribution[outer:])) < _LIMIT:
@@ -64,8 +73,9 @@ def _count(r, distribution):
 
 def _check_driver(record, origin):
     request = origin["input"]
-    if (origin["functional"], record["exchange"], record["correlation"]) != ("lda", "Slater", "VWN (NIST)"):
-        raise ValueError("Expected dftatom nonrelativistic Slater and NIST VWN.")
+    model = (origin["functional"], record["exchange"], record["exchange_factor"], record["correlation"])
+    if model != ("lda", "Kohn-Sham", 2 / 3, "VWN (NIST)"):
+        raise ValueError("Expected dftatom nonrelativistic Kohn-Sham exchange (2/3) and NIST VWN.")
     if record["form"] != "n" or record["length_unit"] != "bohr":
         raise ValueError("The dftatom driver supplies n in electrons/bohr^3.")
     if type(request["Z"]) is not int or request["mode"] != "lda" or record["net_charge"] != 0:
@@ -158,7 +168,7 @@ def _convert(record):
     weight = 4 * math.pi * r**2
     density = (y / weight if form == "D" else y) / length**3
     bohr = r * length
-    converted = _count(bohr, 4 * math.pi * bohr**2 * density)
+    converted = _count(bohr, 4 * math.pi * bohr**2 * density, electrons)
     if not abs(converted - electrons) < _LIMIT:
         raise ValueError(f"Wrong electron number: expected {electrons}, integrated {converted}.")
     _cusp(bohr, density, z)
@@ -217,8 +227,16 @@ def _table(raw, z, intervals):
 
 
 def read_dftatom(
-    path: Path, *, z: int, intervals: int, occupations: list, version: str, revision: str,
-    executable_sha256: str, raw_sha256: str, convergence: dict,
+    path: Path,
+    *,
+    z: int,
+    intervals: int,
+    occupations: list,
+    version: str,
+    revision: str,
+    executable_sha256: str,
+    raw_sha256: str,
+    convergence: dict,
 ) -> dict:
     """
     Read a nonrelativistic atoms table in bohr, electrons per cubic bohr and Hartree.
@@ -254,17 +272,43 @@ def read_dftatom(
         shells, table, energy, count = _table(raw, z, intervals)
     except (IndexError, ValueError) as error:
         raise ValueError(f"Invalid dftatom output: {error}") from error
-    settings = dict(Z=z, mode="lda", intervals=intervals, executable_sha256=executable_sha256,
-                    occupations=[list(shell) for shell in occupations])
+    settings = dict(
+        Z=z,
+        mode="lda",
+        intervals=intervals,
+        executable_sha256=executable_sha256,
+        occupations=[list(shell) for shell in occupations],
+    )
     origin = dict(
-        program="dftatom", version=version, revision=revision, functional="lda", form="n",
-        input=settings, input_sha256=_digest(settings), convergence=copy.deepcopy(convergence),
-        executable_sha256=executable_sha256, raw_sha256=raw_sha256, total_hartree=energy, electrons_dftatom=count,
+        program="dftatom",
+        version=version,
+        revision=revision,
+        functional="lda",
+        form="n",
+        input=settings,
+        input_sha256=_digest(settings),
+        convergence=copy.deepcopy(convergence),
+        executable_sha256=executable_sha256,
+        raw_sha256=raw_sha256,
+        total_hartree=energy,
+        electrons_dftatom=count,
     )
     record = dict(
-        **copy.deepcopy(_ATOM), Z=z, element=ELEMENTS[z].symbol, electrons=float(z), net_charge=0.0, occupations=shells,
-        exchange="Slater", correlation="VWN (NIST)", length_unit="bohr", form="n", value_unit="electrons/bohr^3",
-        r=table[:, 0].tolist(), values=[[table[:, 2].tolist()]], origin=origin,
+        **copy.deepcopy(_ATOM),
+        Z=z,
+        element=ELEMENTS[z].symbol,
+        electrons=float(z),
+        net_charge=0.0,
+        occupations=shells,
+        exchange="Kohn-Sham",
+        exchange_factor=2 / 3,
+        correlation="VWN (NIST)",
+        length_unit="bohr",
+        form="n",
+        value_unit="electrons/bohr^3",
+        r=table[:, 0].tolist(),
+        values=[[table[:, 2].tolist()]],
+        origin=origin,
     )
     record["output_sha256"] = _digest(record)
     radial_density(record)

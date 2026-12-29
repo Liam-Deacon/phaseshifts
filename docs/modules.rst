@@ -64,7 +64,7 @@ phaseshifts.provenance
 ++++++++++++++++++++++
 
 .. automodule:: phaseshifts.provenance
-    :members: cached_phase, phase_key, verify_record, cache_entries
+    :members: cached_phases, phase_key, verify_record, cache_entries
 
 phaseshifts.elements
 ++++++++++++++++++++

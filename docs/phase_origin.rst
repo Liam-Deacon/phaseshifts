@@ -1,160 +1,223 @@
 Where a phase file came from
 ============================
 
-Use ``cached_phase`` to calculate mean phase shifts for a neutral atom
-in a bulk cell with one site. The same inputs go to the installed
-library and into the record. The cache is off by default.
+Use ``cached_phases`` to calculate one crystal or isolated slab. It
+writes one file per site or group of equivalent sites. A single
+``phases.json`` ties the files to the same calculation. Caching is
+optional. Import this module before loading the native library so
+that the package can check which build it uses.
 
 .. code-block:: text
 
-    cell + site + atom or density + probe + energy grid
-                            |
-               check units and settings
-                            |
-               add versions and digests
-                            |
-                      phase key
-                    /           \
-             check hit         solve on miss
-                    \           /
-                phase file + JSON record
-                            |
-                publish any new entry
+    cell + sites + free atoms or densities + probe + energy grid
+                               |
+                      check inputs and build
+                               |
+                        one phase key
+                       /             \
+                check hit       solve cell once
+                       \             /
+                     phase files + phases.json
 
-A copper example
-----------------
+Copper
+------
 
-Run this example in an empty directory. It writes a CLEED file and
-``Cu.phs.json``. The second call reads the same phase bytes from
-the cache. The CLEED header omits the user and clock so that the
-same calculation can reproduce the whole file.
+Run the examples in an empty directory. These are illustrative
+geometries. The second call uses the saved copper result. The CLEED
+header omits the user name and clock so that the two files can be
+compared byte for byte.
 
 .. code-block:: python
 
    from pathlib import Path
-   from phaseshifts.provenance import cached_phase, cache_entries, verify_record
+   from phaseshifts.provenance import cached_phases, cache_entries, verify_record
 
    a = 3.615 / 2
-   inputs = dict(
-       Z=29, cell=[[0., a, a], [a, 0., a], [a, a, 0.]],
-       position=[0., 0., 0.], radius=1.27, length_unit="angstrom",
-       model="local", density=None, speed_of_light=137.035999177,
-       probe_exchange=2/3, points=600, constant="mean",
+   copper = dict(
+       atoms={"Cu": dict(Z=29, model="local", density=None)},
+       sites=[dict(atom="Cu", position=[0., 0., 0.], radius=1.27, file="Cu.phs")],
+       cell=[[0., a, a], [a, 0., a], [a, a, 0.]], length_unit="angstrom",
+       speed_of_light=137.035999177, probe_exchange=2/3,
+       points=600, constant="mean", lmax=5, format="cleed",
        energies=[50., 100.], energy_unit="ev", zero="interstitial",
-       lmax=5, format="cleed",
    )
-   for name in ("Cu.phs", "again.phs"):
-       cached_phase(name, inputs, cache_dir="phase-cache")
-       verify_record(name, inputs)
-   assert Path("Cu.phs").read_bytes() == Path("again.phs").read_bytes()
+   for folder in ("cu", "again"):
+       Path(folder).mkdir()
+       cached_phases(folder, copper, cache_dir="phase-cache")
+       verify_record(folder, copper)
+   assert Path("cu/Cu.phs").read_bytes() == Path("again/Cu.phs").read_bytes()
    print(sum(cache_entries("phase-cache").values()), "bytes")
 
-All fields in the example are required. Give three cell vectors and
-a Cartesian position and radius in ``angstrom`` or ``bohr``. The site
-is fully occupied. For several inequivalent sites use the general
-crystal interface. Separate single-site calls each pay for a complete
-solution on a miss and cannot represent a multi-site cell.
+Wurtzite ZnO
+------------
 
-The local atom uses the library configuration for Z, Slater exchange
-and unpolarised NIST VWN correlation. The speed of light in atomic
-units applies to its Dirac orbitals and to scattering. For imported
-data it applies only to scattering. The probe exchange factor is
-dimensionless. Set the number of radial points with ``points`` and
-choose the interstitial constant with ``mean`` or ``mean_density``.
+Keep the probe and energy grid from the copper example. Give the
+four positions in Cartesian coordinates. The two zinc atoms share
+a file, as do the two oxygen atoms. Use a full precision table here.
+
+.. code-block:: python
+
+   from math import sqrt
+
+   a, c, u = 3.25, 5.2, 0.38
+   h = a * sqrt(3) / 2
+   zno = dict(
+       copper, format="rad", cell=[[a, 0, 0], [-a/2, h, 0], [0, 0, c]],
+       atoms={"Zn": dict(Z=30, model="local", density=None),
+              "O": dict(Z=8, model="local", density=None)},
+       sites=[
+           dict(atom="Zn", positions=[[0, 0, 0], [a/2, h/3, c/2]],
+                radius=1.02, file="Zn.phs"),
+           dict(atom="O", positions=[[0, 0, c*u], [a/2, h/3, c*(u+0.5)]],
+                radius=0.90, file="O.phs"),
+       ],
+   )
+   Path("zno").mkdir()
+   cached_phases("zno", zno, cache_dir="phase-cache")
+   for item in verify_record("zno", zno)["files"]:
+       print(item["file"], item["sites"], item["Z"], item["radius"])
+
+Site numbers start at zero and follow the positions in order.
+Within a group every position uses the same atom and radius.
+Before rounding, the largest absolute phase difference from the
+first position, modulo pi, must be at most 1e-10 rad across all
+requested energies and angular momenta. This only tests the chosen
+grid. If the check fails, give each position its own entry and file.
+
+Inputs and units
+----------------
+
+All fields shown in the copper request are required. Use three
+translation vectors for bulk or two for an isolated slab with the
+library's ``planes`` option. Use ``angstrom`` or ``bohr`` for vectors,
+positions and radii. Name every file explicitly. Use plain file
+names without folder parts. Names must differ even after converting
+case. The record name, ``.phases-writing`` and names ending in
+``.phasecache`` are reserved.
+
+The local atom uses the library configuration for Z, Kohn-Sham
+exchange with factor 2/3 and unpolarised NIST VWN correlation.
+The speed of light in atomic units applies to its Dirac orbitals
+and to scattering. For imported data it applies only to scattering.
+The probe exchange factor is dimensionless. Choose ``mean`` or
+``mean_density`` for the interstitial constant. Fewer than 600 radial
+points give a warning. Even at the default of 600, check convergence
+by repeating with more points.
 
 Supply increasing positive energies in ``ev`` or ``hartree`` relative
 to ``vacuum`` or the ``interstitial`` constant. Output energies are
 kinetic energies in Hartree. Phases are in radians for l = 0 through
 ``lmax``. The ``cleed`` writer removes jumps by multiples of pi and
-prints four decimals. Use ``format="rad"`` for a full precision text
-table of energy and mean phases before jump removal.
+prints four decimals. A ``rad`` table keeps the mean phases before
+jump removal.
 
-What makes a hit?
------------------
+Reusing a set
+-------------
 
-``phase_key(inputs)`` includes the calculation settings, installed
-versions, the library binary digest and the imported density digest
-when present. Key version 2 sorts object keys, keeps list order and
-uses the exact hexadecimal value of each float. It does not read old
-entries. Keep the original JSON bytes when transferring a record.
+``phase_key(inputs)`` includes all the settings, file assignments,
+installed versions, the native library digest and each imported
+density digest. Key version 3 sorts object keys, keeps list order
+and uses each float's exact hexadecimal value. Earlier cache entries
+are ignored. Use separate caches for different development checkouts
+with the same package version. Use an installed wheel with a SHA-256
+entry for the extension. Restart Python after changing the library.
 
-``verify_record(path)`` checks the record and the phase file against
-their SHA-256 digests. Pass the request too to check the calculation
-and installed versions. These checks detect accidental edits. They
-cannot establish authorship.
+``verify_record(folder)`` checks the record and every listed file
+against their SHA-256 digests. Pass the request too to check inputs
+and installed versions. The checks detect accidental edits. They
+cannot establish authorship. Keep the original JSON bytes when
+transferring a record.
 
-Choose distinct output paths for concurrent jobs. An existing JSON
-file must already verify against the phase file. A damaged cache hit
-stops the calculation. On a miss the output comes first. If a cache
-write then fails or a competing calculation stored different bytes,
-the output stays and a warning explains why. The first cache entry
-wins. Use a folder that supports hard links. Listing and removal with
-``cache_entries(folder, remove=True)`` skip links, unreadable files
+Use one existing output directory per set and one writer at a time.
+A repeat call can restore missing files if the record and remaining
+files still verify. With no record, replacing a named file requires
+``overwrite=True``. Use a fresh folder if a file has changed or the
+set of names differs. Invalid records stop the call.
+
+Files are staged together. If a replacement fails, the writer rolls
+back earlier replacements. A reader can see a transition between
+files. A crash or a second failure during rollback can interrupt it.
+If ``.phases-writing`` remains after a crash, check for a running
+writer and verify the set before reuse. Use a new folder if unsure.
+
+Omit ``cache_dir`` to disable caching. A hit checks the whole entry
+and repeats the recorded warnings. Damage stops the call. On a miss
+the writer tests hard links first. Without them it warns and solves
+without caching, so each miss costs another solution. New files
+follow the user's umask. Use a shared directory only with trusted
+writers. Concurrent cache writers keep the first entry and warn if
+results differ. If output fails after a solve, a writable cache still
+receives the result. A later cache failure leaves saved output intact.
+``cache_entries(folder, remove=True)`` skips links, unreadable files
 and damaged entries.
 
 Import a free atom
 ------------------
 
-``phaseshifts.dftatom.read_dftatom`` reads the native nonrelativistic
-``lda`` output of the dftatom ``atoms`` driver. It runs no program.
-Supply the original file digest, executable digest, version, revision,
-atomic number, interval count, occupations and convergence evidence
-from the run. See :func:`phaseshifts.dftatom.read_dftatom`.
-The first and third columns give radius and number density. The
-ground state potential does not enter the scattering calculation.
+:func:`phaseshifts.dftatom.read_dftatom` reads the nonrelativistic
+``lda`` output of the dftatom ``atoms`` driver. Supply the original
+file and executable digests, version, revision, Z, interval count,
+occupations and convergence evidence. The first and third columns
+give radius and number density. The ground state potential does
+not enter the scattering calculation.
 
-Keep the returned RadialV1 record as JSON alongside the result.
-For a saved neutral copper record, continue the example as follows.
+Keep the full RadialV1 record for each imported atom. The phase
+record saves its digest. For a saved copper density, continue the
+first example with the following code.
 
 .. code-block:: python
 
    import json
-   from phaseshifts.dftatom import radial_density
 
    atom = json.loads(Path("copper-radial.json").read_text())
-   print(radial_density(atom).converted_count)
-   imported = dict(inputs, model="imported", density=atom)
-   cached_phase("imported.phs", imported, cache_dir="phase-cache")
-   verify_record("imported.phs", imported)
+   imported = dict(copper, atoms={"Cu": dict(Z=29, model="imported", density=atom)})
+   Path("imported").mkdir()
+   cached_phases("imported", imported, cache_dir="phase-cache")
+   verify_record("imported", imported)
 
-The phase record stores the digest of the density record. To repeat
-the calculation supply the full record again. The example in
-``tests/hydrogen-lda.json`` shows the complete radial format. The
-samples have one part, one spin channel and one value per radius.
-Number density n counts electrons per volume. Only the radial
-distribution D includes the factor 4πr². Divide D by that factor
-once to recover n. Integrated charge is a different quantity.
+Local and imported atoms may share a cell. Different exchange or
+correlation models give a warning. For imports the configuration and
+functional labels are marked ``declared, not checked``. The occupation
+sum, element, Z and charge are checked. Samples alone cannot prove
+which configuration or functional produced them. A different density
+alone gives no assurance of better phases.
 
-The adapter checks the declared units and integrates the converted
-density before crystal normalisation. The integral alone cannot
-identify a wrong length scale. For a nonrelativistic point nucleus
-the logarithmic slope of n tends to −2Z in inverse bohr. The check
-uses the first sample and the first radius at or beyond the larger
-of twice that radius and 0.001/Z bohr. It requires a relative slope
-error below 0.0002. This can expose a unit swap, a wrong element or
-a distorted first sample. It cannot certify the density between or
-beyond those samples, its functional or its convergence. A sparse
-mesh near the nucleus may fail even for a correct continuous density.
+See ``tests/hydrogen-lda.json`` for the radial format. Number density
+n counts electrons per volume. The radial distribution D includes
+the factor 4πr². Divide D by that factor once to recover n.
+The adapter integrates the density before crystal normalisation.
 
-.. list-table:: When the calculation stops
+The integral alone cannot identify a wrong length scale. At a
+nonrelativistic point nucleus the logarithmic slope of n tends to
+−2Z in inverse bohr. The check uses the first radius and the first
+one at or beyond the larger of twice that radius and 0.001/Z bohr.
+The relative slope error must be below 0.0002. This can expose a
+unit swap, wrong element or distorted first sample. It cannot
+certify the rest of the density or its convergence. A sparse mesh
+can fail even for a correct continuous density.
+
+.. list-table:: What it cannot do
    :header-rows: 1
 
-   * - Input
-     - Reason
-   * - Unknown fields, units, negative lmax or unsupported settings
-     - This route has no temperature, damping, fractional occupancy or ion option.
-   * - Missing form, inconsistent unit labels or cumulative charge
-     - Supply n in electrons per cubic bohr or angstrom, or D in electrons per bohr or angstrom.
-   * - Relativistic, finite-nucleus, partial, pseudo or spin-resolved density
-     - The adapter requires an isolated nonrelativistic point nucleus and the full spin-summed electron density.
-   * - Wrong element, weighting, count or cusp
-     - The integral must differ from the requested electron count by less than 1e-7 electron.
+   * - Request
+     - Limit
+   * - Ions, partial occupancy or fractional shell populations
+     - Use neutral atoms on fully occupied sites with whole shell populations.
+   * - A slab matched to a separate bulk substrate
+     - Two translations describe isolated planes. No bulk reference is supplied.
+   * - Temperature, damping or custom local configurations
+     - Unknown fields and unsupported settings stop the call.
+   * - Integrated charge or missing form or unit
+     - Supply n per cubic bohr or angstrom, or D per bohr or angstrom.
+   * - Relativistic, finite-nucleus, partial, pseudo or spin-resolved imports
+     - Supply the full spin-summed density of an isolated nonrelativistic point nucleus.
+   * - Wrong count, weighting or cusp
+     - The count must agree to less than 1e-7 electron.
    * - Negative or nonfinite samples, unequal arrays or unordered radii
      - No clipping or repair is applied.
    * - Short range, large tail or coarse radial grid
      - Cover 1e-5 to 10 bohr. The outer fifth must contain less than 1e-7 electron.
-       Thinning by two must change the count by less than 1e-7 electron.
-   * - Missing evidence, failed run, ambiguous model or inconsistent digest
-     - The calculation stops without changing provider.
-
-Another density does **not** by itself give better phase shifts.
+       Keeping alternate points and the last point must change the count by
+       less than 1e-7 times the requested electron number.
+   * - Missing evidence, failed provider or inconsistent digest
+     - The call stops without changing provider.

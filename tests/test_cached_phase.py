@@ -5,6 +5,8 @@ import hashlib
 import json
 import math
 import multiprocessing
+import os
+import stat
 import warnings
 from importlib.util import find_spec
 from pathlib import Path
@@ -21,13 +23,10 @@ pytest.importorskip("phaseshifts_core")
 def settings():
     a = 1.8075
     return dict(
-        Z=29,
+        atoms={"Cu": dict(Z=29, model="local", density=None)},
+        sites=[dict(atom="Cu", position=[0.0, 0.0, 0.0], radius=1.27, file="Cu.phs")],
         cell=[[0.0, a, a], [a, 0.0, a], [a, a, 0.0]],
-        position=[0.0, 0.0, 0.0],
-        radius=1.27,
         length_unit="angstrom",
-        model="local",
-        density=None,
         speed_of_light=137.035999177,
         energies=[50.0, 100.0],
         energy_unit="ev",
@@ -41,7 +40,7 @@ def settings():
 
 
 CHANGES = {
-    "Z": 30,
+    "atoms.Cu.Z": 30,
     "cell.0.0": 0.02,
     "cell.0.1": 1.82,
     "cell.0.2": 1.85,
@@ -51,10 +50,10 @@ CHANGES = {
     "cell.2.0": 1.8,
     "cell.2.1": 1.81,
     "cell.2.2": 0.01,
-    "position.0": -0.0,
-    "position.1": 0.1,
-    "position.2": 0.2,
-    "radius": 1.25,
+    "sites.0.position.0": -0.0,
+    "sites.0.position.1": 0.1,
+    "sites.0.position.2": 0.2,
+    "sites.0.radius": 1.25,
     "length_unit": "bohr",
     "speed_of_light": 1e6,
     "energies.0": 55.0,
@@ -87,7 +86,7 @@ def test_canonical(monkeypatch):
     assert p.phase_key(dict(reversed(list(values.items())))) == key
     assert p._digest("eV") != p._digest("ev")
     assert p._digest(1.0) != p._digest(float.hex(1.0))
-    monkeypatch.setattr(p, "KEY_VERSION", 3)
+    monkeypatch.setattr(p, "KEY_VERSION", 4)
     assert p.phase_key(values) != key
 
 
@@ -137,19 +136,24 @@ def test_missing_input(field):
 )
 def test_invalid(field, value, tmp_path, monkeypatch):
     monkeypatch.setattr(p, "_calculate", pytest.fail)
+    x = settings()
+    target = x["atoms"]["Cu"] if field in x["atoms"]["Cu"] else x["sites"][0] if field in x["sites"][0] else x
+    target[field] = value
     with pytest.raises(ValueError, match=field):
-        p.cached_phase(tmp_path / "bad", dict(settings(), **{field: value}))
+        p.cached_phases(tmp_path, x)
 
 
 @pytest.mark.parametrize("invalid", [float("inf"), float("nan")])
 def test_nonfinite(invalid):
+    x = settings()
+    x["sites"][0]["radius"] = invalid
     with pytest.raises(ValueError, match="finite"):
-        p.phase_key(dict(settings(), radius=invalid))
+        p.phase_key(x)
 
 
 @pytest.fixture
 def solver(monkeypatch):
-    calculate = Mock(return_value=b"phase")
+    calculate = Mock(return_value={"Cu.phs": b"phase"})
     monkeypatch.setattr(p, "_calculate", calculate)
     return calculate
 
@@ -157,61 +161,69 @@ def solver(monkeypatch):
 def test_file(tmp_path, solver):
     path = tmp_path / "Cu.phs"
     x = settings()
-    record = p.cached_phase(path, x)
-    x["position"][0] = 1.0
-    assert p.verify_record(path) == record
+    record = p.cached_phases(tmp_path, x)
+    x["sites"][0]["position"][0] = 1.0
+    assert p.verify_record(tmp_path) == record
     binary = Path(find_spec("phaseshifts_core.phaseshifts_core").origin)
     assert record["inputs"]["provider"]["sha256"] == hashlib.sha256(binary.read_bytes()).hexdigest()
     assert path.read_bytes() == b"phase"
     with pytest.raises(ValueError, match="inputs"):
-        p.verify_record(path, x)
+        p.verify_record(tmp_path, x)
     path.write_bytes(b"phas")
-    with pytest.raises(ValueError, match="match"):
-        p.verify_record(path)
+    with pytest.raises(ValueError, match="swapped"):
+        p.verify_record(tmp_path)
     path.write_bytes(b"phase")
     record["inputs"]["lmax"] += 1
-    path.with_suffix(".phs.json").write_text(json.dumps(record))
-    with pytest.raises(ValueError, match="match"):
-        p.verify_record(path)
+    (tmp_path / "phases.json").write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="mismatch"):
+        p.verify_record(tmp_path)
+
+
+def test_tuple_round_trip(tmp_path, solver):
+    x = settings()
+    x["energies"] = tuple(x["energies"])
+    x["cell"] = tuple(map(tuple, x["cell"]))
+    x["sites"][0]["position"] = (0.0, 0.0, 0.0)
+    fresh = p.cached_phases(tmp_path, x, cache_dir=tmp_path)
+    assert fresh == p.verify_record(tmp_path, x) == p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
+    solver.assert_called_once()
 
 
 def test_duplicate_keys(tmp_path, solver):
-    path = tmp_path / "out"
-    p.cached_phase(path, settings())
-    side = tmp_path / "out.json"
+    p.cached_phases(tmp_path, settings())
+    side = tmp_path / "phases.json"
     side.write_text('{"key":"ignored",' + side.read_text()[1:])
     with pytest.raises(ValueError, match="Duplicate"):
-        p.verify_record(path)
+        p.verify_record(tmp_path)
 
 
 def test_changed_during_run(tmp_path, solver):
     def change(x, *args):
-        x["position"][0] = 1.0
-        return b"phase"
+        x["sites"][0]["positions"][0][0] = 1.0
+        return {"Cu.phs": b"phase"}
 
     solver.side_effect = change
     with pytest.raises(ValueError, match="changed during"):
-        p.cached_phase(tmp_path / "out", settings(), cache_dir=tmp_path)
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     assert not list(tmp_path.iterdir())
 
 
 def test_no_fallback(tmp_path, solver):
-    path = tmp_path / "out"
     for value in (b"first", b"second"):
-        solver.return_value = value
-        p.cached_phase(path, settings())
-        assert path.read_bytes() == value
+        solver.return_value = {"Cu.phs": value}
+        p.cached_phases(tmp_path, settings())
+        assert (tmp_path / "Cu.phs").read_bytes() == value
     assert len(list(tmp_path.iterdir())) == 2
     solver.side_effect = RuntimeError("provider failed")
     with pytest.raises(RuntimeError, match="provider failed"):
-        p.cached_phase(path, settings(), cache_dir=tmp_path)
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     assert not p.cache_entries(tmp_path)
-    assert p.verify_record(path)["phase_sha256"] == hashlib.sha256(b"second").hexdigest()
+    assert p.verify_record(tmp_path)["files"][0]["sha256"] == hashlib.sha256(b"second").hexdigest()
 
 
 def test_cache(tmp_path, solver):
     folder = tmp_path / "cache"
-    record = p.cached_phase(tmp_path / "output", settings(), cache_dir=folder)
+    record = p.cached_phases(tmp_path, settings(), cache_dir=folder)
     (entry,) = folder.iterdir()
     size = entry.stat().st_size
     unrelated = folder / ("f" * 64 + ".phasecache")
@@ -224,7 +236,7 @@ def test_cache(tmp_path, solver):
 
 
 def test_listing(tmp_path, solver, monkeypatch):
-    p.cached_phase(tmp_path / "out", settings(), cache_dir=tmp_path)
+    p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     (entry,) = tmp_path.glob("*.phasecache")
     with monkeypatch.context() as patch:
         patch.setattr(Path, "read_bytes", Mock(side_effect=PermissionError("denied")))
@@ -242,101 +254,103 @@ def test_listing(tmp_path, solver, monkeypatch):
 
 @pytest.mark.parametrize("damage", ["cut", "edit", "swap", "empty"])
 def test_damage(tmp_path, damage, solver):
-    path = tmp_path / "file"
-    p.cached_phase(path, settings(), cache_dir=tmp_path)
+    path = tmp_path / "Cu.phs"
+    p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     (entry,) = tmp_path.glob("*.phasecache")
     raw = entry.read_bytes()
-    solver.return_value = b"different"
-    p.cached_phase(path, dict(settings(), lmax=6), cache_dir=tmp_path)
+    solver.return_value = {"Cu.phs": b"different"}
+    p.cached_phases(tmp_path, dict(settings(), lmax=6), cache_dir=tmp_path)
     (other,) = set(tmp_path.glob("*.phasecache")) - {entry}
     entry.write_bytes({"cut": raw[:-1], "edit": raw[:-1] + b"x", "swap": other.read_bytes(), "empty": b""}[damage])
     with pytest.raises(ValueError, match="Damaged phase cache"):
-        p.cached_phase(path, settings(), cache_dir=tmp_path)
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     assert path.read_bytes() == b"different"
 
 
 def test_link_and_output_collision(tmp_path, solver):
     entry = tmp_path / (p.phase_key(settings()) + ".phasecache")
-    with pytest.raises(ValueError, match="same file"):
-        p.cached_phase(entry, settings(), cache_dir=tmp_path)
+    with pytest.raises(ValueError, match="separate"):
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path / "Cu.phs")
     saved = tmp_path / "saved"
-    saved.write_bytes(p._entry(p.phase_key(settings()), b"fake"))
+    saved.write_bytes(b"fake")
     entry.symlink_to(saved)
     with pytest.raises(ValueError, match="regular phase cache"):
-        p.cached_phase(tmp_path / "out", settings(), cache_dir=tmp_path)
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     solver.assert_not_called()
 
 
 def test_before_solver(tmp_path, solver):
-    path = tmp_path / "out"
     with pytest.raises(FileNotFoundError, match="missing"):
-        p.cached_phase(tmp_path / "missing" / "out", settings())
+        p.cached_phases(tmp_path / "missing" / "out", settings())
     bad = tmp_path / "unwritable"
     bad.write_text("file")
     with pytest.raises(FileExistsError, match="unwritable"):
-        p.cached_phase(path, settings(), cache_dir=bad)
-    other = tmp_path / "out.json"
+        p.cached_phases(tmp_path, settings(), cache_dir=bad)
+    other = tmp_path / "phases.json"
     other.write_text('{"mine":1}')
     with pytest.raises(ValueError, match="Invalid phase record"):
-        p.cached_phase(path, settings())
+        p.cached_phases(tmp_path, settings())
     assert other.read_text() == '{"mine":1}'
-    assert not path.exists()
+    assert not (tmp_path / "Cu.phs").exists()
     solver.assert_not_called()
 
 
 def test_read_only_cache(tmp_path, solver, monkeypatch):
     folder = tmp_path / "cache"
-    original = p.TemporaryFile
+    original = p.TemporaryDirectory
 
     def open_probe(*, dir):
         if dir == folder:
             raise PermissionError("read-only cache")
         return original(dir=dir)
 
-    monkeypatch.setattr(p, "TemporaryFile", open_probe)
+    monkeypatch.setattr(p, "TemporaryDirectory", open_probe)
     with pytest.raises(PermissionError, match="read-only cache"):
-        p.cached_phase(tmp_path / "out", settings(), cache_dir=folder)
+        p.cached_phases(tmp_path, settings(), cache_dir=folder)
     solver.assert_not_called()
 
 
 def test_unrelated_file_appears(tmp_path, solver):
-    other = tmp_path / "out.json"
+    other = tmp_path / "phases.json"
 
     def late(*args):
         other.write_text('{"user":1}')
-        return b"phase"
+        return {"Cu.phs": b"phase"}
 
     solver.side_effect = late
     with pytest.raises(ValueError, match="Invalid phase record"):
-        p.cached_phase(tmp_path / "out", settings(), cache_dir=tmp_path)
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     assert other.read_text() == '{"user":1}'
-    assert not p.cache_entries(tmp_path)
+    assert len(p.cache_entries(tmp_path)) == 1
 
 
 def test_publish(tmp_path, solver, monkeypatch):
-    out = tmp_path / "out"
+    link = os.link
 
     def full(source, target):
-        assert p.verify_record(out, settings())
+        if target.suffix != ".phasecache":
+            return link(source, target)
+        record = p.verify_record(tmp_path, settings())
         assert source != target and not target.exists()
-        assert Path(source).read_bytes() == p._entry(p.phase_key(settings()), b"phase")
+        assert Path(source).read_bytes() == p._entry(record, {"Cu.phs": b"phase"})
         raise OSError("No space left")
 
     monkeypatch.setattr(p.os, "link", full)
     with pytest.warns(RuntimeWarning, match="No space left"):
-        p.cached_phase(out, settings(), cache_dir=tmp_path)
-    assert out.read_bytes() == b"phase" and not p.cache_entries(tmp_path)
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
+    assert (tmp_path / "Cu.phs").read_bytes() == b"phase" and not p.cache_entries(tmp_path)
 
 
 def _worker(folder, index, barrier, different):
     def calculate(*args):
         barrier.wait(timeout=60)
-        return (str(index).encode() if different else b"phase") * 10000
+        return {"Cu.phs": (str(index).encode() if different else b"phase") * 10000}
 
     p._calculate = calculate
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        p.cached_phase(folder / str(index), settings(), cache_dir=folder)
+        (folder / str(index)).mkdir()
+        p.cached_phases(folder / str(index), settings(), cache_dir=folder)
         if caught:
             (folder / ("warn" + str(index))).write_text(str(caught[0].message))
 
@@ -352,14 +366,15 @@ def test_writers(tmp_path, different):
         process.join(90)
         assert process.exitcode == 0
     assert len(p.cache_entries(tmp_path)) == 1
-    p.cached_phase(tmp_path / "again", settings(), cache_dir=tmp_path)
-    result = (tmp_path / "again").read_bytes()
+    (tmp_path / "again").mkdir()
+    p.cached_phases(tmp_path / "again", settings(), cache_dir=tmp_path)
+    result = (tmp_path / "again" / "Cu.phs").read_bytes()
     if different:
         (warning,) = tmp_path.glob("warn*")
         assert "Kept the first" in warning.read_text()
-        assert result == (tmp_path / str(1 - int(warning.name[-1]))).read_bytes()
+        assert result == (tmp_path / str(1 - int(warning.name[-1])) / "Cu.phs").read_bytes()
         for i in (0, 1):
-            assert (tmp_path / str(i)).read_bytes() == str(i).encode() * 10000
+            assert (tmp_path / str(i) / "Cu.phs").read_bytes() == str(i).encode() * 10000
             p.verify_record(tmp_path / str(i))
     else:
         assert not list(tmp_path.glob("warn*")) and result == b"phase" * 10000
@@ -371,13 +386,17 @@ def test_real_phases(tmp_path, monkeypatch):
     x = dict(settings(), format="cleed")
     calls = Mock(wraps=p._calculate)
     monkeypatch.setattr(p, "_calculate", calls)
-    fresh, hit = tmp_path / "Cu.phs", tmp_path / "hit.phs"
-    p.cached_phase(fresh, x, cache_dir=tmp_path)
-    p.cached_phase(hit, dict(reversed(list(x.items()))), cache_dir=tmp_path)
+    fresh, hit = tmp_path / "fresh", tmp_path / "hit"
+    fresh.mkdir()
+    hit.mkdir()
+    p.cached_phases(fresh, x, cache_dir=tmp_path)
+    p.cached_phases(hit, dict(reversed(list(x.items()))), cache_dir=tmp_path)
     calls.assert_called_once()
-    assert fresh.read_bytes() == hit.read_bytes()
+    data = (fresh / "Cu.phs").read_bytes()
+    assert data == (hit / "Cu.phs").read_bytes()
+    assert hashlib.sha256(data).hexdigest() == "ee3481581545e00d879bdeff9743493e289f75b51cca1fd81567c4e5add54610"
     assert p.verify_record(fresh, x) == p.verify_record(hit)
-    energies, phases = read_cleed(hit.read_text())
+    energies, phases = read_cleed((hit / "Cu.phs").read_text())
     assert np.shape(phases) == (2, 1, 6)
     np.testing.assert_allclose(energies, np.array(x["energies"]) / p.core.EV, atol=0.00005)
 
@@ -391,14 +410,15 @@ def test_real_changes(tmp_path):
     ):
         values = dict(x, **change)
         file = tmp_path / str(i)
-        p.cached_phase(file, values, cache_dir=tmp_path)
+        file.mkdir()
+        p.cached_phases(file, values, cache_dir=tmp_path)
         p.verify_record(file, values)
         c = values["speed_of_light"]
         atom = ps.free_atom(29, model="local", speed_of_light=c)
         solid = ps.crystal(
             [atom.atom()],
             x["cell"],
-            [ps.Site(x["position"], 0, x["radius"])],
+            [ps.Site([0.0, 0.0, 0.0], 0, 1.27)],
             length_unit="angstrom",
             exchange=2 / 3,
             points=values["points"],
@@ -406,7 +426,7 @@ def test_real_changes(tmp_path):
         )
         e = solid.energies_hartree(x["energies"], energy_unit="ev") if i == 1 else np.array(x["energies"]) / p.core.EV
         ref = ps.phases(solid.potential(0), e, 5, energy_unit="hartree", speed_of_light=c).mean_rad
-        np.testing.assert_array_equal(np.loadtxt(file)[:, 1:], ref)
+        np.testing.assert_array_equal(np.loadtxt(file / "Cu.phs")[:, 1:], ref)
         if i:
             assert not np.array_equal(ref, base)
         else:
@@ -418,14 +438,86 @@ def test_real_changes(tmp_path):
 def test_real_import(tmp_path, first_import):
     from test_atom_density import stored
 
-    x = dict(settings(), Z=1)
-    y = dict(x, model="imported", density=stored())
+    x = settings()
+    x["atoms"] = {"H": dict(Z=1, model="local", density=None)}
+    x["sites"][0].update(atom="H", file="H.phs")
+    y = dict(x, atoms={"H": dict(Z=1, model="imported", density=stored())})
     if first_import:
         x, y = y, x
     a, b = tmp_path / "a", tmp_path / "b"
+    (tmp_path / "fresh").mkdir()
     for path, values in [(a, x), (b, y)]:
-        p.cached_phase(path, values, cache_dir=tmp_path)
-        p.cached_phase(tmp_path / "fresh", values)
-        assert path.read_bytes() == (tmp_path / "fresh").read_bytes()
+        path.mkdir()
+        p.cached_phases(path, values, cache_dir=tmp_path)
+        p.cached_phases(tmp_path / "fresh", values)
+        assert (path / "H.phs").read_bytes() == (tmp_path / "fresh" / "H.phs").read_bytes()
     assert len(p.cache_entries(tmp_path)) == 2
-    assert a.read_bytes() != b.read_bytes()
+    assert (a / "H.phs").read_bytes() != (b / "H.phs").read_bytes()
+
+
+def test_undeclared_output(tmp_path, solver):
+    foreign = tmp_path / "Cu.phs"
+    foreign.write_bytes(b"user")
+    with pytest.raises(ValueError, match="overwrite=True"):
+        p.cached_phases(tmp_path, settings())
+    with pytest.raises(ValueError, match="boolean"):
+        p.cached_phases(tmp_path, settings(), overwrite="no")
+    assert foreign.read_bytes() == b"user"
+    solver.assert_not_called()
+    p.cached_phases(tmp_path, settings(), overwrite=True)
+    assert foreign.read_bytes() == b"phase"
+
+
+def test_no_hard_links(tmp_path, solver, monkeypatch):
+    def unsupported(*args):
+        solver.assert_not_called()
+        raise OSError("not supported")
+
+    monkeypatch.setattr(p.os, "link", unsupported)
+    with pytest.warns(RuntimeWarning, match="hard links.*not supported"):
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
+    solver.assert_called_once()
+    assert p.verify_record(tmp_path) and not p.cache_entries(tmp_path)
+
+
+def test_modes(tmp_path, solver):
+    original = os.umask(0o027)
+    try:
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
+    finally:
+        os.umask(original)
+    if os.name == "posix":
+        assert {stat.S_IMODE(f.stat().st_mode) for f in tmp_path.iterdir()} == {0o640}
+
+
+@pytest.mark.parametrize("change", ["version", "binary", "unverified", "removed"])
+def test_replaced_core(tmp_path, solver, change, monkeypatch):
+    p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
+    ps, _ = p.core.library()
+    if change == "version":
+        monkeypatch.setattr(p.core, "library", lambda: (ps, "2.1.0"))
+    elif change == "removed":
+        monkeypatch.setattr(ps.phaseshifts_core, "__file__", str(tmp_path / "missing.so"))
+    elif change == "binary":
+        original = Path.read_bytes
+        binary = Path(ps.phaseshifts_core.__file__).resolve()
+        monkeypatch.setattr(Path, "read_bytes", lambda file: b"updated" if file == binary else original(file))
+    else:
+        monkeypatch.setattr(p, "_BUILD", None)
+    with pytest.raises(ValueError, match="restart Python"):
+        p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
+    solver.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("change", "message"), [({"length_unit": "bohr"}, "lattice"), ({"points": 7}, "7 radial points")]
+)
+def test_warning_replay(tmp_path, change, message, monkeypatch):
+    calls = Mock(wraps=p._calculate)
+    monkeypatch.setattr(p, "_calculate", calls)
+    for _ in range(2):
+        with pytest.warns(p.core.library()[0].PhaseShiftWarning, match=message) as caught:
+            r = p.cached_phases(tmp_path, dict(settings(), **change), cache_dir=tmp_path)
+        assert r["warnings"] == [str(w.message) for w in caught]
+        assert r == p.verify_record(tmp_path)
+    calls.assert_called_once()

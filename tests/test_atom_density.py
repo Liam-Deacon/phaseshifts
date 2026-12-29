@@ -362,7 +362,12 @@ def test_copper_cusp(wrong):
     atom = ps.free_atom(z, model="local", speed_of_light=1e6)
     unit = "angstrom" if wrong == "length" else "bohr"
     inputs = dict(
-        Z=29, occupations=ps.configuration(29), exchange="Slater", correlation="VWN (NIST)", length_unit=unit, form="n"
+        Z=29,
+        occupations=ps.configuration(29),
+        exchange="Kohn-Sham",
+        correlation="VWN (NIST)",
+        length_unit=unit,
+        form="n",
     )
     record = dict(
         da._ATOM,
@@ -384,5 +389,58 @@ def test_copper_cusp(wrong):
         input_sha256=_digest(inputs),
         convergence=dict(converged=True, evidence=f"Converged in {atom.summary.iterations} steps."),
     )
+    with pytest.raises(ValueError, match="cusp"):
+        da.radial_density(seal(record))
+
+
+@pytest.mark.parametrize(("z", "digits"), [(8, None), (29, None), (79, None), (92, None), (79, 8)])
+def test_relative_thinning(z, digits):
+    pytest.importorskip("phaseshifts_core")
+    ps, version = library()
+    step = 0.0125 if digits else 0.025
+    atom = ps.free_atom(z, model="local", exchange=2 / 3, speed_of_light=1e6, step=step)
+    y = atom.density_per_bohr3
+    if digits:
+        y = np.array([float(f"{v:.8g}") for v in y])
+    inputs = dict(
+        Z=z,
+        occupations=ps.configuration(z),
+        exchange="Kohn-Sham",
+        exchange_factor=2 / 3,
+        correlation="VWN (NIST)",
+        length_unit="bohr",
+        form="n",
+    )
+    record = dict(
+        da._ATOM,
+        **inputs,
+        element=da.ELEMENTS[z].symbol,
+        electrons=float(z),
+        net_charge=0.0,
+        value_unit="electrons/bohr^3",
+        r=atom.r_bohr.tolist(),
+        values=[[y.tolist()]],
+    )
+    inputs.update(speed_of_light=1e6, model="local", step=step, digits=digits)
+    record["origin"] = dict(
+        program="phaseshifts-core",
+        version=version,
+        revision=version,
+        functional="local",
+        form="n",
+        input=inputs,
+        input_sha256=_digest(inputs),
+        convergence=dict(converged=True, evidence=f"Converged in {atom.summary.iterations} steps."),
+    )
+    density = da.radial_density(seal(record))
+    assert abs(density.converted_count - z) < 1e-7
+
+
+def test_near_cusp_error():
+    record = hydrogen()
+    r = np.array(record["r"])
+    # A one-percent slope error confined to the first few thousandths of a bohr.
+    factor = np.exp(-0.02 * np.minimum(r, 0.002) * (r < 0.003))
+    record["values"] = [[(np.asarray(record["values"][0][0]) * factor).tolist()]]
     with pytest.raises(ValueError, match="cusp"):
         da.radial_density(seal(record))
