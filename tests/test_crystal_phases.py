@@ -40,8 +40,8 @@ def nickel_oxide():
         atoms={"Ni": local(28), "O": local(8)},
         cell=[[0, a, a], [a, 0, a], [a, a, 0]],
         sites=[
-            dict(atom="Ni", position=[0, 0, 0], radius=1.02, file="Ni.phs"),
-            dict(atom="O", position=[a, 0, 0], radius=0.95, file="O.phs"),
+            dict(atom="Ni", positions=[[0, 0, 0]], radius=1.02, file="Ni.phs"),
+            dict(atom="O", positions=[[a, 0, 0]], radius=0.95, file="O.phs"),
         ],
     )
 
@@ -54,15 +54,14 @@ def direct(x, slab):
     atoms = []
     for a in x["atoms"].values():
         if a["density"] is None:
-            atom = ps.free_atom(a["Z"], model="local", exchange=2 / 3, speed_of_light=x["speed_of_light"])
+            atom = ps.free_atom(a["Z"], model=a["model"], exchange=2 / 3, speed_of_light=x["speed_of_light"])
         else:
             atom = radial_density(a["density"])
         atoms.append(atom.atom())
     sites, files = [], []
     for s in x["sites"]:
-        positions = s["positions"] if "positions" in s else [s["position"]]
         kind = list(x["atoms"]).index(s["atom"])
-        for position in positions:
+        for position in s["positions"]:
             sites.append(ps.Site(position, kind, s["radius"]))
             files.append(s["file"])
     crystal = ps.crystal(
@@ -95,14 +94,16 @@ def compare(folder, x, slab="bulk"):
         assert np.max(np.abs(diff - np.rint(diff / np.pi) * np.pi)) <= 1e-12
 
 
-@pytest.mark.parametrize("example", ["Cu", "ZnO", "NiO", "slab", "probe", "hartree", "bohr"])
+@pytest.mark.parametrize("example", ["Cu", "ZnO", "NiO", "slab", "slab_vacuum", "probe", "hartree", "bohr"])
 def test_direct(tmp_path, example, monkeypatch):
     x = settings()
     if example == "ZnO":
         x = zinc_oxide()
     elif example == "NiO":
         x = nickel_oxide()
-    elif example == "slab":
+    elif example.startswith("slab"):
+        if example == "slab_vacuum":
+            x.update(zero="vacuum", constant="mean_density")
         x.update(cell=[[2.56, 0, 0], [0, 2.56, 0]])
     elif example == "probe":
         x.update(probe_exchange=1.0)
@@ -140,10 +141,11 @@ def test_direct(tmp_path, example, monkeypatch):
             sites=[2 * i, 2 * i + 1] if example == "ZnO" else [i],
             file=name,
             sha256=hashlib.sha256(data).hexdigest(),
+            max_difference_rad=pytest.approx(0.0, abs=1e-12),
         )
         atom = r["inputs"]["atoms"][site["atom"]]
         assert atom["exchange"] == "Kohn-Sham" and atom["exchange_factor"] == 2 / 3
-    compare(tmp_path, x, slab="planes" if example == "slab" else "bulk")
+    compare(tmp_path, x, slab="planes" if example.startswith("slab") else "bulk")
 
 
 @pytest.mark.parametrize("field", ["atom", "radius", "file"])
@@ -169,7 +171,7 @@ def test_inequivalent(tmp_path):
         p.cached_phases(tmp_path, x, cache_dir=tmp_path)
     assert not list(tmp_path.iterdir())
     x["sites"] = [
-        dict(atom=s["atom"], position=pos, radius=s["radius"], file=f"{s['atom']}{i}.phs")
+        dict(atom=s["atom"], positions=[pos], radius=s["radius"], file=f"{s['atom']}{i}.phs")
         for s in x["sites"]
         for i, pos in enumerate(s["positions"])
     ]
@@ -191,7 +193,6 @@ def test_inequivalent(tmp_path):
         "a\\b",
         "f:a",
         "Phases.json",
-        ".phases-writing",
         "f.phasecache",
         "a\x00b",
         "a.",
@@ -211,7 +212,7 @@ def test_names(name):
         ("charge", "charge"),
         ("fraction", "fraction"),
         ("atom", "Missing or unused"),
-        ("positions", "position"),
+        ("position", "position"),
     ],
 )
 def test_site_fields(field, reason):
@@ -272,19 +273,11 @@ def test_rollback(tmp_path, monkeypatch, fail_at):
     assert p.verify_record(tmp_path, x)["key"] != old["key"]
 
 
-def test_busy(tmp_path):
-    lock = tmp_path / ".phases-writing"
-    lock.mkdir()
-    with pytest.raises(FileExistsError, match=".phases-writing"):
-        p.cached_phases(tmp_path, nickel_oxide())
-    assert list(tmp_path.iterdir()) == [lock]
-
-
 def imported(record, z=1):
     return dict(
         settings(),
         atoms={"H": dict(Z=z, model="imported", density=record)},
-        sites=[dict(atom="H", position=[0, 0, 0], radius=1.27, file="H.phs")],
+        sites=[dict(atom="H", positions=[[0, 0, 0]], radius=1.27, file="H.phs")],
     )
 
 
@@ -353,3 +346,130 @@ def test_site_collision(tmp_path):
     with pytest.raises(ValueError, match="regular output file"):
         p.cached_phases(tmp_path, x, overwrite=True)
     assert a.read_text() == "user file"
+
+
+@pytest.mark.parametrize("model", ["relativistic", "exchange_only", "hartree_fock"])
+def test_free_atom(tmp_path, model):
+    x = settings()
+    key = p.phase_key(x)
+    x["atoms"]["Cu"]["model"] = model
+    record = p.cached_phases(tmp_path, x)
+    atom = record["inputs"]["atoms"]["Cu"]
+    assert key != record["key"] and atom["model"] == model
+    assert atom["correlation"] == ("VWN (NIST)" if model == "relativistic" else "none")
+    assert atom["exchange_factor"] == (None if model == "hartree_fock" else 2 / 3)
+    compare(tmp_path, x)
+
+
+def test_default_crystal(tmp_path):
+    from phaseshifts.model import Atom, MTZ_model, Unitcell
+
+    x = settings()
+    x["atoms"]["Cu"]["model"] = "relativistic"
+    cell = Unitcell(3.615, 3.615, x["cell"])
+    bulk = MTZ_model(cell, [Atom("Cu", [0, 0, 0], radius=1.27)])
+    ref = p.core.calculate(bulk, bulk, np.array(x["energies"]) / p.core.EV)
+    assert ref.atom_model == "relativistic"
+    x["lmax"] = ref.atoms[0].lmax
+    p.cached_phases(tmp_path, x)
+    np.testing.assert_allclose(np.loadtxt(tmp_path / "Cu.phs")[:, 1:], ref.atoms[0].phases, rtol=0, atol=1e-12)
+
+
+def test_rounded(tmp_path):
+    x = zinc_oxide()
+    for site in x["sites"]:
+        site["positions"] = np.round(site["positions"], 4).tolist()
+    r = p.cached_phases(tmp_path, x, cache_dir=tmp_path)
+    assert r == p.cached_phases(tmp_path, x, cache_dir=tmp_path)
+    for item in r["files"]:
+        assert 0 < item["max_difference_rad"] <= 1e-5
+    compare_rounded = list(direct(x, "bulk"))
+    for item in r["files"]:
+        a, b = (compare_rounded[i][2] for i in item["sites"])
+        assert item["max_difference_rad"] == pytest.approx(np.max(abs(a - b)), abs=1e-12)
+
+
+@pytest.mark.parametrize("offset", [np.pi, 8e-6, 1e-5, 2e-5])
+def test_all_positions_and_l(tmp_path, monkeypatch, offset):
+    # Control only the last partial wave at the final energy of the third site.
+    x = settings()
+    x["cell"][2] = [3 * v for v in x["cell"][2]]
+    x["sites"][0]["positions"] = [[i * 1.8075, i * 1.8075, 0] for i in range(3)]
+    ps, _ = p.core.library()
+    rows = np.zeros((2, 6))
+    middle = rows.copy()
+    middle[0, 1] = 4e-6
+    last = rows.copy()
+    last[-1, -1] = offset
+    monkeypatch.setattr(ps, "phases", Mock(side_effect=[Mock(mean_rad=t) for t in (rows, middle, last)]))
+    if offset == 2e-5:
+        with pytest.raises(
+            ValueError, match=r"Cu.phs: sites 0 and 2 differ by 2e-05 rad.*limit 1e-05.*more digits or separate files"
+        ):
+            p.cached_phases(tmp_path, x)
+        assert not list(tmp_path.iterdir())
+    else:
+        r = p.cached_phases(tmp_path, x)
+        assert r["files"][0]["max_difference_rad"] == pytest.approx(max(4e-6, offset % np.pi), abs=1e-14)
+
+
+def nickel_on_copper():
+    a = 1.278
+    h, d = a * math.sqrt(3), 2 * a * math.sqrt(2 / 3)
+    cell = [[a, -h, 0], [a, h, 0], [0, 0, -3 * d]]
+    layers = [[0, 0, 0], [a, -h / 3, -d], [a, h / 3, -2 * d]]
+    return dict(
+        settings(),
+        atoms={name: dict(Z=z, model="relativistic", density=None) for name, z in (("Ni", 28), ("Cu", 29))},
+        cell=cell[:2],
+        sites=[dict(atom="Ni", positions=[[a, h / 3, d]], radius=1.15, file="Ni_ad.phs")],
+        bulk=dict(cell=cell, repeats=3, sites=[dict(atom="Cu", positions=layers, radius=1.17, file="Cu_sub.phs")]),
+        energy_unit="hartree",
+        energies=p.core.energy_grid(50, 100, 50).tolist(),
+        lmax=7,
+    )
+
+
+def test_surface_on_bulk(tmp_path, monkeypatch):
+    # A single Ni overlayer on Cu(111). Use the unrounded result of core.run.
+    monkeypatch.chdir(tmp_path)
+    a = 1.278
+    h, d = a * math.sqrt(3), 2 * a * math.sqrt(2 / 3)
+    plane = f"a1: {a} {-h} 0\na2: {a} {h} 0\n"
+    Path("cu.bul").write_text(
+        plane + f"a3: 0 0 {-3 * d}\npb: Cu_sub 0 0 0\npb: Cu_sub {a} {-h / 3} {-d}\npb: Cu_sub {a} {h / 3} {-2 * d}\n"
+    )
+    Path("ni.inp").write_text(plane + f"po: Ni_ad {a} {h / 3} {d}\n")
+    write = Mock(wraps=p.core._write_files)
+    monkeypatch.setattr(p.core, "_write_files", write)
+    p.core.run("cu.bul", "ni.inp", format="cleed", range=(50, 100, 50), lmax=7)
+    ref = write.call_args.args[1]
+    x = nickel_on_copper()
+    folder = tmp_path / "set"
+    folder.mkdir()
+    r = p.cached_phases(folder, x, cache_dir=folder)
+    assert p.cached_phases(folder, x, cache_dir=folder) == p.verify_record(folder, x) == r
+    assert [f["sites"] for f in r["files"]] == [[0], [1, 2, 3]]
+    assert {atom.name for atom in ref.atoms} == {"Cu_sub", "Ni_ad"}
+    for atom in ref.atoms:
+        t = np.loadtxt(folder / (atom.name + ".phs"))
+        np.testing.assert_allclose(t[:, 0], ref.energies, rtol=0, atol=1e-14)
+        np.testing.assert_allclose(t[:, 1:], atom.phases, rtol=0, atol=1e-12)
+    x["bulk"]["repeats"] += 1
+    assert p.phase_key(x) != r["key"]
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("cell", [[1, 0, 0], [0, 1, 0], [0, 0, -1]], "surface vectors"),
+        ("repeats", 0, "positive"),
+        ("sites", [], "bulk sites"),
+        ("other", True, "other"),
+    ],
+)
+def test_invalid_substrate(field, value, reason):
+    x = nickel_on_copper()
+    x["bulk"][field] = value
+    with pytest.raises(ValueError, match=reason):
+        p.phase_key(x)

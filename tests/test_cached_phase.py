@@ -24,7 +24,7 @@ def settings():
     a = 1.8075
     return dict(
         atoms={"Cu": dict(Z=29, model="local", density=None)},
-        sites=[dict(atom="Cu", position=[0.0, 0.0, 0.0], radius=1.27, file="Cu.phs")],
+        sites=[dict(atom="Cu", positions=[[0.0, 0.0, 0.0]], radius=1.27, file="Cu.phs")],
         cell=[[0.0, a, a], [a, 0.0, a], [a, a, 0.0]],
         length_unit="angstrom",
         speed_of_light=137.035999177,
@@ -50,9 +50,9 @@ CHANGES = {
     "cell.2.0": 1.8,
     "cell.2.1": 1.81,
     "cell.2.2": 0.01,
-    "sites.0.position.0": -0.0,
-    "sites.0.position.1": 0.1,
-    "sites.0.position.2": 0.2,
+    "sites.0.positions.0.0": -0.0,
+    "sites.0.positions.0.1": 0.1,
+    "sites.0.positions.0.2": 0.2,
     "sites.0.radius": 1.25,
     "length_unit": "bohr",
     "speed_of_light": 1e6,
@@ -86,7 +86,7 @@ def test_canonical(monkeypatch):
     assert p.phase_key(dict(reversed(list(values.items())))) == key
     assert p._digest("eV") != p._digest("ev")
     assert p._digest(1.0) != p._digest(float.hex(1.0))
-    monkeypatch.setattr(p, "KEY_VERSION", 4)
+    monkeypatch.setattr(p, "KEY_VERSION", 5)
     assert p.phase_key(values) != key
 
 
@@ -125,7 +125,7 @@ def test_missing_input(field):
         ("points", 0),
         ("radius", 0),
         ("speed_of_light", -1.0),
-        ("position", [0, 0]),
+        ("positions", [[0, 0]]),
         ("cell", [[0.0]]),
         ("energies", []),
         ("energies", [-1.0]),
@@ -153,7 +153,7 @@ def test_nonfinite(invalid):
 
 @pytest.fixture
 def solver(monkeypatch):
-    calculate = Mock(return_value={"Cu.phs": b"phase"})
+    calculate = Mock(return_value=({"Cu.phs": b"phase"}, {"Cu.phs": 0.0}))
     monkeypatch.setattr(p, "_calculate", calculate)
     return calculate
 
@@ -162,7 +162,7 @@ def test_file(tmp_path, solver):
     path = tmp_path / "Cu.phs"
     x = settings()
     record = p.cached_phases(tmp_path, x)
-    x["sites"][0]["position"][0] = 1.0
+    x["sites"][0]["positions"][0][0] = 1.0
     assert p.verify_record(tmp_path) == record
     binary = Path(find_spec("phaseshifts_core.phaseshifts_core").origin)
     assert record["inputs"]["provider"]["sha256"] == hashlib.sha256(binary.read_bytes()).hexdigest()
@@ -183,7 +183,7 @@ def test_tuple_round_trip(tmp_path, solver):
     x = settings()
     x["energies"] = tuple(x["energies"])
     x["cell"] = tuple(map(tuple, x["cell"]))
-    x["sites"][0]["position"] = (0.0, 0.0, 0.0)
+    x["sites"][0]["positions"] = ((0.0, 0.0, 0.0),)
     fresh = p.cached_phases(tmp_path, x, cache_dir=tmp_path)
     assert fresh == p.verify_record(tmp_path, x) == p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     solver.assert_called_once()
@@ -200,7 +200,7 @@ def test_duplicate_keys(tmp_path, solver):
 def test_changed_during_run(tmp_path, solver):
     def change(x, *args):
         x["sites"][0]["positions"][0][0] = 1.0
-        return {"Cu.phs": b"phase"}
+        return {"Cu.phs": b"phase"}, {"Cu.phs": 0.0}
 
     solver.side_effect = change
     with pytest.raises(ValueError, match="changed during"):
@@ -210,7 +210,7 @@ def test_changed_during_run(tmp_path, solver):
 
 def test_no_fallback(tmp_path, solver):
     for value in (b"first", b"second"):
-        solver.return_value = {"Cu.phs": value}
+        solver.return_value = {"Cu.phs": value}, {"Cu.phs": 0.0}
         p.cached_phases(tmp_path, settings())
         assert (tmp_path / "Cu.phs").read_bytes() == value
     assert len(list(tmp_path.iterdir())) == 2
@@ -258,7 +258,7 @@ def test_damage(tmp_path, damage, solver):
     p.cached_phases(tmp_path, settings(), cache_dir=tmp_path)
     (entry,) = tmp_path.glob("*.phasecache")
     raw = entry.read_bytes()
-    solver.return_value = {"Cu.phs": b"different"}
+    solver.return_value = {"Cu.phs": b"different"}, {"Cu.phs": 0.0}
     p.cached_phases(tmp_path, dict(settings(), lmax=6), cache_dir=tmp_path)
     (other,) = set(tmp_path.glob("*.phasecache")) - {entry}
     entry.write_bytes({"cut": raw[:-1], "edit": raw[:-1] + b"x", "swap": other.read_bytes(), "empty": b""}[damage])
@@ -315,7 +315,7 @@ def test_unrelated_file_appears(tmp_path, solver):
 
     def late(*args):
         other.write_text('{"user":1}')
-        return {"Cu.phs": b"phase"}
+        return {"Cu.phs": b"phase"}, {"Cu.phs": 0.0}
 
     solver.side_effect = late
     with pytest.raises(ValueError, match="Invalid phase record"):
@@ -344,7 +344,7 @@ def test_publish(tmp_path, solver, monkeypatch):
 def _worker(folder, index, barrier, different):
     def calculate(*args):
         barrier.wait(timeout=60)
-        return {"Cu.phs": (str(index).encode() if different else b"phase") * 10000}
+        return {"Cu.phs": (str(index).encode() if different else b"phase") * 10000}, {"Cu.phs": 0.0}
 
     p._calculate = calculate
     with warnings.catch_warnings(record=True) as caught:
@@ -521,3 +521,38 @@ def test_warning_replay(tmp_path, change, message, monkeypatch):
         assert r["warnings"] == [str(w.message) for w in caught]
         assert r == p.verify_record(tmp_path)
     calls.assert_called_once()
+
+
+def test_old_key(tmp_path, solver):
+    record = p.cached_phases(tmp_path, settings())
+    record["key_version"] = 3
+    record.pop("record_sha256")
+    record["record_sha256"] = p._digest(record)
+    (tmp_path / "phases.json").write_text(json.dumps(record))
+    with pytest.raises(ValueError, match=r"key version 3, expected 4"):
+        p.cached_phases(tmp_path, settings())
+    solver.assert_called_once()
+
+
+def test_name_too_long(tmp_path, solver):
+    x = settings()
+    x["sites"][0]["file"] = "x" * 230 + ".phs"
+    with pytest.raises(OSError, match=r"too long|[x]{230}"):
+        p.cached_phases(tmp_path, x)
+    solver.assert_not_called()
+    assert not list(tmp_path.iterdir())
+
+
+def test_warning_as_error(tmp_path, monkeypatch):
+    x = dict(settings(), points=400)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        with pytest.raises(p.core.library()[0].PhaseShiftWarning, match="400 radial points"):
+            p.cached_phases(tmp_path, x, cache_dir=tmp_path)
+        record = p.verify_record(tmp_path, x)
+        assert list(p.cache_entries(tmp_path)) == [record["key"]]
+        (tmp_path / "Cu.phs").unlink()
+        monkeypatch.setattr(p, "_calculate", pytest.fail)
+        with pytest.raises(p.core.library()[0].PhaseShiftWarning, match="400 radial points"):
+            p.cached_phases(tmp_path, x, cache_dir=tmp_path)
+        assert p.verify_record(tmp_path) == record

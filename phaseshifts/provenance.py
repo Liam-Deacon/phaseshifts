@@ -9,7 +9,7 @@ import unicodedata
 import warnings
 from io import BytesIO
 from pathlib import Path
-from tempfile import TemporaryDirectory, TemporaryFile
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import Optional, Union
 
@@ -18,10 +18,10 @@ import numpy as np
 from phaseshifts import __version__, conphas, core
 from phaseshifts.utils import check_different, check_writable, replace_files
 
-KEY_VERSION = 3
+KEY_VERSION = 4
 _Path = Union[str, Path]
 _HEX = r"[0-9a-f]{64}"
-_MAGIC = b"PhaseCacheV3\n"
+_MAGIC = b"PhaseCacheV4\n"
 
 
 def _canonical(value, *, hex_floats=True):
@@ -55,8 +55,13 @@ _CHOICES = dict(
 )
 _FIELDS = set(_CHOICES).union("atoms sites cell energies probe_exchange points lmax speed_of_light".split())
 _RECORD = "phases.json"
-_EQUIVALENT = 1e-10  # rad
-
+_EQUIVALENT = 1e-5  # rad, one tenth of the CLEED printing step
+_MODELS = {
+    "relativistic": ("relativistic Kohn-Sham", core.EXCHANGE, "VWN (NIST)"),
+    "local": ("Kohn-Sham", core.EXCHANGE, "VWN (NIST)"),
+    "exchange_only": ("Kohn-Sham", core.EXCHANGE, "none"),
+    "hartree_fock": ("Hartree-Fock", None, "none"),
+}
 
 _BUILD = core._wheel()
 
@@ -92,17 +97,13 @@ def _plain(name):
     if not isinstance(name, str) or not name or name != name.strip() or name.endswith("."):
         raise ValueError(f"Invalid file name {name!r}.")
     folded = unicodedata.normalize("NFC", name).casefold()
-    if (
-        re.search(r'[\\/:*?"<>|\x00-\x1f]', name)
-        or folded in (_RECORD, ".phases-writing")
-        or folded.endswith(".phasecache")
-    ):
+    if re.search(r'[\\/:*?"<>|\x00-\x1f]', name) or folded == _RECORD or folded.endswith(".phasecache"):
         raise ValueError(f"Expected a plain, unreserved file name, got {name!r}.")
     return folded
 
 
 def _validate(x):
-    _fields(x, _FIELDS)
+    _fields(x, _FIELDS | {"bulk"} if isinstance(x, dict) and "bulk" in x else _FIELDS)
     for field, choices in _CHOICES.items():
         if x[field] not in choices:
             raise ValueError(f"Expected {field} in {choices}.")
@@ -122,7 +123,21 @@ def _validate(x):
         or (np.diff(energies) <= 0).any()
     ):
         raise ValueError("Expected increasing positive energies.")
+    if "bulk" in x:
+        b = x["bulk"]
+        _fields(b, ("cell", "sites", "repeats"))
+        _vectors(b["cell"], "bulk cell", (3,))
+        if x["cell"] != b["cell"][:2] or b["cell"][2][2] >= 0:
+            raise ValueError("Match the two surface vectors and point the third bulk vector down.")
+        if type(b["repeats"]) is not int or b["repeats"] < 1:
+            raise ValueError("Expected a positive number of bulk repeats.")
+        if not isinstance(b["sites"], list) or not b["sites"]:
+            raise ValueError("Expected bulk sites.")
     _validate_sites(x)
+
+
+def _groups(x):
+    return x["sites"] + x.get("bulk", {}).get("sites", [])
 
 
 def _validate_sites(x):
@@ -131,9 +146,7 @@ def _validate_sites(x):
     if not isinstance(x["sites"], list) or not x["sites"]:
         raise ValueError("Expected a nonempty list of sites.")
     names, used = set(), set()
-    for site in x["sites"]:
-        if isinstance(site, dict) and "position" in site and "positions" not in site:
-            site["positions"] = [site.pop("position")]
+    for site in _groups(x):
         _fields(site, ("atom", "positions", "radius", "file"))
         _vectors(site["positions"], "positions")
         if type(site["radius"]) not in (int, float) or site["radius"] <= 0:
@@ -162,12 +175,13 @@ def _prepare(inputs):
         if type(atom["Z"]) is not int or not 1 <= atom["Z"] <= 103:
             raise ValueError("Invalid Z.")
         record = atom["density"]
-        if atom["model"] == "local" and record is None:
+        if isinstance(atom["model"], str) and atom["model"] in _MODELS and record is None:
+            exchange, factor, correlation = _MODELS[atom["model"]]
             atom.update(
                 configuration=[list(a) for a in ps.configuration(atom["Z"])],
-                exchange="Kohn-Sham",
-                exchange_factor=2 / 3,
-                correlation="VWN (NIST)",
+                exchange=exchange,
+                exchange_factor=factor,
+                correlation=correlation,
             )
         elif atom["model"] == "imported" and isinstance(record, dict):
             density = radial_density(record)
@@ -188,7 +202,7 @@ def _prepare(inputs):
                 labels="declared, not checked",
             )
         else:
-            raise ValueError("Expected model local with no density, or imported with a density record.")
+            raise ValueError("Expected a free-atom model with no density, or imported with a density record.")
     x.update(provider=provider, backend=dict(name="core", version=__version__), numpy_version=np.__version__)
     return dict(schema="PhaseOriginV2", key_version=KEY_VERSION, inputs=x), ps, densities
 
@@ -227,40 +241,59 @@ def _calculate(x, ps, densities):
         density = densities.get(name)
         if density is None:
             density = ps.free_atom(
-                a["Z"], shells=a["configuration"], model=a["model"], exchange=a["exchange_factor"], speed_of_light=c
+                a["Z"], shells=a["configuration"], model=a["model"], exchange=core.EXCHANGE, speed_of_light=c
             )
         kinds[name] = len(atoms)
         atoms.append(density.atom())
-    sites = [ps.Site(position, kinds[s["atom"]], s["radius"]) for s in x["sites"] for position in s["positions"]]
-    crystal = ps.crystal(
-        atoms,
-        x["cell"],
-        sites,
-        length_unit=x["length_unit"],
-        exchange=x["probe_exchange"],
-        points=x["points"],
-        constant=x["constant"],
-        slab="planes" if len(x["cell"]) == 2 else "bulk",
+
+    def sites(cell, shift=0):
+        return [
+            ps.Site(np.asarray(pos) + shift, kinds[s["atom"]], s["radius"])
+            for s in cell["sites"]
+            for pos in s["positions"]
+        ]
+
+    options = dict(
+        length_unit=x["length_unit"], exchange=x["probe_exchange"], points=x["points"], constant=x["constant"]
     )
+    places = sites(x)
+    surface = len(places)
+    bulk = None
+    if "bulk" in x:
+        b = x["bulk"]
+        bulk = ps.crystal(atoms, b["cell"], sites(b), **options)
+        for i in range(b["repeats"]):
+            places.extend(sites(b, i * np.asarray(b["cell"][2])))
+    mode = "planes" if len(x["cell"]) == 2 and bulk is None else "bulk"
+    crystal = ps.crystal(atoms, x["cell"], places, bulk=bulk, slab=mode, **options)
     if x["zero"] == "vacuum":
         kinetic = crystal.energies_hartree(x["energies"], energy_unit=x["energy_unit"])
     else:
         kinetic = np.asarray(x["energies"]) / (core.EV if x["energy_unit"] == "ev" else 1)
 
     def table(index):
-        return ps.phases(crystal.potential(index), kinetic, x["lmax"], energy_unit="hartree", speed_of_light=c).mean_rad
+        potential = crystal.potential(index) if index < surface else bulk.potential(index - surface)
+        return ps.phases(potential, kinetic, x["lmax"], energy_unit="hartree", speed_of_light=c).mean_rad
 
-    result = {}
+    result, differences = {}, {}
     first = 0
-    for group in x["sites"]:
+    for group in _groups(x):
+        name = group["file"]
         reference = table(first)
+        largest = 0.0
         for index in range(first + 1, first + len(group["positions"])):
-            delta = np.max(np.abs((table(index) - reference + np.pi / 2) % np.pi - np.pi / 2))
+            diff = table(index) - reference
+            delta = float(np.max(np.abs(diff - np.rint(diff / np.pi) * np.pi)))
             if not delta <= _EQUIVALENT:
-                raise ValueError(f"{group['file']}: sites {first} and {index} differ by {delta:.9g} rad modulo pi.")
-        result[group["file"]] = _render(x, kinetic, reference)
+                raise ValueError(
+                    f"{name}: sites {first} and {index} differ by {delta:.9g} rad modulo pi "
+                    f"(limit {_EQUIVALENT:g} rad). Use more digits or separate files."
+                )
+            largest = max(largest, delta)
+        differences[name] = largest
+        result[name] = _render(x, kinetic, reference)
         first += len(group["positions"])
-    return result
+    return result, differences
 
 
 def _solve(identity, ps, densities):
@@ -273,9 +306,9 @@ def _solve(identity, ps, densities):
         notes.append(f"Only {x['points']} radial points, below the default 600. Check phase convergence.")
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        data = _calculate(x, ps, densities)
+        data, differences = _calculate(x, ps, densities)
     notes.extend(str(w.message) for w in caught)
-    return data, notes
+    return data, differences, notes
 
 
 def _unique(pairs):
@@ -285,10 +318,10 @@ def _unique(pairs):
     return data
 
 
-def _record(identity, data, notes):
+def _record(identity, data, differences, notes):
     first, files = 0, []
     x = identity["inputs"]
-    for site in x["sites"]:
+    for site in _groups(x):
         name = site["file"]
         stop = first + len(site["positions"])
         files.append(
@@ -298,6 +331,7 @@ def _record(identity, data, notes):
                 atom=site["atom"],
                 Z=x["atoms"][site["atom"]]["Z"],
                 radius=site["radius"],
+                max_difference_rad=differences[name],
                 sha256=hashlib.sha256(data[name]).hexdigest(),
             )
         )
@@ -310,13 +344,10 @@ def _record(identity, data, notes):
 def _check_record(record):
     body = dict(record)
     checksum = body.pop("record_sha256")
+    if body["key_version"] != KEY_VERSION:
+        raise ValueError(f"Found key version {body['key_version']}, expected {KEY_VERSION}. Use a new folder.")
     identity = dict(schema="PhaseOriginV2", key_version=KEY_VERSION, inputs=body["inputs"])
-    if (
-        _digest(body) != checksum
-        or body["key"] != _digest(identity)
-        or body["schema"] != identity["schema"]
-        or body["key_version"] != KEY_VERSION
-    ):
+    if _digest(body) != checksum or body["key"] != _digest(identity) or body["schema"] != identity["schema"]:
         raise ValueError("Phase record checksum, key or schema mismatch.")
     if not body["files"] or len({_plain(f["file"]) for f in body["files"]}) != len(body["files"]):
         raise ValueError("Invalid or duplicate phase file names.")
@@ -377,10 +408,10 @@ def _read(path, key):
     try:
         body = json.loads(raw[len(_MAGIC) :], object_pairs_hook=_unique)
         record = body["record"]
-        _check_record(record)
         data = {k: v.encode("ascii") for k, v in body["data"].items()}
-        identity = {k: record[k] for k in ("schema", "key_version", "inputs")}
-        expected = _record(identity, data, record["warnings"])
+        identity = dict(schema="PhaseOriginV2", key_version=KEY_VERSION, inputs=record["inputs"])
+        differences = {f["file"]: f["max_difference_rad"] for f in record["files"]}
+        expected = _record(identity, data, differences, record["warnings"])
         if record["key"] != key or set(data) != {f["file"] for f in record["files"]} or raw != _entry(expected, data):
             raise ValueError("Checksum or key mismatch.")
     except (TypeError, KeyError, ValueError, RecursionError, AttributeError) as error:
@@ -437,7 +468,6 @@ def _check_output(folder, filenames, overwrite):
         if name.is_symlink() or (name.exists() and not name.is_file()):
             raise ValueError(f"Expected a regular output file at {name}.")
         check_writable(str(name))
-    check_different([str(name) for name in targets + [record]])
     if record.exists():
         old = _existing(folder, allow_missing=True)
         if {f["file"] for f in old["files"]} != set(filenames):
@@ -449,15 +479,10 @@ def _check_output(folder, filenames, overwrite):
 
 
 def _publish(folder, record, data, overwrite):
-    lock = folder / ".phases-writing"
-    lock.mkdir()
-    try:
-        _check_output(folder, data, overwrite)
-        files = dict(data)
-        files[_RECORD] = (json.dumps(record, sort_keys=True, indent=2) + "\n").encode()
-        replace_files([(str(folder / name), lambda path, b=b: Path(path).write_bytes(b)) for name, b in files.items()])
-    finally:
-        lock.rmdir()
+    _check_output(folder, data, overwrite)
+    files = dict(data)
+    files[_RECORD] = (json.dumps(record, sort_keys=True, indent=2) + "\n").encode()
+    replace_files([(str(folder / name), lambda path, b=b: Path(path).write_bytes(b)) for name, b in files.items()])
 
 
 def _cache_path(cache_dir, key):
@@ -496,34 +521,34 @@ def cached_phases(folder: _Path, inputs: dict, *, cache_dir: Optional[_Path] = N
     Returns
     -------
     dict
-        Record including file hashes, zero-based site indices and warnings.
+        Record with file hashes, zero-based site indices, maximum phase differences in radians and warnings.
     """
     if type(overwrite) is not bool:
         raise ValueError("Expected a boolean overwrite flag.")
     identity, ps, densities = _prepare(inputs)
     key = _digest(identity)
     folder = Path(folder)
-    names = [s["file"] for s in identity["inputs"]["sites"]]
+    names = [s["file"] for s in _groups(identity["inputs"])]
     _check_output(folder, names, overwrite)
-    with TemporaryFile(dir=folder) as probe:
-        probe.write(b"0")
+    # replace_files appends a dot, 32 hex digits and .new or .old.
+    with TemporaryDirectory(dir=folder) as tmp:
+        for name in names:
+            (Path(tmp) / (name + "." + "0" * 32 + ".new")).write_bytes(b"0")
     if cache_dir is not None:
         cache = Path(cache_dir).resolve()
-        if any((folder / name).resolve() in (cache, *cache.parents) for name in names + [_RECORD, ".phases-writing"]):
+        if any((folder / name).resolve() in (cache, *cache.parents) for name in names + [_RECORD]):
             raise ValueError("Choose a cache directory separate from output files.")
     entry = _cache_path(cache_dir, key)
-    if entry is not None:
-        check_different([str(folder / name) for name in names + [_RECORD]] + [str(entry)])
+    targets = [str(folder / name) for name in names + [_RECORD]]
+    check_different(targets + ([str(entry)] if entry is not None else []))
     if entry is not None and (entry.is_symlink() or entry.exists()):
         record, data = _read(entry, key)
         entry = None  # The cache already has the complete set.
     else:
-        data, notes = _solve(identity, ps, densities)
+        data, differences, notes = _solve(identity, ps, densities)
         if _digest(identity) != key:
             raise ValueError("The inputs changed during the phase calculation.")
-        record = _record(identity, data, notes)
-    for note in record["warnings"]:
-        warnings.warn(note, ps.PhaseShiftWarning, stacklevel=2)
+        record = _record(identity, data, differences, notes)
     try:
         _publish(folder, record, data, overwrite)
     finally:
@@ -532,4 +557,6 @@ def cached_phases(folder: _Path, inputs: dict, *, cache_dir: Optional[_Path] = N
                 _store(entry, record, data)
             except (OSError, ValueError) as error:
                 warnings.warn(f"Cannot cache {entry}: {error}", RuntimeWarning, stacklevel=2)
+    for note in record["warnings"]:
+        warnings.warn(note, ps.PhaseShiftWarning, stacklevel=2)
     return record

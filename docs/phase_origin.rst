@@ -1,10 +1,10 @@
 Where a phase file came from
 ============================
 
-Use ``cached_phases`` to calculate one crystal or isolated slab. It
-writes one file per site or group of equivalent sites. A single
-``phases.json`` ties the files to the same calculation. Caching is
-optional. Import this module before loading the native library so
+Use ``cached_phases`` for a bulk crystal, an isolated slab or a surface
+on its substrate. It writes one file per site or group of equivalent
+sites. A single ``phases.json`` ties the files to the same calculation.
+Caching is optional. Import this module before loading the native library so
 that the package can check which build it uses.
 
 .. code-block:: text
@@ -15,7 +15,7 @@ that the package can check which build it uses.
                                |
                         one phase key
                        /             \
-                check hit       solve cell once
+                check hit       solve on miss
                        \             /
                      phase files + phases.json
 
@@ -34,11 +34,11 @@ compared byte for byte.
 
    a = 3.615 / 2
    copper = dict(
-       atoms={"Cu": dict(Z=29, model="local", density=None)},
-       sites=[dict(atom="Cu", position=[0., 0., 0.], radius=1.27, file="Cu.phs")],
+       atoms={"Cu": dict(Z=29, model="relativistic", density=None)},
+       sites=[dict(atom="Cu", positions=[[0., 0., 0.]], radius=1.27, file="Cu.phs")],
        cell=[[0., a, a], [a, 0., a], [a, a, 0.]], length_unit="angstrom",
        speed_of_light=137.035999177, probe_exchange=2/3,
-       points=600, constant="mean", lmax=5, format="cleed",
+       points=600, constant="mean", lmax=7, format="cleed",
        energies=[50., 100.], energy_unit="ev", zero="interstitial",
    )
    for folder in ("cu", "again"):
@@ -51,7 +51,7 @@ compared byte for byte.
 Wurtzite ZnO
 ------------
 
-Keep the probe and energy grid from the copper example. Give the
+Keep the probe from the copper example and use four energies. Give the
 four positions in Cartesian coordinates. The two zinc atoms share
 a file, as do the two oxygen atoms. Use a full precision table here.
 
@@ -62,9 +62,10 @@ a file, as do the two oxygen atoms. Use a full precision table here.
    a, c, u = 3.25, 5.2, 0.38
    h = a * sqrt(3) / 2
    zno = dict(
-       copper, format="rad", cell=[[a, 0, 0], [-a/2, h, 0], [0, 0, c]],
-       atoms={"Zn": dict(Z=30, model="local", density=None),
-              "O": dict(Z=8, model="local", density=None)},
+       copper, format="rad", energies=[30., 75., 150., 240.],
+       cell=[[a, 0, 0], [-a/2, h, 0], [0, 0, c]],
+       atoms={"Zn": dict(Z=30, model="relativistic", density=None),
+              "O": dict(Z=8, model="relativistic", density=None)},
        sites=[
            dict(atom="Zn", positions=[[0, 0, 0], [a/2, h/3, c/2]],
                 radius=1.02, file="Zn.phs"),
@@ -77,27 +78,77 @@ a file, as do the two oxygen atoms. Use a full precision table here.
    for item in verify_record("zno", zno)["files"]:
        print(item["file"], item["sites"], item["Z"], item["radius"])
 
-Site numbers start at zero and follow the positions in order.
-Within a group every position uses the same atom and radius.
-Before rounding, the largest absolute phase difference from the
-first position, modulo pi, must be at most 1e-10 rad across all
-requested energies and angular momenta. This only tests the chosen
-grid. If the check fails, give each position its own entry and file.
+Changing the free atom from the default ``relativistic`` to ``local``
+in this ZnO example changes the phases by at most about 1.9e-3 rad
+for Zn and 2.9e-4 rad for O over the four energies and l up to 7.
+
+Each site group has one atom, radius and file. The first position
+supplies the output. For every other position, the largest absolute
+phase difference from the first, modulo pi, must be at most 1e-5 rad
+over all requested energies and angular momenta. This is one tenth
+of a CLEED printing step. The record gives the maximum before rounding
+as ``max_difference_rad``, zero for one position. The comparison holds
+only on the chosen grid. If it fails, use more digits in the
+coordinates or give the positions separate files.
+
+One nickel layer on Cu(111)
+---------------------------
+
+Use two translations for the surface. Supply the substrate as
+``bulk`` with the same two vectors and a third pointing down into
+the crystal. Here one copper cell contains three layers. Three
+repeats place nine layers below the adsorbate. The library first
+solves the bulk, then uses that solution as the reference for the
+slab. Check convergence by increasing ``repeats``.
+
+.. code-block:: python
+
+   from phaseshifts.core import energy_grid
+
+   a = 1.278
+   h, d = a * sqrt(3), 2 * a * sqrt(2/3)
+   plane = [[a, -h, 0], [a, h, 0]]
+   layers = [[0, 0, 0], [a, -h/3, -d], [a, h/3, -2*d]]
+   substrate = dict(
+       cell=plane + [[0, 0, -3*d]], repeats=3,
+       sites=[dict(atom="Cu", positions=layers, radius=1.17, file="Cu_sub.phs")],
+   )
+   surface = dict(
+       copper, cell=plane, bulk=substrate, format="rad",
+       atoms={"Ni": dict(Z=28, model="relativistic", density=None),
+              "Cu": dict(Z=29, model="relativistic", density=None)},
+       sites=[dict(atom="Ni", positions=[[a, h/3, d]], radius=1.15, file="Ni_ad.phs")],
+       energies=energy_grid(50, 100, 50).tolist(), energy_unit="hartree",
+   )
+   Path("surface").mkdir()
+   cached_phases("surface", surface, cache_dir="phase-cache")
+   verify_record("surface", surface)
+
+``energy_grid`` uses the same rounded Hartree energies as ``phsh``.
+The nickel phases come from the slab. The copper phases come from
+the bulk solution. Site numbers start at zero and count the listed
+positions in order, surface first, then one bulk cell. The extra
+layers used to solve the slab get no additional files.
 
 Inputs and units
 ----------------
 
-All fields shown in the copper request are required. Use three
-translation vectors for bulk or two for an isolated slab with the
-library's ``planes`` option. Use ``angstrom`` or ``bohr`` for vectors,
-positions and radii. Name every file explicitly. Use plain file
-names without folder parts. Names must differ even after converting
-case. The record name, ``.phases-writing`` and names ending in
-``.phasecache`` are reserved.
+All fields in the copper request are required. Use ``positions`` even
+for one atom. Without ``bulk``, three vectors mean a bulk crystal
+and two mean an isolated slab with the library's ``planes`` option.
+Give Cartesian vectors, positions and radii in ``angstrom`` or ``bohr``.
+Choose plain file names without folder parts. Names must differ even
+after converting case. The record name and names ending in
+``.phasecache`` are reserved. Leave room for a 37-character suffix
+when the writer stages a file.
 
-The local atom uses the library configuration for Z, Kohn-Sham
-exchange with factor 2/3 and unpolarised NIST VWN correlation.
-The speed of light in atomic units applies to its Dirac orbitals
+Specify the free-atom model explicitly. The library and ``phsh``
+default to ``relativistic``, which includes the relativistic correction
+to exchange. Both this model and ``local`` use Kohn-Sham exchange
+with factor 2/3 and unpolarised NIST VWN correlation.
+``exchange_only`` uses local exchange alone. ``hartree_fock`` uses
+orbital exchange without a local factor or correlation.
+The speed of light in atomic units applies to the Dirac orbitals
 and to scattering. For imported data it applies only to scattering.
 The probe exchange factor is dimensionless. Choose ``mean`` or
 ``mean_density`` for the interstitial constant. Fewer than 600 radial
@@ -116,7 +167,7 @@ Reusing a set
 
 ``phase_key(inputs)`` includes all the settings, file assignments,
 installed versions, the native library digest and each imported
-density digest. Key version 3 sorts object keys, keeps list order
+density digest. Key version 4 sorts object keys, keeps list order
 and uses each float's exact hexadecimal value. Earlier cache entries
 are ignored. Use separate caches for different development checkouts
 with the same package version. Use an installed wheel with a SHA-256
@@ -134,14 +185,16 @@ files still verify. With no record, replacing a named file requires
 ``overwrite=True``. Use a fresh folder if a file has changed or the
 set of names differs. Invalid records stop the call.
 
-Files are staged together. If a replacement fails, the writer rolls
-back earlier replacements. A reader can see a transition between
-files. A crash or a second failure during rollback can interrupt it.
-If ``.phases-writing`` remains after a crash, check for a running
-writer and verify the set before reuse. Use a new folder if unsure.
+The writer stages all files and rolls back earlier replacements
+if a later one fails. Readers can see a transition between files.
+Two writers can overwrite each other. Killing a process during
+replacement can destroy the old set. Verify the files before use.
+If the cache holds the result, repeat the same request in a fresh
+folder to recover it without solving again.
 
 Omit ``cache_dir`` to disable caching. A hit checks the whole entry
-and repeats the recorded warnings. Damage stops the call. On a miss
+and repeats the recorded warnings. Calculation warnings are raised
+after writing, even when treated as errors. Damage stops the call. On a miss
 the writer tests hard links first. Without them it warns and solves
 without caching, so each miss costs another solution. New files
 follow the user's umask. Use a shared directory only with trusted
@@ -203,8 +256,8 @@ can fail even for a correct continuous density.
      - Limit
    * - Ions, partial occupancy or fractional shell populations
      - Use neutral atoms on fully occupied sites with whole shell populations.
-   * - A slab matched to a separate bulk substrate
-     - Two translations describe isolated planes. No bulk reference is supplied.
+   * - Different in-plane cells for the slab and substrate
+     - Express both in the same surface cell. List the bulk positions in that cell.
    * - Temperature, damping or custom local configurations
      - Unknown fields and unsupported settings stop the call.
    * - Integrated charge or missing form or unit
