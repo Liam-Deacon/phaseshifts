@@ -1,0 +1,8 @@
+{
+  "name": "phaseshifts",
+  "version-semver": "2.0.0",
+  "description": "Free atoms, muffin-tin potentials of crystals and surfaces, and phase shifts for low-energy electron diffraction",
+  "homepage": "https://github.com/Liam-Deacon/phaseshifts",
+  "license": "MIT",
+  "supports": "(x64 | arm64) & ((windows & !uwp & !mingw) | linux | osx)"
+}

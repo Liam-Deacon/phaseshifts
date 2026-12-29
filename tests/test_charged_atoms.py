@@ -81,7 +81,7 @@ def about_charges(caught):
 
 def run_phsh(monkeypatch, arguments):
     """Return the texts about charges on the screen."""
-    monkeypatch.setattr(sys, "argv", ["phsh"] + arguments + ["-t", "files", "-r", "50", "60", "10"])
+    monkeypatch.setattr(sys, "argv", ["phsh", "--backend", "bvh"] + arguments + ["-t", "files", "-r", "50", "60", "10"])
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         assert not phsh.main()  # the exit status 0

@@ -1,0 +1,21 @@
+name: Rust
+description: Installs the version of Rust which all workflows use. This is the only place for its number.
+inputs:
+  components:
+    description: More components, with commas between them
+    default: ''
+  targets:
+    description: More targets, with commas between them
+    default: ''
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        COMPONENTS: ${{ inputs.components }}
+        TARGETS: ${{ inputs.targets }}
+      run: |
+        version=1.101.0
+        rustup toolchain install "$version" --profile minimal --no-self-update \
+            ${COMPONENTS:+--component "$COMPONENTS"} ${TARGETS:+--target "$TARGETS"}
+        rustup default "$version"

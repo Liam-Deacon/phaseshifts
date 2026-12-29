@@ -1,0 +1,51 @@
+[build-system]
+requires = ["maturin>=1.17,<2"]
+build-backend = "maturin"
+
+[project]
+name = "phaseshifts-core"
+description = "Muffin-tin potentials of crystals and surfaces and their phase shifts for low-energy electron diffraction"
+license = "MIT"
+license-files = ["LICENSE", "licenses/*"]
+requires-python = ">=3.9"
+authors = [{ name = "Liam Deacon", email = "liam.m.deacon@gmail.com" }]
+keywords = ["LEED", "low-energy electron diffraction", "phase shifts", "muffin-tin", "surface science"]
+dependencies = ["numpy>=1.21"]
+classifiers = [
+    "Development Status :: 4 - Beta", # new, and compared with one other program only
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering :: Chemistry",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Typing :: Typed",
+]
+# Both from Cargo.toml. In the source archive this file is one folder higher, beside the README of the core
+dynamic = ["version", "readme"]
+
+[project.urls]
+Homepage = "https://github.com/Liam-Deacon/phaseshifts/tree/master/core"
+Documentation = "https://liam-deacon.github.io/phaseshifts/library/"
+Changelog = "https://github.com/Liam-Deacon/phaseshifts/blob/master/CHANGELOG.md"
+Issues = "https://github.com/Liam-Deacon/phaseshifts/issues"
+
+[tool.maturin]
+module-name = "phaseshifts_core"
+locked = true
+# in the source archive this file is one folder higher, and maturin looks for the types beside it
+include = [{ path = "phaseshifts_core.pyi", format = "sdist" }]
+
+[tool.maturin.sbom]
+rust = false # it would contain the folders of the computer

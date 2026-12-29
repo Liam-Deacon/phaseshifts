@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 190" role="img">
+<title>ZnO and ordered CuNi</title><desc>Zinc and oxygen in two sets of layers. Copper and nickel in alternating layers.</desc><rect width="560" height="190" rx="12" fill="#edf6f3"/>
+<path d="M280 22v145" stroke="#466969" stroke-width="2" fill="none"/>
+<circle cx="96" cy="56" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="96" cy="56" r="3" fill="#006a5b"/>
+<circle cx="156" cy="56" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="156" cy="56" r="3" fill="#006a5b"/>
+<circle cx="216" cy="56" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="216" cy="56" r="3" fill="#006a5b"/>
+<circle cx="96" cy="92" r="11" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M91 92h10m-5 -5v10"/>
+<circle cx="156" cy="92" r="11" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M151 92h10m-5 -5v10"/>
+<circle cx="216" cy="92" r="11" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M211 92h10m-5 -5v10"/>
+<circle cx="126" cy="130" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="126" cy="130" r="3" fill="#006a5b"/>
+<circle cx="186" cy="130" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="186" cy="130" r="3" fill="#006a5b"/>
+<circle cx="246" cy="130" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="246" cy="130" r="3" fill="#006a5b"/>
+<circle cx="126" cy="166" r="11" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M121 166h10m-5 -5v10"/>
+<circle cx="186" cy="166" r="11" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M181 166h10m-5 -5v10"/>
+<circle cx="246" cy="166" r="11" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M241 166h10m-5 -5v10"/>
+<circle cx="390" cy="56" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="390" cy="56" r="3" fill="#006a5b"/>
+<circle cx="448" cy="56" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="448" cy="56" r="3" fill="#006a5b"/>
+<circle cx="506" cy="56" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="506" cy="56" r="3" fill="#006a5b"/>
+<circle cx="419" cy="110" r="13" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M414 110h10m-5 -5v10"/>
+<circle cx="477" cy="110" r="13" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M472 110h10m-5 -5v10"/>
+<circle cx="535" cy="110" r="13" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M530 110h10m-5 -5v10"/>
+<circle cx="390" cy="164" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="390" cy="164" r="3" fill="#006a5b"/>
+<circle cx="448" cy="164" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="448" cy="164" r="3" fill="#006a5b"/>
+<circle cx="506" cy="164" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="506" cy="164" r="3" fill="#006a5b"/>
+<g font-family="sans-serif" font-size="20" text-anchor="middle" fill="#123e44">
+<text x="140" y="26">ZnO</text>
+<text x="412" y="26">CuNi</text>
+<text x="44" y="64">Zn</text>
+<text x="44" y="99">O</text>
+<text x="330" y="64">Cu</text>
+<text x="330" y="118">Ni</text>
+</g></svg>

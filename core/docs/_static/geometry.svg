@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 288" role="img" aria-labelledby="title desc">
+ <title id="title">Crystal and slab geometry</title>
+ <desc id="desc">Two equal spheres share the centre separation d. A slab repeats parallel to the surface. A smaller adsorbate lies above the top layer. Middle layers match the bulk.</desc>
+ <rect width="540" height="288" fill="#eef6f4" rx="14"/>
+ <defs>
+  <g id="atom"><circle r="46" fill="#c0e6db" stroke="#007566" stroke-width="2"/><circle r="4" fill="#103c42"/></g>
+  <g id="layer"><use href="#atom" x="0"/><use href="#atom" x="92"/><use href="#atom" x="184"/></g>
+ </defs>
+ <use href="#atom" x="70" y="130"/><use href="#atom" x="162" y="130"/>
+ <g transform="translate(294 117) scale(.65)">
+  <use href="#layer"/><use href="#layer" x="46" y="82"/><use href="#layer" y="164"/>
+  <circle cx="46" cy="-60" r="24" fill="#f8cfad" stroke="#994309" stroke-width="3"/>
+ </g>
+ <g fill="none" stroke="#103c42" stroke-width="2">
+  <path d="M70 130h46M70 190v21m92-21v21m-92-10h92M268 257h216m-9-8 9 8-9 8m-198-16-9 8 9 8M350 67l28-12h90"/>
+  <path d="M248 38v212M475 170h12" stroke-dasharray="5 5"/>
+ </g>
+ <g font-family="sans-serif" font-size="18" text-anchor="middle" fill="#103c42">
+  <text x="116" y="35" font-weight="bold">Equal neighbours</text><text x="93" y="118">R</text>
+  <text x="116" y="225">d</text><text x="116" y="263">R = d / 2</text>
+  <text x="390" y="35" font-weight="bold">Slab</text><text x="437" y="79">Adsorbate</text>
+  <text x="509" y="176">Bulk</text><text x="376" y="281">Repeat in plane</text>
+ </g>
+</svg>

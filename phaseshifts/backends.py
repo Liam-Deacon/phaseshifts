@@ -24,7 +24,9 @@ TWO_WAYS = (
 
 
 class BackendError(Exception):
-    """Error raised when backend selection or execution fails."""
+    """Error raised when backend selection or execution fails. The command phsh ends with the exit status `status`."""
+
+    status = 2
 
 
 class PhaseShiftBackend:
@@ -41,7 +43,11 @@ class PhaseShiftBackend:
 
 
 class BVHBackend(PhaseShiftBackend):
-    """The programs of Barbieri and Van Hove, which the command ``phaseshifts fetch-bvh`` installs."""
+    """
+    The programs of Barbieri and Van Hove, which the command ``phaseshifts fetch-bvh`` installs.
+
+    They were the default before version 2.0.
+    """
 
     name = "bvh"
 
@@ -50,6 +56,28 @@ class BVHBackend(PhaseShiftBackend):
         from phaseshifts.phsh import Wrapper
 
         return Wrapper.autogen_from_input(bulk_file, slab_file, tmp_dir=tmp_dir, **kwargs)
+
+
+class CoreBackend(PhaseShiftBackend):
+    """
+    The library ``phaseshifts_core``, see :mod:`phaseshifts.core`. This is the default since version 2.0.
+
+    It needs no Fortran and no other program.
+    """
+
+    name = "core"
+
+    def autogen_from_input(self, bulk_file, slab_file, tmp_dir=None, **kwargs):
+        """Calculate phase shifts, see :func:`phaseshifts.core.run`."""
+        from phaseshifts import core
+        from phaseshifts.model import CoordinatesError
+
+        try:
+            return core.run(bulk_file, slab_file, tmp_dir=tmp_dir, **kwargs)
+        except (ImportError, CoordinatesError, NameError, ValueError) as error:  # PyYAML is optional too
+            wrong = BackendError(str(error))
+            wrong.status = getattr(error, "status", 2)
+            raise wrong from error
 
 
 def _viperleed_command():
@@ -244,8 +272,10 @@ class EEASiSSSBackend(PhaseShiftBackend):
         return _run_viperleed(parameters_file, slab_file, workdir, output_file, verbose=kwargs.get("verbose"))
 
 
+DEFAULT_NAME = CoreBackend.name  # without a name. It was "bvh" before version 2.0
 DEFAULT_BACKENDS = {
     BVHBackend.name: BVHBackend,
+    CoreBackend.name: CoreBackend,
     EEASiSSSBackend.name: EEASiSSSBackend,
 }
 
@@ -268,10 +298,10 @@ def register_backend(name, backend_cls, registry=None):
 
 
 def get_backend(name, registry=None, aliases=None):
-    """Return a backend instance by name."""
+    """Return a backend instance by name. None is the default, ``core``. Before version 2.0 it was ``bvh``."""
     registry = registry or DEFAULT_BACKENDS
     aliases = aliases or ALIASES
-    key = str(name or BVHBackend.name).lower()
+    key = str(name or DEFAULT_NAME).lower()
     init_kwargs = {}
     alias = aliases.get(key)
     if alias is not None:

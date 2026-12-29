@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Please cite the version of phaseshifts-core used in your calculation."
+title: phaseshifts-core
+type: software
+authors:
+  - family-names: Deacon
+    given-names: Liam
+version: 2.0.0
+license: MIT
+repository-code: https://github.com/Liam-Deacon/phaseshifts
+url: https://liam-deacon.github.io/phaseshifts/library/

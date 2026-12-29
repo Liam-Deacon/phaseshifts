@@ -38,9 +38,9 @@ These features are planned or done:
 
  5. REST API to allow some sort of web stack usage, see https://github.com/Liam-Deacon/phaseshifts/issues/2
 
- 6. Version 2.0: own programs, written new from the published theory, for everything which version 1 gets from
-    the programs of Barbieri and Van Hove. The calculator for the browser returns with them. They also end
-    these limits of the old programs:
+ 6. Version 2.0: an own library, written new from the published theory, for everything which version 1 gets from
+    the programs of Barbieri and Van Hove. *DONE*, see ``docs/new_library.rst``. It also ends these limits of the
+    old programs:
 
       + A fixed largest number of atoms, atom types and energies in one input file
       + Truncation of phase shift labels over 9 characters in length

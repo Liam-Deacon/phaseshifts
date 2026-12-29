@@ -7,6 +7,9 @@ All corrected faults, with their size
 This is the complete list for version 1.0.0. :ref:`faults_1_0_1` has those which came to light after it. For a short answer read :ref:`different_results`. For the corrections which
 ``phaseshifts fetch-bvh`` makes in the programs, with their sizes today, read :ref:`corrections_of_the_programs`.
 
+All of this is about the programs of Barbieri and Van Hove, which are ``phsh --backend bvh`` since version 2.0, and about the
+Python code around them.
+
 .. list-table:: Where to look
    :header-rows: 1
    :widths: 60 40

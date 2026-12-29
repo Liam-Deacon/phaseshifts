@@ -498,6 +498,8 @@ def test_errors_of_the_command_line(stand_in, monkeypatch, capsys):
         assert command(monkeypatch, *options + [name]) == 2
         assert message in capsys.readouterr().err
     assert command(monkeypatch, "--backend-mode", "native", "-s", "slab.i") == 2
+    assert "This option needs --backend eeasisss" in capsys.readouterr().err
+    assert command(monkeypatch, "--backend", "bvh", "--backend-mode", "native", "-s", "slab.i") == 2
     assert "only for the backend eeasisss" in capsys.readouterr().err
     assert command(monkeypatch, "--backend", "eeasisss") == 2
     assert "slab input is required" in capsys.readouterr().err

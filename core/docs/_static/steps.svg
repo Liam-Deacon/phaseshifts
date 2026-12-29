@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 272" role="img" aria-labelledby="title desc">
+ <title id="title">From an atom to a phase shift</title>
+ <desc id="desc">A cloud of electrons gives a density. Neighbouring clouds give each sphere a potential. The solid wave has its crests to the left of the dashed free wave.</desc>
+ <defs>
+  <radialGradient id="cloud">
+   <stop stop-color="#007566"/><stop offset="1" stop-color="#007566" stop-opacity=".04"/>
+  </radialGradient>
+  <path id="wave" d="M0 0q16 -60 32 0t32 0t32 0t32 0" fill="none"/>
+ </defs>
+ <rect width="600" height="272" rx="14" fill="#eef6f4"/>
+ <g fill="#103c42" font-family="sans-serif" font-size="19" text-anchor="middle">
+  <g font-weight="bold"><text x="94" y="36">1 · Free atom</text><text x="300" y="36">2 · Crystal</text><text x="506" y="36">3 · Scattering</text></g>
+  <text x="94" y="196">Local or orbital</text><text x="300" y="196">Radius, exchange</text><text x="506" y="196">Mean or both j</text>
+  <text x="94" y="224">Neutral or ion</text><text x="300" y="224">Bulk or slab</text><text x="506" y="224">Partial waves</text>
+  <text x="300" y="256" font-size="17">Model choices · sketch</text>
+ </g>
+ <circle cx="94" cy="109" r="56" fill="url(#cloud)"/>
+ <g stroke="#007566" stroke-width="2" fill="url(#cloud)">
+  <circle cx="265" cy="89" r="29"/><circle cx="323" cy="89" r="29"/>
+  <circle cx="294" cy="139" r="29"/><circle cx="352" cy="139" r="29"/>
+ </g>
+ <g fill="#103c42"><circle cx="94" cy="109" r="6"/><circle cx="265" cy="89" r="4"/><circle cx="323" cy="89" r="4"/><circle cx="294" cy="139" r="4"/><circle cx="352" cy="139" r="4"/></g>
+ <g stroke="#103c42" stroke-width="3" fill="none" stroke-linejoin="round">
+  <path d="M174 109h40m-10 -10 10 10-10 10M390 109h28m-10 -10 10 10-10 10"/>
+  <use href="#wave" x="452" y="110" stroke-dasharray="5 4"/>
+  <use href="#wave" x="436" y="110" stroke="#12649c"/>
+  <path d="M452 70v-8h16v8" stroke="#ae470b"/>
+ </g>
+</svg>

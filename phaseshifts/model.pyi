@@ -80,6 +80,7 @@ class MTZ_model(Model):
 
     nh: int
     exchange: float
+    exchange_given: bool
     nform: int
     mtz: Any | None
     header: str

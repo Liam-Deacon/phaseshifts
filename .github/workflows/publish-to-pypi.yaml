@@ -1,39 +1,187 @@
-# A release, started by hand. Without "publish" it only makes and checks both archives.
+# A release of the library phaseshifts-core and of the Python package phaseshifts, started by hand. CONTRIBUTING.md says
+# how to prepare it, and core/docs/release.md how to go on if a part of it fails.
+# Without "publish" it runs all tests, builds everything, looks into all files and keeps them as the artefact "release"
+# of the run. With "publish" it also uploads these tested files to PyPI: first the library, and only if this worked the
+# package which needs it. No job can write into the repository, and nothing public is changed or deleted. The release at
+# GitHub, with the files for C, Rust and JavaScript, is made by hand.
+# PyPI knows the name of this file and of the environment, so do not change them.
 name: Publish Package
+run-name: Release ${{ inputs.version }}${{ inputs.publish && ', publish' || ', only a test' }}
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: The version in phaseshifts/__init__.py, typed again
+        description: The version in phaseshifts/__init__.py and in the library, typed again
         required: true
+        type: string
       publish:
-        description: Upload the archives to PyPI
+        description: Upload both packages to PyPI. This cannot be undone
         type: boolean
         default: false
 
 permissions:
   contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  test:
-    uses: ./.github/workflows/test-package.yml
+  names:
+    name: The versions agree
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      publish: ${{ steps.names.outputs.publish }} # "yes" only if release.py allows it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: All files have this version, and to publish it must be the branch master of this repository
+        id: names
+        env:
+          VERSION: ${{ inputs.version }}
+          PUBLISH: ${{ inputs.publish && 'publish' || '' }}
+        run: |
+          python3 core/packaging/release.py "$VERSION" ${PUBLISH:+"$PUBLISH"} > names.txt
+          tee -a "$GITHUB_OUTPUT" < names.txt
 
-  publish:
-    needs: test
-    runs-on: ubuntu-latest
+  library: # makes the crate and the package for JavaScript too
+    name: Library
+    needs: names
+    uses: ./.github/workflows/core-test.yml
+  c:
+    name: Library for C
+    needs: names
+    uses: ./.github/workflows/core-c.yml
+  package: # makes the wheels of the library too, and tests the package with them
+    name: Package
+    needs: names
+    uses: ./.github/workflows/test-package.yml
+  documentation:
+    name: Documentation
+    needs: names
+    uses: ./.github/workflows/docs-build.yml
+
+  files:
+    name: All files of the release
+    needs: [library, c, package, documentation]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      - name: No file is missing or too many, each is right and still the one which was built and tested
+        run: core/packaging/collect.sh artifacts release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release
+          if-no-files-found: error
+          retention-days: 30
+
+  nothing-else: # the upload leaves out names which are public already, and would mix two releases
+    name: No other file of this version is public
+    needs: [names, files]
+    if: needs.names.outputs.publish == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - run: python3 core/packaging/published.py release before
+
+  publish-core:
+    name: Upload phaseshifts-core
+    needs: nothing-else
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: pypi
     permissions:
       id-token: write # trusted publishing, there is no password
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
-          path: dist
-      - name: The archives have the version which was typed
-        run: test -f "dist/phaseshifts-${VERSION}-py3-none-any.whl" && test -f "dist/phaseshifts-${VERSION}.tar.gz"
-        env:
-          VERSION: ${{ inputs.version }}
-      - if: ${{ inputs.publish }}
-        uses: pypa/gh-action-pypi-publish@release/v1
+          name: release
+          path: release
+      - run: cd release && sha256sum --check --strict SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: release/core
+          # PyPI takes one file after the other. A repeated job uploads the ones which are missing, and the next job
+          # proves that all public files are the ones of this release
+          skip-existing: true
+
+  core-is-public: # otherwise pip could not install the package
+    name: phaseshifts-core is public
+    needs: publish-core
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - run: core/packaging/wait_until_public.sh release core
+
+  publish-phaseshifts:
+    name: Upload phaseshifts
+    needs: core-is-public
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - run: cd release && sha256sum --check --strict SHA256SUMS
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: release/phaseshifts
+          skip-existing: true
+
+  published:
+    name: Both are public
+    needs: publish-phaseshifts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - run: core/packaging/wait_until_public.sh release

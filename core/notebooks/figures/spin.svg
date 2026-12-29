@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="diagram" viewBox="0 0 520 272" role="img">
+<title>Averaging two scattering factors</title><desc>The two unit arrows end on the circle. The shorter arrow ends four sevenths of the way from the lower-j tip towards the upper-j tip.</desc>
+<style>
+.diagram {--ink:#173a41;--paper:#f2f8f7;--grid:#b6cdcc;--wave:#12649c;--atom:#087360;--potential:#b04413;--other:#81439b}
+@media(prefers-color-scheme:dark){.diagram {--ink:#edf7f6;--paper:#162c34;--grid:#49636b;--wave:#7cc8ff;--atom:#76dec6;--potential:#ffab7b;--other:#e7a4ff}}
+.diagram text {font:18px sans-serif;fill:var(--ink)}
+.diagram .strong {font-weight:bold}
+</style>
+<rect width="520" height="272" rx="14" fill="var(--paper)"/>
+<circle cx="138" cy="135" r="97" fill="none" stroke="var(--grid)" stroke-width="2"/><path fill="none" stroke="var(--grid)" stroke-width="2" stroke-dasharray="none" d="M26 135H253M138 24V244" />
+<text x="149" y="27" text-anchor="start" class="">Im</text>
+<text x="245" y="157" text-anchor="start" class="">Re</text>
+<text x="283" y="46" text-anchor="start" class="strong">f wave · model well</text>
+<path fill="none" stroke="var(--wave)" stroke-width="4" stroke-dasharray="none" d="M138 135L212.14,72.46" />
+<path fill="none" stroke="var(--wave)" stroke-width="4" stroke-dasharray="none" d="M206.84,84.78L212.14,72.46 199.10,75.61" />
+<path fill="none" stroke="var(--wave)" stroke-width="4" stroke-dasharray="none" d="M283 82h32" />
+<text x="325" y="88" text-anchor="start" class="">j = 7/2</text>
+<path fill="none" stroke="var(--other)" stroke-width="4" stroke-dasharray="6 4" d="M138 135L50.91,92.28" />
+<path fill="none" stroke="var(--other)" stroke-width="4" stroke-dasharray="none" d="M64.33,92.18L50.91,92.28 59.04,102.95" />
+<path fill="none" stroke="var(--other)" stroke-width="4" stroke-dasharray="6 4" d="M283 122h32" />
+<text x="325" y="128" text-anchor="start" class="">j = 5/2</text>
+<path fill="none" stroke="var(--potential)" stroke-width="4" stroke-dasharray="none" d="M138 135L143.04,80.95" />
+<path fill="none" stroke="var(--potential)" stroke-width="4" stroke-dasharray="none" d="M147.90,93.46L143.04,80.95 135.96,92.34" />
+<path fill="none" stroke="var(--potential)" stroke-width="4" stroke-dasharray="none" d="M283 162h32" />
+<text x="325" y="168" text-anchor="start" class="">Weighted mean</text>
+<text x="283" y="216" text-anchor="start" class="strong">Length 0.5596</text>
+
+</svg>

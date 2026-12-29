@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 190" role="img">
+<title>Copper, neighbours and partial waves</title><desc>One copper atom, its crystal cell and the first four angular components.</desc><rect width="560" height="190" rx="12" fill="#edf6f3"/>
+<path d="M155 85h38l-9-9m9 9-9 9M355 85h38l-9-9m9 9-9 9M235 42h84v86h-84zM235 42l84 86m0-86-84 86" stroke="#466969" stroke-width="2" fill="none"/>
+<circle cx="82" cy="85" r="47" fill="#f8d0ae" stroke="#98420d" stroke-width="2"/>
+<path stroke="#98420d" stroke-width="3" d="M77 85h10m-5 -5v10"/>
+<circle cx="235" cy="42" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="235" cy="42" r="3" fill="#006a5b"/>
+<circle cx="319" cy="42" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="319" cy="42" r="3" fill="#006a5b"/>
+<circle cx="277" cy="85" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="277" cy="85" r="3" fill="#006a5b"/>
+<circle cx="235" cy="128" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="235" cy="128" r="3" fill="#006a5b"/>
+<circle cx="319" cy="128" r="15" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="319" cy="128" r="3" fill="#006a5b"/>
+<g font-family="sans-serif" font-size="20" text-anchor="middle" fill="#123e44">
+<text x="82" y="170">Free atom</text>
+<text x="277" y="170">Neighbours</text>
+<text x="471" y="170">Partial waves</text>
+<text x="470" y="74">s     p</text>
+<text x="470" y="114">d     f</text>
+</g></svg>

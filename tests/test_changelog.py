@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
 REPOSITORY = "https://github.com/Liam-Deacon/phaseshifts"
 PAGES = "https://liam-deacon.github.io/phaseshifts/"
+GUIDE = os.path.join(ROOT, "core", "docs")  # the pages below library/. The source archive does not have them
 OLD_VERSIONS = ["0.1.9", "0.1.8", "0.1.7"] + ["0.1.%i-dev" % number for number in range(5, -1, -1)]
 
 
@@ -25,11 +26,11 @@ def text():
 
 
 def check_versions(text):
-    """Only the newest version may have no date. The link of each version starts at the one before it."""
+    """Only the newest two versions may have no date. The link of each version starts at the one before it."""
     sections = re.findall(r"^## \[([^\]]+)\](.*?)(?=^## |^\[)", text, re.MULTILINE | re.DOTALL)
     links = dict(re.findall(r"^\[([^\]]+)\]: (\S+)$", text, re.MULTILINE))
     versions = [version for version, _ in sections if version != "Unreleased"]
-    assert versions[0] == phaseshifts.__version__, "the newest version must be the first"
+    assert versions[0] == phaseshifts.__version__.split(".dev")[0], "the newest version must be the first"
     assert versions[-1] == "1.0.0", "an old version is missing"
 
     released = True
@@ -39,7 +40,8 @@ def check_versions(text):
             continue
         heading = section.split("\n")[0]
         if heading == " - not released yet":
-            assert version == sections[0][0], "only the newest version can be without a date"
+            assert version in versions[:2], "only the newest two versions can be without a date"
+            assert version == versions[0] or not released, "a newer version has a date"
             released = False
         else:
             released = True
@@ -70,6 +72,9 @@ def check_links(text):
         address, _, anchor = link.partition("#")
         if not address:
             assert anchor in anchors, link
+        elif address.startswith(PAGES + "library/"):
+            page = os.path.join(GUIDE, re.sub(r"\.html$", ".rst", address[len(PAGES + "library/") :]) or "index.rst")
+            assert not os.path.isdir(GUIDE) or os.path.isfile(page), link
         elif address.startswith(PAGES):
             page = os.path.join(ROOT, "docs", re.sub(r"\.html$", ".rst", address[len(PAGES) :]))
             assert os.path.isfile(page), link
@@ -113,9 +118,12 @@ def test_links(text):
         (r"changes_in_version_1\.html$", "no_page.html"),
         (r"#old-densities-and-potentials$", "#no-section"),
         (r"^\[faults\]: .*\n", ""),
+        (r"library/try\.html$", "library/no_page.html"),
     ],
 )
 def test_the_checks_find_a_fault(text, pattern, new):
+    if pattern.startswith("library/") and not os.path.isdir(GUIDE):
+        pytest.skip("this test needs the guide of the library")
     changed, number = re.subn(pattern, new, text, count=1, flags=re.MULTILINE)
     assert number == 1
     with pytest.raises((AssertionError, KeyError, ValueError)):

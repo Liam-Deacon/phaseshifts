@@ -72,7 +72,7 @@ def test_phsh_command_gives_the_right_phases(tmp_path, command):
     tmp_dir = tmp_path / "tmp"
     tmp_dir.mkdir()
     child_env = dict((name, value) for name, value in os.environ.items() if name != "CLEED_PHASE")
-    arguments = ["-b", "ni.bul", "-s", "ni_cu.inp", "-t", str(tmp_dir), "-f", "cleed", "-g"]
+    arguments = ["--backend", "bvh", "-b", "ni.bul", "-s", "ni_cu.inp", "-t", str(tmp_dir), "-f", "cleed", "-g"]
 
     process = subprocess.Popen(
         [sys.executable, "-m"] + command + arguments,
@@ -104,7 +104,21 @@ def test_an_old_density_of_the_bulk_is_named_in_the_files_of_the_slab(tmp_path):
     (tmp_path / "ni.bul").write_text(BULK)
     (tmp_path / "cu.inp").write_text("".join(line for line in OVERLAYER.splitlines(True) if "po: Ni" not in line))
     child_env = dict((name, value) for name, value in os.environ.items() if name != "CLEED_PHASE")
-    command = [sys.executable, "-m", "phaseshifts.phsh", "-b", "ni.bul", "-s", "cu.inp", "-t", "tmp", "-f", "cleed"]
+    command = [
+        sys.executable,
+        "-m",
+        "phaseshifts.phsh",
+        "--backend",
+        "bvh",
+        "-b",
+        "ni.bul",
+        "-s",
+        "cu.inp",
+        "-t",
+        "tmp",
+        "-f",
+        "cleed",
+    ]
     (tmp_path / "tmp").mkdir()
     headers, errors = [], []
     for _ in range(2):

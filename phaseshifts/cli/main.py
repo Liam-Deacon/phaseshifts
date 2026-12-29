@@ -47,7 +47,7 @@ def main():
     # fetch-bvh subcommand, its options are those of "python -m phaseshifts.bvh fetch"
     subparsers.add_parser(
         "fetch-bvh",
-        help="Fetch and compile the programs of Barbieri and Van Hove, which the calculations need. "
+        help="Fetch and compile the programs of Barbieri and Van Hove, for phsh --backend bvh. "
         "It shows their terms and asks first",
         add_help=False,
     )
@@ -72,7 +72,7 @@ def main():
         runpy.run_module(programs[argv[0]], run_name="__main__", alter_sys=False)
         return 0
 
-    args, _ = parser.parse_known_args()
+    args = parser.parse_args()
 
     if args.command == "atorb":
         import os

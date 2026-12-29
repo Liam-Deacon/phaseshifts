@@ -8,6 +8,11 @@ Version 1 has right numbers, and it gets the programs of A. Barbieri and M. A. V
 versions 0.1.2-dev to 0.1.9 gave wrong phase shifts, so **calculate all of them again**. This page says what you have to
 type now, what broke, and how to compare with an old result.
 
+.. note:: This page is about version 1, which calculates with the programs of Barbieri and Van Hove. With version 2.0 all
+   of it is still right for ``phsh --backend bvh`` and for the Python functions which are named here. ``phsh`` without this
+   option calculates with a library and gives other numbers, see :ref:`from_version_1`. The examples below have the
+   option, which version 1 knows too.
+
 .. list-table:: Which part is for you?
    :header-rows: 1
    :widths: 45 55
@@ -22,6 +27,8 @@ type now, what broke, and how to compare with an old result.
      - :ref:`version_1_0_1`, and type ``phaseshifts fetch-bvh`` again
    * - version 1.0.1, with new densities and new potentials
      - :ref:`version_1_1_0`. It changes no phase shift
+   * - version 1.0.1 or 1.1.0, and you want to use 2.0
+     - :ref:`from_version_1`
    * - version 1.0.1, and you used an old density ``at_*.i`` or an old potential with it
      - :ref:`old_densities`
    * - an old result, and no idea with which version it was made
@@ -76,7 +83,7 @@ now`_:
    mkdir new-results                                   # an empty folder, without old densities and potentials
    cp Ni111_Cu.bul Ni111_Cu.inp new-results
    cd new-results
-   phsh -b Ni111_Cu.bul -s Ni111_Cu.inp -r 20 600 5 -t files || exit 1
+   phsh --backend bvh -b Ni111_Cu.bul -s Ni111_Cu.inp -r 20 600 5 -t files || exit 1
    head -n 1 *.phs                                     # must not say "not corrected" or "not certain"
 
 Then look at three things:
@@ -103,7 +110,7 @@ I used this, now I type that
      - the same, and then ``phaseshifts fetch-bvh`` once
      - needs ``gfortran``
    * - ``phsh.py -i slab.inp -b bulk.bul``
-     - ``phsh -s slab.inp -b bulk.bul``
+     - ``phsh -s slab.inp -b bulk.bul``, with ``--backend bvh`` since version 2.0
      - ``phsh.py`` and ``-i slab.inp`` still work
    * - ``phsh.py ... -r 20 600 1``
      - ``phsh ... -r 20 600 4``, or three runs, for example 20 to 260, 261 to 500 and 501 to 600
@@ -213,7 +220,7 @@ Now:
 
 .. code-block:: console
 
-   $ phsh -s Ni111_Cu.inp -b Ni111_Cu.bul
+   $ phsh --backend bvh -s Ni111_Cu.inp -b Ni111_Cu.bul
    Calculating atomic charge density for Cu...
    Calculating atomic charge density for Ni...
    Calculating bulk muffin-tin potential...
@@ -316,7 +323,7 @@ cluster file which they made from ``Ni111_Cu.bul``, without the comments in it:
       1 28.0000  0.0000  2.1739
      0.0000  0.0000  0.0000
 
-And this one is made now, with ``phsh -s Ni111_Cu.inp -b Ni111_Cu.bul -t work`` in the file
+And this one is made now, with ``phsh --backend bvh -s Ni111_Cu.inp -b Ni111_Cu.bul -t work`` in the file
 ``work/Ni111_Cu_bulk.i``:
 
 .. code-block:: text
@@ -374,7 +381,7 @@ Python 2.7 on Windows, where they were mostly tested according to the old docume
    * - ``phsh.py`` in place of a LEED program, with ``PHASESHIFTS_LEED``
      - ends like the second row. After a repair ``'CSearch' object has no attribute 'set_Model'``
      - the same
-     - works, and starts the LEED program
+     - starts the LEED program. A search with ``csearch`` of CLEED needs version 2.0
    * - ``phaseshifts phsh -i slab.inp -b bulk.bul``
      - no such command
      - ``argument -i/--slab: expected one argument``
@@ -423,7 +430,7 @@ and write their results into an own folder, so that your right results stay too:
    export PHASESHIFTS_BVH_DIR="$PWD/uncorrected-programs"
    export CLEED_PHASE="$PWD/uncorrected-results"
    phaseshifts fetch-bvh --uncorrected
-   phsh -s Ni111_Cu.inp -b Ni111_Cu.bul
+   phsh --backend bvh -s Ni111_Cu.inp -b Ni111_Cu.bul
    unset PHASESHIFTS_BVH_DIR CLEED_PHASE
 
 Without ``CLEED_PHASE`` the new files replace ``Cu_top.phs`` and ``Ni_metal.phs`` in the current folder. ``phsh`` makes the
@@ -485,6 +492,8 @@ No result file has the number of the version. These signs help. "Below 1" was ch
      - ``Cu_top.phs``
      - ``Cu_top.phs``
      - can be the whole path with ``\``
+
+A file for CLEED from the library of version 2.0 has ``phaseshifts_core`` and its version in the first line.
 
 The first line of a file for CLEED also has the date. Before 27th December 2026 there was no version 1. A file without any of
 these signs is not certain, so calculate again.
@@ -579,7 +588,7 @@ file changes.
 The file ``atorb_<element>.txt`` in the current folder is only written if it is not there. An edited one stays as it is,
 and one line on the screen says so. To calculate with your own input for an atom, use
 ``Atorb.calculate_Q_density(input="atorb_Ni.txt", output_dir="files")``. This writes the density ``files/at_Ni.i``. Then
-use ``phsh`` with your usual options and with ``-t files``, and it takes this density.
+use ``phsh --backend bvh`` with your usual options and with ``-t files``, and it takes this density.
 
 .. _version_1_1_0:
 
@@ -838,7 +847,7 @@ The modules can still be imported. The use of a name is the error ``NotOffered``
      - It checked compiled wheels, and the package has none any more. ``tools/check_archives.py`` in the repository
        checks what is in the archives.
    * - ``phaseshifts.wasm.get_dist_dir``
-     - The browser calculator returns with version 2.0. See :doc:`browser_calculator`.
+     - The browser calculator is not a part of this package. See :doc:`browser_calculator`.
    * - ``ProxyTransport``, ``checkProxySetting`` and ``test`` in ``phaseshifts.contrib.xmlrpc_urllib2_transport``
      - They worked only with Python 2. Use ``xmlrpc.client`` and ``urllib.request`` of Python.
 
@@ -897,12 +906,12 @@ There were two reasons.
 For the second reason the repository starts new with version 1.0. The old one has the changed copy in each version, so it
 is not public any more. The open issues are here, with new numbers.
 
-Version 2.0 is planned with own programs, which are written new from the published theory.
+Version 2.0 has a library which was written new from the published theory, see :doc:`new_library`.
 
 For packagers
 =============
 
-The wheel is ``py3-none-any`` and needs only NumPy. Please package only this Python part, for example for conda-forge.
+The wheel is ``py3-none-any`` and needs only NumPy, and since version 2.0 the library ``phaseshifts-core``. Please package only this Python part, for example for conda-forge.
 Do not add the programs of Barbieri and Van Hove or EEASiSSS to a package or a container. Each user gets them with
 ``phaseshifts fetch-bvh`` and ``phaseshifts fetch-eeasisss --from FILE``. The authors of these programs do not support this package.
 

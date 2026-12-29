@@ -1,0 +1,89 @@
+article img { max-width: 100%; height: auto; }
+article math[display="block"] { overflow-x: auto; padding: .5rem 0; }
+article dt.sig { overflow-wrap: anywhere; }
+.explorer {
+  border: 1px solid var(--color-foreground-border);
+  border-radius: .65rem;
+  padding: 1rem;
+}
+.explorer label { display: inline-block; margin: 0 .75rem .75rem 0; }
+.explorer select { display: block; font: inherit; padding: .35rem; }
+article summary { cursor: pointer; color: var(--color-brand-content); padding: .35rem 0; }
+.explorer details { max-height: 19rem; overflow: auto; }
+.explorer td, .explorer th { padding: .25rem .65rem; text-align: right; font-variant-numeric: tabular-nums; }
+a.binder { display: inline-block; padding: .45em .9em; color: white; background: #00665d; border-radius: .4em; }
+a.binder:visited, a.binder:hover { color: white; }
+article svg.diagram { width: 100%; max-width: 700px; }
+article details:not(.case details) { margin: .85rem 0; padding: .2em .6em; border-left: 3px solid var(--color-brand-primary); }
+.formula { overflow-x: auto; padding: .2em; }
+.formula .eqno { float: right; font-variant-numeric: tabular-nums; }
+.lab { padding: .65rem 1rem; background: var(--color-background-secondary); }
+.lab input, .lab progress, .lab label, .lab output { display: block; width: 100%; }
+.lab input { min-height: 38px; margin: 0; accent-color: var(--color-brand-primary); }
+.lab output { font-variant-numeric: tabular-nums; }
+.lab button { font: inherit; padding: .35rem .7rem; margin-top: .6rem; }
+@media (max-width: 550px) {
+  article table:not(.case table) { font-size: .9em; }
+  article td, article th { overflow-wrap: anywhere; white-space: normal; }
+}
+/* Without scripts show the first calculated case and its data table. */
+.explorer:not(.interactive) .case ~ .case, .explorer:not(.interactive) label { display: none; }
+article .table-wrapper table { white-space: normal; }
+article .table-wrapper td { overflow-wrap: anywhere; }
+@media (max-width: 550px) {
+  .formula .eqno { float: none; display: block; text-align: right; }
+  .formula math { font-size: .94rem; }
+  /* Keep each option with its result. Retain the header row for screen readers. */
+  article table.choices, article .choices tbody { display: block; }
+  article .choices thead { position: absolute; clip-path: inset(100%); }
+  article .choices tbody tr { display: block; padding: .5rem; }
+  article .choices tbody td {
+    display: grid;
+    grid-template-columns: 7em minmax(0, 1fr);
+    gap: .35em;
+    padding: .2rem;
+    border: 0;
+  }
+  article .choices td::before { font-weight: bold; }
+  article .choices td:nth-child(1)::before { content: "Choice"; }
+  article .choices td:nth-child(2)::before { content: "Option"; }
+  article .choices td:nth-child(3)::before { content: "Max (rad)"; }
+  article .choices td:nth-child(4)::before { content: "Advice"; }
+  article .choices code { white-space: normal; overflow-wrap: anywhere; }
+}
+
+body:has(#fixed:not([hidden])) :is(#what-to-try, li:has(> a[href="#what-to-try"])), #loading:empty { display: none; }
+body:has(#calc) .header-center { min-width: 0; overflow-wrap: anywhere; }
+#calc { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#calc form { background: var(--color-background-secondary); padding: min(.9rem, 3vw); border-radius: .65rem; }
+#calc [hidden] { display: none; }
+#calc .fields:not([hidden]) { display: flex; align-items: end; flex-wrap: wrap; gap: .6rem; }
+#calc label { flex: 1 1 8.5rem; min-width: 0; font-size: .9rem; }
+#calc :is(select, input, button) {
+  display: block; width: 100%; box-sizing: border-box; font: inherit; color: inherit;
+  background: var(--color-background-primary); padding: .45rem; margin-top: .2rem;
+  border: 1px solid var(--color-foreground-muted); border-radius: .35rem;
+}
+#calc input[aria-invalid] { border: 2px solid var(--color-problematic); }
+#automatic { display: block; min-height: 1.5em; font-size: .85em; }
+#calc label:has(#crystal, #view) { flex-basis: 11rem; }
+#calc label:has(#wave) { flex-basis: 6rem; }
+#calc button { width: auto; color: var(--color-brand-content); cursor: pointer; }
+#calc details { margin: .6rem 0 0; padding: 0 min(.6rem, 2vw); }
+#calc :is(#own, details .fields, #before:not(:empty), #feedback) { margin-top: .6rem; }
+#feedback { display: flex; align-items: center; gap: .5rem; min-height: 2.6rem; }
+#calc #feedback button { margin-top: 0; }
+#progress { color: var(--color-brand-content); }
+#calc[aria-busy="true"] #answer[hidden]:has(polyline) { display: block; visibility: hidden; }
+#calc #facts, #before { font-size: .92rem; }
+#calc details div[role] { max-height: 18rem; overflow: auto; }
+#calc :is(td, th) { padding: .2rem min(.6rem, 1vw); text-align: right; white-space: normal; }
+#calc td { white-space: nowrap; }
+#calc thead { position: sticky; top: 0; background: var(--color-background-primary); }
+#calc a { color: var(--color-brand-content); font-weight: bold; }
+:is(#plot, #fixed svg) { display: block; width: 100%; margin: .4rem 0; fill: currentColor; }
+#plot { height: 13rem; font-size: .9rem; }
+#axis { text-align: center; margin-bottom: .8rem; }
+#readout { font-weight: bold; text-wrap: balance; }
+#fixed svg { font-size: 17px; }
+:is(#plot, #fixed) polyline { fill: none; stroke: var(--color-brand-primary); stroke-width: 3; }

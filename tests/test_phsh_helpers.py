@@ -9,6 +9,7 @@ import pytest
 
 from phaseshifts import model
 import phaseshifts.phsh as phsh
+from phaseshifts.backends import get_backend
 
 
 def test_wrapper_copy_files(tmp_path):
@@ -126,7 +127,9 @@ def test_too_many_energies_are_an_error(tmp_path, monkeypatch, capsys):
         phsh.Wrapper._apply_energy_range(str(mufftin_file), (20.0, 520.0, 2.0))
     assert mufftin_file.read_text() == accepted
 
-    monkeypatch.setattr(phsh.sys, "argv", ["phsh.py", "-b", "bulk.bul", "-s", "slab.inp", "-r", "20", "600", "1"])
+    monkeypatch.setattr(
+        phsh.sys, "argv", ["phsh.py", "--backend", "bvh", "-b", "bulk.bul", "-s", "slab.inp", "-r", "20", "600", "1"]
+    )
     assert phsh.main() == 2
     assert "has 581 energies, the maximum is 250" in capsys.readouterr().err
 
@@ -136,7 +139,9 @@ def test_main_refuses_a_higher_l_than_the_programs_calculate(monkeypatch, capsys
     """13 to 18 were accepted, but the calculation ended with an IndexError after all other steps."""
     calls = []
     monkeypatch.setattr(phsh.Wrapper, "autogen_from_input", lambda *args, **kwargs: calls.append(kwargs["lmax"]) or [])
-    monkeypatch.setattr(phsh.sys, "argv", ["phsh.py", "-b", "bulk.bul", "-s", "slab.inp", "-g", "-l", lmax])
+    monkeypatch.setattr(
+        phsh.sys, "argv", ["phsh.py", "--backend", "bvh", "-b", "bulk.bul", "-s", "slab.inp", "-g", "-l", lmax]
+    )
 
     phsh.main()
 
@@ -165,7 +170,9 @@ def test_main_refuses_impossible_energy_ranges(monkeypatch, capsys, energies, ac
     """A step of zero gave 61 energies from -0.5 to 1 eV, and the phases are not defined up to 0 eV."""
     calls = []
     monkeypatch.setattr(phsh.Wrapper, "autogen_from_input", lambda *args, **kwargs: calls.append(kwargs["range"]) or [])
-    monkeypatch.setattr(phsh.sys, "argv", ["phsh.py", "-b", "bulk.bul", "-s", "slab.inp", "-g", "-r"] + energies)
+    monkeypatch.setattr(
+        phsh.sys, "argv", ["phsh.py", "--backend", "bvh", "-b", "bulk.bul", "-s", "slab.inp", "-g", "-r"] + energies
+    )
 
     result = phsh.main()
 
@@ -215,7 +222,9 @@ def test_main_uses_the_energy_range_of_a_structured_input(
         phsh.Wrapper, "autogen_from_input", lambda *args, **kwargs: ranges.append(kwargs["range"]) or []
     )
     monkeypatch.setattr(
-        phsh.sys, "argv", ["phsh.py", "-i", str(tmp_path / "structure.json"), "-t", str(tmp_path), "-g"] + options
+        phsh.sys,
+        "argv",
+        ["phsh.py", "--backend", "bvh", "-i", str(tmp_path / "structure.json"), "-t", str(tmp_path), "-g"] + options,
     )
 
     phsh.main()
@@ -283,7 +292,9 @@ def test_main_uses_the_highest_l_of_the_command_line(tmp_path, monkeypatch, limi
     (tmp_path / "structure.json").write_text(json.dumps(data))
     monkeypatch.setattr(phsh.Wrapper, "autogen_from_input", lambda *args, **kwargs: limits.append(kwargs["lmax"]) or [])
     monkeypatch.setattr(
-        phsh.sys, "argv", ["phsh.py", "-i", str(tmp_path / "structure.json"), "-t", str(tmp_path), "-g"] + options
+        phsh.sys,
+        "argv",
+        ["phsh.py", "--backend", "bvh", "-i", str(tmp_path / "structure.json"), "-t", str(tmp_path), "-g"] + options,
     )
 
     phsh.main()
@@ -295,10 +306,11 @@ def test_main_uses_the_highest_l_of_the_command_line(tmp_path, monkeypatch, limi
 def test_documented_functions_exist(filename):
     text = (Path(__file__).parent.parent / filename).read_text(encoding="utf-8")
 
-    names = re.findall(r"= Wrapper\.(\w+)\(", text)
+    backends = re.findall(r"= get_backend\(\"(\w+)\"\)", text)
+    names = re.findall(r"= backend\.(\w+)\(", text)
 
-    assert names
-    assert [name for name in names if not hasattr(phsh.Wrapper, name)] == []
+    assert backends and names
+    assert [name for name in names for backend in backends if not hasattr(get_backend(backend), name)] == []
 
 
 def test_atom_types_keep_the_order_of_the_model():

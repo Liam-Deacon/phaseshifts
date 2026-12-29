@@ -2,6 +2,7 @@
 # Codacy reads the settings of Ruff in pyproject.toml, of Bandit in bandit.yaml and of Prospector in .prospector.yaml if
 # "configuration file" is chosen for them on the page "Code patterns" of Codacy.
 exclude_paths:
+  - 'core/**' # the library has its own checks, see .github/workflows/core-test.yml
   - 'tests/**'
   - 'docs/**'
   - 'build/**'

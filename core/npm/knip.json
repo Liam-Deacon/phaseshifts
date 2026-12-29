@@ -1,0 +1,5 @@
+{
+  "entry": ["src/index.ts", "examples/browser/*.ts", "test/*.ts", "tools/*.ts"],
+  "project": ["src/**/*.ts", "examples/browser/*.ts", "test/*.ts", "tools/*.ts"],
+  "ignoreBinaries": ["tar"]
+}

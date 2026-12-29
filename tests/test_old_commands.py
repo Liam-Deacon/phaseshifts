@@ -47,7 +47,9 @@ def work(tmp_path, monkeypatch, programs):
 
 
 def run(monkeypatch, *arguments):
-    monkeypatch.setattr(sys, "argv", ["phsh.py", "-v"] + [str(argument) for argument in arguments])
+    """Start phsh. Since version 2.0 a command of an older version needs --backend bvh, or -p with the program."""
+    backend = [] if {"-p", "--package"} & set(arguments) else ["--backend", "bvh"]
+    monkeypatch.setattr(sys, "argv", ["phsh.py", "-v"] + backend + [str(argument) for argument in arguments])
     return phsh.main()
 
 
@@ -79,7 +81,7 @@ def test_options_for_files(work, monkeypatch, capsys, arguments, result):
 
     assert not run(monkeypatch, *arguments)
 
-    assert "Unknown option" not in capsys.readouterr().err
+    assert "no option" not in capsys.readouterr().err
     assert os.path.getsize(result) > 0
 
 
@@ -203,14 +205,17 @@ def test_folder_for_phase_files(work, monkeypatch):
 @pytest.mark.skipif(os.name == "nt", reason="a script with #! is no program on Windows")
 @pytest.mark.parametrize("option", ["-s", "-i"])
 def test_leed_program_after_the_calculation(work, monkeypatch, option):
-    """PHASESHIFTS_LEED is the LEED program. It gets the same arguments, so CSEARCH_LEED can be phsh.py."""
+    """PHASESHIFTS_LEED is the LEED program. It gets the same arguments, so CSEARCH_LEED can be phsh.py.
+
+    Only the choice of the backend and the name of phsh are not for it.
+    """
     program = work / "leed"
-    program.write_text("#!%s\nimport sys\nopen('arguments', 'w').write(' '.join(sys.argv[1:]))\n" % sys.executable)
+    program.write_text("#!%s\nimport sys\nopen('arguments', 'w').write(repr(sys.argv[1:]))\n" % sys.executable)
     program.chmod(0o755)
     monkeypatch.setenv("PHASESHIFTS_LEED", str(program))
 
     assert not run(monkeypatch, "-b", "bulk.i", option, "slab.i", "-t", ".")
-    assert ("-b bulk.i %s slab.i -t ." % option) in (work / "arguments").read_text()
+    assert (work / "arguments").read_text() == repr(["-v", "-b", "bulk.i", option, "slab.i", "-t", "."])
 
     (work / "arguments").unlink()
     assert not run(monkeypatch, "-b", "bulk.i", option, "slab.i", "-t", ".", "-g")

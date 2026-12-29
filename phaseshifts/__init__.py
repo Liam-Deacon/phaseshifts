@@ -1,7 +1,7 @@
-"""Phase shifts for LEED and similar methods, with the programs of Barbieri and Van Hove or with EEASiSSS."""
+"""Phase shifts for LEED and similar methods, with an own library or with older programs."""
 
 __project__ = "phaseshifts"
-__version__ = "1.1.0"
+__version__ = "2.0.0"
 __homepage__ = "https://github.com/Liam-Deacon/phaseshifts"
 __contact__ = __homepage__ + "/issues"
 

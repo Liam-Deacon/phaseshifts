@@ -1,0 +1,91 @@
+# The library for users of C and C++: the archives for all systems, with a test of each finished archive in another
+# folder, and the recipes for Conan and vcpkg.
+name: Library for C
+on:
+  pull_request:
+    paths: # not all of core, because this takes long. core-test.yml compares the numbers of C for each change
+      - core/Cargo.*
+      - core/conanfile.py
+      - core/docs/use_from_c.md
+      - core/examples/c/**
+      - core/include/**
+      - core/packaging/**
+      - core/src/c_interface/**
+      - core/test_package/**
+      - .github/workflows/core-c.yml
+      - .github/actions/**
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+concurrency:
+  group: core-c-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults:
+  run:
+    shell: bash
+    working-directory: core # not for `uses` and not for the paths of the artifacts
+
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025, macos-26]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+        with:
+          targets: ${{ runner.os == 'macOS' && 'x86_64-apple-darwin' || '' }}
+      - uses: ./.github/actions/cargo-c
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - name: Linux
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m pip install --disable-pip-version-check cargo-zigbuild==0.25.1 ziglang==0.17.1
+          export CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER="$PWD/packaging/old-linux-cc.sh"
+          export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER="$PWD/packaging/old-linux-cc.sh"
+          packaging/archive.sh dist "linux-$(uname -m)"
+          mkdir unpacked
+          tar xzf dist/*.tar.gz -C unpacked
+          newest="$(objdump -T unpacked/*/lib/libphaseshifts.so | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1)"
+          echo "needs $newest"
+          [ "$(printf '%s\n' "$newest" GLIBC_2.17 | sort -V | tail -1)" = GLIBC_2.17 ]
+      - name: macOS on Arm, and on Intel with Rosetta
+        if: runner.os == 'macOS'
+        run: |
+          packaging/archive.sh dist macos-aarch64
+          ARCH=x86_64 packaging/archive.sh dist macos-x86_64 --target=x86_64-apple-darwin
+      - name: Windows
+        if: runner.os == 'Windows'
+        run: packaging/archive.sh dist windows-x86_64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: c-${{ matrix.system }}
+          path: core/dist
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Conan
+        if: ${{ !cancelled() && runner.arch == 'X64' }}
+        run: |
+          python3 -m pip install --disable-pip-version-check conan==2.36.0
+          conan profile detect
+          conan create . --build=missing
+          conan create . --build=missing -o "&:shared=True"
+      - name: vcpkg
+        if: ${{ !cancelled() && runner.arch == 'X64' }}
+        env:
+          VCPKG_DISABLE_METRICS: '1'
+          TRIPLETS: ${{ runner.os == 'Windows' && 'x64-windows x64-windows-static' || 'x64-linux x64-linux-dynamic' }}
+        run: |
+          export VCPKG_ROOT="$VCPKG_INSTALLATION_ROOT"
+          # shellcheck disable=SC2086 # two arguments
+          packaging/vcpkg/check.sh $TRIPLETS

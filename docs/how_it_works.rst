@@ -55,6 +55,10 @@ The two distances add up to one wavelength.
    * - Read a CLEED file
      - :ref:`phase-file`
 
+**Which programs.** The numbers on this page are from the programs of Barbieri and Van Hove (``phsh --backend bvh``), if
+nothing else is said. The library of version 2.0 goes the same way, but its default atom and its default exchange are
+other ones, see :doc:`new_library`.
+
 **Conventions.** Distances are in Bohr (:math:`a_0`), energies in Hartree (Ha, twice a Rydberg)
 unless marked eV. Potential energy is negative for attraction relative to the chosen zero.
 We take outgoing waves proportional to :math:`e^{ikr-iEt}`. A negative imaginary potential

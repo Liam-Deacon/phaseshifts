@@ -34,3 +34,14 @@ def test_cli_keeps_own_help(monkeypatch, capsys):
 
     assert error.value.code == 0
     assert "atorb" in capsys.readouterr().out
+
+
+def test_atorb_refuses_an_unknown_option(tmp_path, monkeypatch, capsys):
+    """Before version 2.0 a typing error wrote the input files of all elements with the default values."""
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["phaseshifts", "atorb", "--methd", "LDA"])
+    with pytest.raises(SystemExit) as error:
+        cli.main()
+    assert error.value.code == 2
+    assert "--methd" in capsys.readouterr().err
+    assert not list(tmp_path.iterdir())

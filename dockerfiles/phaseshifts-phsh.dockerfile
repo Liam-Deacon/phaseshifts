@@ -1,8 +1,12 @@
-# This image has the Python part of phaseshifts and a Fortran compiler. The programs of Barbieri and Van Hove are not
-# in it, and an image with them must not be published. Each user fetches them once into the volume /programs:
+# This image has phaseshifts, its library and a Fortran compiler:
+#
+#   docker run -v /path/to/input/data:/data IMAGE [<phsh-args> ...]
+#
+# The programs of Barbieri and Van Hove are not in it, and an image with them must not be published. For --backend bvh
+# each user fetches them once into the volume /programs:
 #
 #   docker run -it -v phaseshifts-programs:/programs --entrypoint phaseshifts IMAGE fetch-bvh
-#   docker run -v phaseshifts-programs:/programs -v /path/to/input/data:/data IMAGE [<phsh-args> ...]
+#   docker run -v phaseshifts-programs:/programs -v /path/to/input/data:/data IMAGE --backend bvh [<phsh-args> ...]
 ARG PYTHON_VERSION=3.12
 FROM python:${PYTHON_VERSION}-slim AS builder
 

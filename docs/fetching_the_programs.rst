@@ -4,8 +4,11 @@
 Fetching the programs
 *********************
 
-The calculations use the programs of A. Barbieri and M. A. Van Hove, with an atomic program by E. L. Shirley. They are
-not a part of this package. One command gets them from the page of the authors, corrects and compiles them on your
+``phsh --backend bvh`` uses the programs of A. Barbieri and M. A. Van Hove, with an atomic program by E. L. Shirley. This was
+the default before version 2.0. Now it is for comparisons with old results, because the :doc:`library <new_library>` needs
+none of these programs. EEASiSSS of 2021 needs them too.
+
+They are not a part of this package. One command gets them from the page of the authors, corrects and compiles them on your
 computer::
 
   phaseshifts fetch-bvh
@@ -341,8 +344,8 @@ A radius which does not belong to the potential in the file is also an error.
 Known and not corrected
 =======================
 
-* **Charged atoms give wrong phase shifts**, by up to 1.56 rad for MgO. Calculate with neutral atoms, see the next
-  section.
+* **Charged atoms give wrong phase shifts**, by up to 1.56 rad for MgO. Calculate with neutral atoms, or with the backend
+  ``core``, see the next section.
 * Outside of the sphere ``phsh_rel`` uses the wave number of an electron without relativity, as many LEED programs do.
   With the relativistic one a phase differs by up to 0.002 rad at 300 eV.
 * The points of ``phsh_rel`` are too far apart for a large sphere at a high energy. The error is 0.002 rad for a radius
@@ -353,8 +356,27 @@ Known and not corrected
 Charged atoms
 =============
 
-**Do not give a charge to an atom.** If you did, take it out and calculate again. This is for all versions of this
-package and for the original programs.
+**Do not give a charge to an atom** if you calculate with the original programs. If you did, take it out and calculate
+again. This is for all versions of this package.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 40 30
+
+   * - You type
+     - An atom with a charge
+     - On the screen
+   * - ``phsh --backend bvh``, the default before version 2.0
+     - **Wrong phase shifts**
+     - A warning
+   * - ``phsh``, or ``phsh --backend core``
+     - The ion is calculated with its own electrons, see :ref:`new_library_ions`
+     - ``calculated as an ion``
+   * - ``phsh --backend eeasisss``
+     - The charge is not read, the atom is neutral
+     - Nothing
+
+The rest of this section is about the original programs.
 
 An ion has other electrons than the neutral atom: Mg\ :sup:`2+` has 10 electrons around a nucleus with the charge 12.
 ``cavpot`` (``phsh1``) keeps the 12 electrons of the neutral atom and adds the charge at the nucleus, so the electron of
@@ -369,11 +391,12 @@ atom types. It does not make it a real ion.
 
 So neutral atoms are much nearer to calculated ions than this program with charges. The numbers are for l = 0 to 7 from 20 to
 300 eV, the lattice constant 7.9583 Bohr, and spheres of 2.00 Bohr (Mg) and 1.95 Bohr (O). We tried no other crystal
-with such ions. They are planned for version 2.
+with such ions. The backend ``core`` calculates them, with a radius of the sphere for each place, see
+:ref:`new_library_ions`.
 
 Each calculation with a charge gives a warning, one for the bulk and the slab together if they have the same charged atoms.
-If the charges of a cell do not cancel, there is another warning about this. The results are written, and the exit status is 0. EEASiSSS of 2021
-(``--backend eeasisss``) does not read the charges, so it has no warning. These give a charge:
+If the charges of a cell do not cancel, there is another warning about this. The results are written, and the exit status is
+0. These give a charge:
 
 - a name with a sign in a CLEED file, JSON or YAML: ``O_-2`` or ``O_2-``,
 - a line ``ox: O -2``, ``val: O -2`` or ``phs: O valence -2`` in a CLEED file,

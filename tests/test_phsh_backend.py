@@ -6,16 +6,10 @@ import pytest
 
 import phaseshifts.backends as backends
 from phaseshifts.backends import (
-    BVHBackend,
     BackendError,
     EEASiSSSBackend,
     get_backend,
 )
-
-
-def test_get_backend_default():
-    backend = get_backend(None)
-    assert isinstance(backend, BVHBackend)
 
 
 def test_get_backend_case_insensitive():

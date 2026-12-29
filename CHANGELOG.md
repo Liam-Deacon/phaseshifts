@@ -13,6 +13,57 @@ All versions of phaseshifts, the newest first. The form is that of [Keep a Chang
 
 Do you still use a version below 1? [The page for the upgrade][upgrade] has a recipe to copy, and a table "I used this, now I type that".
 
+## [2.0.0] - 2026-12-29
+
+`phsh` calculates with a new library, [`phaseshifts-core`][library]. It was written from publications, and `pip` installs it together with this package. This needs no Fortran compiler and no download of other programs. The programs of Barbieri and Van Hove are still there with `--backend bvh`.
+
+> **Do I have to calculate again?**
+>
+> - **No, if your phase shifts are from version 1.0.1 or newer.** They stay good, except for [atoms with a charge][charged].
+> - **But do not mix.** Without `--backend bvh` the same command gives other numbers now, because the default atoms and the default exchange are different. So calculate all atoms of one structure with the same version.
+> - How large the difference is: [the page about the library][numbers] has it for the files of this package.
+
+### Breaking changes
+
+| Before                                                                                                             | Now                                                                                                                                                            | What to do                                              |
+| ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `phsh` calculated with the programs of Barbieri and Van Hove                                                       | With the library, also for JSON and YAML files. The first line on the screen says so                                                                           | For the old numbers `phsh --backend bvh`                |
+| The highest l was 10                                                                                               | It is chosen for the highest energy, for example 15 for Cu on Ni(111) up to 600 eV                                                                             | For the old length `-l 10`                              |
+| Atoms which are only in the bulk file had no result                                                                | They have a file too                                                                                                                                           | Nothing, if your program takes the files by their names |
+| `-t DIR` had the files of all steps, and used the densities `at_*.i` in it                                         | It has only the phases before their format, and a note says that densities are not used                                                                        | `--backend bvh` for these files                         |
+| `--atorbs-only`, `nform` 0 or 1, `phs: c`                                                                          | An error which names `--backend bvh`                                                                                                                           | `--backend bvh`                                         |
+| `--backend-params`, `--backend-workdir`, `--backend-mode` without `--backend`                                      | An error which names `--backend eeasisss`                                                                                                                      | `--backend eeasisss` or `viperleed`                     |
+| An option which `phsh` does not know, for example `--backed bvh`, was left out. Only with `-v` there was a message | An error with the exit code 2, which names the nearest option. If `PHASESHIFTS_LEED` starts a LEED program, it gets the option as before, and one line says so | Correct the name of the option, or remove it            |
+| The same for `phaseshifts atorb`: it wrote the files of all elements with the default values                       | An error with the exit code 2                                                                                                                                  | Correct the option                                      |
+| `--package` with an unknown name, or with another program than `--backend`                                         | An error. Before, there was no message. `-p VHT` and `-p Rundgren` alone still choose their programs                                                           | Only `--backend`                                        |
+| `get_backend(None)` was `bvh`, and so was a wrong name for `PhaseshiftFactory`                                     | Both are `core`. The factory writes a message, as before                                                                                                       | `get_backend("bvh")`, `PhaseshiftFactory("bvh")`        |
+| `CSEARCH_LEED` is `phsh.py`, for a search with CLEED                                                               | The search calculates with the library                                                                                                                         | [A script with two lines][search] for the old numbers   |
+| The package needed only NumPy                                                                                      | It also needs `phaseshifts-core`, on Linux, macOS and Windows with a 64 bit Intel or Arm processor                                                             | [Other systems][systems]                                |
+
+These calculate with the programs of Barbieri and Van Hove as before: `phaseshifts.phsh.Wrapper`, `BVHWrapper`, `phaseshifts.bvh`, `libphsh`, `Atorb` and `calculate_MTZ`.
+
+### Added
+
+- Backend: `phsh --backend core` calculates with the library, for the same input files and formats. It has no limit of 40 atoms, 250 energies or l = 12. [What is different and by how much][library-page].
+- Backend `core`, charges: the ions are calculated with their own electrons, and the screen says so. With `--backend bvh` charges still give [wrong phase shifts][charged] and a warning.
+- Backend `core`, options: `--atom-model`, `--exchange`, `--lmax-tolerance` and `--lmax auto`. They are an error with another backend.
+- Command line: the first line of `phsh` names the backend. Without `--backend` it also says how large the difference to version 1 can be, and where to read about it.
+- Backend `core`: the tables `*.ph` in the folder of `--tmpdir` have the version of the library and the settings in their title. `Conphas` writes them into the header of the formats `cleed`, `curve` and `viperleed`.
+- Python interface: `PhaseshiftFactory("core")`.
+
+- The library can be used without this package too: `pip install phaseshifts-core`. For Rust, C, C++ and JavaScript it is in the files of the release at GitHub. It has [its own guide][guide] with six lessons, and [a calculator for the browser][calculator]. If you used version 1 from your own Python programs, see [the new names][new-names].
+- The source of the library is in the folder `core/` of this repository. Large parts of it, and of version 2.0 of this package, were made with AI tools. [Its sources][sources] say how the library was written.
+
+### Changed
+
+- Command line: the LEED program in `PHASESHIFTS_LEED` does not get the option `--backend`, because CLEED does not know it.
+- Command line: `phsh.main([...])` in Python reads only the arguments which it gets. Before, it added them to `sys.argv`.
+- Installation: on a system without the library the package still installs, and `phsh` says what is missing.
+
+### Fixed
+
+- Search with CLEED: `phsh.py` as `CSEARCH_LEED` works. Before, it ended with an error, because it did not know the endings `.par` and `.bsr` of the files which `csearch` writes. It also gave its own name to the LEED program as an argument, and CLEED stops there.
+
 ## [1.1.0] - 2026-12-29
 
 Phase shifts for atoms with a charge were always wrong, and now a warning says so. New pages explain how phase shifts are calculated. The other changes are for people who write programs with this package. No phase shift of version 1.0.1 changes.
@@ -252,6 +303,7 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 | Original program: an electron of a partly filled shell repels itself | yes          | yes          | yes   | yes   | yes            | yes   | no              |
 | Original program: [a charge is put on the nucleus][charged]          | yes          | yes          | yes   | yes   | yes            | yes   | **yes**         |
 
+[2.0.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
@@ -260,5 +312,14 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 [file-version]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#with-which-version-was-a-file-made
 [old-densities]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#old-densities-and-potentials
 [open-shells]: https://liam-deacon.github.io/phaseshifts/corrected_faults.html#the-corrections-of-version-1-0-1
+[library]: https://pypi.org/project/phaseshifts-core/
+[guide]: https://liam-deacon.github.io/phaseshifts/library/
+[calculator]: https://liam-deacon.github.io/phaseshifts/library/try.html
+[new-names]: https://github.com/Liam-Deacon/phaseshifts/blob/master/core/CHANGELOG.md
+[sources]: https://github.com/Liam-Deacon/phaseshifts/blob/master/core/PROVENANCE.md
+[library-page]: https://liam-deacon.github.io/phaseshifts/new_library.html
+[numbers]: https://liam-deacon.github.io/phaseshifts/new_library.html#new-library-numbers
+[search]: https://liam-deacon.github.io/phaseshifts/scripts.html#cleed-search
+[systems]: https://liam-deacon.github.io/phaseshifts/installing_phaseshifts.html#other-systems
 [charged]: https://liam-deacon.github.io/phaseshifts/fetching_the_programs.html#charged-atoms
 [settling]: https://liam-deacon.github.io/phaseshifts/fetching_the_programs.html#atoms-which-do-not-settle

@@ -24,7 +24,7 @@ from phaseshifts.wrappers import BVHWrapper
 
 NAMES = ("Ni111_Cu.bul", "Ni111_Cu.inp")
 RESULTS = ("Cu_top.phs", "Ni_metal.phs")
-OPTIONS = ["-b", NAMES[0], "-s", NAMES[1], "-r", "20", "60", "20", "-g"]
+OPTIONS = ["--backend", "bvh", "-b", NAMES[0], "-s", NAMES[1], "-r", "20", "60", "20", "-g"]
 
 
 def write_example(folder, factor=1.0):
@@ -162,7 +162,7 @@ def test_no_folder_stays_for_an_error_of_the_input(work, monkeypatch, capsys):
     with pytest.raises(Exception):  # noqa: B017
         run(monkeypatch)
     assert os.listdir(str(work / "temporary")) == []
-    monkeypatch.setattr(sys, "argv", ["phsh", "-s", "missing.inp", "-l", "40", "-g"])
+    monkeypatch.setattr(sys, "argv", ["phsh", "--backend", "bvh", "-s", "missing.inp", "-l", "40", "-g"])
     assert phsh.main() == 2
     assert os.listdir(str(work / "temporary")) == []
 
@@ -302,6 +302,8 @@ def test_one_file_for_viperleed_with_all_sites(work, programs, monkeypatch, caps
 def test_input_with_the_name_of_the_file_for_viperleed(work, monkeypatch):
     assert not run(monkeypatch, "-t", "own")
     os.rename(os.path.join("own", "Ni111_Cu_slab.i"), "PHASESHIFTS")
-    monkeypatch.setattr(sys, "argv", ["phsh", "-b", NAMES[0], "-s", "PHASESHIFTS", "-f", "viperleed", "-g"])
+    monkeypatch.setattr(
+        sys, "argv", ["phsh", "--backend", "bvh", "-b", NAMES[0], "-s", "PHASESHIFTS", "-f", "viperleed", "-g"]
+    )
     with pytest.raises(ValueError, match="would write into the input file"):
         phsh.main()

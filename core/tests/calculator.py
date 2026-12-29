@@ -1,0 +1,533 @@
+"""Check the built Try it here page. Pass the HTML folder and the Python with the wheel.
+
+Run with Playwright for Python and its Chromium and Firefox browsers. The browser and
+the reference wheel can live in separate environments. No public server is needed.
+"""
+import argparse
+import csv
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+from threading import Event, Thread
+
+CRYSTALS = {
+    "Al": (4.050, [13]), "Ni": (3.524, [28]), "Cu": (3.615, [29]),
+    "W": (3.165, [74]), "Pt": (3.924, [78]), "MgO": (4.212, [12, 8]),
+    "NaCl": (5.640, [11, 17]),
+}
+ENERGY = list(range(20, 301, 5))
+
+
+def reference():
+    import numpy as np
+    import phaseshifts_core as ps
+
+    def solve(name, model="relativistic", exchange=2/3, radius=0):
+        edge, elements = CRYSTALS[name]
+        atoms = [ps.free_atom(z, model=model).atom() for z in elements]
+        cell = (np.ones((3, 3)) - (2 if name == "W" else 1) * np.eye(3)) * edge / 2
+        sites = [ps.Site([edge * i / 2, 0, 0], i, radius) for i in range(len(atoms))]
+        solid = ps.crystal(atoms, cell, sites, length_unit="angstrom", exchange=exchange)
+        result = []
+        for i, sphere in enumerate(solid.spheres):
+            p = ps.phases(solid.potential(i), ENERGY, 3, energy_unit="ev")
+            continuous, _ = ps.make_continuous(p)
+            result.append(dict(constant=solid.summary.constant_hartree * 27.211386245981,
+                               radius=sphere.radius_bohr, table=continuous.mean_rad.tolist()))
+        return result
+
+    cases = {name: solve(name) for name in CRYSTALS}
+    cases["zero"] = solve("Cu", exchange=0)
+    cases["max"] = solve("Cu", exchange=1.5)
+    cases["exchange"] = solve("Cu", exchange=1)
+    cases["radius"] = solve("Cu", radius=1.2)
+    cases["model"] = solve("Cu", model="hartree_fock")
+    return cases
+
+
+class Guide(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if self.path.endswith("/core.wasm") and not self.server.hold.is_set():
+            self.server.hold.wait(timeout=30)
+            return  # Stop and the deadline both close the request.
+        if self.path.endswith("/core.wasm") and self.server.no_wasm:
+            return self.send_error(503)
+        super().do_GET()
+
+    def log_message(self, *args):
+        pass
+
+    def end_headers(self):
+        self.send_header("Content-Security-Policy",
+                         # Permit just the theme bootstrap from the pinned Furo release.
+                         "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' "
+                         "'sha256-ySvT2PEZeueHGC1y2crNuNTfphBynFPP7i+U21fEgX0='; "
+                         "style-src 'self' 'unsafe-inline'; worker-src 'self'; img-src 'self' data:")
+        self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+        self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+        super().end_headers()
+
+
+def wait_for_flag(page, key):
+    for _ in range(200):
+        if page.evaluate("key => !!window[key]", key):
+            return
+        page.wait_for_timeout(50)
+    raise AssertionError(key)
+
+
+def ready(page):
+    page.wait_for_selector("#answer:not([hidden]), #retry:not([hidden])", timeout=65000)
+    assert page.locator("#answer").is_visible(), page.locator("#progress").inner_text()
+
+
+def pictures(page, name, shots):
+    stroke = "el => getComputedStyle(el).stroke"
+    curve = page.locator("#plot polyline")
+    for width in (1000, 360):
+        page.set_viewport_size({"width": width, "height": 850})
+        colours = {}
+        for theme in ("light", "dark"):
+            page.emulate_media(color_scheme=theme)
+            page.wait_for_timeout(200)
+            colours[theme] = curve.evaluate(stroke)
+            if shots:
+                page.screenshot(path=shots / f"{name}-{width}-{theme}.png", full_page=True)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert colours["light"] != colours["dark"]
+    for summary in ("#calc form summary", "#answer summary"):
+        page.locator(summary).click()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.locator(summary).click()
+    page.locator(".theme-toggle:visible").first.click()
+    page.wait_for_timeout(300)
+    theme = page.locator("body").get_attribute("data-theme")
+    assert curve.evaluate(stroke) == colours[theme]
+    size = "parseFloat(getComputedStyle(document.querySelector('#plot text')).fontSize)"
+    normal = page.evaluate(size)
+    page.evaluate("document.documentElement.style.fontSize='200%'")
+    page.wait_for_timeout(200)
+    assert page.evaluate(size) >= normal * 1.99
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator("#plot text").evaluate_all(
+        "ts => ts.every(t => t.getBoundingClientRect().left >= 0 && t.getBoundingClientRect().right <= innerWidth)")
+    page.evaluate("document.documentElement.style.fontSize=''")
+    page.set_viewport_size({"width": 1000, "height": 850})
+
+
+def download(page, link):
+    with page.expect_download() as event:
+        page.locator(link).click()
+    return Path(event.value.path())
+
+
+def numbers(page, expected, old=None):
+    ready(page)
+    unit = "Difference (rad)" if old else "Mean phase (rad)"
+    header = ["Energy in the crystal (eV)"] + [f"{unit}, l = {i}" for i in range(4)]
+    facts = (f"Constant between spheres {expected['constant']:.5f} eV · "
+             f"Radius {expected['radius'] * .529177210544:.5f} Å ({expected['radius']:.5f} Bohr)")
+    assert page.locator("#facts").text_content() == facts, page.locator("#facts").text_content()
+    assert "Result ready" in page.inner_text("#progress")
+    table = expected["table"]
+    if old:
+        # Exhaustive search over the small shifts in the examples, independent of the median.
+        delta = [[a - b for a, b in zip(row, prev)] for row, prev in zip(table, old["table"])]
+        shifts = [min(range(-5, 6), key=lambda n: sum(abs(v + n * math.pi) for v in column))
+                  for column in zip(*delta)]
+        table = [[v + n * math.pi for v, n in zip(row, shifts)] for row in delta]
+    values = [[str(e)] + [f"{p:.5f}" for p in row] for e, row in zip(ENERGY, table)]
+    for l in (0, 1, 3, 2):
+        page.select_option("#wave", index=l)
+        if old and shifts[l]:
+            assert f"{shifts[l]}π" in page.inner_text("#before")
+        assert page.locator("#answer th").all_text_contents() == [header[0], header[l + 1]]
+        actual = page.locator("#answer tbody tr").evaluate_all(
+            "rows => rows.map(row => Array.from(row.cells, c => c.textContent))")
+        assert len(actual) == len(values)
+        for got, want in zip(actual, values):
+            assert got == [want[0], want[l+1]], (got, want)
+
+    # Check the plotted coordinates and the ticks independently of the table.
+    curve = [row[2] for row in table]
+    assert page.inner_text("#axis") == header[0]
+    assert f"{curve[16]:.5f} rad at 100 eV" in page.inner_text("#readout")
+    assert unit in page.get_attribute("#plot", "aria-label")
+    ys, xs = [page.locator(f'#plot text[text-anchor="{anchor}"]').evaluate_all(
+        "ts => ts.map(t => [+t.textContent, +t.getAttribute('x'), +t.getAttribute('y')])")
+        for anchor in ("end", "middle")]
+    for ticks in (xs, ys):
+        interval = ticks[1][0] - ticks[0][0]
+        assert any(math.isclose(interval, m * 10**e) for m in (1, 2, 5) for e in range(-6, 5))
+        assert all(math.isclose(b[0]-a[0], interval) for a, b in zip(ticks, ticks[1:]))
+    lo, hi = ys[0][0], ys[-1][0]
+    assert lo <= min(curve) and hi >= max(curve)
+    if old:
+        assert hi - lo >= .01 and any(v == 0 for v, x, y in ys)
+    lines = page.locator("#plot path").evaluate_all("paths => paths.map(p => p.getBBox().y)")
+    assert len(lines) == len(ys)
+    (x0, left, _), (x1, right, _) = xs[0], xs[-1]
+    points = page.locator("#plot polyline").get_attribute("points").split()
+    assert len(points) == len(curve)
+    for e, y, pair in zip(ENERGY, curve, points):
+        x_px, y_px = map(float, pair.split(","))
+        assert abs((x_px - left) / (right - left) * (x1 - x0) + x0 - e) < 1e-8
+        assert abs((lines[0] - y_px) / (lines[0] - lines[-1]) * (hi - lo) + lo - y) < 1e-6
+
+    with download(page, "#csv").open() as f:
+        comments = [line for line in f if line.startswith("#")]
+        assert "Crystal:" in comments[0] and "Å" in comments[0]
+        assert all(key in comments[0] for key in ("exchange", "radius", "l = 0 to 3", "20 to 300 eV by 5 eV"))
+        if old:
+            assert "Before:" in comments[1]
+            assert comments[2].strip().endswith(", ".join(map(str, shifts)))
+        f.seek(0)
+        reader = csv.reader(line for line in f if not line.startswith("#"))
+        assert next(reader) == header
+        rows = list(reader)
+        assert [[row[0]] + [f"{float(x):.5f}" for x in row[1:]] for row in rows] == values
+    return values
+
+
+def reproduce(page, python, values, result):
+    file = download(page, "#python")
+    lines = subprocess.check_output([python, file], text=True).splitlines()
+    assert lines[0].startswith("Constant (eV) ") and lines[1].startswith("Radius (Bohr) ")
+    for line, key in zip(lines, ("constant", "radius")):
+        assert round(float(line.split()[-1]), 5) == round(result[key], 5)
+    assert lines[-len(values)-1] in ("Energy (eV), phase (rad)", "Energy (eV), difference (rad)")
+    assert [row.split() for row in lines[-len(values):]] == [
+        [f"{float(row[0]):.5f}", *row[1:]] for row in values]
+
+
+def experiments(page, cases, python):
+    base = cases["Cu"][0]
+    page.locator("#calc form summary").click()
+    items = page.locator("#what-to-try li").all_text_contents()
+    assert len(items) == 4
+    for item, (key, value) in zip(items, [("exchange", "1"), ("radius", "1.2"),
+                                          ("model", "hartree_fock"), ("crystal", "Ni")]):
+        page.locator("#restart").click()
+        ready(page)
+        assert page.locator("#wave").evaluate("s => s.selectedIndex") == 2
+        if key in ("exchange", "radius"):
+            enter(page, key, value)
+        else:
+            page.select_option("#" + key, value)
+        ready(page)
+        page.select_option("#view", label="What did I change?")
+        result = cases["Ni" if key == "crystal" else key][0]
+        values = numbers(page, result, base)
+        d = float(values[16][3])
+        direction = "rises" if d > 0 else "falls"
+        assert f"{direction} by {abs(d):.5f} rad" in " ".join(item.split())
+        if key == "exchange":
+            reproduce(page, python, values, result)
+    print("Four experiments and difference downloads passed")
+
+
+def unavailable(page):
+    assert page.locator("#answer").is_hidden()
+    assert page.locator("#answer a[href]").count() == 0
+
+
+def changes(page, cases):
+    page.locator("#restart").click()
+    ready(page)
+    enter(page, "exchange", "2")
+    unavailable(page)
+    assert "0 to 1.5" in page.locator("#progress").text_content()
+    enter(page, "exchange", "2/3")
+    ready(page)
+
+    # Hold a genuine answer, then deliver it even though its worker was cancelled.
+    page.evaluate("""() => {
+      const send = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function(input) {
+        const deliver = this.onmessage;
+        if (input.elements[0] === 13)
+          this.onmessage = event => { window.late = () => deliver(event); };
+        else if (input.elements[0] === 74)
+          this.onmessage = () => this.onerror(new Event("error"));
+        send.call(this, input);
+      };
+      window.restore = () => { Worker.prototype.postMessage = send; };
+    }""")
+    page.set_viewport_size({"width": 360, "height": 780})
+    panel = page.locator("#what-to-try")
+    top = panel.evaluate("el => el.getBoundingClientRect().top + scrollY")
+    page.select_option("#crystal", "Al")
+    wait_for_flag(page, "late")
+    page.locator("#stop").wait_for()
+    assert abs(panel.evaluate("el => el.getBoundingClientRect().top + scrollY") - top) < 1
+    unavailable(page)
+    page.select_option("#crystal", "Ni")
+    ready(page)
+    page.evaluate("window.late()")
+    numbers(page, cases["Ni"][0])
+    page.select_option("#crystal", "W")
+    page.locator("#retry").wait_for()
+    unavailable(page)
+    assert "stopped" in page.locator("#progress").text_content()
+    page.evaluate("window.restore()")
+    page.locator("#retry").click()
+    ready(page)
+    assert page.locator("#progress:focus").count()
+    numbers(page, cases["W"][0])
+    print("Invalid inputs, stale responses and retry passed")
+
+
+
+def custom(page, python):
+    page.select_option("#crystal", "own")
+    page.select_option("#element", "Mg")
+    page.fill("#edge", "3.2")
+    page.fill("#low", "50")
+    page.fill("#high", "100")
+    page.fill("#step", "10")
+    enter(page, "highest", "4")
+    for kind in ("fcc", "bcc", "hcp"):
+        page.select_option("#cell", kind)
+        ready(page)
+        page.select_option("#wave", index=4)
+        assert page.locator("#answer tbody tr").count() == 6
+        assert page.locator("#answer th").last.text_content() == "Mean phase (rad), l = 4"
+        assert "100 eV" in page.locator("#readout").text_content()
+    script = download(page, "#python")
+    result = subprocess.check_output([python, script], text=True)
+    assert "Mg (hcp)" in script.read_text()
+    assert result.splitlines()[-1].split()[-1] == page.locator("#answer td").last.text_content()
+    enter(page, "highest", "1.5")
+    unavailable(page)
+    assert "whole number" in page.locator("#progress").text_content()
+    print("Custom cells and energy grid passed")
+
+
+def enter(page, key, value):
+    page.fill("#" + key, value)
+    page.press("#" + key, "Enter")
+
+
+def continuous(page, cases, args):
+    for old, new in (("Al", "Cu"), ("Cu", "W"), ("Ni", "Pt"), ("zero", "max")):
+        if old == "zero":
+            page.select_option("#crystal", "Cu")
+            ready(page)
+            page.locator("#calc form summary").click()
+            enter(page, "exchange", "0")
+            ready(page)
+            enter(page, "exchange", "1.5")
+        else:
+            page.select_option("#crystal", old)
+            ready(page)
+            page.select_option("#crystal", new)
+        ready(page)
+        page.select_option("#view", index=1)
+        values = numbers(page, cases[new][0], cases[old][0])
+        d = [float(row[3]) for row in values]
+        assert max(abs(a - b) for a, b in zip(d, d[1:])) < .5
+        if new == "W":
+            reproduce(page, args.python, values, cases[new][0])
+    print("All four continuous differences passed")
+
+
+def slow_typist(page):
+    page.locator("#calc form summary").click()
+    page.fill("#radius", "")
+    page.locator("#radius").press_sequentially("1.2", delay=500)
+    page.press("#radius", "Tab")
+    ready(page)
+    page.select_option("#view", index=1)
+    assert "-0.01394 rad" in page.locator("#answer").text_content(), "lost original copper"
+    enter(page, "radius", "1.3")
+    unavailable(page)
+    enter(page, "radius", "1.2")
+    ready(page)
+    assert "-0.01394 rad" in page.locator("#answer").text_content(), "compared with itself"
+
+
+def limits(page):
+    page.locator("#calc form summary").click()
+    for value, hint in (("1.3", "1.278095 Å"), ("0.00001", "0.265")):
+        enter(page, "radius", value)
+        unavailable(page)
+        assert hint in page.locator("#progress").text_content(), "missing radius bound"
+        assert page.locator("#retry").is_hidden()
+        assert page.get_attribute("#radius", "aria-invalid") == "true"
+        assert page.get_attribute("#radius", "aria-describedby") == "progress"
+    for value in ("0.265", "1.278095"):
+        enter(page, "radius", value)
+        ready(page)
+        assert page.get_attribute("#radius", "aria-invalid") is None
+
+
+def radii(page):
+    page.locator("#calc form summary").click()
+    assert "1.27810 Å" in page.locator("#radius").locator("..").text_content(), "missing automatic radius"
+    enter(page, "radius", "1.2")
+    ready(page)
+    assert "1.20000 Å (2.26767 Bohr)" in page.locator("#facts").text_content()
+    assert "1.27810 Å" in page.locator("#radius").locator("..").text_content()
+
+
+def stalled(browser, url, server):
+    with browser.new_page() as page:
+        server.hold.clear()
+        page.add_init_script("""
+            const timer = window.setTimeout;
+            window.setTimeout = (f, ms, ...rest) => {
+              if (ms === 60000) window.expire = f;
+              return timer(f, ms, ...rest);
+            };
+        """)
+        try:
+            page.goto(url + "try.html")
+            page.locator("#stop").wait_for(timeout=5000)
+            unavailable(page)
+            page.click("#stop")
+            assert "stopped" in page.inner_text("#progress").lower()
+            page.click("#retry")
+            page.locator("#stop").wait_for(timeout=5000)
+            page.evaluate("window.expire()")
+            assert "60" in page.inner_text("#progress")
+            unavailable(page)
+        finally:
+            server.hold.set()
+        page.click("#retry")
+        ready(page)
+        assert page.evaluate("document.activeElement !== document.body")
+
+
+def fallback(browser, url, server):
+    for js in (False, True):
+        with browser.new_page(java_script_enabled=js) as page:
+            if js:
+                page.add_init_script("window.WebAssembly = undefined;")
+            page.goto(url + "try.html")
+            assert page.locator("#fixed svg").is_visible()
+            assert page.locator("#calc").is_hidden()
+            assert page.locator("#what-to-try").is_hidden()
+            assert not page.workers
+    with browser.new_page() as page:
+        server.no_wasm = True
+        page.goto(url + "try.html")
+        page.locator("#retry").wait_for()
+        unavailable(page)
+        assert page.locator("#fixed svg").is_visible()
+        assert page.locator("#calc form").is_hidden()
+        assert "503" in page.inner_text("#progress")
+        assert page.locator("#what-to-try").is_hidden()
+        server.no_wasm = False
+        page.locator("#retry").click()
+        ready(page)
+        assert page.locator("#fixed").is_hidden()
+    print("Fallbacks passed")
+
+
+def check(browser, name, url, args, cases):
+    page = browser.new_page(viewport={"width": 1000, "height": 850})
+    errors, outside = [], []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.context.on("request", lambda r: outside.append(r.url) if not r.url.startswith(url) else None)
+    page.on("console", lambda msg: print(msg.text, flush=True) if msg.type == "error" else None)
+    page.add_init_script("""
+        const observer = new MutationObserver(() => {
+          if (document.querySelector('#answer:not([hidden]) polyline')) {
+            observer.disconnect();
+            requestAnimationFrame(() => requestAnimationFrame(() => window.firstPlot = performance.now()));
+          }
+        });
+        observer.observe(document, { childList: true, subtree: true });
+    """)
+    page.goto(url + "try.html")
+    ready(page)
+    wait_for_flag(page, "firstPlot")
+    print(name, "first graph (ms)", round(page.evaluate("firstPlot")))
+    assert not page.locator("article script:not([src])").count()
+    assert len(page.workers) == 1
+    assert page.locator("#crystal").input_value() == "Cu"
+    pictures(page, name, args.shots)
+    page.locator("#crystal").focus()
+    page.keyboard.press("Tab")
+    assert page.locator("#wave:focus").count()
+    page.keyboard.press("1")
+    assert page.locator("#wave").evaluate("el => el.selectedIndex") == 1
+    assert f"{cases['Cu'][0]['table'][16][1]:.5f} rad at 100 eV" in page.locator("#readout").text_content()
+    page.wait_for_timeout(1050)
+    page.keyboard.press("2")
+    page.keyboard.press("Tab")
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")
+    assert page.locator("#calc form details").get_attribute("open") is not None
+    page.keyboard.press("Enter")
+    print("Keyboard and layout passed")
+
+    for material, (edge, elements) in CRYSTALS.items():
+        assert page.locator(f"#crystal option[value={material}]").text_content() == f"{material} · {edge:.3f} Å"
+        page.select_option("#crystal", material)
+        for i in range(len(elements)):
+            if i:
+                page.select_option("#site", index=i)
+            result = cases[material][i]
+            rows = numbers(page, result)
+            if material in ("Cu", "W", "NaCl"):
+                reproduce(page, args.python, rows, result)
+            print(material, i, "passed")
+    continuous(page, cases, args)
+    page.reload()
+    ready(page)
+    slow_typist(page)
+    for test in (limits, radii):
+        page.reload()
+        ready(page)
+        test(page)
+    page.reload()
+    ready(page)
+    experiments(page, cases, args.python)
+    changes(page, cases)
+    custom(page, args.python)
+    assert not errors and not outside, (errors, outside)
+    page.close()
+
+
+def main():
+    from playwright.sync_api import sync_playwright
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("html", type=Path)
+    parser.add_argument("python")
+    parser.add_argument("--shots", type=Path)
+    parser.add_argument("--without-solver", type=Path, help="HTML built after a failed solver build")
+    parser.add_argument("--chromium")
+    parser.add_argument("--firefox")
+    args = parser.parse_args()
+    cases = json.loads(subprocess.check_output([args.python, __file__, "--reference"]))
+    with ThreadingHTTPServer(("127.0.0.1", 0), partial(Guide, directory=args.html)) as server:
+        server.no_wasm = False
+        server.hold = Event()
+        server.hold.set()
+        url = f"http://127.0.0.1:{server.server_port}/"
+        Thread(target=server.serve_forever, daemon=True).start()
+        with sync_playwright() as pw:
+            for engine in (pw.chromium, pw.firefox):
+                with engine.launch(executable_path=getattr(args, engine.name)) as browser:
+                    if args.without_solver:
+                        with browser.new_page() as page:
+                            page.goto((args.without_solver / "try.html").resolve().as_uri())
+                            assert "built without the WebAssembly module" in page.inner_text("article")
+                            assert page.locator("#what-to-try").is_hidden()
+                            assert not page.locator('script[src*="calculator.js"]').count()
+                    fallback(browser, url, server)
+                    stalled(browser, url, server)
+                    check(browser, engine.name, url, args, cases)
+        server.shutdown()
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--reference"]:
+        print(json.dumps(reference()))
+    else:
+        main()

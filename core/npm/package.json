@@ -1,0 +1,48 @@
+{
+  "name": "phaseshifts",
+  "version": "2.0.0",
+  "description": "Free atoms, crystal potentials and phase shifts for low-energy electron diffraction",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://liam-deacon.github.io/phaseshifts/library/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Liam-Deacon/phaseshifts.git",
+    "directory": "core/npm"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist/*.js",
+    "dist/*.d.ts",
+    "!dist/abi.d.ts",
+    "dist/*.wasm",
+    "!dist/options.d.ts",
+    "!dist/copies.d.ts",
+    "LICENSE-libm.txt",
+    "LICENSE-runtime.txt"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./core.wasm": "./dist/core.wasm"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node --experimental-strip-types tools/header.ts && cargo rustc --locked --manifest-path ../Cargo.toml --target-dir ../target --release --lib --target wasm32-unknown-unknown --crate-type cdylib && cp ../target/wasm32-unknown-unknown/release/phaseshifts_core.wasm dist/core.wasm && tsc -p examples/browser",
+    "fixtures": "CARGO_TARGET_DIR=target sh ../tests/interfaces/check.sh rust",
+    "package": "rm -rf .work/package *.tgz && npm pack --ignore-scripts && mkdir -p .work && tar xzf *.tgz -C .work",
+    "test": "npm run build && npm run fixtures && npm run check",
+    "check": "npm run package && tsc --noEmit && eslint . --max-warnings 0 && prettier --check . && knip && node --experimental-strip-types --test --test-concurrency=1 test/*.test.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "@types/node": "22.15.30",
+    "eslint": "9.39.1",
+    "jiti": "2.6.1",
+    "knip": "5.70.0",
+    "prettier": "3.7.4",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.48.1"
+  }
+}

@@ -7,14 +7,15 @@ Introduction
 This package is a Python package which produces atomic phase shifts for
 various LEED packages (including CLEED), as well as for certain XPD packages.
 
-It uses the phase shift programs of A. Barbieri and M. A. Van Hove, which you
-fetch from the page of the authors with the command ``phaseshifts fetch-bvh``.
-There is also support for John Rundgren's EEASiSSS, as the version of 2021 or
-through an installed ViPErLEED. The Python part provides a user-friendly
-object-orientated interface for the end user.
+Its own library ``phaseshifts-core`` calculates them. ``pip`` installs it
+together with this package. The package can also use the older programs of
+A. Barbieri and M. A. Van Hove, as version 1 did, and John Rundgren's EEASiSSS.
+These are programs of other authors and not a part of the package. The Python
+part provides a user-friendly object-orientated interface for the end user.
 
-.. important:: The versions 0.1.2-dev to 0.1.9 of this package gave wrong phase
-   shifts. Please calculate them again, see :doc:`changes_in_version_1`.
+.. important:: Version 2.0 gives other numbers than version 1, see
+   :ref:`from_version_1`. The versions 0.1.2-dev to 0.1.9 gave wrong phase
+   shifts. Please calculate these again, see :doc:`changes_in_version_1`.
 
 The aim of this package is to both automate and simplify the generation of
 phase shift files in a manner that is easy for the computational hitch-hiker,
@@ -25,12 +26,27 @@ shift calculations into a single command intended for the end-user. For more
 information please read the documentation at
 `<https://phaseshifts.readthedocs.io/en/latest/>`_
 
+----------------------------
+The library phaseshifts-core
+----------------------------
+
+This is the default since version 2.0, ``phsh --backend core``. It was written
+new from publications, and has no code of the older programs. It calculates free
+atoms, the potential of the crystal or of a surface, and the phase shifts with
+the Dirac equation. It needs no compiler. :doc:`new_library` says what it
+calculates, how large the differences to version 1 are, and what it cannot do.
+`Its own guide <https://liam-deacon.github.io/phaseshifts/library/>`_ is for people who
+want to learn how the calculation works, or use the library from their own
+programs.
+
 -------------------------
 Barbieri/Van Hove backend
 -------------------------
 
-The original phase shift package developed by A. Barbieri & M. A. Van Hove
-during the 1970's & 1980's. It works in four steps:
+``phsh --backend bvh`` uses the original phase shift package developed by
+A. Barbieri & M. A. Van Hove during the 1970's & 1980's. This was the default
+before version 2.0. It works in four steps,
+and the library has the same ones:
 
 1. The density of the electrons in a free atom, once for each element.
 
@@ -59,7 +75,7 @@ EEASiSSS backend
 
 The EEASiSSS package [#]_ [#]_ [#]_ can also calculate phase shifts and has been used
 in several works on oxides from the mid-2000s to early-2010s [#]_ [#]_. It differs
-from the first backend in these points:
+from the programs of Barbieri and Van Hove in these points:
 
 + The densities of the atoms come from an atomic program of E. L. Shirley [#]_ .
 + The potential for the scattered electron depends on its energy, because the

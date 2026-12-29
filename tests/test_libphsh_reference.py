@@ -424,7 +424,9 @@ def test_no_file_of_the_calculation_replaces_a_structured_input(tmp_path, monkey
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("CLEED_PHASE", raising=False)
     (tmp_path / name).write_text(STRUCTURED_NI)
-    monkeypatch.setattr(sys, "argv", ["phsh.py", "-i", name, "-t", str(tmp_path), "-g", "-f", "cleed"] + options)
+    monkeypatch.setattr(
+        sys, "argv", ["phsh.py", "--backend", "bvh", "-i", name, "-t", str(tmp_path), "-g", "-f", "cleed"] + options
+    )
 
     assert phsh_main() == 2
 
@@ -449,7 +451,9 @@ def test_check_knows_the_names_of_the_calculation(tmp_path, monkeypatch, capsys,
     (tmp_path / "t").mkdir()
     text = STRUCTURED_NI.replace("Ni_top", tag)
     (tmp_path / name).write_text(text)
-    monkeypatch.setattr(sys, "argv", ["phsh.py", "-i", name, "-t", "t", "-g", "-r", "20", "25", "5"] + options)
+    monkeypatch.setattr(
+        sys, "argv", ["phsh.py", "--backend", "bvh", "-i", name, "-t", "t", "-g", "-r", "20", "25", "5"] + options
+    )
 
     assert phsh_main() == 2
 
@@ -472,7 +476,9 @@ def test_check_knows_the_folder_if_the_system_name_has_another_one(tmp_path, mon
     if link:
         os.symlink(name, "in.json")
         name = "in.json"
-    monkeypatch.setattr(sys, "argv", ["phsh.py", "-i", name, "-t", "t", "-g", "-r", "20", "25", "5", "-f", "cleed"])
+    monkeypatch.setattr(
+        sys, "argv", ["phsh.py", "--backend", "bvh", "-i", name, "-t", "t", "-g", "-r", "20", "25", "5", "-f", "cleed"]
+    )
 
     assert phsh_main() == 2
 
@@ -494,7 +500,8 @@ def test_atomic_calculation_does_not_replace_an_input_file_with_a_pattern(
         shutil.copy(os.path.join(RE_DIR, "cluster_Re_slab.i"), name)
     before = (tmp_path / "at_Re.i").read_text()
     other = "-s" if option == "-b" else "-b"
-    monkeypatch.setattr(sys, "argv", ["phsh.py", option, pattern, other, "other.i", "-t", ".", "--atorbs-only"])
+    arguments = ["phsh.py", "--backend", "bvh", option, pattern, other, "other.i", "-t", ".", "--atorbs-only"]
+    monkeypatch.setattr(sys, "argv", arguments)
 
     assert phsh_main() == 2
 
@@ -538,7 +545,9 @@ def test_content_of_a_changed_input_file_is_saved(tmp_path, monkeypatch, capsys,
             raise RuntimeError("stopped")
 
         monkeypatch.setattr(Wrapper, "_copy_output_files", copy_and_stop)
-    monkeypatch.setattr(sys, "argv", ["phsh.py", "-t", "t", "-g", "-r", "20", "25", "5", "-f", "cleed"] + options)
+    monkeypatch.setattr(
+        sys, "argv", ["phsh.py", "--backend", "bvh", "-t", "t", "-g", "-r", "20", "25", "5", "-f", "cleed"] + options
+    )
 
     if stop:
         with pytest.raises(RuntimeError, match="stopped"):
@@ -582,7 +591,7 @@ def test_input_file_which_the_user_edits_during_the_calculation_stays(
         return []
 
     monkeypatch.setattr(Wrapper, "autogen_from_input", edit)
-    monkeypatch.setattr(sys, "argv", ["phsh.py", "-b", "in/bulk.i", "-s", "in/slab.i", "-g"])
+    monkeypatch.setattr(sys, "argv", ["phsh.py", "--backend", "bvh", "-b", "in/bulk.i", "-s", "in/slab.i", "-g"])
 
     try:
         assert phsh_main() == 2
@@ -613,7 +622,7 @@ def test_saved_content_is_private_and_a_long_name_does_not_lose_it(tmp_path, mon
         return []
 
     monkeypatch.setattr(Wrapper, "autogen_from_input", change)
-    monkeypatch.setattr(sys, "argv", ["phsh.py", "-b", name, "-s", "slab.i", "-g"])
+    monkeypatch.setattr(sys, "argv", ["phsh.py", "--backend", "bvh", "-b", name, "-s", "slab.i", "-g"])
 
     assert phsh_main() == 2
 
@@ -631,7 +640,7 @@ def test_deleted_input_file_gets_its_content_back(tmp_path, monkeypatch, capsys)
         shutil.copy(os.path.join(RE_DIR, "cluster_Re_slab.i"), name)
     before = (tmp_path / "bulk.i").read_bytes()
     monkeypatch.setattr(Wrapper, "autogen_from_input", lambda *args, **kwargs: os.remove("bulk.i") or [])
-    monkeypatch.setattr(sys, "argv", ["phsh.py", "-b", "bulk.i", "-s", "slab.i", "-g"])
+    monkeypatch.setattr(sys, "argv", ["phsh.py", "--backend", "bvh", "-b", "bulk.i", "-s", "slab.i", "-g"])
 
     assert phsh_main() == 2
 
@@ -647,7 +656,7 @@ def test_atomic_calculation_does_not_replace_an_input_file(tmp_path, monkeypatch
         shutil.copy(os.path.join(RE_DIR, source), name)
     before = [(tmp_path / name).read_text() for name in names]
     options = ["-b", names[0], "-s", names[1], "-t", str(tmp_path), "--atorbs-only"]
-    monkeypatch.setattr(sys, "argv", ["phsh.py"] + options)
+    monkeypatch.setattr(sys, "argv", ["phsh.py", "--backend", "bvh"] + options)
 
     assert phsh_main() == 2
 

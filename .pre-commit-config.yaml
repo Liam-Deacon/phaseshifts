@@ -3,8 +3,10 @@
 ci:
   autofix_prs: false
   skip: [mypy] # its Python is too new for this NumPy. The workflow test-package.yml runs mypy
-# Each character matters in the input and the results of the programs, and in the files which the tests compare.
-exclude: '^(notebooks/data/|phaseshifts/examples/|docs/extra/|tests/.*(?<!\.py)$)'
+# The library in core has its own style and its own checks, see core-test.yml. A formatter here would change files whose
+# bytes are compared there. In the other folders each character matters: input and results of the programs, and files which
+# the tests compare.
+exclude: '^(core/|notebooks/data/|phaseshifts/examples/|docs/extra/|tests/.*(?<!\.py)$)'
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0

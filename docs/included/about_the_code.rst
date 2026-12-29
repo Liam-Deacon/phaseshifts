@@ -9,8 +9,10 @@ should be sufficient to explain the general use of the library.
 If you aren't familiar with the phase shift calculation process, you can
 read further information in the ``docs/`` folder:
 
++ :doc:`/how_it_works` - the steps with pictures and equations.
 + :ref:`phshift2007.rst <Van_Hove_Phase_Shift_Package_Guide_Overview>` -
-  a brief description of the input files and of the programs of Barbieri and Van Hove.
+  a brief description of the input files and of the programs of Barbieri and Van Hove. The library reads the cluster
+  files too.
 + :ref:`phaseshifts API reference <api>` - a more detailed overview of the library
   functions and how to calculate phase shifts using the convenience functions in this package.
   This is not yet finished and so the reader is referred to the above document for the time being.
@@ -38,10 +40,13 @@ The same in Python:
 
 .. code-block:: python
 
-   from phaseshifts.phsh import Wrapper
+   from phaseshifts.backends import get_backend
 
-   files = Wrapper.autogen_from_input("cluster_W.i", "cluster_W_slab.i", format="cleed", range=(20, 600, 5))
+   backend = get_backend("core")  # or "bvh"
+   files = backend.autogen_from_input("cluster_W.i", "cluster_W_slab.i", format="cleed", range=(20, 600, 5))
    print(files)
+
+``phaseshifts.phsh.Wrapper`` is the calculation with the programs of Barbieri and Van Hove, as in version 1.
 
 For your own surface, write one file for the bulk and one for the slab. The file ``cluster_Ni.i`` has comments for
 each line. The positions of the atoms are in units of the lattice parameter *a* in the second line, not in fractions of

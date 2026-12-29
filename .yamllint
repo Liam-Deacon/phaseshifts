@@ -1,5 +1,7 @@
 extends: default
 
+ignore: core/ # the library has its own checks
+
 rules:
   line-length:
     max: 120

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 190" role="img">
+<title>Length units and neighbour distances</title><desc>Using Bohr for an angstrom input shortens both separations. Marks show positions.</desc><rect width="560" height="190" rx="12" fill="#edf6f3"/>
+<path d="M258 48h244M258 142h130" stroke="#466969" stroke-width="2" fill="none"/>
+<circle cx="258" cy="48" r="18" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="258" cy="48" r="3" fill="#006a5b"/>
+<circle cx="380" cy="48" r="18" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="380" cy="48" r="3" fill="#006a5b"/>
+<circle cx="502" cy="48" r="18" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="502" cy="48" r="3" fill="#006a5b"/>
+<circle cx="258" cy="142" r="18" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="258" cy="142" r="3" fill="#006a5b"/>
+<circle cx="323" cy="142" r="18" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="323" cy="142" r="3" fill="#006a5b"/>
+<circle cx="388" cy="142" r="18" fill="#b7e3d5" stroke="#006a5b" stroke-width="2"/>
+<circle cx="388" cy="142" r="3" fill="#006a5b"/>
+<g font-family="sans-serif" font-size="20" text-anchor="middle" fill="#123e44">
+<text x="128" y="55">3.615 angstrom</text>
+<text x="128" y="149">3.615 Bohr</text>
+</g></svg>

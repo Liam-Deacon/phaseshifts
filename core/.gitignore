@@ -1,0 +1,4 @@
+/target
+/python/licenses
+/test_package/build
+CMakeUserPresets.json

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copper at 100 eV</title>
+<h1>Copper at 100 eV</h1>
+<p>Mean s, p, d and f phases in radians</p>
+<output id="result">Calculating…</output>
+<script type="importmap">
+{
+  "imports": {
+    "phaseshifts": "./node_modules/phaseshifts/dist/index.js"
+  }
+}
+</script>
+<script type="module">
+  const result = document.querySelector("#result");
+  try {
+    const { row } = await import("./copper.mjs");
+    result.textContent = row;
+  } catch (error) {
+    result.textContent = error.message;
+  }
+</script>
+</html>

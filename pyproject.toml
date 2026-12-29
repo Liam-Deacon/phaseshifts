@@ -1,12 +1,22 @@
 [project]
 name = "phaseshifts"
-description = "Python interface to the phase shift programs of Barbieri and Van Hove, for LEED and XPD modelling"
+description = "Phase shifts of the atoms in crystals and at surfaces, for LEED and XPD, with files for CLEED and others"
 authors = [{ name = "Liam Deacon", email = "liam.m.deacon@gmail.com" }]
 license = "MIT AND BSD-3-Clause AND CC-BY-SA-3.0"
 license-files = ["LICENSE.txt", "LICENSE-THIRD-PARTY.txt"]
 readme = "README.md"
 requires-python = ">=3.9"
-dependencies = ["numpy"]
+# phaseshifts-core has a wheel for each of these systems. pip cannot leave out a package without a wheel: it would
+# compile it, or quietly install version 1 of phaseshifts. So the condition is necessary. On other systems the package
+# works with the other backends, and --backend core says what is missing. A condition does not see a 32 bit Python on a
+# 64 bit system and a Python without the global lock: docs/installing_phaseshifts.rst has a command for them.
+dependencies = [
+    "numpy",
+    """phaseshifts-core>=2.0,<3; platform_python_implementation == 'CPython' \
+    and (sys_platform == 'linux' or sys_platform == 'darwin' or sys_platform == 'win32') \
+    and (platform_machine == 'x86_64' or platform_machine == 'AMD64' or platform_machine == 'aarch64' \
+    or platform_machine == 'arm64' or platform_machine == 'ARM64')""",
+]
 keywords = ["phaseshifts", "atomic scattering", "muffin-tin", "diffraction"]
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -131,8 +141,8 @@ max-line-length = 120
 [tool.ruff]
 target-version = "py39" # the oldest one of requires-python
 line-length = 120
-# made by a program, or data
-extend-exclude = ["phaseshifts/gui/res_rc.py", "notebooks/data"]
+# made by a program, or data. The library in core has its own style and checks, see .github/workflows/core-test.yml
+extend-exclude = ["phaseshifts/gui/res_rc.py", "notebooks/data", "core"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "C90", "D", "PLC", "PLE", "PLW", "RUF100", "S", "SIM", "UP"]
@@ -171,3 +181,4 @@ convention = "numpy" # the documentation is built with numpydoc, which also chec
 
 [tool.black]
 line-length = 120
+extend-exclude = "^/core/" # as for Ruff

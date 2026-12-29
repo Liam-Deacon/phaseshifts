@@ -203,7 +203,7 @@ def test_potential_without_a_density(work, programs):
 def run(monkeypatch, *arguments):
     monkeypatch.delenv("CLEED_PHASE", raising=False)
     monkeypatch.delenv("PHASESHIFTS_LEED", raising=False)
-    monkeypatch.setattr(sys, "argv", ["phsh", "-r", "20", "60", "20", "-g"] + list(arguments))
+    monkeypatch.setattr(sys, "argv", ["phsh", "--backend", "bvh", "-r", "20", "60", "20", "-g"] + list(arguments))
     return phsh.main()
 
 
