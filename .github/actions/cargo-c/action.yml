@@ -1,0 +1,27 @@
+name: cargo-c
+description: Installs cargo-c, which makes the package for C. This is the only place for its version.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        version=0.10.28
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+            Linux-X64) file=x86_64-unknown-linux-musl.tar.gz sum=debde8114216946e3f48cd8ec0c92e79734ec728baacd73e99d2889b56f18b3b ;;
+            Linux-ARM64) file=aarch64-unknown-linux-musl.tar.gz sum=8a04c74e5e430a8d508142cdbe6174583b9f268f16904484484d75bbffcb01c0 ;;
+            macOS-ARM64) file=macos.zip sum=6fe6bafcf55d357eed1afa7c2114a793d264993898f60d46e4bef4558b2b2ed4 ;;
+            Windows-X64) file=windows-msvc.zip sum=f06f3236d0cf8f8e526fbd0b2d57824890cf8a2e2da8bf01d069d06eb6132546 ;;
+            *) echo "::error::no cargo-c for $RUNNER_OS-$RUNNER_ARCH"; exit 1 ;;
+        esac
+        folder="$(mktemp -d)"
+        cd "$folder"
+        curl --fail --silent --show-error --location --retry 3 --output "$file" \
+            "https://github.com/lu-zero/cargo-c/releases/download/v$version/cargo-c-$file"
+        # not `sha256sum --check`, which the one of macOS does not have
+        [ "$(sha256sum "$file" | cut -d ' ' -f 1)" = "$sum" ] || { echo "::error::wrong checksum of $file"; exit 1; }
+        # Git Bash has no unzip, and its tar reads no zip files. The tar of macOS does
+        case "$file" in windows*) 7z x -bso0 "$file" ;; *) tar xf "$file" ;; esac
+        # cargo looks there for its commands. Not GITHUB_PATH: vcpkg hides the path on Windows
+        mkdir -p ~/.cargo/bin
+        cp cargo-c* ~/.cargo/bin
+        cargo cinstall --version

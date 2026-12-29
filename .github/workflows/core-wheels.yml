@@ -1,0 +1,124 @@
+# Python wheels of the library for all systems, and the archive of its source. Each finished wheel is installed on its
+# system and gives there the same bits as Rust. One wheel is for all Pythons from 3.9.
+# test-package.yml starts this for each pull request, because the tests of the Python package need these wheels.
+name: Wheels of the library
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+    working-directory: core # not for `uses` and not for the paths of the artifacts
+
+jobs:
+  wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        system:
+          [
+            ubuntu-24.04,
+            ubuntu-24.04-arm,
+            windows-2025,
+            windows-11-arm,
+            macos-26,
+            macos-15-intel,
+          ]
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - run: python3 -m pip install --disable-pip-version-check maturin==1.17.1
+      - name: Build
+        if: runner.os != 'Linux'
+        run: python/build.sh dist
+      - name: Build for old Linux (glibc 2.17) and for Alpine (musl)
+        if: runner.os == 'Linux'
+        run: |
+          python3 -m pip install --disable-pip-version-check ziglang==0.17.1
+          rustup target add "$(uname -m)-unknown-linux-musl"
+          python/build.sh dist --zig --target "$(uname -m)-unknown-linux-gnu" --compatibility manylinux2014
+          python/build.sh dist --zig --target "$(uname -m)-unknown-linux-musl" --compatibility musllinux_1_2
+      - name: Look into the wheels and write their checksums
+        run: python3 packaging/check_files.py --sums "dist/SHA256SUMS-wheels-${{ matrix.system }}" dist/*.whl
+      - name: Test
+        run: |
+          tests/interfaces/check.sh rust
+          for wheel in dist/*.whl; do
+              case "$wheel" in *musllinux*) continue ;; esac
+              python/check_wheel.sh "$wheel" python3
+          done
+      - name: Test on Alpine
+        if: runner.os == 'Linux'
+        # 3.15.3-alpine3.25
+        run: >-
+          docker run --rm --volume "$PWD:/here" --workdir /here --env LICENSES=python/licenses
+          python@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
+          sh -c 'python/check_wheel.sh dist/*musllinux*.whl python3'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.system }}
+          path: core/dist
+          if-no-files-found: error
+          retention-days: 14
+
+  oldest-python:
+    needs: wheel
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: | # the last one is python3
+            3.9
+            3.15
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheels-ubuntu-24.04
+          path: core/dist
+      - run: |
+          tests/interfaces/check.sh rust
+          python/check_wheel.sh dist/*manylinux*.whl python3.9
+        env:
+          NUMPY: numpy==1.21.* # the oldest which pyproject.toml allows
+
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/rust
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - run: python3 -m pip install --disable-pip-version-check maturin==1.17.1
+      - run: |
+          python3 packaging/licenses.py python/licenses python/Cargo.toml
+          maturin sdist --manifest-path python/Cargo.toml --out dist
+          python3 packaging/check_files.py --sums dist/SHA256SUMS-wheels-source dist/*.tar.gz
+      - name: Install from it and test
+        run: |
+          tests/interfaces/check.sh rust
+          python3 -m pip wheel --no-deps --wheel-dir built dist/*.tar.gz
+          python/check_wheel.sh built/*.whl python3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-source
+          path: core/dist
+          if-no-files-found: error
+          retention-days: 14

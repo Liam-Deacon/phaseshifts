@@ -1,5 +1,7 @@
 # Tests of the Python part. The programs of Barbieri and Van Hove, EEASiSSS and ViPErLEED are never downloaded here,
 # and nothing of them may be in a cache, a log or an artefact. The tests use recorded results and own small programs.
+# The library phaseshifts-core is built from the folder core first. The tests take these wheels and never the ones of
+# PyPI, so both packages always fit together.
 name: Test Package
 
 on:
@@ -11,6 +13,9 @@ on:
 
 permissions:
   contents: read
+concurrency:
+  group: test-package-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   checks:
@@ -18,17 +23,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+      - run: python core/packaging/release.py # this package and its library have the same version
       - run: python -m pip install pre-commit==4.7.0
       - run: pre-commit run --all-files --show-diff-on-failure
 
+  library:
+    name: Library
+    uses: ./.github/workflows/core-wheels.yml
+
   test:
     name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    needs: library
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -39,45 +50,90 @@ jobs:
           - os: ubuntu-latest
             python: '3.11'
             more: nbclient ipykernel matplotlib # for the notebooks
-          - { os: ubuntu-latest, python: '3.14' }
+          - { os: ubuntu-latest, python: '3.14', remove: phaseshifts-core } # as on a system without this library
           - os: macos-latest
             python: '3.13'
             more: pyside6-essentials qtpy six # for the windows
           - { os: windows-latest, python: '3.9' }
           - { os: windows-latest, python: '3.14' }
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: library
+      - name: The library of this run, never the one of PyPI
+        run: |
+          python -m pip install --no-index --find-links library --only-binary=:all: --no-deps phaseshifts-core
       - run: python -m pip install ".[test]" ${{ matrix.more }}
+      - run: python -m pip uninstall --yes ${{ matrix.remove }}
+        if: matrix.remove
       - run: python -I -m pytest tests
         env:
           PHASESHIFTS_BVH_DIR: ${{ runner.temp }}/no-programs
 
   archives:
     name: Both archives
+    needs: library
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
-      - run: python -m pip install build
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: library
+      - run: python -m pip install build pytest
       - run: python -m build
       - run: python tools/check_archives.py dist/*
+      - name: Look into both archives and write their checksums
+        run: python core/packaging/check_files.py --sums dist/SHA256SUMS-phaseshifts dist/*
+      # the wheels of this package, of its library from this run and of NumPy, to install them in an empty environment
+      # without a network
       - run: |
-          python -m pip install dist/*.whl
+          wheels="$RUNNER_TEMP/wheels"
+          python -m pip download --no-index --find-links library --only-binary=:all: --no-deps --dest "$wheels" phaseshifts-core
+          python -m pip download --only-binary=:all: --dest "$wheels" numpy
+          cp dist/*.whl "$wheels"
+          python -m pip install --no-index --find-links "$wheels" phaseshifts
           cd "$RUNNER_TEMP"
           phsh --version
           phsh.py --help
           phaseshifts --help
-      - uses: actions/upload-artifact@v4
+      - run: python -I -m pytest tests/test_installation.py
+        env:
+          PHASESHIFTS_TEST_WHEELS: ${{ runner.temp }}/wheels
+      - name: The source archive can be installed too, and calculates the same
+        run: |
+          python -m venv "$RUNNER_TEMP/source"
+          python="$RUNNER_TEMP/source/bin/python"
+          "$python" -m pip install --no-index --find-links "$RUNNER_TEMP/wheels" phaseshifts-core
+          "$python" -m pip install --no-deps dist/*.tar.gz
+          for program in "$(command -v phsh)" "$RUNNER_TEMP/source/bin/phsh"; do
+            folder=$(mktemp -d)
+            cp phaseshifts/examples/CLEED/nicu/* "$folder"
+            (cd "$folder" && "$program" -b Ni111_Cu.bul -s Ni111_Cu.inp -f cleed)
+            # without the first line, which has the time
+            tail -n +2 "$folder/Cu_top.phs" > "$folder/phases"
+            tail -n +2 "$folder/Ni_metal.phs" >> "$folder/phases"
+            test "$(wc -l < "$folder/phases")" = 468
+            cmp "$folder/phases" "${first:=$folder}/phases"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: dist
+          name: phaseshifts
           path: dist
+          if-no-files-found: error
+          retention-days: 14
