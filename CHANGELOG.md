@@ -13,7 +13,7 @@ All versions of phaseshifts, the newest first. The form is that of [Keep a Chang
 
 Do you still use a version below 1? [The page for the upgrade][upgrade] has a recipe to copy, and a table "I used this, now I type that".
 
-## [2.0.0] - not released yet
+## [2.0.0] - 2026-12-29
 
 `phsh` calculates with a new library, [`phaseshifts-core`][library]. It was written from publications, and `pip` installs it together with this package. This needs no Fortran compiler and no download of other programs. The programs of Barbieri and Van Hove are still there with `--backend bvh`.
 
@@ -303,7 +303,7 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 | Original program: an electron of a partly filled shell repels itself | yes          | yes          | yes   | yes   | yes            | yes   | no              |
 | Original program: [a charge is put on the nucleus][charged]          | yes          | yes          | yes   | yes   | yes            | yes   | **yes**         |
 
-[2.0.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.1.0...HEAD
+[2.0.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
