@@ -13,7 +13,7 @@ All versions of phaseshifts, the newest first. The form is that of [Keep a Chang
 
 Do you still use a version below 1? [The page for the upgrade][upgrade] has a recipe to copy, and a table "I used this, now I type that".
 
-## [1.1.0] - not released yet
+## [1.1.0] - 2026-12-29
 
 Phase shifts for atoms with a charge were always wrong, and now a warning says so. New pages explain how phase shifts are calculated. The other changes are for people who write programs with this package. No phase shift of version 1.0.1 changes.
 
@@ -252,7 +252,7 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 | Original program: an electron of a partly filled shell repels itself | yes          | yes          | yes   | yes   | yes            | yes   | no              |
 | Original program: [a charge is put on the nucleus][charged]          | yes          | yes          | yes   | yes   | yes            | yes   | **yes**         |
 
-[1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...HEAD
+[1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
 [upgrade]: https://phaseshifts.readthedocs.io/en/latest/changes_in_version_1.html
