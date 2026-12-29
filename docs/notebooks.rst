@@ -4,7 +4,9 @@
 Notebooks
 *********
 
-Start with the aluminium tutorial, then try either program in more detail.
+These notebooks are about the programs of other authors, not about the library of version 2.0. `The guide of the library
+<https://liam-deacon.github.io/phaseshifts/library/>`_ has six lessons for it. Here, start with the aluminium
+tutorial, then try either program in more detail.
 All three notebooks can show recorded results. Running all cells with the default
 settings never downloads or builds the programs.
 
@@ -43,5 +45,5 @@ In a virtual environment run::
 
     git clone https://github.com/Liam-Deacon/phaseshifts
     cd phaseshifts
-    pip install "phaseshifts>=1.0.1" notebook matplotlib
+    pip install "phaseshifts>=2.0" notebook matplotlib
     jupyter notebook

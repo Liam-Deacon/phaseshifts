@@ -75,7 +75,8 @@ class CLEEDInputValidator:
         Returns
         -------
         bool
-            True if the file exists and its name ends in .bul, .bmin, .inp or .pmin.
+            True if the file exists and its name ends in .bul, .bmin, .bsr, .inp, .pmin or .par. A search of CLEED
+            writes the files .bsr and .par for each calculation.
 
         Raises
         ------
@@ -91,7 +92,7 @@ class CLEEDInputValidator:
 
         # check extension is valid
         ext = os.path.splitext(filename)[1]
-        if ext not in [".bmin", ".bul", ".inp", ".pmin"]:
+        if ext not in [".bmin", ".bul", ".bsr", ".inp", ".pmin", ".par"]:
             if ext != ".i":
                 sys.stderr.write("Warning: %s is not a valid CLEED extension\n" % filename)
                 sys.stderr.flush()
@@ -306,8 +307,9 @@ class Converter:
 
             1. First string segment is element or symbol, e.g. Ni
             2. Second string segment is the oxidation (valence), e.g. +2.
-               It has the usual sign. Better leave it out: a charge gives
-               wrong phase shifts and a warning, see :ref:`charged_atoms`.
+               It has the usual sign. Leave it out for the backend ``bvh``: a
+               charge gives wrong phase shifts and a warning there. The backend
+               ``core`` calculates the ion, see :ref:`charged_atoms`.
 
             The valences of all atoms in a unit cell must have the sum zero.
             There is a warning if this is not the case (0.00005 for each atom
@@ -348,7 +350,10 @@ class Converter:
         ``c`` is the repeat length of the slab in Angstroms and is only possible
         in an overlayer file. The muffin-tin zero is the mean of the potential at
         :code:`64 nh^3` points, the default is 10. ``nform`` is 0 (phsh_cav), 1 (phsh_wil) or 2
-        (phsh_rel), and the number in the overlayer file is used. ``radius`` is
+        (phsh_rel), and the number in the overlayer file is used. ``c``, ``nh`` and ``nform`` are
+        for the backend ``bvh``. With the default backend ``core``, ``c`` and a ``nform`` of
+        0 or 1 are errors, and ``nh`` is not used. Without ``exchange`` the backend ``core``
+        takes 2/3, and ``bvh`` takes 0.72. ``radius`` is
         the muffin-tin radius in Angstroms. The lines are valid for their own
         file only, so the bulk and the overlayer file can both need them. Only
         ``valence`` is for the atoms of both files, as in the lines :code:`ox:`.
@@ -578,7 +583,7 @@ class Converter:
         for bulk_atom in bulk_atoms:
             # split line data
             try:
-                (id_str, x, y, z) = (t(s) for t, s in zip((str, float, float, float), bulk_atom.split()))
+                id_str, x, y, z = (t(s) for t, s in zip((str, float, float, float), bulk_atom.split()))
                 # extract further information from id string
                 id_str = os.path.basename(os.path.expanduser(os.path.expandvars(id_str)))  # ensure path not included
                 element = Converter._phase_name(id_str).split("_")[0]  # assume element name / symbol
@@ -1067,8 +1072,9 @@ class Converter:
 
         The charge of an atom is in the name of its phase_file, for example
         O_2-, or in the field ``valence`` of its entry, for example -2. The
-        field is for all atoms with this phase_file. Better leave it out: a
-        charge gives wrong phase shifts and a warning, see :ref:`charged_atoms`.
+        field is for all atoms with this phase_file. Leave it out for the
+        backend ``bvh``: a charge gives wrong phase shifts and a warning there.
+        The backend ``core`` calculates the ion, see :ref:`charged_atoms`.
         """
         data = Converter._load_structured_input(filename, yaml_loader=yaml_loader)
         if not isinstance(data, dict):

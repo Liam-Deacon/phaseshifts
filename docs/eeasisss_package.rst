@@ -239,7 +239,7 @@ The version of 2006 with ViPErLEED
 
 1. Install ViPErLEED, in the same environment or in its own one::
 
-     pip install "phaseshifts[viperleed]>=1.0.1"
+     pip install "phaseshifts[viperleed]>=2.0"
 
 2. Get EEASiSSS and the other Fortran programs of ViPErLEED (the package ``viperleed-tensorleed``) as its
    documentation describes. Then set the environment variable ``VIPERLEED_TENSORLEED`` to their folder.

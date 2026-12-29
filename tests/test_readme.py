@@ -21,6 +21,12 @@ FOLDER = os.path.join(os.path.dirname(os.path.abspath(phaseshifts.__file__)), "e
 FILES = ["README.md", os.path.join("docs", "included", "about_the_code.rst")]
 
 
+@pytest.fixture
+def library():
+    """Skip a test without the library, which the package needs since version 2.0."""
+    pytest.importorskip("phaseshifts_core", reason="the library phaseshifts-core is not installed")
+
+
 def blocks(filename):
     """Return the (language, text) of the code in the section about the code."""
     with open(os.path.join(ROOT, filename), encoding="utf-8") as handle:
@@ -60,7 +66,7 @@ def run_block(language, code, folder):
 
 @pytest.mark.parametrize("filename", FILES)
 def test_examples_are_in_the_package(filename, tmp_path):
-    """The names in the text are files which are there after the first command. This needs no programs."""
+    """The names in the text are files which are there after the first command. This needs no library."""
     (shell, commands), (language, code) = blocks(filename)
     assert (shell, language) == ("bash", "python")
     copy, change = commands.splitlines()[:2]
@@ -71,7 +77,7 @@ def test_examples_are_in_the_package(filename, tmp_path):
     assert len(os.listdir(folder)) == len(os.listdir(FOLDER))
 
 
-@pytest.mark.needs_programs
+@pytest.mark.usefixtures("library")
 @pytest.mark.parametrize("filename", FILES)
 def test_code_gives_the_results_in_the_text(filename, tmp_path):
     (_, commands), (_, code) = blocks(filename)
@@ -90,21 +96,34 @@ def test_code_gives_the_results_in_the_text(filename, tmp_path):
             assert handle.read().splitlines()[1:] == old.splitlines()[1:]
 
 
-@pytest.mark.needs_programs
+@pytest.mark.parametrize(
+    "backend, highest_l",
+    [("core", "15"), pytest.param("bvh", "10", marks=pytest.mark.needs_programs)],
+)
 @pytest.mark.parametrize("filename", ["README.md", os.path.join("docs", "running.rst")])
-def test_first_calculation(filename, tmp_path):
-    """The first example, nickel with a layer of copper, gives the files and the numbers in the text."""
+def test_first_calculation(request, filename, backend, highest_l, tmp_path):
+    """The first example, nickel with a layer of copper, gives the files and the numbers in the text.
+
+    The text has it without --backend. The page also says what the older programs give.
+    """
+    if backend == "core":
+        request.getfixturevalue("library")
     with open(os.path.join(ROOT, filename), encoding="utf-8") as handle:
         lines = [line.strip() for line in handle]
     first = next(number for number, line in enumerate(lines) if line.startswith('python -c "import shutil'))
-    folder, _ = run_block("bash", "\n".join(lines[first : first + 3]), str(tmp_path))
+    commands = "\n".join(lines[first : first + 3])
+    assert "\nphsh -b " in commands
+    if backend != "core":
+        commands = commands.replace("\nphsh -b ", "\nphsh --backend %s -b " % backend)
+    folder, text = run_block("bash", commands, str(tmp_path))
+    assert text.startswith("Backend: %s, " % backend)
     for name in ("Ni_metal.phs", "Cu_top.phs"):
         with open(os.path.join(folder, name)) as handle:
             result = handle.read().splitlines()
-        assert result[0].split()[:2] == ["117", "10"] and len(result) == 1 + 2 * 117
+        assert result[0].split()[:2] == ["117", highest_l] and len(result) == 1 + 2 * 117
 
 
-@pytest.mark.needs_programs
+@pytest.mark.usefixtures("library")
 def test_lines_with_an_answer():
     """The lines with >>> in the README."""
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as handle:
@@ -134,12 +153,17 @@ def test_layers_of_the_bulk_examples_have_equal_distances(name):
 
 
 def test_commands_for_the_installation_have_the_version():
-    """With "phaseshifts>=1.0" pip keeps version 1.0.0, which has the fault of open shells."""
+    """With "phaseshifts>=1.0" pip keeps version 1.0.0, which has the fault of open shells.
+
+    The notebooks and the page about version 1 use only the programs of Barbieri and Van Hove, so 1.0.1 is enough there.
+    """
     names = glob.glob(os.path.join(ROOT, "docs", "**", "*.rst"), recursive=True)
     names += glob.glob(os.path.join(ROOT, "notebooks", "*.ipynb")) + [os.path.join(ROOT, "tutorial.ipynb")]
     found = []
     for name in names + [os.path.join(ROOT, "README.md")]:
+        oldest = ">=1.0.1" if name.endswith((".ipynb", "changes_in_version_1.rst")) else ">=2.0"
         with open(name, encoding="utf-8") as handle:
-            found += re.findall(r'(?:install|--from)\b[^\n"]*"(phaseshifts\b[^"\\]*)', handle.read())
+            texts = re.findall(r'(?:install|--from)\b[^\n"]*"(phaseshifts\b(?!-core)[^"\\]*)', handle.read())
+        assert [text for text in texts if not text.endswith(oldest)] == [], name
+        found += texts
     assert len(found) > 20
-    assert [text for text in found if not text.endswith(">=1.0.1")] == []

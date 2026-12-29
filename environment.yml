@@ -1,4 +1,6 @@
 ---
+# For the notebooks, also the ones of the library in core/notebooks, and the programs of Barbieri and Van Hove. Binder uses
+# this file. The library phaseshifts-core is not on conda-forge.
 name: phaseshifts
 channels:
   - conda-forge
@@ -8,3 +10,8 @@ dependencies:
   - matplotlib=3.10.8
   # only for the command "phaseshifts fetch-bvh", which compiles the programs of Barbieri and Van Hove
   - gfortran
+  # the menus in the notebooks of the library
+  - ipywidgets
+  - pip
+  - pip:
+      - phaseshifts-core>=2.0,<3

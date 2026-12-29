@@ -11,46 +11,39 @@
 [![PyPI - Downloads](https://img.shields.io/pypi/dm/phaseshifts?logo=pypi&logoColor=white)](https://pypi.org/project/phaseshifts/)
 
 [![Test Package](https://github.com/Liam-Deacon/phaseshifts/actions/workflows/test-package.yml/badge.svg)](https://github.com/Liam-Deacon/phaseshifts/actions/workflows/test-package.yml)
+[![Library](https://github.com/Liam-Deacon/phaseshifts/actions/workflows/core-test.yml/badge.svg)](https://github.com/Liam-Deacon/phaseshifts/actions/workflows/core-test.yml)
 [![Documentation](https://github.com/Liam-Deacon/phaseshifts/actions/workflows/docs.yml/badge.svg)](https://github.com/Liam-Deacon/phaseshifts/actions/workflows/docs.yml)
 [![Publish Package](https://github.com/Liam-Deacon/phaseshifts/actions/workflows/publish-to-pypi.yaml/badge.svg)](https://github.com/Liam-Deacon/phaseshifts/actions/workflows/publish-to-pypi.yaml)
 
 [![Star on GitHub](https://img.shields.io/github/stars/Liam-Deacon/phaseshifts.svg?style=social)](https://github.com/Liam-Deacon/phaseshifts/stargazers)
 [![Watch on GitHub](https://img.shields.io/github/watchers/Liam-Deacon/phaseshifts.svg?style=social)](https://github.com/Liam-Deacon/phaseshifts/watchers)
 
-This package is a Python interface to the Barbieri/Van Hove
-phase shift (a.k.a. _phshift_) calculation package needed to produce
-elastic electron atom scattering (EEAS) phase shifts for modelling
-within various LEED packages (including CLEED), as well as for certain
-XPD packages.
+This package calculates the phase shifts of atoms in crystals and at surfaces. LEED programs such as CLEED need them,
+and also certain XPD programs. It reads the input files of CLEED, cluster files, JSON and YAML, and writes files for
+CLEED, ViPErLEED and plots.
 
 ```bash
-pip install "phaseshifts>=1.0.1"
-phaseshifts fetch-bvh
+pip install "phaseshifts>=2.0"
 ```
 
-The second command gets the programs from the page of their authors. It needs the compiler `gfortran`. Please type the number as shown. Then `pip` does not take or keep an old version. These give wrong phase shifts and do
-not have the second command. [First steps](#first-steps) has all commands up to the first phase shifts.
+This is all. `pip` also installs the library `phaseshifts-core`, which calculates. You need no compiler and no download of
+other programs. [First steps](#first-steps) has all commands up to the first phase shifts.
 
 > [!IMPORTANT]
-> **Version 1.0 is new, and the numbers are different.** The versions 0.1.2-dev to 0.1.9 gave wrong phase
-> shifts, see [issue 1](https://github.com/Liam-Deacon/phaseshifts/issues/1). Please calculate them again.
-> The programs of Barbieri and Van Hove are not a part of this package any more, because their authors ask that
-> everybody gets them from their page. The second command does this. After it, your old scripts, commands and
-> input files work as before.
-> [Changes in version 1](https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html) says what stays,
-> what is different and what to do.
-> The [changelog](https://github.com/Liam-Deacon/phaseshifts/blob/master/CHANGELOG.md) has all versions, and says for
-> each if you have to calculate again.
+> **Version 2.0 gives other numbers than version 1.** Version 1 used the programs of A. Barbieri and M. A. Van Hove.
+> Version 2.0 has its own library, written new from publications. With the same settings the largest difference between both
+> was 0.0022 rad for the six crystals and 0.0053 rad for the four slabs which we compared. But the default settings are
+> different, and this changed the phases by up to 0.09 rad in our tests. So do not mix files from both in one calculation.
 >
-> **Version 1.0.1 changes the numbers again.** If one atom of your structure has a partly filled shell, and its density
-> is from `phsh0` with the exchange of Hartree and Fock (the default), calculate all phase shifts of the structure
-> again. It corrects one more fault of the original programs. In our examples the phases change by up to 0.17 rad in
-> crystals and by up to about 0.5 rad for atoms on a surface, and these are not upper limits. After the update type
-> `phaseshifts fetch-bvh` again, and delete the densities `at_*.i` which are from `phsh0` of an older version. Densities
-> of other programs are not meant.
-> A structure which was fitted with a free inner potential often does not have to be determined again: in ten examples
-> its distances changed by at most 0.006 Angstrom. The page above says when to look again. This is only about this
-> fault, not about the wrong phase shifts of the versions before 1.0.
+> - Phase shifts from version 1.0.1 or newer are still good, except for atoms with a charge. You do not have to calculate
+>   the others again.
+> - For the numbers of version 1, type `phsh --backend bvh` and your usual options. The first line on the screen says what
+>   calculated.
+> - The versions 0.1.2-dev to 0.1.9 gave wrong phase shifts, see
+>   [issue 1](https://github.com/Liam-Deacon/phaseshifts/issues/1). Please calculate them again.
+>
+> [From version 1 to 2.0](https://liam-deacon.github.io/phaseshifts/new_library.html) has a table with each
+> difference, and the [changelog](https://github.com/Liam-Deacon/phaseshifts/blob/master/CHANGELOG.md) has all versions.
 
 The aim of this package is to both automate and simplify the generation of
 phase shift files in a manner that is easy for the computational hitch-hiker,
@@ -60,25 +53,18 @@ iteratively generate phase shifts during model optimisation.
 
 ## First steps
 
-You need Python 3.9 or newer and the Fortran compiler `gfortran`. On macOS you get the compiler with `brew install gcc`,
-on Debian and Ubuntu with `sudo apt install gfortran`. Windows is described [below](#windows-installation).
+You need Python 3.9 or newer, on Linux, macOS or Windows with a 64 bit Intel or Arm processor.
+[Other systems](https://liam-deacon.github.io/phaseshifts/installing_phaseshifts.html#other-systems) need one step more.
 
 Make a new environment for Python in the current folder, and install this package in it:
 
 ```bash
 python3 -m venv phaseshifts-env
 source phaseshifts-env/bin/activate
-pip install "phaseshifts>=1.0.1"
+pip install "phaseshifts>=2.0"
 ```
 
-Get the programs. This command shows the terms of their authors and asks. Type `y` if you agree:
-
-```bash
-phaseshifts fetch-bvh
-```
-
-If the answer is `invalid choice: 'fetch-bvh'`, your shell still uses an older `phaseshifts` from another place. Type
-`hash -r` and try again.
+On Windows the second line is `phaseshifts-env\Scripts\activate`.
 
 Calculate the example for nickel, Ni(111), with one layer of copper:
 
@@ -88,10 +74,11 @@ cd examples/CLEED/nicu
 phsh -b Ni111_Cu.bul -s Ni111_Cu.inp -f cleed
 ```
 
-This takes some seconds. The results are the files `Ni_metal.phs` and `Cu_top.phs` in the same folder, with the phase
-shifts for l = 0 to 10 and for 117 energies from 20 to 600 eV. CLEED reads them as they are. Their names are those of the
-atoms in the two input files. If the environment variable `CLEED_PHASE` names the folder in which CLEED looks for phase
-shifts, `phsh` writes them there. For your own surface, change the two input files. They have comments, and
+This takes some seconds. The first line on the screen says which backend calculated. The results are the files
+`Ni_metal.phs` and `Cu_top.phs` in the same folder, with the phase shifts for l = 0 to 15 and for 117 energies from 20 to
+600 eV. CLEED reads them as they are. Their names are those of the atoms in the two input files. If the environment variable
+`CLEED_PHASE` names the folder in which CLEED looks for phase shifts, `phsh` writes them there. For your own surface,
+change the two input files. They have comments, and
 [Running](https://liam-deacon.github.io/phaseshifts/running.html) says more.
 
 ## Contributing
@@ -102,13 +89,36 @@ and review the [Code of Conduct](https://github.com/Liam-Deacon/phaseshifts/blob
 
 ## Backends
 
-This package uses the programs of A. Barbieri and M. A. Van Hove as the calculation backend. There is also
-support for John Rundgren's EEASiSSS, as the version of 2021 or through an installed ViPErLEED. These are programs of
-other authors and not a part of this package. The Python modules provide a more user-friendly
-interface to automate a lot of the work for the end user.
+| `phsh --backend` | What calculates                                                       | You need                                                          |
+| ---------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `core` (default) | the library `phaseshifts-core`                                        | nothing more                                                      |
+| `bvh`            | the programs of A. Barbieri and M. A. Van Hove, corrected             | `gfortran`, and once `phaseshifts fetch-bvh`                      |
+| `eeasisss`       | EEASiSSS by J. Rundgren, version of 2021 with `--backend-mode native` | `gfortran`, and once `phaseshifts fetch-bvh` and `fetch-eeasisss` |
+| `viperleed`      | EEASiSSS by J. Rundgren, version of 2006 in ViPErLEED                 | ViPErLEED                                                         |
 
-**Which one?** For most calculations take the programs of Barbieri and Van Hove with our corrections, the normal way.
+**Which one?** For most calculations take the default. Take `bvh` to repeat or compare a result of version 1.
 [Which phase shifts to choose?](https://liam-deacon.github.io/phaseshifts/choosing.html) compares all ways, with reasons.
+
+### The library phaseshifts-core
+
+It calculates free atoms, the potential of the crystal or of a surface, and the phase shifts with the Dirac equation. It is
+written in Rust from publications, and has no code of the older programs. It is under the MIT license. `pip` installs it
+ready to use, and you do not have to know it. In Python its name is `phaseshifts_core`.
+[The library](https://liam-deacon.github.io/phaseshifts/new_library.html) says what it calculates, how large the
+differences to version 1 are, and what it cannot do.
+
+You can also use it without `phsh`, from Python, Rust, C, C++ and JavaScript. [Its guide](https://liam-deacon.github.io/phaseshifts/library/)
+has six lessons and [a calculator which runs in your browser](https://liam-deacon.github.io/phaseshifts/library/try.html). Its source is in the
+folder [core](https://github.com/Liam-Deacon/phaseshifts/tree/master/core) of this repository.
+
+The library is new. It was compared with published values and with the programs of Barbieri and Van Hove, not with
+experiments. Large parts of it, and of version 2.0 of this package, were made with AI tools.
+[Its sources](https://github.com/Liam-Deacon/phaseshifts/blob/master/core/PROVENANCE.md) say how it was written.
+
+## The programs of other authors
+
+These are the ways of version 1. They are not a part of this package, and nothing is fetched or compiled without your
+command.
 
 ### Barbieri/Van Hove backend
 
@@ -123,10 +133,22 @@ during the 1970's & 1980's. It works in four steps:
 4. Phase shifts without the jumps by pi.
 
 `phaseshifts fetch-bvh` shows the terms of the authors and asks. Then it gets the official archive, checks it,
-corrects known faults on your computer, compiles the programs and tests them. You need a Fortran compiler. Nothing
-is fetched or compiled without this command. Without the programs you can still read and write all input files, and a
-calculation says what to type. More is on the page
+corrects known faults on your computer, compiles the programs and tests them. Then `phsh --backend bvh` uses them. If you
+did this with version 1.0.1, you do not have to do it again. More is on the page
 [Fetching the programs](https://liam-deacon.github.io/phaseshifts/fetching_the_programs.html).
+
+You need the Fortran compiler `gfortran`:
+
+| System              | Command                                       |
+| ------------------- | --------------------------------------------- |
+| macOS               | `brew install gcc`                            |
+| Debian and Ubuntu   | `sudo apt-get install -y gfortran`            |
+| Windows, MSYS2      | `pacman -S mingw-w64-ucrt-x86_64-gcc-fortran` |
+| Windows, Chocolatey | `choco install mingw`                         |
+| Conda               | `conda install -c conda-forge gfortran`       |
+
+If the answer is `invalid choice: 'fetch-bvh'`, your shell still uses an older `phaseshifts` from another place. Type
+`hash -r` and try again. If the compiler is not found on Windows, `gfortran.exe` must be in your `PATH`.
 
 <!--lint disable no-unused-definitions-->
 
@@ -147,7 +169,7 @@ Please ask questions about this package in our
 The Elastic Electron-Atom Scattering in Solids and Surface Slabs (EEASiSSS)
 package [^1] [^2] [^3] can also calculate phase shifts and has been used
 in several works on oxides from the mid-2000s to early-2010s [^4] [^5]. It differs
-from the first backend in these points:
+from the programs of Barbieri and Van Hove in these points:
 
 - The densities of the atoms come from an atomic program of E. L. Shirley [^6].
 - The potential for the scattered electron depends on its energy, because the
@@ -187,7 +209,8 @@ from the supplement of an article, and then `phsh.py --backend eeasisss --backen
 
 Start with [aluminium from the free atom to a CLEED file](https://github.com/Liam-Deacon/phaseshifts/blob/master/tutorial.ipynb).
 The [illustrated explanation](https://liam-deacon.github.io/phaseshifts/how_it_works.html) compares the equations and the results.
-All three notebooks can use recorded calculations without fetching the programs.
+All three notebooks here are about the programs of other authors. They can use recorded calculations without fetching the
+programs. [The guide of the library](https://liam-deacon.github.io/phaseshifts/library/) has six more, about the calculation of version 2.0.
 
 | Notebook                                                                                                                                       | Run on Binder                                                                                                                                                                        |
 | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -231,46 +254,44 @@ After the [first steps](#first-steps) you can use these commands:
 The CLI provides four main subcommands:
 
 - `phsh` (default): Phase shift calculation (see `phsh.py` for details)
-- `atorb`: Generate atomic orbital input files for all known elements
-- `fetch-bvh`: Get, correct and compile the programs of Barbieri and Van Hove
+- `atorb`: Generate atomic orbital input files of the program `phsh0` for all known elements
+- `fetch-bvh`: Get, correct and compile the programs of Barbieri and Van Hove, for `phsh --backend bvh`
 - `fetch-eeasisss`: Say how to get EEASiSSS of 2021, and correct and compile it
 
 For more information please read the documentation at
 <https://phaseshifts.readthedocs.io> or [GitHub
 Pages](https://liam-deacon.github.io/phaseshifts/) (latest master)
 
-If you do not want a Fortran compiler on your computer, docker is another way. You build the image yourself, because
-no image of version 1.0 is published. It has the Python part and a compiler, but not the programs. So the second
-command puts them into a volume:
+Docker is another way. You build the image yourself, because no image is published. It has this package, the library and a
+Fortran compiler, but not the programs of other authors:
 
 ```bash
 # build the image, in the folder of this repository
 docker build -t phaseshifts -f dockerfiles/phaseshifts-phsh.dockerfile .
 
-# obtain the programs, only once
-docker run -it -v phaseshifts-programs:/programs --entrypoint phaseshifts phaseshifts fetch-bvh
-
 # display the usage
-docker run phaseshifts
+docker run phaseshifts --help
 
-# or more generally (adjust as needed)
-docker run -v phaseshifts-programs:/programs -v /path/to/host/input/data:/data phaseshifts [<phsh-args> ...]
+# calculate (adjust as needed)
+docker run -v /path/to/host/input/data:/data phaseshifts [<phsh-args> ...]
+
+# only for --backend bvh: obtain the programs once, into a volume, and use this volume
+docker run -it -v phaseshifts-programs:/programs --entrypoint phaseshifts phaseshifts fetch-bvh
+docker run -v phaseshifts-programs:/programs -v /path/to/host/input/data:/data phaseshifts --backend bvh [<phsh-args> ...]
 ```
 
 Alternatively, if you have [uv](https://docs.astral.sh/uv/) installed, you can use the following commands:
 
 ```bash
 # run directly from uv
-uvx --from "phaseshifts>=1.0.1" phaseshifts fetch-bvh
-uvx --from "phaseshifts>=1.0.1" phsh.py --help
+uvx --from "phaseshifts>=2.0" phsh.py --help
 ```
 
 <!--lint disable no-unused-definitions-->
 
 > [!NOTE]
-> Calculations at the same time do not disturb each other. Each call of a program has its own process and its own
-> folder. Only the result files have fixed names, so use different folders for structures with the same atoms.
-> The library in the versions before 1.0 was not thread-safe.
+> Calculations at the same time do not disturb each other. Only the result files have fixed names, so use different
+> folders for structures with the same atoms.
 
 <!--lint enable no-unused-definitions-->
 
@@ -285,21 +306,20 @@ uvx --from "phaseshifts>=1.0.1" phsh.py --help
 For Python 3.9 or newer:
 
 ```bash
-pip install "phaseshifts>=1.0.1"
-phaseshifts fetch-bvh
+pip install "phaseshifts>=2.0"
 ```
 
 This is best in a new environment, as in the [first steps](#first-steps). Optional parts:
 
-| Command                                       | For                                                   |
-| --------------------------------------------- | ----------------------------------------------------- |
-| `pip install "phaseshifts[viperleed]>=1.0.1"` | EEASiSSS of 2006 through ViPErLEED                    |
-| `pip install "phaseshifts[input]>=1.0.1"`     | structured input files (YAML or JSON) and their check |
-| `pip install "phaseshifts[atorb]>=1.0.1"`     | more helpers for elements in `atorb`                  |
-| `pip install "phaseshifts[gui]>=1.0.1"`       | the graphical program (Qt)                            |
-| `pip install "phaseshifts[docs]>=1.0.1"`      | to build the documentation                            |
-| `pip install "phaseshifts[test]>=1.0.1"`      | to run the tests                                      |
-| `pip install "phaseshifts[dev]>=1.0.1"`       | tools for development                                 |
+| Command                                     | For                                                   |
+| ------------------------------------------- | ----------------------------------------------------- |
+| `pip install "phaseshifts[viperleed]>=2.0"` | EEASiSSS of 2006 through ViPErLEED                    |
+| `pip install "phaseshifts[input]>=2.0"`     | structured input files (YAML or JSON) and their check |
+| `pip install "phaseshifts[atorb]>=2.0"`     | more helpers for elements in `atorb`                  |
+| `pip install "phaseshifts[gui]>=2.0"`       | the graphical program (Qt)                            |
+| `pip install "phaseshifts[docs]>=2.0"`      | to build the documentation                            |
+| `pip install "phaseshifts[test]>=2.0"`      | to run the tests                                      |
+| `pip install "phaseshifts[dev]>=2.0"`       | tools for development                                 |
 
 For development, get the repository and install it in its own environment (here with `uv`, on Linux and macOS):
 
@@ -319,108 +339,41 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-> [!NOTE]
-> The calculator for the browser is not a part of version 1.0. It returns with version 2.0, which has own programs.
-
 ### Windows Installation
 
-For Windows users, here's a step-by-step guide to install phaseshifts with all necessary build dependencies:
+1. Install Python 3.9 or newer from [python.org](https://www.python.org/downloads/windows/), and check "Add Python to
+   PATH" during the installation. Take the installer for 64 bit.
 
-#### Prerequisites
-
-1. **Install Python 3.9 or newer** from [python.org](https://www.python.org/downloads/windows/)
-   - Make sure to check "Add Python to PATH" during installation
-
-2. **Install the Fortran compiler `gfortran`** for `phaseshifts fetch-bvh`. One of these ways is enough:
-   - [Chocolatey](https://chocolatey.org/): `choco install mingw`
-   - [MSYS2](https://www.msys2.org/): `pacman -S mingw-w64-ucrt-x86_64-gcc-fortran`
-   - Conda, see the tip below
-   - By hand from <https://www.mingw-w64.org/downloads/>
-
-#### Installation Steps
-
-1. **Create a virtual environment and activate it** (recommended), in Command Prompt or PowerShell:
+2. Make an environment and activate it, in Command Prompt or PowerShell. Then install the package:
 
    ```cmd
    python -m venv phaseshifts-env
    phaseshifts-env\Scripts\activate
+   pip install "phaseshifts>=2.0"
    ```
 
-2. **Install phaseshifts**:
+3. Look if it works. The first calculation is the same as in the [first steps](#first-steps):
 
    ```cmd
-   pip install "phaseshifts>=1.0.1"
+   phsh --version
    ```
 
-   Or for development:
-
-   ```cmd
-   git clone https://github.com/Liam-Deacon/phaseshifts.git
-   cd phaseshifts
-   pip install -e ".[dev,test]"
-   ```
-
-3. **Get the programs of Barbieri and Van Hove**:
-
-   ```cmd
-   phaseshifts fetch-bvh
-   ```
-
-4. **Verify installation**:
-
-   ```cmd
-   python -c "import phaseshifts; print('Success!')"
-   python -m phaseshifts.bvh status
-   phsh.py --help
-   ```
-
-   The first calculation is the same as in the [first steps](#first-steps).
-
-#### Troubleshooting Windows Issues
-
-- **"gfortran not found"**: Ensure MinGW-w64 is installed and `gfortran.exe` is in your PATH
-
-<!--lint disable no-unused-definitions-->
-
-> [!TIP]
-> Windows users can also use [Anaconda](https://www.anaconda.com/download) or [Miniconda](https://docs.conda.io/en/latest/miniconda.html) which has a Fortran compiler:
->
-> ```cmd
-> conda create -n phaseshifts -c conda-forge python=3.12 numpy gfortran
-> conda activate phaseshifts
-> pip install "phaseshifts>=1.0.1"
-> phaseshifts fetch-bvh
-> ```
-
-<!--lint enable no-unused-definitions-->
+You need `gfortran` only for [the programs of other authors](#the-programs-of-other-authors).
 
 ### Details
 
-The [phaseshifts](https://pypi.org/project/phaseshifts/) package needs Python 3.9 or newer and
-[numpy](https://numpy.org). It is pure Python, so `pip` compiles nothing and does not fetch the programs.
-The programs of Barbieri and Van Hove, and a Fortran compiler, are only needed for calculations.
-
-A simple check may suffice using an interactive session of the python interpreter:
+The [phaseshifts](https://pypi.org/project/phaseshifts/) package needs Python 3.9 or newer, [numpy](https://numpy.org)
+and the library `phaseshifts-core`. The package is pure Python, and the library is compiled for each system. `pip` takes the
+right file. This says if the library is there:
 
 ```python
 >>> import phaseshifts
->>> from phaseshifts import bvh
->>> bvh.installed() is not None
-True
+>>> from phaseshifts import core
+>>> module, version = core.library()
 ```
 
-If these execute without errors then it is likely that all is
-well, but in case of problems or bugs please use the contact
-provided below and I will do my best to address the problem
-quickly.
-
-<!--lint disable no-unused-definitions-->
-
-> [!TIP]
-> Mac OS X users can get the compiler with `brew install gcc` and Debian/Ubuntu users can do
-> `sudo apt-get install -y gfortran`.
-
-<!--lint enable no-unused-definitions-->
+If these execute without errors then all is well. Otherwise the message names what is missing. In case of problems or bugs
+please use the contact provided below and I will do my best to address the problem quickly.
 
 ## About the code
 
@@ -432,8 +385,10 @@ explain the general use of the library.
 If you aren't familiar with the phase shift calculation process, you can
 read further information in the `docs/` folder:
 
+- [How phase shifts are calculated](https://liam-deacon.github.io/phaseshifts/how_it_works.html) - the steps with
+  pictures and equations.
 - [The Barbieri/Van Hove package](https://liam-deacon.github.io/phaseshifts/bvh_package.html) - a brief description of the
-  programs and their input files.
+  programs and their input files. The library reads the cluster files too.
 - [phaseshifts API](https://liam-deacon.github.io/phaseshifts/modules.html) - a more detailed overview of the library functions
   and how to calculate phase shifts using the convenience functions in
   this package. This is not yet finished and so the reader is referred
@@ -457,11 +412,14 @@ The results are the files `A1.phs` and `A2.phs`, one for each kind of atom, in t
 in Python:
 
 ```python
-from phaseshifts.phsh import Wrapper
+from phaseshifts.backends import get_backend
 
-files = Wrapper.autogen_from_input("cluster_W.i", "cluster_W_slab.i", format="cleed", range=(20, 600, 5))
+backend = get_backend("core")  # or "bvh"
+files = backend.autogen_from_input("cluster_W.i", "cluster_W_slab.i", format="cleed", range=(20, 600, 5))
 print(files)
 ```
+
+`phaseshifts.phsh.Wrapper` is the calculation with the programs of Barbieri and Van Hove, as in version 1.
 
 For your own surface, write one file for the bulk and one for the slab. The file `cluster_Ni.i` has comments for each
 line. The positions of the atoms are in units of the lattice parameter _a_ in the second line, not in fractions of the
@@ -498,23 +456,31 @@ CLEED needs. All options are in [the documentation](https://liam-deacon.github.i
 
 ## Terms of Use
 
-This package has two parts with different terms.
+This package can use programs with different terms.
 
 - **This package** is the own work of its authors and is under the [MIT License](https://github.com/Liam-Deacon/phaseshifts/blob/master/LICENSE.txt). Some files of other
   authors have their own free licences, see
   [LICENSE-THIRD-PARTY.txt](https://github.com/Liam-Deacon/phaseshifts/blob/master/LICENSE-THIRD-PARTY.txt).
   [ORIGIN.md](https://github.com/Liam-Deacon/phaseshifts/blob/master/ORIGIN.md) says where each file is from.
+- **The library `phaseshifts-core`** is a package of its own from this repository, by the same author and under the MIT License.
 - **The programs of A. Barbieri and M. A. Van Hove** are not under this licence and not in this package. You get them from
   [the page of the authors](https://www.icts.hkbu.edu.hk/VanHove_files/leed/leedpack.html), and their terms are there.
   `phaseshifts fetch-bvh` shows them before it does anything. Please do not give the programs to others, and also no
   package, container or notebook with them inside. The authors do not support this package.
 
-**Citation:** If you publish results which you calculated with these programs, please acknowledge their authors, as they
-ask for it, and tell the version of this package:
+**Citation:** Please tell which backend calculated, and the version. The first line of a file for CLEED has it. For
+`--backend core`:
+
+```raw
+The phase shifts were calculated with the Python package phaseshifts 2.0.0 (library phaseshifts-core 2.0.0).
+```
+
+If you publish results of the programs of Barbieri and Van Hove (`--backend bvh`), please acknowledge their authors, as they
+ask for it:
 
 ```raw
 The phase shifts were calculated with the Barbieri/Van Hove phase shift package
-(A. Barbieri and M. A. Van Hove, private communication), through the Python package phaseshifts 1.1.0.
+(A. Barbieri and M. A. Van Hove, private communication), through the Python package phaseshifts 2.0.0.
 ```
 
 **Warranty:** This software is provided without warranty of any kind. Please compare your results with an
@@ -572,8 +538,8 @@ the authors if you ask for it.
 
 ## Tests
 
-`pytest tests` runs the tests. Those which need the programs of Barbieri and Van Hove are skipped if you have not
-installed them. With the environment variable `PHASESHIFTS_REQUIRE_PROGRAMS=1` they are errors.
+`pytest tests` runs the tests. Those which need the library or the programs of Barbieri and Van Hove are skipped if you have
+not installed them. With the environment variable `PHASESHIFTS_REQUIRE_PROGRAMS=1` missing programs are an error.
 `python tools/check_archives.py` builds the wheel and the source archive, and checks that no file or text of the programs
 of other authors is inside.
 
@@ -608,8 +574,7 @@ For agentic coding guidelines, Copilot instructions, and best practices, please 
 >    [numpydoc](https://pypi.python.org/pypi/numpydoc) PyPi packages
 >    then you can try making html or latex manuals using `make html` or
 >    `make latexpdf` commands from the `docs/` directory.
-> 2. Version 2.0 with own programs, written new from the published theory.
-> 3. GUI frontend (Qt ui files are provided in the `gui/` directory for
+> 2. GUI frontend (Qt ui files are provided in the `gui/` directory for
 >    anyone wishing to undertake this challenge). Other front ends are
 >    welcome (I use Qt due to familiarity/experience). For those
 >    wishing a sneak preview, try executing `main.pyw`

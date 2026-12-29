@@ -82,9 +82,10 @@ class Atom:
             The muffin-tin radius of the atom in Angstroms. By default this is the atomic radius of the element, or its
             covalent radius if there is a `valence`, also if it is 0.
         valence : float
-            Use 0, a neutral atom, which is the default. A charge gives wrong phase shifts and a warning, see
-            :ref:`charged_atoms`. It has the usual sign of ions, for example 2 for Ni and -2 for O, and the cluster file
-            has the opposite sign.
+            The default is 0, a neutral atom. Use it for the original programs: with a charge they give wrong phase
+            shifts, and there is a warning. The backend ``core`` calculates the ion, see :ref:`charged_atoms`. The
+            charge has the usual sign of ions, for example 2 for Ni and -2 for O, and the cluster file has the opposite
+            sign.
         lmax : int
             The highest l of the phase shifts of this atom type.
     """
@@ -141,7 +142,9 @@ class Atom:
 
     def set_valence(self, valency):
         """
-        Set the charge of the ion. Every charge except 0 gives wrong phase shifts, see :ref:`charged_atoms`.
+        Set the charge of the ion.
+
+        With the original programs every charge except 0 gives wrong phase shifts, see :ref:`charged_atoms`.
 
         Parameters
         ----------
@@ -609,6 +612,11 @@ def check_cluster_file(filename):
     """
     cluster = MTZ_model(Unitcell(1, 1, [[1, 0, 0], [0, 1, 0], [0, 0, 1]]), atoms=[])
     cluster._load_input_file(filename)
+    _check_model(cluster, filename)
+
+
+def _check_model(cluster, filename):
+    """Do the work of check_cluster_file() for a model. `filename` is its name in the messages."""
     _check_numbers(cluster.atoms, cluster.nh, cluster.exchange)
     cell = np.array(cluster.unitcell.basis)
     if abs(np.linalg.det(cell)) < 1e-6:
@@ -618,7 +626,7 @@ def check_cluster_file(filename):
         warnings.warn(
             "The charge of the unit cell in '%s' is %+.4f, but the unit cell must be neutral. The phase shifts of a "
             "charged slab depend on the empty space between the slabs" % (filename, charge),
-            stacklevel=2,
+            stacklevel=3,
         )
     inverse = np.linalg.inv(cell)
     overlaps = {}
@@ -641,7 +649,7 @@ def check_cluster_file(filename):
         warnings.warn(
             "The muffin-tin spheres in '%s' overlap: %s"
             % (filename, ", ".join("%s by %.2f Angstroms" % overlap for overlap in sorted(overlaps.items()))),
-            stacklevel=2,
+            stacklevel=3,
         )
 
 
@@ -688,6 +696,7 @@ class MTZ_model(Model):
         self.set_atoms(atoms)
         self.set_unitcell(unitcell)
         self.set_exchange(0.72)
+        self.exchange_given = "exchange" in kwargs  # False for the default
         self.set_nh(10)
         self.mtz = None
         self.__dict__.update(kwargs)
@@ -714,6 +723,7 @@ class MTZ_model(Model):
         """
         try:
             self.exchange = float(alpha)
+            self.exchange_given = True
         except (TypeError, ValueError):
             return
 

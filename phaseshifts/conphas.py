@@ -40,6 +40,8 @@ _NUMBER = re.compile(r"\s*([-+]?(?:[0-9]+\.?[0-9]*|\.[0-9]+))(?=[\s-]|$)")
 
 _BRACKETS = re.compile(r"\((?:[^()]|\([^()]*\))*\)")
 
+_ORIGIN = "(phaseshifts_core "  # the start of the text in the title of a table which the backend core made
+
 _Table = namedtuple("_Table", "energies rows remarks")  # energies in eV, phases for each energy, texts from the title
 _Site = namedtuple("_Site", "name rows")  # an input file, and its phases for each energy
 
@@ -301,7 +303,7 @@ def _column(number, text, *values):
     return column
 
 
-def _viper(v0_params, energies, sites):
+def _viper(v0_params, energies, sites, remark=""):
     if len(sites[0].rows[0]) < 2:
         raise ValueError(
             "ViPErLEED takes the only phase of a site as an energy, so its file needs lmax = 1 or more, but it is 0"
@@ -315,7 +317,7 @@ def _viper(v0_params, energies, sites):
             "There are %i input files, but a file for ViPErLEED can only have %i" % (len(sites), _MAX_SITES)
         )
     header = "%i %8.2f %8.2f %8.2f %8.2f phaseshifts " % ((len(sites),) + v0_params)
-    lines = [header + time.strftime("%y%m%d-%H%M%S", time.gmtime())]
+    lines = [(header + time.strftime("%y%m%d-%H%M%S", time.gmtime()) + " " + remark).rstrip()]
     for i, energy in enumerate(energies):
         lines.append(_column(energy, "Energy %i of '%s' in Hartree", i + 1, sites[0].name))
         for name, rows in sites:
@@ -364,7 +366,8 @@ class Conphas:
     v0_params : list or tuple, optional
         Four parameters of the inner potential for the header of the ViPErLEED file.
     **kwargs : dict
-        Each other argument becomes an attribute.
+        Each other argument becomes an attribute. ``remark`` is a text for the first line of the file, if the format has
+        one.
     """
 
     def __init__(self, input_files=None, output_file=None, formatting=None, lmax=10, v0_params=None, **kwargs):
@@ -540,7 +543,8 @@ class Conphas:
 
         If a correction of the programs was switched off, the titles of the tables say so in brackets. This text is
         also in the header of the formats ``cleed`` and ``curve``. The other formats have no place for it, so there is a
-        warning.
+        warning. The title of a table from the library ``phaseshifts_core`` has its version and the settings. They are
+        in the header of all formats which have one.
 
         Raises
         ------
@@ -558,11 +562,12 @@ class Conphas:
                 "CLEED reads one site from a file and does not use the phases of a second one. Calculate each of "
                 "the %i input files alone, with its own output file" % len(input_files)
             )
+        own = [_ascii(self.remark)] if vars(self).get("remark") else []
         writers = {
             None: _phase_rows,
-            "cleed": lambda *args: _cleed(remarks, *args),
-            "curve": lambda *args: _curve(self.output_file, remarks, *args),
-            "viper": lambda *args: _viper(_check_v0_params(self.v0_params), *args),
+            "cleed": lambda *args: _cleed(texts, *args),
+            "curve": lambda *args: _curve(self.output_file, texts, *args),
+            "viper": lambda *args: _viper(_check_v0_params(self.v0_params), *args, " ".join(own + origins)),
         }
         writers["viperleed"] = writers["viper"]
         if formatting not in writers:
@@ -581,16 +586,21 @@ class Conphas:
                 )
         _check_energies(tables)
         remarks = list(dict.fromkeys(remark for table in tables.values() for remark in table.remarks))
+        texts = list(dict.fromkeys(remarks + own))
+        origins = [remark for remark in remarks if remark.startswith(_ORIGIN)]
+        faults = [remark for remark in remarks if remark not in origins]
+        if any(remark.startswith(_ORIGIN) for remark in own):  # it is about all tables
+            origins = []
         lmax = self._limit(lmax, {name: len(table.rows[0]) - 1 for name, table in tables.items()})
         curves = {name: _smooth(name, table.energies, table.rows, lmax) for name, table in tables.items()}
         energies = [energy / HARTREE for energy in tables[input_files[0]].energies]
 
         sites = [_Site(name, curves[name]) for name in input_files]
         content = _content(writers.get(formatting, _phase_rows)(energies, sites))
-        if remarks and formatting not in ("cleed", "curve"):
+        if faults and formatting not in ("cleed", "curve"):
             warnings.warn(
                 "The phase shifts for '%s' are marked with '%s' in the input files. This format has no place for it"
-                % (self.output_file, " ".join(remarks)),
+                % (self.output_file, " ".join(faults)),
                 UserWarning,
                 stacklevel=2,
             )

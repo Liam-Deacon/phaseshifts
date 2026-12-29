@@ -17,8 +17,9 @@ phaseshifts package. It can then be used from the command line, e.g. ``phsh.py -
 will produce a list of command line options::
 
   usage: phsh.py [-h] [-b <bulk_file>] [-i <input.json|input.yml>] [-s <slab_file>]
-                 [-t <temp_dir>] [-l <lmax>] [-f <format>] [--backend <backend>]
-                 [--backend-params <parameters>]
+                 [-t <temp_dir>] [-l <lmax>] [--lmax-tolerance <rad>]
+                 [-f <format>] [--backend <backend>] [--atom-model <model>]
+                 [--exchange <factor>] [--backend-params <parameters>]
                  [--backend-mode {auto,native,viperleed}]
                  [--backend-workdir <dir>]
                  [-r <energy> [<energy> ...]] [-g] [-a] [-p <package>]
@@ -30,8 +31,10 @@ will produce a list of command line options::
         Created by Liam Deacon. Copyright 2013-2026 Liam Deacon.
         Licensed under the MIT license (see LICENSE file for details)
 
-        The calculations use the programs of A. Barbieri and M. A. Van Hove.
-        They are not a part of this package. To install them, type:
+        The calculations use the library phaseshifts_core, which is new in
+        version 2.0. For the numbers of version 1, use --backend bvh. These are
+        the programs of A. Barbieri and M. A. Van Hove. They are not a part of
+        this package. To install them, type:
           phaseshifts fetch-bvh
 
       usage:-
@@ -42,12 +45,19 @@ will produce a list of command line options::
                           path to MTZ bulk or CLEED *.bul input file
     -t <temp_dir>, --tmpdir <temp_dir>
                           folder for the intermediate files. They stay there,
-                          and densities (at_*.i) in it are used again.
+                          and the backend bvh uses densities (at_*.i) in it
+                          again.
                           [default: a new folder for each run, which is deleted
                           at the end]
     -l <lmax>, --lmax <lmax>
-                          Maximum angular momentum quantum number. [default: 10,
-                          or the one of the --input file]
+                          Maximum angular momentum quantum number, or 'auto':
+                          the smallest one for which all higher phases are below
+                          --lmax-tolerance at the highest energy [default: the
+                          one of the --input file, otherwise auto. The other
+                          backends do not have 'auto', and take 10]
+    --lmax-tolerance <rad>
+                          Only for the backend core: the largest phase which
+                          '--lmax auto' leaves out [default: 0.001]
     -f <format>, --format <format>
                           Use specific phase shift format i.e., 'cleed', 'curve',
                           'viperleed' or 'none'. Choose 'curve' if you wish to
@@ -55,10 +65,20 @@ will produce a list of command line options::
                           case-insensitive. [default: 'cleed', but 'viperleed' for
                           the backend eeasisss]
     --backend <backend>
-                          Phase shift backend to use: 'bvh' (default), the
-                          programs of Barbieri and Van Hove, or 'eeasisss'.
-                          EEASiSSS has two versions, see --backend-mode.
-                          'viperleed' is 'eeasisss' with this mode.
+                          Phase shift backend to use: 'core', the library
+                          phaseshifts_core, 'bvh', the programs of Barbieri and
+                          Van Hove, which were the default before version 2.0,
+                          or 'eeasisss'. EEASiSSS has two versions, see
+                          --backend-mode. 'viperleed' is 'eeasisss' with this
+                          mode. They give different numbers. [default: core]
+    --atom-model <model>  Only for the backend core: the model for the free
+                          atoms, 'relativistic' (local density), 'local' (the
+                          same with an exchange without relativity),
+                          'exchange_only' or 'hartree_fock' [default:
+                          relativistic]
+    --exchange <factor>   Only for the backend core: the factor alpha of the
+                          exchange potential in the crystal, from 0 to 1.5
+                          [default: the one in the input files, otherwise 2/3]
     --backend-params <parameters>
                           Parameters file of the backend. For viperleed this
                           is the ViPErLEED file PARAMETERS, and for EEASiSSS
@@ -98,14 +118,14 @@ will produce a list of command line options::
                           Exit after generating phaseshifts; do not launch
                           subprocess using PHASESHIFTS_LEED environment
                           variable. [default: False]
-    -a, --atorbs-only     Only generate atomic orbitals of elements found in
-                          the input files, then exit. Without the programs of
+    -a, --atorbs-only     Only for the backend bvh: only generate atomic
+                          orbitals of elements found in the input files, then
+                          exit. Without the programs of
                           Barbieri and Van Hove it writes their input files
                           and has the exit status 2. [default: False]
     -p <package>, --package <package>
-                          Selects package to use for phase shift calculations.
-                          Choices are 'VHT' (van Hove-Tong) or 'Rundgren'
-                          (EEASiSSS). [default: VHT]
+                          Old form of --backend: 'VHT' (van Hove-Tong) is
+                          --backend bvh, and 'Rundgren' is --backend eeasisss.
     -S <subdir>, --store <subdir>
                           Folder for the phase shift files, for all formats
                           except 'cleed'. The intermediate files are in the
@@ -115,10 +135,10 @@ will produce a list of command line options::
 
 .. note::
    To install the optional dependencies for structured input and validation,
-   use: ``pip install "phaseshifts[input]>=1.0.1"``.
+   use: ``pip install "phaseshifts[input]>=2.0"``.
 
 .. note::
-   To use EEASiSSS via ViPErLEED, install ``pip install "phaseshifts[viperleed]>=1.0.1"``
+   To use EEASiSSS via ViPErLEED, install ``pip install "phaseshifts[viperleed]>=2.0"``
    and pass ``--backend viperleed`` with a POSCAR slab file and
    ``--backend-params PARAMETERS``. For EEASiSSS of 2021 see
    :doc:`eeasisss_package`.
@@ -128,14 +148,25 @@ will produce a list of command line options::
       phsh.py --backend viperleed --backend-params PARAMETERS --slab POSCAR --format viperleed
 
 .. warning::
+   Breaking change in version 2.0.0: without ``--backend`` the library calculates and not the programs of Barbieri and Van
+   Hove, so the numbers are other ones. See :ref:`from_version_1`.
+
+.. warning::
+   Breaking change in version 2.0.0: an option which ``phsh`` does not know is an error, with the exit code 2. The message
+   names the nearest option. Only if ``phsh`` starts a LEED program afterwards, unknown options go to that program, and one
+   line on the error stream names them. This is so if :envvar:`PHASESHIFTS_LEED` is set and there is no ``-g`` or ``-a``.
+
+.. warning::
    Breaking change in version 1.0.0: the ``-i`` option for specifying the slab file is
    now ``-s``. The new ``-i`` flag is reserved for structured input (JSON/YAML).
    When ``--input`` is provided, any ``--bulk``/``--slab`` arguments are ignored
-   (a warning is emitted). A slab file (``.inp``, ``.pmin`` or ``.i``) after ``-i`` still works,
-   with a message.
+   (a warning is emitted). A slab file (``.inp``, ``.pmin``, ``.par`` or ``.i``) after ``-i`` still
+   works, with a message.
 
 .. note::
    See :doc:`input_files` for a compact reference of input and output files.
+
+.. _cleed_search:
 
 CLEED compatibility
 -------------------
@@ -145,7 +176,9 @@ will be generated at the beginning of each cycle of the search.
 
 For this to work, the environment variable :envvar:`CSEARCH_LEED` must point to the
 :code:`phsh.py` script, which will invoke the LEED program in :envvar:`PHASESHIFTS_LEED`
-after execution. When operating in this mode, the following assumptions are made:
+after execution. The LEED program gets all arguments of :code:`phsh.py` except ``--backend``, so ``-b``, ``-i`` and
+``-o`` from the search. If you add other options of :code:`phsh.py` in a script, CLEED gets them too, and stops if it does
+not know them. When operating in this mode, the following assumptions are made:
 
  1. `-b <bulk_file>` option is not needed and the filename is assumed by
     changing the file extension of `<slab_file>` to '.bul'
@@ -155,10 +188,11 @@ after execution. When operating in this mode, the following assumptions are made
     iteration number (read from the matching '.log' file) will be placed in the
     same directory as the <slab_file>.
 
-    Each start calculates the atoms again, because it has a new folder. With ``-t <temp_dir>`` the densities are
-    calculated once.
- 4. `<lmax>` is equal to 10, unless additional parameter syntax is given in the CLEED
-    `\*.inp` file. To use phase shift specific lmax values, then add a new line with::
+    Each start calculates the atoms again, because it has a new folder. With ``--backend bvh -t <temp_dir>`` the
+    densities are calculated once.
+ 4. `<lmax>` is chosen for the highest energy (``-l auto``), and is 10 with ``--backend bvh``, unless additional
+    parameter syntax is given in the CLEED `\*.inp` file. To use phase shift specific lmax values, then add a new line
+    with::
 
         lmax:  <phase_shift> <lmax>
 
@@ -171,11 +205,11 @@ after execution. When operating in this mode, the following assumptions are made
     is a neutral oxygen atom with the name ``O_COOH``, to show that it is in a carboxylic
     group.
 
-    **Do not give a charge.** ``O_-2_COOH`` and ``O_2-_COOH`` are oxygen with the charge -2,
+    **Do not give a charge** with ``--backend bvh``. ``O_-2_COOH`` and ``O_2-_COOH`` are oxygen with the charge -2,
     and also the lines ``ox: O -2``, ``val: O -2`` and ``phs: O valence -2`` and the field
-    ``valence`` in JSON and YAML give one. The program calculates wrong phase shifts for
-    charged atoms, and there is a warning, see :ref:`charged_atoms`. A number without a sign
-    is not used.
+    ``valence`` in JSON and YAML give one. The library calculates the ions. With
+    ``--backend bvh`` the phase shifts of charged atoms are wrong, and there is a
+    warning, see :ref:`charged_atoms`. A number without a sign is not used.
 
     The next lines are only for old input files with charges. The sign is the usual one, so ``O_-2`` has two electrons more than neutral oxygen. In
     the versions before 1.0 it had two electrons less. The cluster file for the program
@@ -187,8 +221,8 @@ after execution. When operating in this mode, the following assumptions are made
     not the case. Only 0.00005 for each atom is allowed for rounded numbers. The phase
     shifts of a charged slab depend on the empty space between
     the repeated slabs and have no meaning. For a neutral slab with charges they become
-    constant only slowly with this space. Compare the results for different lengths with
-    a line :code:`phs: c <length>`.
+    constant only slowly with this space. With ``--backend bvh`` compare the results for
+    different lengths with a line :code:`phs: c <length>`.
  6. The muffin-tin radius of each atom is the covalent radius of the element in the
     :code:`ELEMENTS` dictionary within :py:mod:`phaseshifts.elements`. It does not
     depend on the valency. The radius in lines with::
@@ -203,6 +237,16 @@ after execution. When operating in this mode, the following assumptions are made
     This line is only valid for its own file, so the `\*.bul` and the `\*.inp` file
     can both need it.
 
+**The numbers of version 1 in a search.** :envvar:`CSEARCH_LEED` is the name of one program without options. So write a small
+script with these two lines, make it executable, and give its name to :envvar:`CSEARCH_LEED`:
+
+.. code-block:: bash
+
+   #!/bin/sh
+   exec phsh.py --backend bvh "$@"
+
+The option ``--backend`` is not given to the LEED program. Do not change the backend between two searches which you compare.
+
 A full list of additional syntax to customise the generation of the phase shifts
 when using CLEED input files can be found in
 :py:meth:`phaseshifts.leed.Converter.import_CLEED`.
@@ -212,8 +256,11 @@ when using CLEED input files can be found in
   :envvar:`CLEED_PHASE`, or to the current folder if this variable is not set. The
   folder of :code:`-S <subdir>` is only used for other formats.
 
-Limits of the calculation
--------------------------
+Limits of the calculation with ``--backend bvh``
+------------------------------------------------
+
+For the library see :ref:`new_library_limits`.
+
  * There is one phase shift file for each name (tag) of an atom type. It belongs to the
    first atom with this name in the slab. Give different names, such as Ni_1 and Ni_2,
    to atoms with different neighbours. For one layer of Cu on Ni(111) the two Ni layers

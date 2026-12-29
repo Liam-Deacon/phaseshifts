@@ -6,9 +6,12 @@ Which phase shifts to choose?
 
 For the equations and a worked example with aluminium and gold, see :doc:`how_it_works`.
 
-- **If you have no special reason, take the programs of Barbieri and Van Hove with our corrections.** ``phaseshifts
-  fetch-bvh``
-  gets them. This is the normal way of this package, and :doc:`running` has a first example.
+- **If you have no special reason, take the library of this package.** This is ``phsh`` without ``--backend``. It needs no
+  compiler, and :doc:`running` has a first example.
+- **If you want to repeat a result of version 1, or to compare with it, take the programs of Barbieri and Van Hove with
+  our corrections.** ``phaseshifts fetch-bvh`` gets them, and ``phsh --backend bvh`` uses them.
+- **If an atom has a charge, take the library.** The programs of Barbieri and Van Hove give wrong phase shifts for it, see
+  :ref:`charged_atoms`.
 - **If you want to see what the corrections change, take the same programs untouched,** with ``phaseshifts
   fetch-bvh --uncorrected``. Do not use this for new results.
 - **If you want a potential which depends on the energy of the electron, take EEASiSSS of 2021,** with ``phaseshifts
@@ -23,7 +26,7 @@ For the equations and a worked example with aluminium and gold, see :doc:`how_it
 - **If a result is important, calculate it with two ways.** Fit the inner potential again for each. If the structure
   changes by more than your error, the phase shifts matter.
 
-Do not mix phase shifts of different ways in one calculation. All facts are from 27 December 2026. If one is wrong or
+Do not mix phase shifts of different ways in one calculation. All facts are from 28th December 2026. If one is wrong or
 old,
 please `open an issue <https://github.com/Liam-Deacon/phaseshifts/issues>`_.
 
@@ -39,6 +42,25 @@ The ways
      - Limits
      - Terms, language, systems
      - Maintained? Checked how?
+   * - **The library of this package**
+
+       ``phsh``, the default
+     - One potential for all energies, from the densities of free atoms, as with the programs of Barbieri and Van Hove. You
+       choose the radii, the exchange parameter and the atom model. Ions have their own electrons.
+
+       Dirac equation. The bulk is below a surface from files of CLEED, JSON and YAML.
+
+       Files for CLEED, ViPErLEED and plots.
+     - Highest l 35, and 18 for ViPErLEED.
+
+       The potential is not self-consistent. More limits are in :ref:`new_library_limits`.
+     - MIT.
+
+       Rust, but ``pip`` installs it compiled. Linux, macOS, Windows with 64 bit, see :ref:`other_systems`.
+     - By us, new in version 2.0.
+
+       :ref:`Compared <new_library_numbers>` with the programs of Barbieri and Van Hove: within 0.0022 rad for five metals
+       and MgO with neutral atoms, and within 0.0053 rad for four slabs, with the same settings.
    * - **Barbieri and Van Hove, corrected**
 
        ``fetch-bvh``
@@ -108,11 +130,7 @@ The ways
        Here only the :ref:`start of ViPErLEED <eeasisss_calculation>` is tested, with a small program in place of
        EEASiSSS.
 
-All four ways need a Fortran compiler.
-
-A version 2.0 of this package is in development. It is a new program without Fortran. It is not ready, so it is not in
-the
-table.
+The library needs no compiler. All other ways need a Fortran compiler.
 
 .. _choosing_others:
 
@@ -186,7 +204,8 @@ surface.
 What we did not test
 ====================
 
-- We did not test which way agrees best with measured I(V) curves.
+- We did not test which way agrees best with measured I(V) curves. For the library we have one example, see
+  :ref:`new_library_example`.
 - We did not calculate the examples under "Other ways", and we did not compare our phase shifts with those from a
   self-consistent potential.
 - We measured no speed.

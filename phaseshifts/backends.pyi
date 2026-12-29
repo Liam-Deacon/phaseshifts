@@ -3,7 +3,8 @@ from typing import Any
 EEASISSS_VIPERLEED_REQUIRED: str
 TWO_WAYS: str
 
-class BackendError(Exception): ...
+class BackendError(Exception):
+    status: int
 
 class PhaseShiftBackend:
     name: str | None
@@ -11,11 +12,13 @@ class PhaseShiftBackend:
     def autogen_from_input(self, bulk_file: Any, slab_file: Any, tmp_dir: Any = ..., **kwargs: Any) -> Any: ...
 
 class BVHBackend(PhaseShiftBackend): ...
+class CoreBackend(PhaseShiftBackend): ...
 
 class EEASiSSSBackend(PhaseShiftBackend):
     mode: str
     def __init__(self, mode: str = ..., **kwargs: Any) -> None: ...
 
+DEFAULT_NAME: str
 DEFAULT_BACKENDS: dict[str, type[PhaseShiftBackend]]
 ALIASES: dict[str, Any]
 

@@ -7,6 +7,7 @@ import sys
 
 import pytest
 
+import phaseshifts
 from phaseshifts import bvh, cli, phsh
 from phaseshifts.atorb import Atorb
 from phaseshifts.model import MTZ_model, Unitcell
@@ -50,7 +51,7 @@ def not_installed(tmp_path, monkeypatch):
 
 
 def run_phsh(monkeypatch, *arguments):
-    monkeypatch.setattr(sys, "argv", ["phsh.py"] + list(arguments))
+    monkeypatch.setattr(sys, "argv", ["phsh.py", "--backend", "bvh"] + list(arguments))
     return phsh.main()
 
 
@@ -123,7 +124,7 @@ def test_help_and_version_need_no_programs(module):
     if module != "phaseshifts.phshift2007":
         name = "phaseshifts.phsh"
         output = subprocess.check_output([sys.executable, "-m", name, "-V"], env=environment, stderr=subprocess.STDOUT)
-        assert b"1.0" in output
+        assert phaseshifts.__version__.encode() in output
 
 
 def test_fetch_bvh_gives_its_options_to_the_fetch(monkeypatch):

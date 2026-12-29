@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 310" role="img" aria-labelledby="t d" font-family="sans-serif" font-size="17">
+<title id="t">Which atoms are in the calculation of a surface</title>
+<desc id="d">Left, version 1: a slab with only the atoms of the surface file, and empty space above and below. Right, the new library: the same atoms on repeated cells of the bulk file, and empty space only above.</desc>
+<style>
+.p{fill:#fff}.t{fill:#222}.n{fill:#9db4c8;stroke:#2f4b63}.c{fill:#e2a15c;stroke:#7a4510}.l{stroke:#777;stroke-dasharray:5 4;fill:none}
+@media (prefers-color-scheme:dark){.p{fill:#16191d}.t{fill:#eee}.n{fill:#4c6a84;stroke:#bcd3e6}.c{fill:#b06f2c;stroke:#ffd9ad}.l{stroke:#aaa}}
+</style>
+<rect class="p" width="470" height="310"/>
+<g class="t" text-anchor="middle"><text x="99" y="24" font-weight="bold">Version 1</text><text x="331" y="24" font-weight="bold">New library</text>
+<text x="99" y="54">empty space</text><text x="331" y="54">empty space</text><text x="99" y="160">empty space</text>
+<text x="331" y="250">and so on</text><text x="235" y="292">Sketch. Above the line: surface file</text></g>
+<g class="t"><text x="426" y="98">.inp</text><text x="426" y="182">.bul</text></g>
+<g stroke-width="1.5">
+<circle class="c" cx="30" cy="80" r="14"/><circle class="c" cx="76" cy="80" r="14"/><circle class="c" cx="122" cy="80" r="14"/><circle class="c" cx="168" cy="80" r="14"/><circle class="n" cx="53" cy="108" r="14"/><circle class="n" cx="99" cy="108" r="14"/><circle class="n" cx="145" cy="108" r="14"/>
+<circle class="c" cx="262" cy="80" r="14"/><circle class="c" cx="308" cy="80" r="14"/><circle class="c" cx="354" cy="80" r="14"/><circle class="c" cx="400" cy="80" r="14"/><circle class="n" cx="285" cy="108" r="14"/><circle class="n" cx="331" cy="108" r="14"/><circle class="n" cx="377" cy="108" r="14"/>
+<circle class="n" cx="262" cy="152" r="14"/><circle class="n" cx="308" cy="152" r="14"/><circle class="n" cx="354" cy="152" r="14"/><circle class="n" cx="400" cy="152" r="14"/><circle class="n" cx="285" cy="180" r="14"/><circle class="n" cx="331" cy="180" r="14"/><circle class="n" cx="377" cy="180" r="14"/>
+<circle class="n" cx="262" cy="208" r="14"/><circle class="n" cx="308" cy="208" r="14"/><circle class="n" cx="354" cy="208" r="14"/><circle class="n" cx="400" cy="208" r="14"/>
+<path class="l" d="M10 130H190M242 130H460"/>
+</g>
+</svg>

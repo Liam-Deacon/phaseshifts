@@ -11,7 +11,9 @@ archive beside the programs, and this command shows the folder::
 
   python -m phaseshifts.bvh status
 
-This page is a short description in our own words. It says what is necessary to use the programs through this package.
+This page is a short description in our own words. It says what is necessary to use the programs through this package, with
+``phsh --backend bvh`` or from Python. The default since version 2.0 is the :doc:`library <new_library>`. It reads the same
+cluster files.
 If you publish results, please cite the authors as they ask for it: *A. Barbieri and M. A. Van Hove, private
 communication*.
 
@@ -45,10 +47,10 @@ Overview
      - ``phasout``, one file for each atom type
      - ``*.phs`` for CLEED, ``*.cur`` for plots
 
-The command :ref:`phsh` does all of this. The slab uses the muffin-tin zero of the bulk, so that the energies of both
+The command :ref:`phsh` does all of this with ``--backend bvh``. The slab uses the muffin-tin zero of the bulk, so that the energies of both
 have the same zero.
 
-``phsh_rel`` solves the Dirac equation and is the default. Use it for heavy atoms. ``phsh_cav`` and ``phsh_wil`` solve
+``phsh_rel`` solves the Dirac equation and is the default of these three. Use it for heavy atoms. ``phsh_cav`` and ``phsh_wil`` solve
 the Schroedinger equation in two different ways, so a comparison of both is a check.
 
 The input of an atom

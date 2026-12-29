@@ -8,6 +8,9 @@ phaseshifts.egg-info/
 *.pyc
 **/__pycache__
 
+# cache of the formatter Prettier
+node_modules/
+
 # built binary objects
 *.so
 *.exe

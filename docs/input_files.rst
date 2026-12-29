@@ -7,8 +7,8 @@ Input and Output Reference
 Overview
 --------
 
-This page summarizes the input and output files used by the CLI, the
-Barbieri/Van Hove backend, and the EEASiSSS backend. It is a quick
+This page summarizes the input and output files used by the CLI, the library,
+the Barbieri/Van Hove backend, and the EEASiSSS backend. It is a quick
 reference; the detailed formats live in the backend guides and examples.
 
 Inputs
@@ -27,7 +27,8 @@ Command-line inputs (phsh.py)
   ``jsonschema`` is installed.
 
   Required top-level keys: ``unit_cell``, ``bulk_layers``, ``overlayers``.
-- ``--backend`` selects the calculation backend (``bvh``, ``eeasisss``, ``viperleed``).
+- ``--backend`` selects the calculation backend: ``core`` (the default), ``bvh``, ``eeasisss`` or ``viperleed``.
+  ``core`` and ``bvh`` take the same files, see :doc:`new_library`.
   Use ``--backend-params`` for backend-specific input files:
 
   - ``viperleed``: the ``PARAMETERS`` file of ViPErLEED, and its ``POSCAR`` file for ``--slab``.
@@ -37,6 +38,8 @@ Command-line inputs (phsh.py)
 
 Input file inventory (Barbieri/Van Hove)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+These are the files between the steps with ``--backend bvh``. The library has none of them.
 
 .. list-table:: Simplified file flow
    :header-rows: 1
@@ -82,6 +85,10 @@ Primary outputs
 
 Intermediate outputs
 ~~~~~~~~~~~~~~~~~~~~
+
+With the library only the files ``*.ph`` are in the folder of ``--tmpdir``. Their title has the version of the library and
+the settings. If you convert them later with ``phaseshifts.conphas.Conphas``, this text is in the header of the new file.
+The others are from ``--backend bvh``.
 
 - Each run has a new temporary folder, which is deleted at the end. After an error it stays, and its name is on the
   screen. Use ``--tmpdir`` to keep the files in a folder with a name. Only one run at a time can use this folder.

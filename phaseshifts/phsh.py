@@ -36,7 +36,9 @@
 The command ``phsh`` and the class which calculates phase shifts.
 
 Orchestrates the full phase shift calculation workflow for LEED (Low-Energy Electron Diffraction)
-and related surface science applications, following the Barbieri/Van Hove methodology.
+and related surface science applications. The command calculates with the library ``phaseshifts_core``, see
+:mod:`phaseshifts.core`, or with the programs which the option ``--backend`` names. The class :class:`Wrapper` is the
+calculation with the programs of Barbieri and Van Hove, which was the default before version 2.0.
 
 This module provides a command-line interface and Python API for generating phase shift files
 suitable for input into LEED-IV programs such as SATLEED and CLEED. It automates the process of:
@@ -50,7 +52,7 @@ suitable for input into LEED-IV programs such as SATLEED and CLEED. It automates
 Scientific Context
 ------------------
 Phase shifts are central to electron scattering theory and LEED surface structure analysis. The workflow
-implemented here follows the Barbieri/Van Hove package, ensuring that all physical and computational steps
+of :class:`Wrapper` follows the Barbieri/Van Hove package, ensuring that all physical and computational steps
 are performed in the correct sequence, with appropriate file formats and conventions.
 
 References
@@ -71,6 +73,7 @@ Examples
 import argparse
 import copy
 import datetime
+import difflib
 import errno
 import math
 import os
@@ -85,7 +88,7 @@ from argparse import ArgumentParser, RawDescriptionHelpFormatter
 import phaseshifts
 import phaseshifts.backends as _backend_registry
 import phaseshifts.settings
-from phaseshifts import atorb, bvh, conphas, model
+from phaseshifts import atorb, bvh, conphas, core, model
 from phaseshifts.bvh import ProgramsNotInstalled, phsh_cav, phsh_rel, phsh_wil
 from phaseshifts.bvh.run import check_crystal, density_marks, density_warning
 from phaseshifts.conphas import HARTREE, Conphas
@@ -155,6 +158,9 @@ MAX_L = 12  # highest l in the output of phsh_rel, it is 11 for phsh_cav and 8 f
 class Wrapper:
     """
     The complete calculation of phase shifts with the programs of Barbieri and Van Hove.
+
+    This is the backend ``bvh`` of the command ``phsh``. For the default since version 2.0, the library without Fortran,
+    use ``phaseshifts.backends.get_backend("core")``, which has the same method :meth:`autogen_from_input`.
 
     The steps are the densities of the atoms, the muffin-tin potentials, the phase shifts, their jumps by multiples of
     pi and the format of the files. The files are for CLEED and similar programs.
@@ -401,8 +407,9 @@ class Wrapper:
             return False
 
     @staticmethod
-    def _remove_pi_jumps(phasout_files, phaseshifts, out_format, lmax_dict):
-        phsh_files = []
+    def _remove_pi_jumps(phasout_files, phaseshifts, out_format, lmax_dict, remarks=None):
+        """Write the result files. `remarks` has a text for the header of each file, and None for all atoms."""
+        phsh_files, remarks = [], remarks or {}
         for i, phaseshift in enumerate(phaseshifts):
             filename = os.path.splitext(phasout_files[i])[0]
             if out_format == "curve":
@@ -416,6 +423,7 @@ class Wrapper:
                 output_file=filename,
                 formatting=out_format,
                 lmax=lmax_dict[phaseshift],
+                remark=remarks.get(phaseshift),
             )
             phsh.calculate()
         if out_format in ("viper", "viperleed"):
@@ -423,7 +431,9 @@ class Wrapper:
             print("\n%s has the atom types in this order: %s" % (VIPERLEED_FILE, ", ".join(phaseshifts)))
             print("ViPErLEED expects the order of the elements in the file POSCAR.")
             lmax = max(lmax_dict[phaseshift] for phaseshift in phaseshifts)
-            Conphas(phasout_files, phsh_files[-1], formatting=out_format, lmax=lmax).calculate()
+            Conphas(
+                phasout_files, phsh_files[-1], formatting=out_format, lmax=lmax, remark=remarks.get(None)
+            ).calculate()
         return phsh_files
 
     @staticmethod
@@ -810,9 +820,137 @@ def _generate_atomic_orbitals(bulk_file, slab_file, tmp_dir=None, verbose=False)
     return atomic_dict
 
 
+def _highest_l(text):
+    """Return the number of the option --lmax, or 'auto'."""
+    return "auto" if text.lower() == "auto" else int(text)
+
+
+PACKAGES = {  # the values of the old option --package, and their backends
+    "vht": "bvh",
+    "bvh": "bvh",
+    "van hove": "bvh",
+    "barbieri": "bvh",
+    "rundgren": "eeasisss",
+    "eeasisss": "eeasisss",
+}
+
+OTHER_NUMBERS = (  # after the name of the backend core, if nobody chose it
+    ". For the numbers of version 1 use --backend bvh. "
+    "With neutral atoms they differed by up to 0.09 rad in our tests, see "
+    "https://liam-deacon.github.io/phaseshifts/new_library.html#from-version-1"
+)
+
+
+def _choose_backend(args):
+    """Return the backend which --backend or --package names, or else the default."""
+    backend = _backend_registry.get_backend(args.backend)
+    if args.package:
+        name = PACKAGES.get(args.package.lower())
+        if name is None:
+            raise CLIError("--package can be VHT or Rundgren, not %s. For all others use --backend" % args.package)
+        if args.backend and backend.name != name:
+            raise CLIError("--backend %s and --package %s are two different programs" % (args.backend, args.package))
+        if not args.backend:
+            backend = _backend_registry.get_backend(name)
+    return backend
+
+
+def _backend_text(name, chosen):
+    """Return the first line on the screen: what calculates, and how to get the old numbers if nobody chose this."""
+    if name == "core":
+        text = "core, the library phaseshifts_core %s" % core.library()[1]
+        return text if chosen else text + OTHER_NUMBERS
+    names = {"bvh": "the programs of A. Barbieri and M. A. Van Hove", "eeasisss": "the program EEASiSSS of J. Rundgren"}
+    return "%s, %s" % (name, names[name]) if name in names else str(name)
+
+
+def _check_core_options(args):
+    """Raise a CLIError for an option which the backend core does not have. The text names a backend which has it."""
+    given = {
+        "--atorbs-only": (args.atorbs_only, "bvh"),
+        "--backend-mode": (args.backend_mode, "eeasisss"),
+        "--backend-params": (args.backend_params, "eeasisss (or viperleed)"),
+        "--backend-workdir": (args.backend_workdir, "eeasisss (or viperleed)"),
+    }
+    for option, (value, other) in given.items():
+        if value:
+            default = "" if args.backend else ", which is the default since version 2.0"
+            text = "%s is not possible with the backend core%s. This option needs --backend %s"
+            raise CLIError(text % (option, default, other))
+
+
+def _check_no_core_options(args):
+    """Raise a CLIError for an option which only the backend core has."""
+    given = {
+        "--lmax auto": args.lmax == "auto",
+        "--lmax-tolerance": args.tolerance is not None,
+        "--atom-model": args.atom_model is not None,
+        "--exchange": args.exchange is not None,
+    }
+    for option, value in given.items():
+        if value:
+            text = "%s is only for the backend core." % option
+            if option == "--exchange":
+                text += " For the other ones write 'phs: exchange <factor>' into the input files."
+            raise CLIError(text)
+
+
+def _fatal(err):
+    """Write an error for the user, and return the exit status."""
+    program_name, text = os.path.basename(sys.argv[0]), str(err)
+    if getattr(err, "status", 2) != 2:  # another version of a library, which no option can change
+        sys.stderr.write("{}: {}\n".format(program_name, text))
+        return err.status
+    # these texts end with a command to copy
+    if isinstance(err, ProgramsNotInstalled) or "\n  phaseshifts fetch-" in text or "\n  pip install" in text:
+        sys.stderr.write("{}: {}\n".format(program_name, text))
+        return 2
+    sys.stderr.write("{}: '{}'\n".format(program_name, text))
+    sys.stderr.write("{} for help use --help\n".format(len(program_name) * " "))
+    return 2
+
+
+def _check_unknown(known, arguments, unknown):
+    """
+    Raise a CLIError for the first argument which is left, with the nearest option.
+
+    Parameters
+    ----------
+    known : iterable of str
+        All options.
+    arguments : list of str
+        All arguments of the command.
+    unknown : list of str
+        Those which argparse did not use.
+    """
+    if not unknown:
+        return
+    word = option = unknown[0]
+    text = "There is no option %s" % word.split("=")[0]
+    if not word.startswith("-"):
+        text = "The word %s belongs to no option" % word
+        option = arguments[max(arguments.index(word) - 1, 0)]  # "-backend bvh" is read as "-b ackend" and "bvh"
+    names = {name.lower(): name for name in known}
+    nearest = difflib.get_close_matches(option.split("=")[0].lower(), names, n=1)
+    if nearest and option.startswith("-") and option not in known:
+        start = "The nearest one" if option == word else "The option nearest to %s" % option
+        text += ". %s is %s" % (start, names[nearest[0]])
+    raise CLIError(text)
+
+
+def _leed_arguments(arguments):
+    """Return the arguments for the LEED program. The choice of the backend is not for it."""
+    result, skip = [], False
+    for argument in arguments:
+        if not (skip or argument == "--backend" or argument.startswith("--backend=")):
+            result.append(argument)
+        skip = argument == "--backend"
+    return result
+
+
 def _is_slab(path):
     """Say if this is a slab file (-i in version 0.1.8). A structured input always has the key unit_cell."""
-    if os.path.splitext(path)[1].lower() not in (".inp", ".pmin", ".i"):
+    if os.path.splitext(path)[1].lower() not in (".inp", ".pmin", ".par", ".i"):  # a search of CLEED makes .par
         return False
     try:
         with open(path, encoding="utf-8", errors="replace") as handle:
@@ -850,26 +988,23 @@ def main(argv=None):
 def _run(argv, inputs):  # noqa: C901 - the options one after the other
     """Do the work of main(). It adds the input files to `inputs` before the first file is written."""
     if argv is None:
-        argv = sys.argv
-    else:
-        sys.argv.extend(argv)
-
-    # display help if no arguments
-    if len(argv) == 1:
-        argv.append("--help")
+        arguments = sys.argv[1:]
+    else:  # the name of the command was never necessary
+        arguments = list(argv if argv and argv[0].startswith("-") else argv[1:])
 
     program_name = os.path.basename(sys.argv[0])
     program_version = "v%s" % phaseshifts.__version__
     program_version_message = "%%(prog)s %s" % program_version
-    indent = len(program_name) * " "
     program_shortdesc = "phsh.py - quickly generate phase shifts"
     program_license = """%s
 
       Created by Liam Deacon. Copyright 2013-%s Liam Deacon.
       Licensed under the MIT license (see LICENSE file for details)
 
-      The calculations use the programs of A. Barbieri and M. A. Van Hove.
-      They are not a part of this package. To install them, type:
+      The calculations use the library phaseshifts_core, which is new in
+      version 2.0. For the numbers of version 1, use --backend bvh. These are
+      the programs of A. Barbieri and M. A. Van Hove. They are not a part of
+      this package. To install them, type:
         phaseshifts fetch-bvh
 
       Please send your feedback, including bug notifications
@@ -915,7 +1050,8 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
             dest="tmpdir",
             metavar="<temp_dir>",
             help=(
-                "folder for the intermediate files. They stay there, and densities (at_*.i) in it are used again. "
+                "folder for the intermediate files. They stay there, and the backend bvh uses densities (at_*.i) in it "
+                "again. "
                 "[default: a new folder for each run, which is deleted at the end]"
             ),
         )
@@ -924,8 +1060,17 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
             "--lmax",
             dest="lmax",
             metavar="<lmax>",
-            type=int,
-            help="Maximum angular momentum quantum number [default: 10, or the one of the --input file]",
+            type=_highest_l,
+            help="Maximum angular momentum quantum number, or 'auto': the smallest one for which all higher phases are "
+            "below --lmax-tolerance at the highest energy [default: the one of the --input file, otherwise auto. The "
+            "other backends do not have 'auto', and take 10]",
+        )
+        parser.add_argument(
+            "--lmax-tolerance",
+            dest="tolerance",
+            metavar="<rad>",
+            type=float,
+            help="Only for the backend core: the largest phase which '--lmax auto' leaves out [default: 0.001]",
         )
         parser.add_argument(
             "-f",
@@ -941,11 +1086,27 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
             "--backend",
             dest="backend",
             metavar="<backend>",
-            default="bvh",
             help=(
-                "Phase shift backend to use: 'bvh' (default), the programs of Barbieri and Van Hove, or 'eeasisss'. "
-                "EEASiSSS has two versions, see --backend-mode. 'viperleed' is 'eeasisss' with this mode."
+                "Phase shift backend to use: 'core', the library phaseshifts_core, 'bvh', the programs of Barbieri and "
+                "Van Hove, which were the default before version 2.0, or 'eeasisss'. EEASiSSS has two versions, see "
+                "--backend-mode. 'viperleed' is 'eeasisss' with this mode. They give different numbers. "
+                "[default: core]"
             ),
+        )
+        parser.add_argument(
+            "--atom-model",
+            dest="atom_model",
+            metavar="<model>",
+            help="Only for the backend core: the model for the free atoms, 'relativistic' (local density), 'local' "
+            "(the same with an exchange without relativity), 'exchange_only' or 'hartree_fock' [default: relativistic]",
+        )
+        parser.add_argument(
+            "--exchange",
+            dest="exchange",
+            metavar="<factor>",
+            type=float,
+            help="Only for the backend core: the factor alpha of the exchange potential in the crystal, from 0 to 1.5 "
+            "[default: the one in the input files, otherwise 2/3]",
         )
         parser.add_argument(
             "--backend-params",
@@ -1000,7 +1161,7 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
             dest="atorbs_only",
             action="store_true",
             default=False,
-            help="Only generate atomic orbitals of elements "
+            help="Only for the backend bvh: only generate atomic orbitals of elements "
             "found in the input files using Eric Shirley's "
             "hartfock routine, then exit. "
             "[default: %(default)s]",
@@ -1010,10 +1171,8 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
             "--package",
             dest="package",
             metavar="<package>",
-            default="VHT",
-            help="Selects package to use for phase shift "
-            "calculations. Choices are 'VHT' (van Hove-Tong) "
-            "or 'Rundgren' (EEASiSSS). [default: %(default)s]",
+            help="Old form of --backend: 'VHT' (van Hove-Tong) is --backend bvh, and 'Rundgren' is --backend "
+            "eeasisss.",
         )
         parser.add_argument(
             "-S",
@@ -1034,28 +1193,29 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
         parser.add_argument("-V", "--version", action="version", version=program_version_message)
 
         # Process arguments
-        args, unknown = parser.parse_known_args()
+        args, unknown = parser.parse_known_args(arguments or ["--help"])
+        starts_leed = "PHASESHIFTS_LEED" in os.environ and not (args.generate or args.atorbs_only)
+        if not starts_leed:
+            _check_unknown(parser._option_string_actions, arguments, unknown)
+        elif unknown:
+            text = "phsh: these are only passed on to the LEED program, because phsh does not know them: %s\n"
+            sys.stderr.write(text % " ".join(unknown))
+        backend = _choose_backend(args)
+        backend_name = getattr(backend, "name", None) or str(args.backend).lower()
+        if backend_name == "core":
+            _check_core_options(args)
+        else:
+            _check_no_core_options(args)
+        print("Backend: " + _backend_text(backend_name, args.backend), flush=True)
+
         if args.input and not args.slab and _is_slab(args.input):
             sys.stderr.write("phsh: -i was the option for the slab file in version 0.1.8, use -s now\n")
             args.input, args.slab = None, args.input
         inputs.add(args.input, args.bulk, args.slab, args.backend_params)
 
         verbose = args.verbose
-        if verbose and len(unknown) > 0:
-            for arg in unknown:
-                sys.stderr.write("phsh - warning: Unknown option '%s'\n" % arg)
-            sys.stderr.flush()
 
         chosen_format, args.format = args.format, args.format or "CLEED"
-        default_backend = parser.get_default("backend")
-        backend_name = str(getattr(args, "backend", None) or default_backend).lower()
-        package_name = str(getattr(args, "package", "") or "").lower()
-        if package_name and backend_name == str(default_backend).lower():
-            if package_name in ("vht", "bvh", "van hove", "barbieri"):
-                backend_name = "bvh"
-            elif package_name in ("rundgren", "eeasisss"):
-                backend_name = "eeasisss"
-
         if args.store is False:
             args.store = "."
 
@@ -1087,14 +1247,20 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
                 )
             Wrapper._check_outputs([args.input], outputs, Wrapper._density_files(models_read, args.tmpdir))
 
-        if backend_name not in ("eeasisss", "viperleed"):  # they make their own folder
+        if backend_name != "eeasisss":  # it makes its own folder
             args.tmpdir = inputs.folder = WorkFolder(args.tmpdir)
 
-        # Structured input support: auto-generate bulk and slab inputs from geometry
-        if getattr(args, "input", None):
-            if args.bulk or args.slab:
-                sys.stderr.write("phsh: --input provided; ignoring --bulk/--slab arguments\n")
-                sys.stderr.flush()
+        if args.input and (args.bulk or args.slab):
+            sys.stderr.write("phsh: --input provided; ignoring --bulk/--slab arguments\n")
+            sys.stderr.flush()
+            args.bulk = args.slab = None
+
+        # Structured input support: auto-generate bulk and slab inputs from geometry. The backend core reads the file
+        # itself, and takes the energies and lmax from it if there is no option for them
+        if args.input and backend_name == "core":
+            if args.range == parser.get_default("range"):
+                args.range = None
+        elif args.input:
             try:
                 bulk_file, slab_file, metadata = Converter.cleedpy_to_inputs(
                     args.input, tmp_dir=args.tmpdir, check=check_structured_input
@@ -1114,41 +1280,21 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
         if not args.input and args.slab is None and needs_slab:
             raise CLIError("slab input is required unless using --input.")
 
-        if args.lmax is None:
-            args.lmax = 10
-        if args.lmax < 1 or args.lmax > 18:
-            raise ValueError("lmax is not between 1 and 18")
+        if backend_name != "core":
+            if args.lmax is None:
+                args.lmax = 10
+            if args.lmax < 1 or args.lmax > 18:
+                raise ValueError("lmax is not between 1 and 18")
 
-        if len(args.range) < 3:  # add default step to list
+        if args.range and len(args.range) < 3:  # add default step to list
             args.range = list(args.range) + [5]
 
     except KeyboardInterrupt:
         # handle keyboard interrupt
         return 0
     except Exception as err:
-        sys.stderr.write("{}: '{}'\n".format(program_name, err))
-        sys.stderr.write("{} for help use --help\n".format(indent))
-        return 2
-
-    def _fatal(err):
-        # these texts end with a command to copy
-        if (
-            isinstance(err, ProgramsNotInstalled)
-            or "\n  phaseshifts fetch-" in str(err)
-            or "\n  pip install" in str(err)
-        ):
-            sys.stderr.write("{}: {}\n".format(program_name, err))
-            return 2
-        sys.stderr.write("{}: '{}'\n".format(program_name, err))
-        sys.stderr.write("{} for help use --help\n".format(indent))
-        return 2
-
-    try:
-        backend = _backend_registry.get_backend(backend_name)
-    except _backend_registry.BackendError as err:
         return _fatal(err)
 
-    backend_name = getattr(backend, "name", backend_name)
     if args.backend_mode:
         if not hasattr(backend, "mode"):
             return _fatal(CLIError("--backend-mode is only for the backend eeasisss."))
@@ -1162,20 +1308,11 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
         except ValueError as err:
             return _fatal(err)
 
-    if backend_name in ("eeasisss", "viperleed"):
+    if backend_name == "eeasisss":
         args.format = chosen_format or "viperleed"
-    if backend_name in ("eeasisss", "viperleed") and getattr(args, "input", None):
-        return _fatal(CLIError("--input is not supported with the eeasisss backend."))
-
-    if (
-        args.bulk is None
-        and not args.input
-        and backend_name
-        not in (
-            "eeasisss",
-            "viperleed",
-        )
-    ):
+        if args.input:
+            return _fatal(CLIError("--input is not supported with the eeasisss backend."))
+    elif args.bulk is None and not args.input:
         args.bulk = str(os.path.splitext(args.slab)[0] + ".bul")
         inputs.add(args.bulk)
 
@@ -1199,24 +1336,29 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
         sys.stdout.write("\tbulk input file: {}\n".format(args.bulk))
         sys.stdout.write("\tslab input file: {}\n".format(args.slab))
         sys.stdout.write("\tformat: {}\n".format(args.format))
-        sys.stdout.write("\tbackend: {}\n".format(args.backend))
-        sys.stdout.write("\tlmax: {}\n".format(args.lmax))
-        sys.stdout.write("\trange: {} eV\n".format(args.range))
+        sys.stdout.write("\tbackend: {}\n".format(backend_name))
+        sys.stdout.write("\tlmax: {}\n".format(args.lmax or "from the input file, or auto"))
+        sys.stdout.write("\trange: {} eV\n".format(args.range or "from the input file, or 20 to 600"))
 
     backend_workdir = args.backend_workdir or args.tmpdir or args.store
     output_file = None
-    if backend_name in ("eeasisss", "viperleed"):  # in the folder of --store, otherwise in the working directory
+    if backend_name == "eeasisss":  # in the folder of --store, otherwise in the working directory
         folder = args.store
         if args.format.lower() == "cleed":  # these files have their own folder, as with the other programs
             folder = Wrapper._resolve_copy_destination("cleed", {})
         output_file = "PHASESHIFTS" if folder == "." else os.path.abspath(os.path.join(folder, "PHASESHIFTS"))
 
+    options = {}
+    if backend_name == "core":
+        names = ("atom_model", "exchange", "tolerance")
+        options = {name: getattr(args, name) for name in names if getattr(args, name) is not None}
+        options["structured_input"] = args.input
     try:
         phsh_files = backend.autogen_from_input(
             args.bulk,
             args.slab,
             tmp_dir=args.tmpdir,
-            lmax=int(args.lmax),
+            lmax=args.lmax,
             format=args.format,
             store=args.store,
             range=args.range,
@@ -1224,12 +1366,13 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
             backend_params=args.backend_params,
             backend_workdir=backend_workdir,
             output_file=output_file,
+            **options,
         )
     except (_backend_registry.BackendError, ProgramsNotInstalled, OSError) as err:
         return _fatal(err)
 
     # chain loop commands to next program
-    if "PHASESHIFTS_LEED" in os.environ and not args.generate:
+    if starts_leed:
         # copy files into subdirectory
         last_iteration = CSearch(os.path.splitext(args.slab)[0]).getIteration(-1) if args.slab else None
         if last_iteration is not None:
@@ -1246,7 +1389,7 @@ def _run(argv, inputs):  # noqa: C901 - the options one after the other
         if platform.system() == "Windows" and leed_cmd[0].startswith("/cygdrive"):
             leed_cmd[0] = '"%s"' % (leed_cmd[0].split("/")[2] + ":" + os.path.sep.join(leed_cmd[0].split("/")[3:]))
 
-        leed_cmd.extend(argv)
+        leed_cmd.extend(_leed_arguments(arguments))
 
         if verbose:
             print("phsh - starting subprocess: '{}'...".format(" ".join(leed_cmd)))

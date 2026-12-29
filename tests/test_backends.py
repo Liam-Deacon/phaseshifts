@@ -1,8 +1,8 @@
 import pytest
 
 from phaseshifts.backends import (
-    BVHBackend,
     BackendError,
+    CoreBackend,
     EEASiSSSBackend,
     get_backend,
 )
@@ -10,7 +10,7 @@ from phaseshifts.backends import (
 
 def test_get_backend_default():
     backend = get_backend(None)
-    assert isinstance(backend, BVHBackend)
+    assert isinstance(backend, CoreBackend)
 
 
 def test_get_backend_unknown():

@@ -99,22 +99,39 @@ pytest tests/ --verbose
 - The build of the documentation checks the docstrings of the public interface
   with numpydoc: each parameter, result and error needs a description, and
   numbers need their unit. For a private function one line is enough.
-- If your change concerns the calculations, type `phaseshifts fetch-bvh` and run
-  the tests again. Without these programs the tests use recorded results.
+- If your change concerns the calculations with the older programs, type
+  `phaseshifts fetch-bvh` and run the tests again. Without these programs the
+  tests use recorded results.
+- The library `phaseshifts-core` is in the folder `core/`. It is written in Rust,
+  and it has its own tests and checks, see `core/README.md`. The commands above
+  leave it out. `pip install -e .` takes the library from PyPI. If your change
+  needs the one of your folder, install Rust and type `pip install ./core/python`
+  first. For a pull request, GitHub builds the library and tests the Python
+  package with it.
 
 ## A New Release
 
-1. Change `__version__` in `phaseshifts/__init__.py`.
+This package and the library in `core/` have the same version and one release.
+`core/docs/release.md` explains the workflow, what to do once at PyPI, and how
+to go on if a part fails.
+
+1. Change `__version__` in `phaseshifts/__init__.py` and the version of the
+   library. `python core/packaging/release.py 2.0.0` lists each file which still
+   has another one. It needs Python 3.11 or newer.
 2. In `CHANGELOG.md`, the section of this version has the heading "not released
-   yet". Put the date there, and write `v1.1.0` in place of `HEAD` in its link at
+   yet". Put the date there, and write `v2.0.0` in place of `HEAD` in its link at
    the end. Look at the box "Do I have to calculate again?". A test checks the
    versions, the dates and the links.
-3. Start the workflow "Publish Package" with this version.
-4. Use the section of the changelog as the text of the release at GitHub. For
-   example for 1.1.0:
+3. Start the workflow "Publish Package" with this version, first without
+   `publish`. It tests and builds everything and keeps all files as `release`. Then
+   start it with `publish`. It uploads `phaseshifts-core` to PyPI, looks if all
+   files of it are public, and then uploads `phaseshifts`.
+4. Make the release at GitHub by hand. Add the files in the folders `c`, `crate`
+   and `npm` of the artefact `release`, and `SHA256SUMS`. Use the section of the
+   changelog as its text. For example for 2.0.0:
 
    ```bash
-   awk '/^## \[/ {p = index($0, "[1.1.0]")} /^\[.*\]: / {p = 1} p' CHANGELOG.md
+   awk '/^## \[/ {p = index($0, "[2.0.0]")} /^\[.*\]: / {p = 1} p' CHANGELOG.md
    ```
 
    This prints the section and the addresses of its links.

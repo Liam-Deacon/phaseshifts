@@ -6,43 +6,82 @@
 Welcome to phaseshifts's documentation!
 =======================================
 
-This package produces atomic phase shifts for LEED and XPD. It uses the programs of A. Barbieri and M. A. Van Hove,
-which you fetch from the page of the authors with one command.
+This package calculates the phase shifts of atoms in crystals and at surfaces, for LEED and XPD. Two commands are enough,
+without a compiler::
 
-.. important:: Version 1.0 is new. The versions 0.1.2-dev to 0.1.9 gave wrong phase shifts. See
-   :doc:`changes_in_version_1` for what to type now, what is different, and how to compare with an old result. The
-   :doc:`changelog` has all versions and says for each if you have to calculate again.
+  pip install "phaseshifts>=2.0"
+  phsh -b model.bul -s model.inp -f cleed
 
-Contents:
+.. list-table::
+   :header-rows: 1
+   :widths: 60 40
+
+   * - I want to
+     - Go to
+   * - calculate my first phase shifts
+     - :doc:`running`
+   * - know what is different from version 1, or repeat an old result
+     - :ref:`from_version_1`
+   * - know if I have to calculate again
+     - :doc:`changelog`
+   * - understand what is calculated
+     - :doc:`how_it_works`, :doc:`new_library`
+   * - use the programs of Barbieri and Van Hove, or EEASiSSS
+     - :doc:`fetching_the_programs`, :doc:`eeasisss_package`
+   * - choose between them
+     - :doc:`choosing`
+   * - try a calculation in the browser, or use the library from my own program
+     - `The guide of the library <https://liam-deacon.github.io/phaseshifts/library/>`_
+
+.. important:: **Version 2.0 gives other numbers than version 1**, because the library ``phaseshifts-core`` calculates and
+   not the programs of A. Barbieri and M. A. Van Hove. ``phsh --backend bvh`` still uses these. Do not mix files from both.
+
+   The versions 0.1.2-dev to 0.1.9 gave wrong phase shifts, see :doc:`changes_in_version_1`.
 
 .. toctree::
-   :maxdepth: 3
-   :numbered:
-   :glob:
+   :maxdepth: 2
+   :caption: Calculate phase shifts
 
    introduction
-   changes_in_version_1
-   corrected_faults
-   changelog
+   installing_phaseshifts
+   running
+   new_library
    choosing
    how_it_works
-   installing_phaseshifts
-   fetching_the_programs
-   running
    input_files
+   scripts
+   modules
+
+.. toctree::
+   :maxdepth: 2
+   :caption: The programs of other authors
+
+   fetching_the_programs
+   bvh_package
+   phshift2007
+   eeasisss_package
    notebooks
+   porting_phshift2007_notes
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Changes and faults
+
+   changelog
+   changes_in_version_1
+   corrected_faults
    browser_calculator
+
+.. toctree::
+   :maxdepth: 1
+   :caption: About the package
+   :glob:
+
    contributing
    code_of_conduct
    contact
    acknowledgements
-   scripts
-   modules
-   porting_phshift2007_notes
    authors
-   bvh_package
-   phshift2007
-   eeasisss_package
    *
 
 Indices and tables

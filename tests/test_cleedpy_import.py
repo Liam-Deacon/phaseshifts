@@ -261,7 +261,7 @@ def test_phase_files_of_structured_input_have_the_highest_l_in_the_names(tmp_pat
     }
     (tmp_path / "ni.json").write_text(json.dumps(data))
     options = ["-i", "ni.json", "-t", str(tmp_path), "-g", "-r", "20", "110", "5", "-f", "cleed"]
-    monkeypatch.setattr("sys.argv", ["phsh.py"] + options)
+    monkeypatch.setattr("sys.argv", ["phsh.py", "--backend", "bvh"] + options)
 
     assert not phsh.main()
 

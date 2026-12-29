@@ -33,11 +33,16 @@
 
 import sys
 
+from .backends import CoreBackend
 from .wrappers import BVHWrapper, EEASiSSSWrapper
 
 
 class PhaseshiftFactory:
-    """Class for backend selection."""
+    """
+    Class for backend selection: "core", "bvh" or "eeasisss".
+
+    Another name gives a message and the default. This is "core" since version 2.0, and was "bvh" before.
+    """
 
     backend = None  # type: object
 
@@ -46,22 +51,15 @@ class PhaseshiftFactory:
         package = str(backend).lower()
         self.__dict__.update(kwargs)
         self.phsh_files = []
-        try:
-            valid_bvh = ["vht", "bvh", "van hove", "barbieri", "bvt"]
-            valid_eeasisss = ["eeasisss", "rundgren", "viperleed", "viper"]
-            if package not in valid_bvh + valid_eeasisss:
-                sys.stderr.write("Invalid package selected - using default (BVH)\n")
+        if package in ("vht", "bvh", "van hove", "barbieri", "bvt"):
+            self.backend = BVHWrapper()
+        elif package in ("eeasisss", "rundgren", "viperleed", "viper"):
+            self.backend = EEASiSSSWrapper()
+        else:
+            if package != "core":
+                sys.stderr.write("Invalid package selected - using default (core, before version 2.0 it was BVH)\n")
                 sys.stderr.flush()
-                self.backend = BVHWrapper()
-            else:
-                if package in valid_bvh:
-                    self.backend = BVHWrapper()
-                elif package in valid_eeasisss:
-                    self.backend = EEASiSSSWrapper()
-        except KeyError:
-            sys.stderr.write("Invalid phaseshifts backend\n")
-            sys.stderr.flush()
-            sys.exit(-2)
+            self.backend = CoreBackend()
 
     def _require_attrs(self, *names):
         missing = [name for name in names if not hasattr(self, name)]
@@ -87,7 +85,7 @@ class PhaseshiftFactory:
             self.bulk_file,
             self.slab_file,
             tmp_dir=self.tmp_dir,
-            lmax=int(self.lmax),
+            lmax=self.lmax if self.lmax == "auto" else int(self.lmax),
             format=self.format,
             store=self.store,
             range=self.range,

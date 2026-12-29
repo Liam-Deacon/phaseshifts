@@ -62,9 +62,21 @@
   `tests/old_interface.txt`, and `tests/test_compatibility.py` checks it.
 - **Pre-commit:** Run `pre-commit` and `pytest` before commits.
 
+## The library phaseshifts-core
+
+- `phsh` calculates with it since version 2.0. Its source is in `core/`, with its own tests, checks and
+  texts, and `pip` installs it from PyPI. `phaseshifts/core.py` is the only module which imports it. It has the units, the files and the messages, but no physics of its own.
+- The tools of the Python package leave out `core/`. Do not format it with them. After a change there, run the checks of
+  `core/docs/project.rst` and `.github/workflows/core-test.yml`. The results must have the same bits on all systems.
+- Both have the same version. `core/packaging/release.py` compares it in all files.
+- `core/PROVENANCE.md` says what was not used for the library. Do not read the programs of other authors for a change in it.
+- No option and no missing library changes the backend without a word. An error names the backend which can do it.
+- Tests which need the library are skipped without it. `tests/test_installation.py` installs both wheels into an empty
+  environment.
+
 ## The programs of Barbieri and Van Hove, and EEASiSSS
 
-- The calculations use programs of other authors. They are not a part of this repository, everybody gets them from the authors. Never
+- The backends `bvh` and `eeasisss` use programs of other authors. They are not a part of this repository, everybody gets them from the authors. Never
   add their code, their comments, their guide, a translation of them or a program made from them, and do not quote them
   in a commit message. `ORIGIN.md` says where each file is from.
 - The command `phaseshifts fetch-bvh` fetches the official package on the computer of the user. Nothing is fetched at

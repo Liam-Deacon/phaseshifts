@@ -48,6 +48,12 @@ phaseshifts.conphas
     :undoc-members:
     :show-inheritance:
 
+phaseshifts.core
+++++++++++++++++
+
+.. automodule:: phaseshifts.core
+    :members: calculate, run, energy_grid, library, LibraryNotInstalled, AtomPhases, Calculation
+
 phaseshifts.elements
 ++++++++++++++++++++
 

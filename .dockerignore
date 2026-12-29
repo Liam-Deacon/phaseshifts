@@ -1,3 +1,6 @@
+# the library. pip installs its wheel
+core/
+
 # general
 build/
 builddir/
