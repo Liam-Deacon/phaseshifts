@@ -123,6 +123,7 @@ if this variable is set. ``--format curve`` gives files for plots. The energies,
   elements ``Ru Cl`` in ``POSCAR`` and ``SITE_DEF Ru = top 1, second 2`` the order in ``write_input`` is: Ru of the first
   layer, Ru of the second layer, all other Ru, Cl. The command shows the order. It is also in the log and behind the
   numbers in the first line of ``PHASESHIFTS``.
+  If you have a source file for each block, ``phaseshifts check-order`` compares them (see :doc:`input_files`).
 
 More about the results:
 

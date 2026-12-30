@@ -86,31 +86,34 @@ Primary outputs
 Check the block order for ViPErLEED
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Before sharing a file, check which block belongs to each site. The ViPErLEED
-`PHASESHIFTS guide <https://www.viperleed.org/0.14.1/content/calc/files/input/phaseshifts.html#format>`_
-describes a block for each site and each element that can occupy it. It gives no general sorting rule.
-Use the order shown by
-`Phaseshifts-plots.pdf <https://www.viperleed.org/0.14.1/content/calc/files/supp/phaseshiftplots.html>`_
-for your structure. List each occupant of a mixed site separately.
+For one block, choose a label such as ``top:Cu`` for copper on the top site.
+Give the file to check and the known source of that block.
+
+.. code-block:: text
+
+    phaseshifts check-order PHASESHIFTS --expect top:Cu --source top:Cu=Cu_top.phs
+
+`ViPErLEED <https://www.viperleed.org/0.14.1/content/calc/files/input/phaseshifts.html>`_
+accepts one block per element or one per site and element. After ``--expect``, list your labels
+in the order your calculation expects, as shown in
+`Phaseshifts-plots.pdf <https://www.viperleed.org/0.14.1/content/calc/files/supp/phaseshiftplots.html>`_.
+Every block needs its own known source. Give the sources in any order.
 
 .. code-block:: text
 
     phaseshifts check-order PHASESHIFTS --expect top:Cu top:Ni bulk:Cu \
         --source top:Ni=Ni_top.phs bulk:Cu=Cu_bulk.phs top:Cu=Cu_top.phs
 
-Give the expected order first and the source files in any order. Use the individual
-ViPErLEED or CLEED files, the original ``Conphas`` tables, or recorded ``rad`` tables.
-If a source folder contains ``phases.json``, the command checks the record and file
-digests first. It trusts your labels and never changes a file.
+Use individual ViPErLEED or CLEED files, ``Conphas`` inputs or recorded ``rad`` tables.
+The command verifies the file digests in any ``phases.json`` beside a source. It never changes a file.
+It compares all phases through the highest l in the file and reports any higher source limit.
+The writer uses the first source's energies and allows the others to differ by up to 0.002 eV.
+The check also allows for rounding. The writer rounds each value to four decimals (up to 0.00005
+Hartree or rad), so two different sources can print the same numbers. Their order is then undecided.
 
-Each numbered line refers to the expected order. A match requires every energy and
-phase in the same sequence, including the same highest l. The writer prints four decimals.
-The check rounds the same way, at most 0.00005 Hartree or 0.00005 rad per value.
+The command trusts your labels and numbers the blocks in ``--expect`` order.
 Two blocks in each other's place are ``exchanged``. Any other wrong place reads ``found in block n``.
-A missing source or unmatched table is marked ``missing``. Repeated keys or blocks are
-marked ``twice``. Without labels, or when two sources round to the same numbers, the
-order cannot be decided. The exit code is 0 only for a complete match, 1 for a
-discrepancy or uncertainty, and 2 for bad input.
+The exit code is 0 for a complete match, 1 for a discrepancy or uncertainty and 2 for bad input.
 
 Intermediate outputs
 ~~~~~~~~~~~~~~~~~~~~

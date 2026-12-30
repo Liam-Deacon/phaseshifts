@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from phaseshifts import cli, conphas, provenance
+from phaseshifts.phsh import Wrapper
 
 TARGET = Path("PHASESHIFTS")
 ORDER = "--expect top:Cu bulk:Cu"
@@ -84,10 +85,72 @@ def test_two_adjacent_full_columns(check):
     assert "1 top:Cu  in order" in check("--expect top:Cu --source top:Cu=a.ph", 0)
 
 
-def test_no_prefix_match_if_highest_l_differs(check):
+@pytest.mark.parametrize("highest,limit", [(2, 1), (9, 7), (11, 10)])
+def test_phsh_cuts_to_the_shorter_source(check, capsys, highest, limit):
+    _table("a.ph", -0.123449, highest)
+    _table("b.ph", -0.123451, limit)
+    Wrapper._remove_pi_jumps(["a.ph", "b.ph"], ["A", "B"], "viperleed", {"A": highest, "B": limit})
+    assert "PHASESHIFTS has A, B in that order. Use 'phaseshifts check-order'." in capsys.readouterr().out
+    expected = (
+        "1 top:Cu  in order\n2 bulk:Cu  in order\n"
+        f"top:Cu: the source goes to l = {highest}, the file to l = {limit}. "
+        f"Compared up to l = {limit}, as the writer does.\n"
+    )
+    assert check(f"{ORDER} {SOURCES}", 0) == expected
+    assert check(f"{ORDER} --source top:Cu=a.phs bulk:Cu=b.phs", 0) == expected
+    conphas.Conphas(["a.ph"], "a.cleed", formatting="cleed", lmax=highest).calculate()
+    assert check(f"{ORDER} --source top:Cu=a.cleed bulk:Cu=b.ph", 0) == expected
+
+
+def test_sources_that_differ_only_above_the_limit_are_ambiguous(check):
+    _table("a.ph", -0.2, highest=2)
+    _table("b.ph", -0.4, highest=2)
+    _write("b.ph", "a.ph", highest=1)
+    result = check(f"{ORDER} {SOURCES}")
+    assert result.count("cannot be decided") == 2
+    assert result.count("Compared up to l = 1") == 2
+
+
+def test_file_with_more_phases_than_source_does_not_match(check):
     _table("a.ph", -0.123449, highest=2)
-    _write("a.ph", highest=1)
-    assert check("--expect top:Cu --source top:Cu=a.ph") == "1 top:Cu  missing\n"
+    _write("a.ph", highest=2)
+    _write("a.ph", output="short.phs", highest=1)
+    assert check("--expect top:Cu --source top:Cu=short.phs") == "1 top:Cu  missing\n"
+
+
+@pytest.mark.parametrize("first,second", [("27.21", "27.2115"), ("27.21135", "27.21137"), ("27.21135", "27.21334")])
+def test_writer_uses_first_energy_even_across_rounding_boundary(check, first, second):
+    for name, energy in (("a.ph", first), ("b.ph", second)):
+        path = Path(name)
+        path.write_text(path.read_text().replace("\n27.21 1.50", f"\n{energy} 1.50"))
+    _write("a.ph", "b.ph")
+    _write("b.ph", output="b.phs")
+    assert TARGET.read_text().splitlines()[1] == " 1.0000"
+    assert Path("b.phs").read_text().splitlines()[1] == " 1.0001"
+    assert check(f"{ORDER} {SOURCES}", 0).count("in order") == 2
+    assert check(f"{ORDER} --source bulk:Cu=b.phs top:Cu=a.ph", 0).count("in order") == 2
+
+
+def test_unrounded_source_energy_just_outside_tolerance(check):
+    # Half a printed step plus 0.002 eV is 0.0033605 eV. Both sources would print 1.0001 Hartree.
+    source = Path("b.ph")
+    original = source.read_text()
+    for energy, code in (("27.21336", 0), ("27.21337", 1)):
+        source.write_text(original.replace("\n27.21 1.50", f"\n{energy} 1.50"))
+        assert ("bulk:Cu  missing" in check(f"{ORDER} {SOURCES}", code)) == bool(code)
+
+
+@pytest.mark.parametrize("energy", ["54.4233605", "54.4166395"])
+def test_inclusive_energy_limits(check, energy):
+    source = Path("b.ph")
+    source.write_text(source.read_text().replace("54.42", energy))
+    assert check(f"{ORDER} {SOURCES}", 0).count("in order") == 2
+
+
+def test_extra_energy_is_not_ignored(check):
+    source = Path("b.ph")
+    source.write_text(source.read_text().replace("2 1\n", "3 1\n") + "81.63 -1.5 -0.3\n")
+    assert "bulk:Cu  missing" in check(f"{ORDER} {SOURCES}")
 
 
 @pytest.mark.parametrize("also_declared", [False, True])
@@ -115,8 +178,8 @@ def test_indistinguishable_after_rounding(check):
     assert check(f"{ORDER} {SOURCES}").count("cannot be decided") == 2
 
 
-@pytest.mark.parametrize("old,new", [("-0.1235", "-0.1236"), (" 2.0000", " 2.0001")])
-def test_change_of_one_printed_step_is_visible(check, old, new):
+@pytest.mark.parametrize("old,new", [("-0.1235", "-0.1236"), (" 2.0000", " 2.0002")])
+def test_changed_phase_or_energy_outside_tolerance_is_visible(check, old, new):
     TARGET.write_text(TARGET.read_text().replace(old, new))
     assert "bulk:Cu  missing" in check(f"{ORDER} {SOURCES}")
 
@@ -141,6 +204,28 @@ def test_bad_layout(check, content):
 def test_bad_header_is_not_silently_ignored(check):
     TARGET.write_text(TARGET.read_text().replace("-10.17", "nan"))
     assert "error" in check(f"{ORDER} {SOURCES}", 2)
+
+
+@pytest.mark.parametrize("remark", [b"\xe9", b"\xc3\xa9", b"\x85"])
+def test_remarks_and_trailing_blanks_in_both_files(check, remark):
+    _write("a.ph", output="top.phs")
+    for path in (TARGET, Path("top.phs")):
+        header, *body = path.read_bytes().splitlines()
+        path.write_bytes(header + b" " + remark + b"\r\n" + b"".join(row + b"  \r\n" for row in body))
+    assert check(f"{ORDER} --source top:Cu=top.phs bulk:Cu=b.ph", 0).count("in order") == 2
+
+
+@pytest.mark.parametrize("path", [TARGET, Path("a.ph")])
+@pytest.mark.parametrize("data", [b"", b" \r\n", b"bad data\n", None])
+def test_empty_or_unreadable_file_names_the_path(check, path, data):
+    if data is None:
+        path.unlink()
+    else:
+        path.write_bytes(data)
+    error = check(f"{ORDER} {SOURCES}", 2)
+    assert str(path) in error.split("error:")[-1]
+    if data is not None and not data.strip():
+        assert "empty" in error
 
 
 def test_multiblock_file_is_not_one_source(check):

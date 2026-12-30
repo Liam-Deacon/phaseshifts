@@ -290,7 +290,7 @@ def test_one_file_for_viperleed_with_all_sites(work, programs, monkeypatch, caps
     assert not run(monkeypatch, "-f", "viperleed", "-l", "8", "-t", "own")
 
     text = capsys.readouterr().out
-    assert "PHASESHIFTS has the atom types in this order: Cu_top, Ni_metal" in text and "POSCAR" in text
+    assert "PHASESHIFTS has Cu_top, Ni_metal in that order. Use 'phaseshifts check-order'." in text
     energies, both = viperleed_blocks(work / "run" / "PHASESHIFTS")
     single = [viperleed_blocks(work / "run" / name) for name in RESULTS]  # these stay for old scripts
     assert len(energies) == 3 and single[0][0] == single[1][0] == energies
