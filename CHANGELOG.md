@@ -20,8 +20,8 @@ Do you still use a version below 1? [The page for the upgrade][upgrade] has a re
 [Calculate phases for a crystal, an isolated slab or a surface on a substrate][phase-origin].
 Choose the same free-atom models as `phsh`. One record covers the set of files and gives the
 largest phase difference for each group sharing a file. The optional cache reuses
-the whole set and repeats its warnings. The next package version number determines the cache
-key along with the inputs and library build. The dftatom adapter checks the radial density,
+the whole set and repeats its warnings. The cache key contains all inputs, the package
+version and the library build. The dftatom adapter checks the radial density,
 electron count and near-nucleus slope without running the driver.
 
 ## [2.0.0] - 2026-12-29

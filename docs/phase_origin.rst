@@ -1,6 +1,11 @@
 Where a phase file came from
 ============================
 
+.. note::
+
+   This part is newer than version 2.0.0. It comes with the next version. Until then you find it only
+   in the source code at GitHub.
+
 Use ``cached_phases`` for a bulk crystal, an isolated slab or a surface
 on its substrate. It writes one file per site or group of equivalent
 sites. A single ``phases.json`` ties the files to the same calculation.
