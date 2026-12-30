@@ -5,7 +5,13 @@ from collections.abc import Sequence
 _Name = str | os.PathLike[str]
 
 HARTREE: float
+_SAME_ENERGY: float
 VERBOSE: int
+
+def _without_jumps(phases: list[float]) -> tuple[list[float], list[int]]: ...
+def _split_numbers(line: str) -> list[str]: ...
+def _check_v0_params(v0_params: list[float]) -> tuple[float, ...]: ...
+def _parse_table(lines: list[str]) -> tuple[float, float, int, int, list[float]]: ...
 
 class Conphas:
 

@@ -17,6 +17,9 @@ Do you still use a version below 1? [The page for the upgrade][upgrade] has a re
 
 ### Added
 
+`phaseshifts check-order` checks the blocks of a ViPErLEED `PHASESHIFTS` file against named
+sources without changing it.
+
 The [browser calculator][calculator] can save the inputs and a receipt with the
 library version and checksums of the calculation files.
 

@@ -80,8 +80,46 @@ Primary outputs
   - ``cleed`` writes ``*.phs`` and copies to ``$CLEED_PHASE`` when set.
   - ``curve`` writes ``*.cur`` for plotting.
   - ``viperleed`` writes the file ``PHASESHIFTS`` for ViPErLEED with all atom types. The order is on the screen.
-    ViPErLEED expects the order of the elements in ``POSCAR``. There is also one file ``*.phs`` for each type.
+    There is also one file ``*.phs`` for each type.
   - ``none`` writes ``*.phs`` with only the numbers, without the first line which CLEED needs.
+
+Check the block order for ViPErLEED
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+For one block, choose a label such as ``top:Cu`` for copper on the top site.
+Give the file to check and the known source of that block.
+
+.. code-block:: text
+
+    phaseshifts check-order PHASESHIFTS --expect top:Cu --source top:Cu=Cu_top.phs
+
+`ViPErLEED <https://www.viperleed.org/0.14.1/content/calc/files/input/phaseshifts.html>`_
+accepts one block per element or one per site and element. After ``--expect``, list your labels
+in the order your calculation expects, as shown in
+`Phaseshifts-plots.pdf <https://www.viperleed.org/0.14.1/content/calc/files/supp/phaseshiftplots.html>`_.
+Every block needs its own known source. Give the sources in any order.
+If you convert with ``phsh.py --format viperleed``, there is one file ``*.phs`` for each site beside ``PHASESHIFTS``.
+It can stop at a lower l than ``PHASESHIFTS``. Then give the table from which it was made (``*.ph``, in the
+folder of ``--tmpdir``).
+
+.. code-block:: text
+
+    phaseshifts check-order PHASESHIFTS --expect top:Cu top:Ni bulk:Cu \
+        --source top:Ni=Ni_top.phs bulk:Cu=Cu_bulk.phs top:Cu=Cu_top.phs
+
+Use individual ViPErLEED or CLEED files, ``Conphas`` inputs or recorded ``rad`` tables.
+The command verifies the file digests in any ``phases.json`` beside a source. It never changes a file.
+It compares all phases through the highest l in the file.
+If a source has more, it says so, and these phases stay unchecked.
+The writer copies the energies of the first source and allows the others to differ by up to 0.002 eV.
+So one source must have exactly the energies of the file.
+The check also allows for rounding. The writer rounds each value to four decimals (up to 0.00005
+Hartree or rad), so two different sources can print the same numbers. Their order is then undecided.
+
+The command trusts your labels and numbers the blocks in ``--expect`` order.
+Two blocks in each other's place are ``exchanged``. Any other wrong place reads ``found in block n``.
+The exit code is 0 if each block agrees with its source in everything that the file contains, 1 for a discrepancy or
+uncertainty and 2 for bad input.
 
 Intermediate outputs
 ~~~~~~~~~~~~~~~~~~~~

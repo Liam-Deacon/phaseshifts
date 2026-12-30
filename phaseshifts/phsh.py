@@ -428,8 +428,7 @@ class Wrapper:
             phsh.calculate()
         if out_format in ("viper", "viperleed"):
             phsh_files.append(os.path.join(os.path.dirname(phsh_files[0]), VIPERLEED_FILE))
-            print("\n%s has the atom types in this order: %s" % (VIPERLEED_FILE, ", ".join(phaseshifts)))
-            print("ViPErLEED expects the order of the elements in the file POSCAR.")
+            print(f"\n{VIPERLEED_FILE} has {', '.join(phaseshifts)} in that order. Use 'phaseshifts check-order'.")
             lmax = max(lmax_dict[phaseshift] for phaseshift in phaseshifts)
             Conphas(
                 phasout_files, phsh_files[-1], formatting=out_format, lmax=lmax, remark=remarks.get(None)
