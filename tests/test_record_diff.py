@@ -256,8 +256,11 @@ def _refuse(left, right, record):
     (right / "phases.json").write_text(json.dumps(record), encoding="utf-8")
     assert p.verify_record(right) == record
     for side, folders in (("first", (right, left)), ("second", (left, right))):
-        with pytest.raises(ValueError, match=rf"^Cannot verify the {side} phase set\. Check its record and files\.$"):
+        text = rf"^Cannot verify the {side} phase set\. Check its record and files\.$"
+        with pytest.raises(ValueError, match=text) as e:
             record_diff.compare_records(*folders)
+        # The original error names the folder. It must not follow the new one, not even as hidden context.
+        assert e.value.__cause__ is None and e.value.__context__ is None
 
 
 @pytest.mark.parametrize("side", ["first", "second"])
@@ -273,7 +276,7 @@ def test_damage_before_comparison(tmp_path, pair, side, file, monkeypatch):
     monkeypatch.setattr(record_diff, "_changes", pytest.fail)
     with pytest.raises(ValueError, match=f"Cannot verify the {side}") as caught:
         record_diff.compare_records(left, right)
-    assert "private" not in str(caught.value) and caught.value.__suppress_context__
+    assert "private" not in str(caught.value) and caught.value.__context__ is None
 
 
 def test_copper_example(tmp_path, monkeypatch):

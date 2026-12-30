@@ -41,7 +41,8 @@ def _verified(folder, side):
         require(p._record(identity, data, errors, notes)["record_sha256"] == r["record_sha256"])
         return dict(r["inputs"], warnings=notes)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, RecursionError, OverflowError):
-        raise ValueError(f"Cannot verify the {side} phase set. Check its record and files.") from None
+        pass  # The original error can name private folders. Raise a new one outside, without its context.
+    raise ValueError(f"Cannot verify the {side} phase set. Check its record and files.")
 
 
 def _changes(a, b, prefix=""):
