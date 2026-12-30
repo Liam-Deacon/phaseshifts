@@ -85,8 +85,8 @@ sets the strength of an attraction felt by the scattered electron.
        <button type="button" id="inputs">Download inputs</button>
        <button type="button" id="receipt" disabled>Download receipt</button>
      </div>
-     <p>Save the inputs to repeat the calculation and the receipt to check the library version
-     and the checksums of the inputs, table and script.</p>
+     <p>Save the inputs to repeat the calculation. The receipt names the library version of this page
+     and has the checksums of the inputs, table and script.</p>
      <p id="receipt-error" role="status"></p>
    </div>
    </div>
