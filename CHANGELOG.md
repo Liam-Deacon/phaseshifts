@@ -17,6 +17,9 @@ Do you still use a version below 1? [The page for the upgrade][upgrade] has a re
 
 ### Added
 
+The [browser calculator][calculator] can save the inputs and a receipt with the
+library version and checksums of the calculation files.
+
 [Calculate phases for a crystal, an isolated slab or a surface on a substrate][phase-origin].
 Choose the same free-atom models as `phsh`. One record covers the set of files and gives the
 largest phase difference for each group sharing a file. The optional cache reuses

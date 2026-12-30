@@ -1,18 +1,24 @@
 """Check the built Try it here page. Pass the HTML folder and the Python with the wheel.
 
-Run with Playwright for Python and its Chromium and Firefox browsers. The browser and
+For the quick build check use --native HTML WHEEL SHA256 with the wheel installed.
+Run the browser checks with Playwright for Python. The browser and
 the reference wheel can live in separate environments. No public server is needed.
 """
 import argparse
 import csv
+from datetime import datetime
 from functools import partial
+from hashlib import sha256
+from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 from pathlib import Path
+import struct
 import subprocess
 import sys
 from threading import Event, Thread
+from zipfile import ZipFile
 
 CRYSTALS = {
     "Al": (4.050, [13]), "Ni": (3.524, [28]), "Cu": (3.615, [29]),
@@ -22,7 +28,8 @@ CRYSTALS = {
 ENERGY = list(range(20, 301, 5))
 
 
-def reference():
+def reference(copper_only=False):
+    """Calculate the native reference for the selected examples in eV, Bohr and radians."""
     import numpy as np
     import phaseshifts_core as ps
 
@@ -40,6 +47,8 @@ def reference():
                                radius=sphere.radius_bohr, table=continuous.mean_rad.tolist()))
         return result
 
+    if copper_only:
+        return solve("Cu")[0]["table"]
     cases = {name: solve(name) for name in CRYSTALS}
     cases["zero"] = solve("Cu", exchange=0)
     cases["max"] = solve("Cu", exchange=1.5)
@@ -47,6 +56,75 @@ def reference():
     cases["radius"] = solve("Cu", radius=1.2)
     cases["model"] = solve("Cu", model="hartree_fock")
     return cases
+
+
+class _Page(HTMLParser):
+    """Read form defaults and the engine identity from the actual guide."""
+
+    def __init__(self):
+        super().__init__()
+        self.select = None
+        self.fields = {}
+        self.build = {}
+        self.downloads = {}
+
+    def handle_starttag(self, tag, attrs):
+        """Collect the input values, in the units of the page."""
+        attributes = dict(attrs)
+        if tag == "script" and "calculator.js" in attributes.get("src", ""):
+            self.build = {key[5:]: value for key, value in attrs if key.startswith("data-")}
+        name = attributes.get("id")
+        if tag == "button" and name in ("inputs", "receipt"):
+            self.downloads[name] = attributes.get("type")
+        if tag == "a" and name in ("csv", "python"):
+            self.downloads[name] = attributes.get("download")
+        if tag == "input" and "id" in attributes:
+            self.fields[attributes["id"]] = attributes.get("value")
+        if tag == "select":
+            self.select = attributes.get("id")
+        if tag == "option" and self.select == "model":
+            self.fields.setdefault("model", attributes["value"])
+
+
+def _check_bits(actual, expected):
+    values = struct.unpack("<228d", bytes.fromhex(actual))
+    if len(expected) != 57 or any(len(row) != 4 for row in expected):
+        raise ValueError("Expected 57 energies and four waves")
+    for index, value in enumerate(values):
+        i, wave = divmod(index, 4)
+        wanted = expected[i][wave]
+        if not math.isfinite(value) or value.hex() != wanted.hex():
+            raise AssertionError(f"{ENERGY[i]} eV, l={wave}: {value.hex()} != {wanted.hex()} rad")
+
+
+def _native(html, wheel, checksum):
+    from importlib.metadata import version
+
+    if sha256(wheel.read_bytes()).hexdigest() != checksum:
+        raise ValueError("Wrong wheel SHA-256")
+    page = _Page()
+    page.feed((html / "try.html").read_text(encoding="utf-8"))
+    if page.downloads != dict(inputs="button", receipt="button", csv="phases.csv", python="phases.py"):
+        raise ValueError("Missing or incorrect download controls")
+    for name in ("LICENSE", "LICENSE-libm.txt", "LICENSE-runtime.txt"):
+        if not (html / "_static/solver" / name).read_bytes().strip():
+            raise ValueError(f"Empty solver notice: {name}")
+    release = version("phaseshifts-core")
+    if release != page.build["version"] or not wheel.name.startswith(f"phaseshifts_core-{release}-"):
+        raise ValueError("Wheel and guide versions differ")
+    import phaseshifts_core as ps
+
+    extension = Path(ps.phaseshifts_core.__file__)
+    with ZipFile(wheel) as archive:
+        binary = archive.read("phaseshifts_core/" + extension.name)
+        if sha256(binary).digest() != sha256(extension.read_bytes()).digest():
+            raise ValueError("Loaded extension does not match the checked wheel")
+    print(f"phaseshifts-core {release}, wheel SHA-256 {checksum}, Wasm SHA-256 {page.build['wasm']}", flush=True)
+    result = subprocess.check_output(
+        ["node", Path(__file__).with_suffix(".mjs"), html],
+        input=json.dumps({"fields": page.fields, "build": page.build}), text=True, timeout=60)
+    _check_bits(result, reference(copper_only=True))
+    print("Cu: 57 energies x 4 waves, all 228 mean phases match bit for bit. CSV and receipt checked.")
 
 
 class Guide(SimpleHTTPRequestHandler):
@@ -125,6 +203,59 @@ def download(page, link):
     return Path(event.value.path())
 
 
+def _receipt(page):
+    """Verify the current run and the exact bytes of all its downloads."""
+    for name in ("Download inputs", "Download receipt"):
+        assert page.get_by_role("button", name=name, exact=True).is_visible()
+    receipt = json.loads(download(page, "#receipt").read_bytes())
+    data = {name: download(page, selector).read_bytes() for name, selector in
+            (("inputs.json", "#inputs"), ("phases.csv", "#csv"), ("phases.py", "#python"))}
+    inputs = json.loads(data["inputs.json"])
+    assert receipt["schema"] == "leed.run/1" and receipt["program"] == "phaseshifts-core"
+    build = page.locator("script[data-wasm]").evaluate("s => ({...s.dataset})")
+    assert receipt["version"] == build["version"] and receipt["providers"][0]["sha256"] == build["wasm"]
+    assert receipt["commit"] == (build.get("commit") or None)
+    assert receipt["inputs"]["input"] == sha256(data["inputs.json"]).hexdigest()
+    assert {f["file"]: f["sha256"] for f in receipt["files"]} == {
+        name: sha256(content).hexdigest() for name, content in data.items()}
+    assert receipt["units"] == inputs["units"] == {"length": "angstrom", "energy": "eV", "phase": "rad"}
+    assert datetime.fromisoformat(receipt["completed_utc"].replace("Z", "+00:00")).tzinfo
+    assert receipt["duration_s"] >= 0
+    assert receipt["settings"]["wave"] == page.locator("#wave").evaluate("s => s.selectedIndex")
+    assert inputs["settings"]["zero"] == "interstitial"
+    return receipt, inputs
+
+
+def _late_hash(page):
+    """Hold old checksums until after the next run has failed to hash."""
+    page.evaluate("""() => {
+        const digest = crypto.subtle.digest.bind(crypto.subtle);
+        window.hold = [];
+        crypto.subtle.digest = async (...args) => {
+            const hash = await digest(...args);
+            return new Promise(resolve => {
+                hold.push(() => resolve(hash));
+                if (hold.length === 3) window.held = true;
+            });
+        };
+        window.restoreHash = () => { crypto.subtle.digest = digest; };
+    }""")
+    page.select_option("#crystal", "Ni")
+    ready(page)
+    wait_for_flag(page, "held")
+    assert page.locator("#receipt").is_disabled()
+    page.evaluate("() => { crypto.subtle.digest = async () => { throw new Error('unavailable'); }; }")
+    page.select_option("#view", index=1)
+    page.locator("#receipt-error").wait_for()
+    page.evaluate("() => { hold.forEach(release => release()); restoreHash(); }")
+    assert page.locator("#receipt").is_disabled()
+    assert "SHA-256" in page.locator("#receipt-error").text_content()
+    assert json.loads(download(page, "#inputs").read_bytes())["settings"]["view"] == "difference"
+    page.select_option("#view", index=0)
+    receipt, _ = _receipt(page)
+    assert receipt["source"] == "Ni" and receipt["settings"]["view"] == "phase"
+
+
 def numbers(page, expected, old=None):
     ready(page)
     unit = "Difference (rad)" if old else "Mean phase (rad)"
@@ -141,16 +272,16 @@ def numbers(page, expected, old=None):
                   for column in zip(*delta)]
         table = [[v + n * math.pi for v, n in zip(row, shifts)] for row in delta]
     values = [[str(e)] + [f"{p:.5f}" for p in row] for e, row in zip(ENERGY, table)]
-    for l in (0, 1, 3, 2):
-        page.select_option("#wave", index=l)
-        if old and shifts[l]:
-            assert f"{shifts[l]}π" in page.inner_text("#before")
-        assert page.locator("#answer th").all_text_contents() == [header[0], header[l + 1]]
+    for wave in (0, 1, 3, 2):
+        page.select_option("#wave", index=wave)
+        if old and shifts[wave]:
+            assert f"{shifts[wave]}π" in page.inner_text("#before")
+        assert page.locator("#answer th").all_text_contents() == [header[0], header[wave + 1]]
         actual = page.locator("#answer tbody tr").evaluate_all(
             "rows => rows.map(row => Array.from(row.cells, c => c.textContent))")
         assert len(actual) == len(values)
         for got, want in zip(actual, values):
-            assert got == [want[0], want[l+1]], (got, want)
+            assert got == [want[0], want[wave + 1]], (got, want)
 
     # Check the plotted coordinates and the ticks independently of the table.
     curve = [row[2] for row in table]
@@ -226,6 +357,10 @@ def experiments(page, cases, python):
         direction = "rises" if d > 0 else "falls"
         assert f"{direction} by {abs(d):.5f} rad" in " ".join(item.split())
         if key == "exchange":
+            receipt, inputs = _receipt(page)
+            assert inputs["current"]["exchange"] == 1 and inputs["previous"]["exchange"] == 2/3
+            assert inputs["settings"]["view"] == "difference" and inputs["settings"]["energies"] == ENERGY
+            assert inputs["settings"]["shifts_pi"] == receipt["settings"]["shifts_pi"]
             reproduce(page, python, values, result)
     print("Four experiments and difference downloads passed")
 
@@ -233,6 +368,8 @@ def experiments(page, cases, python):
 def unavailable(page):
     assert page.locator("#answer").is_hidden()
     assert page.locator("#answer a[href]").count() == 0
+    assert page.locator("#receipt").is_disabled()
+    assert page.locator("#inputs, #receipt").evaluate_all("buttons => buttons.every(b => !b.onclick)")
 
 
 def changes(page, cases):
@@ -281,8 +418,8 @@ def changes(page, cases):
     print("Invalid inputs, stale responses and retry passed")
 
 
-
 def custom(page, python):
+    """Check the editable Mg example in angstrom, eV and radians."""
     page.select_option("#crystal", "own")
     page.select_option("#element", "Mg")
     page.fill("#edge", "3.2")
@@ -297,8 +434,14 @@ def custom(page, python):
         assert page.locator("#answer tbody tr").count() == 6
         assert page.locator("#answer th").last.text_content() == "Mean phase (rad), l = 4"
         assert "100 eV" in page.locator("#readout").text_content()
+        with download(page, "#csv").open() as file:
+            rows = list(csv.reader(line for line in file if not line.startswith("#")))
+            assert len(rows) == 7 and all(len(row) == 6 for row in rows)
     script = download(page, "#python")
     result = subprocess.check_output([python, script], text=True)
+    receipt, inputs = _receipt(page)
+    assert inputs["current"]["elements"] == [12] and len(inputs["current"]["sites"]) == 2
+    assert inputs["current"]["energies"] == list(range(50, 101, 10)) and receipt["source"] == "own"
     assert "Mg (hcp)" in script.read_text()
     assert result.splitlines()[-1].split()[-1] == page.locator("#answer td").last.text_content()
     enter(page, "highest", "1.5")
@@ -363,6 +506,16 @@ def limits(page):
         enter(page, "radius", value)
         ready(page)
         assert page.get_attribute("#radius", "aria-invalid") is None
+    enter(page, "step", "3")
+    unavailable(page)
+    assert "divides" in page.inner_text("#progress")
+    for field, value in (("step", "1"), ("low", "1"), ("high", "301")):
+        enter(page, field, value)
+        ready(page)
+    assert page.locator("#numbers tr").count() == 301
+    enter(page, "high", "302")
+    unavailable(page)
+    assert "301 energies" in page.inner_text("#progress")
 
 
 def radii(page):
@@ -432,9 +585,21 @@ def check(browser, name, url, args, cases):
     page = browser.new_page(viewport={"width": 1000, "height": 850})
     errors, outside = [], []
     page.on("pageerror", lambda exc: errors.append(str(exc)))
-    page.context.on("request", lambda r: outside.append(r.url) if not r.url.startswith(url) else None)
+    page.context.on("request", lambda r: outside.append(r.url) if not r.url.startswith((url, "blob:")) else None)
     page.on("console", lambda msg: print(msg.text, flush=True) if msg.type == "error" else None)
     page.add_init_script("""
+        window.Worker = class extends Worker {
+            constructor(...args) {
+                super(...args);
+                this.addEventListener("message", event => {
+                    if (event.data.phases && !window.bits) {
+                        const table = event.data.phases;
+                        const bytes = new Uint8Array(table.buffer, table.byteOffset, table.byteLength);
+                        window.bits = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+                    }
+                });
+            }
+        };
         const observer = new MutationObserver(() => {
           if (document.querySelector('#answer:not([hidden]) polyline')) {
             observer.disconnect();
@@ -450,6 +615,11 @@ def check(browser, name, url, args, cases):
     assert not page.locator("article script:not([src])").count()
     assert len(page.workers) == 1
     assert page.locator("#crystal").input_value() == "Cu"
+    _check_bits(page.evaluate("window.bits"), cases["Cu"][0]["table"])
+    receipt, inputs = _receipt(page)
+    assert inputs["current"]["energies"] == ENERGY and inputs["previous"] is None
+    assert inputs["current"]["sites"] == [[[0, 0, 0], 0, 0]]
+    assert receipt["source"] == "Cu" and receipt["settings"]["wave"] == 2
     pictures(page, name, args.shots)
     page.locator("#crystal").focus()
     page.keyboard.press("Tab")
@@ -464,7 +634,10 @@ def check(browser, name, url, args, cases):
     page.keyboard.press("Enter")
     assert page.locator("#calc form details").get_attribute("open") is not None
     page.keyboard.press("Enter")
-    print("Keyboard and layout passed")
+    page.select_option("#wave", index=1)
+    again = json.loads(download(page, "#receipt").read_bytes())
+    assert again["completed_utc"] == receipt["completed_utc"] and again["settings"]["wave"] == 1
+    print("Exact phases, downloads, keyboard and layout passed")
 
     for material, (edge, elements) in CRYSTALS.items():
         assert page.locator(f"#crystal option[value={material}]").text_content() == f"{material} · {edge:.3f} Å"
@@ -490,6 +663,10 @@ def check(browser, name, url, args, cases):
     experiments(page, cases, args.python)
     changes(page, cases)
     custom(page, args.python)
+    page.reload()
+    ready(page)
+    page.locator("#receipt:enabled").wait_for()
+    _late_hash(page)
     assert not errors and not outside, (errors, outside)
     page.close()
 
@@ -503,6 +680,8 @@ def main():
     parser.add_argument("--without-solver", type=Path, help="HTML built after a failed solver build")
     parser.add_argument("--chromium")
     parser.add_argument("--firefox")
+    parser.add_argument("--webkit")
+    parser.add_argument("--browser", action="append", choices=("chromium", "firefox", "webkit"))
     args = parser.parse_args()
     cases = json.loads(subprocess.check_output([args.python, __file__, "--reference"]))
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Guide, directory=args.html)) as server:
@@ -512,7 +691,8 @@ def main():
         url = f"http://127.0.0.1:{server.server_port}/"
         Thread(target=server.serve_forever, daemon=True).start()
         with sync_playwright() as pw:
-            for engine in (pw.chromium, pw.firefox):
+            for name in args.browser or ("chromium", "firefox", "webkit"):
+                engine = getattr(pw, name)
                 with engine.launch(executable_path=getattr(args, engine.name)) as browser:
                     if args.without_solver:
                         with browser.new_page() as page:
@@ -527,7 +707,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--reference"]:
+    if sys.argv[1:2] == ["--native"]:
+        _native(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
+    elif sys.argv[1:] == ["--reference"]:
         print(json.dumps(reference()))
     else:
         main()

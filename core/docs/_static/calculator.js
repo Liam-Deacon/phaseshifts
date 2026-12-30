@@ -12,7 +12,7 @@ crystal.add(new Option("My own element", "own"));
 for (const atom of symbols) get("element").add(new Option(atom, atom, atom === "Cu"));
 
 function invalid(id, message) {
-  get("calc").ariaBusy = "false";
+  answer.ariaBusy = "false";
   const field = get(id);
   field.setAttribute("aria-invalid", "true");
   field.setAttribute("aria-describedby", "progress");
@@ -69,7 +69,7 @@ function settings() {
   const title = names.length === 2 ? `${site.value} in ${name}` : names[0];
   const label = `${title} (${kind}), ${a} Å, ${model.selectedOptions[0].text}, exchange ${factor}, ` +
     `radius ${radius ? radius + " Å" : "automatic"}, l = 0 to ${highest}, ${low} to ${high} eV by ${step} eV`;
-  return { label, elements: names.map(s => symbols.indexOf(s) + 1), cell, sites, site: site.selectedIndex,
+  return { label, source: name, elements: names.map(s => symbols.indexOf(s) + 1), cell, sites, site: site.selectedIndex,
            model: model.value, exchange, highest, energies };
 }
 
@@ -116,7 +116,8 @@ function graph(rows, l, unit, difference) {
 new ResizeObserver(() => wave.oninput?.()).observe(plot);
 
 
-function script(now, old, energies, count) {
+function script(now, old, energies, shifts) {
+  const count = shifts.length;
   const grid = e => `np.arange(${e[0]}, ${e.at(-1) + 1}, ${e[1] - e[0]})`;
   function call(s, operator) {
     const { elements, model, cell, sites, site, exchange, highest, energies } = s;
@@ -134,6 +135,7 @@ import numpy as np
 import phaseshifts_core as ps
 
 def calculate(elements, model, cell, sites, site, exchange, highest, grid):
+    """Return mean phases in radians for lengths in angstrom and energies in eV."""
     atoms = [ps.free_atom(z, model=model).atom() for z in elements]
     solid = ps.crystal(atoms, cell, [ps.Site(*s) for s in sites],
                        length_unit="angstrom", exchange=exchange)
@@ -146,10 +148,8 @@ def calculate(elements, model, cell, sites, site, exchange, highest, grid):
 energies = ${grid(energies)}
 ${call(now, "=")}
 ${old ? call(old, "-=") + `
-for l, column in enumerate(values.T):
-    k = int(np.floor(-np.median(column) / np.pi))
-    shift = min((k, k + 1), key=lambda n: np.mean(abs(column + n * np.pi)))
-    column += shift * np.pi
+for l, shift in enumerate(${JSON.stringify(shifts)}):
+    values[:, l] += shift * np.pi
     if shift:
         print(f"l = {l}, added {shift} times pi")` : ""}
 print("Energy (eV), ${old ? "difference" : "phase"} (rad)")
@@ -168,9 +168,67 @@ function align(rows, column) {
   return shift;
 }
 
+const inputs = get("inputs"), receipt = get("receipt");
+const build = document.querySelector("script[data-wasm]")?.dataset;
+const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+const jsonFile = value => new Blob([JSON.stringify(value, null, 2) + "\n"], { type: "application/json" });
+
+function download(file, blob) {
+  const link = document.createElement("a");
+  link.download = file;
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
+async function downloads(now, old, grid, shifts, csv) {
+  const units = { length: "angstrom", energy: "eV", phase: "rad" };
+  const settings = { zero: "interstitial", charge: 0, view: old ? "difference" : "phase",
+                     energies: grid, shifts_pi: shifts };
+  const request = jsonFile({
+    units, settings, current: JSON.parse(now.key), previous: old ? JSON.parse(old.key) : null
+  });
+  const table = new Blob([csv.join("\n")], { type: "text/csv" });
+  const python = new Blob([script(now, old, grid, shifts)], { type: "text/plain" });
+  get("csv").href = URL.createObjectURL(table);
+  get("python").href = URL.createObjectURL(python);
+  const save = () => download("inputs.json", request);
+  inputs.onclick = save;
+  const note = get("receipt-error");
+  note.textContent = "";
+  try {
+    if (!now.digest || (old && !old.digest)) throw new Error("Missing module checksum");
+    const { version, commit, wasm } = build;
+    const record = async (role, file, blob) => ({
+      role, file, licence: null, sha256: hex(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()))
+    });
+    const files = await Promise.all([record("input", "inputs.json", request), record("table", "phases.csv", table),
+                                     record("script", "phases.py", python)]);
+    // Editing, switching views or starting a new run invalidates pending checksums.
+    if (inputs.onclick !== save) return;
+    const summary = run => run && ({
+      label: run.label, model: run.model, exchange: run.exchange, highest: run.highest,
+      site: run.site, radius: run.sites[run.site][2], energies: run.energies
+    });
+    receipt.onclick = () => download("receipt.json", jsonFile({
+      schema: "leed.run/1", program: "phaseshifts-core", version, commit: commit || null,
+      providers: [{ name: "phaseshifts-core", version, file: "core.wasm", sha256: wasm, licence: "MIT" }],
+      inputs: { input: files[0].sha256 }, files, units,
+      settings: { ...settings, wave: wave.selectedIndex, current: summary(now), previous: summary(old) },
+      source: now.source, result: { constant_eV: now.constant, radius_bohr: now.radius },
+      warnings: now.warnings, completed_utc: now.completed, duration_s: now.duration,
+      previous: old && { completed_utc: old.completed, duration_s: old.duration, warnings: old.warnings }
+    }));
+    receipt.disabled = false;
+  } catch {
+    if (inputs.onclick === save)
+      note.textContent = "Your browser could not calculate SHA-256 checksums. You can still save the inputs and results.";
+  }
+}
+
 let current, previous;
 function display() {
-  get("calc").ariaBusy = "false";
+  answer.ariaBusy = "false";
   const { energies, phases, highest, constant, radius, automatic, warnings } = current;
   get("automatic").textContent = `Auto ${(automatic * .529177210544).toFixed(5)} Å`;
   progress.textContent = ["Result ready.", ...warnings].join(" ");
@@ -220,8 +278,7 @@ function display() {
   }
   wave.oninput = showWave;
   showWave();
-  get("csv").href = URL.createObjectURL(new Blob([csv.join("\n")], { type: "text/csv" }));
-  get("python").href = URL.createObjectURL(new Blob([script(current, old, grid, count)], { type: "text/plain" }));
+  downloads(current, old, grid, shifts, csv);
 }
 
 const form = crystal.form, stop = get("stop"), fixed = get("fixed");
@@ -239,7 +296,7 @@ function finish(cancel = false) {
 
 function fail(message, again = true, offline = false) {
   finish(true);
-  get("calc").ariaBusy = "false";
+  answer.ariaBusy = "false";
   progress.textContent = message;
   retry.hidden = !again;
   fixed.hidden = !offline;
@@ -249,6 +306,7 @@ function fail(message, again = true, offline = false) {
 stop.onclick = () => { fail("Calculation stopped."); retry.focus({ preventScroll: true }); };
 
 function calculate(input) {
+  const start = performance.now();
   progress.textContent = "Calculating…";
   slow = setTimeout(() => stop.hidden = false, 2000);
   deadline = setTimeout(() => fail("No answer after 60 seconds. The module may still be loading or the calculation took too long.", true, !current), 60000);
@@ -264,8 +322,13 @@ function calculate(input) {
       return fail("Could not start WebAssembly. " + reason, !/policy|incompatible/i.test(reason), true);
     }
     if (data.error) return fail(data.error, data.retry);
+    if (!build?.version || (data.digest && hex(data.digest) !== build.wasm))
+      return fail("The library does not match this page. Reload the page and try again.", false);
+    if (data.phases?.length !== input.energies.length * (input.highest + 1) ||
+        ![data.constant, data.radius, data.automatic].every(Number.isFinite) || !data.phases.every(Number.isFinite))
+      return fail("The library returned an invalid number. Check your settings.");
     previous = current;
-    current = { ...input, ...data };
+    current = { ...input, ...data, completed: new Date().toISOString(), duration: (performance.now() - start) / 1000 };
     display();
   };
   active.postMessage(input);
@@ -276,6 +339,8 @@ function update(event) {
   if (field === wave) return;
   if (field === retry) progress.focus({ preventScroll: true });
   if (deadline) finish(true);
+  inputs.onclick = receipt.onclick = null;
+  receipt.disabled = true;
   for (const a of answer.querySelectorAll("a[href]")) {
     URL.revokeObjectURL(a.href);
     a.removeAttribute("href");
@@ -284,7 +349,7 @@ function update(event) {
   bad?.removeAttribute("aria-invalid");
   bad?.removeAttribute("aria-describedby");
   wave.oninput = null;
-  get("calc").ariaBusy = "true";
+  answer.ariaBusy = "true";
   if ([crystal, site, get("edge"), get("cell"), get("element"), get("model")].includes(field))
     get("automatic").textContent = "";
   retry.hidden = answer.hidden = fixed.hidden = true;

@@ -31,6 +31,9 @@ sets the strength of an attraction felt by the scattered electron.
    </div>
    <div id="calc" hidden>
    <form autocomplete="off" novalidate>
+     <p>Copper runs first. Choose a crystal to calculate again.
+     After typing a number, press Enter or leave the field.
+     Energy is measured inside the crystal.</p>
      <div class="fields">
        <label>Crystal<select id="crystal"></select></label>
        <label hidden>Site<select id="site"></select></label>
@@ -76,7 +79,15 @@ sets the strength of an attraction felt by the scattered electron.
          <tbody id="numbers"></tbody>
        </table></div>
      </details>
-     Download all waves as a <a id="csv" download="phases.csv">CSV table</a> or <a id="python" download="phases.py">Python script</a>.
+     <div class="fields">
+       <a id="csv" download="phases.csv">CSV table</a>
+       <a id="python" download="phases.py">Python script</a>
+       <button type="button" id="inputs">Download inputs</button>
+       <button type="button" id="receipt" disabled>Download receipt</button>
+     </div>
+     <p>Save the inputs to repeat the calculation and the receipt to check the library version
+     and the checksums of the inputs, table and script.</p>
+     <p id="receipt-error" role="status"></p>
    </div>
    </div>
 
@@ -117,8 +128,15 @@ This keeps the boundary outside the inner region excluded
 from the :doc:`main error estimate <checks>`.
 The ideal hcp cell has c/a = √(8/3). See :doc:`cells` and :doc:`models`.
 
-The calculation runs in your browser. Your settings and results stay
-on this computer.
+Your browser calculates locally. The CSV table and Python script cover all
+waves in this view. Only the files you download keep your settings and
+results. The guide can remember your colour theme. After you stop a run,
+the browser may need the network to reload the calculator.
+
+The two JSON files describe the run. In the inputs, each site lists its position,
+the element index starting at zero and the radius (zero for automatic).
+For a difference, the file includes both calculations. The receipt records
+the wave on screen, the time and the SHA-256 checksums.
 
 Where the cube edges come from
 ------------------------------
