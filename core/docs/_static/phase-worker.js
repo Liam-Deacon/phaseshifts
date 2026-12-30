@@ -1,11 +1,20 @@
 import { init, freeAtom, Site, crystal, phases, makeContinuous } from "./solver/index.js";
 
-let ready, cached;
+let ready, cached, digest;
 self.onmessage = async ({ data }) => {
   const { elements, model, cell, sites, exchange, site, energies, highest } = data;
   try {
     if (!ready) {
-      await init();
+      const response = await fetch(new URL("./solver/core.wasm", import.meta.url));
+      if (!response.ok) throw new Error(`Cannot load the module (HTTP ${response.status}).`);
+      const bytes = await response.arrayBuffer();
+      // A missing digest disables only the receipt.
+      try {
+        digest = await crypto.subtle.digest("SHA-256", bytes);
+      } catch {
+        digest = null;
+      }
+      await init(bytes);
       ready = true;
     }
     // Keep just the last set of densities when the student changes the crystal field.
@@ -23,7 +32,7 @@ self.onmessage = async ({ data }) => {
     const warnings = [...solid.warnings.values()];
     if (step >= Math.PI / 4) warnings.push("A phase moves by at least π/4. Try a smaller energy step.");
     self.postMessage({
-      phases: table.meanRad, warnings,
+      phases: table.meanRad, warnings, digest,
       constant: solid.summary.constantHartree * 27.211386245981,
       radius: solid.spheres[site].radiusBohr, automatic: automatic.spheres[site].radiusBohr
     });
