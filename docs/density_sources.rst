@@ -20,9 +20,9 @@ See :doc:`new_library` for the crystal model.
      - Radius in bohr and number density in electrons per cubic bohr.
      - All electrons of the neutral atom. The point nucleus, exchange
        and VWN correlation shape the density. No potential is imported.
-     - ``read_dftatom`` checks the request, hashes, convergence evidence,
-       occupations, charge, tail and cusp. It refuses relativistic runs,
-       incomplete tables and a start beyond 1e-5 bohr.
+     - ``read_dftatom`` checks the file bytes against the supplied digest.
+       It checks occupations, charge, tail and cusp. It refuses relativistic
+       runs, incomplete tables and a start beyond 1e-5 bohr.
    * - ``phaseshifts_core.free_atom`` (MIT)
      - Radius in bohr and number density in electrons per cubic bohr.
      - All electrons in the nuclear field. Local models can include
@@ -31,7 +31,7 @@ See :doc:`new_library` for the crystal model.
      - The core checks the configuration and convergence.
        ``cached_phases`` takes neutral atoms with default shells.
        It refuses unknown models and a second density for a built-in atom.
-   * - Radial file read into ``phaseshifts_core.Potential`` (MIT).
+   * - Radial potential from a file, ``phaseshifts_core.Potential`` (MIT).
        Check the file's own licence.
      - Potential energy :math:`V(r)` in Hartree, Rydberg or eV at radii
        in bohr or angstrom. Supply :math:`V` directly, without a factor of radius.
@@ -45,7 +45,13 @@ For a spherical number density :math:`n`, the radial distribution is
 :math:`D(r)=4\pi r^2 n(r)`. Integrate :math:`D` over radius to count electrons.
 The import requires a count error below 1e-7 electron before normalisation
 (see ``read_dftatom`` in ``phaseshifts/dftatom.py`` and :doc:`phase_origin`).
-Keep the original density record and the terms for using the input file.
+The caller supplies the convergence evidence and identifies the executable.
+The reader cannot independently establish which program produced the file
+or whether it converged. Keep the original density record and run log.
+
+For a radial potential, load the radius and potential columns into arrays.
+Pass both arrays to ``Potential``. It does not open the file. See the
+`finite well example <https://liam-deacon.github.io/phaseshifts/library/tables.html#start-from-a-potential>`_.
 
 Compare two saved sets
 ----------------------
@@ -72,10 +78,13 @@ Only the two calls to ``cached_phases`` solve the crystal.
    ...     compare_records(first, second)
    ['sites[0].radius']
 
-Both records and their listed files must verify. The comparison leaves the
-cache alone. It reports changed inputs and warnings, hiding names, arrays and
-warning text. Site groups are numbered from zero in the first set. Atom
-indices use the sorted names from both sets together. ``provider.sha256``
-identifies the library build. Density and build hashes normally show their
-first twelve digits. An empty list says the inputs and warnings match.
-It does not compare the phase values across sets or prove authorship.
+Both records must match the current format and agree with their listed
+files. Otherwise ``compare_records`` raises ``ValueError``. It leaves the cache
+alone and reports only field names, including ``warnings`` if the warnings
+differ. It compares site groups by position, starting at zero. Atom indices
+use the sorted names from both sets together.
+
+An empty list means the inputs and warnings match as written. The comparison
+flags equal values in different units, such as the same radius in bohr and
+angstrom. It distinguishes ``0`` from ``0.0`` and ignores dictionary key order.
+It neither compares phase values across sets nor establishes authorship.

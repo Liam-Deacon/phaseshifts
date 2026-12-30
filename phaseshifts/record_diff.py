@@ -1,94 +1,60 @@
-"""Compare the inputs and warnings of two saved phase calculations."""
+"""Compare two saved phase sets without running the solver."""
 
 import re
 from pathlib import Path
-from typing import Union
 
-from phaseshifts import provenance
-
-_SETTINGS = sorted(provenance._FIELDS - {"atoms", "sites"}) + ["numpy_version"]
-_ATOM = ("Z", "model", "density", "configuration", "exchange", "exchange_factor", "correlation", "labels")
+from phaseshifts import dftatom as da, provenance as p
 
 
 def _verified(folder, side):
+    def require(valid):
+        if not valid:
+            raise ValueError
+
     try:
-        return provenance.verify_record(folder)
-    except (OSError, ValueError, TypeError, RecursionError, OverflowError):
-        # The original message can include the folder and file names.
+        r = p.verify_record(folder)
+        x = r["inputs"].copy()
+        lib, app, numpy = x.pop("provider"), x.pop("backend"), x.pop("numpy_version")
+        p._validate(x)
+        p._fields(lib, ("name", "version", "sha256"))
+        require(app == dict(name="core", version=app["version"]))
+        require(lib["name"] == "phaseshifts-core" and re.fullmatch(p._HEX, lib["sha256"]))
+        require(all(v.strip() for v in (lib["version"], app["version"], numpy)))
+        for a in x["atoms"].values():
+            z, model, cfg = a["Z"], a["model"], a["configuration"]
+            fields = "Z model configuration exchange exchange_factor correlation density".split()
+            p._fields(a, fields + (["labels"] if model == "imported" else []))
+            require(1 <= z <= 103 and all(float(q).is_integer() for n, l, q in cfg))
+            da._identity(dict(da._ATOM, **a, element=da.ELEMENTS[z].symbol, electrons=z, net_charge=0, occupations=cfg))
+            if model == "imported":
+                require(a["labels"] == "declared, not checked" and re.fullmatch(p._HEX, a["density"]))
+                require(a["exchange_factor"] is None or type(a["exchange_factor"]) in (int, float))
+            else:
+                require(a["density"] is None and all(type(q) is float for _, _, q in cfg))
+                require((a["exchange"], a["exchange_factor"], a["correlation"]) == p._MODELS[model])
+        notes = r["warnings"]
+        require(isinstance(notes, list) and all(isinstance(w, str) for w in notes))
+        errors = {f["file"]: f["max_difference_rad"] for f in r["files"]}
+        require(all(type(e) is float and 0 <= e <= p._EQUIVALENT for e in errors.values()))
+        data = {name: (Path(folder) / name).read_bytes() for name in errors}
+        identity = dict(schema=r["schema"], key_version=p.KEY_VERSION, inputs=r["inputs"])
+        require(p._record(identity, data, errors, notes)["record_sha256"] == r["record_sha256"])
+        return dict(r["inputs"], warnings=notes)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, IndexError, RecursionError, OverflowError):
         raise ValueError(f"Cannot verify the {side} phase set. Check its record and files.") from None
 
 
-def _fields(left, right, names, prefix=""):
-    # Only fixed field names and checked hashes may reach the report.
-    for name in names:
-        if name not in left and name not in right:
-            continue
-        a, b = left.get(name), right.get(name)
-        if name in left and name in right and provenance._canonical(a) == provenance._canonical(b):
-            continue
-        path = prefix + name
-        if name in ("sha256", "density") and all(
-            isinstance(v, str) and re.fullmatch(provenance._HEX, v) for v in (a, b)
-        ):
-            size = 12 if a[:12] != b[:12] else 64
-            path += f" ({a[:size]} -> {b[:size]})"
-        yield path
+def _changes(a, b, prefix=""):
+    for i, k in enumerate(sorted(a.keys() | b.keys())):
+        path = f"{prefix}[{i}]" if prefix in ("sites", "bulk.sites", "atoms") else f"{prefix}.{k}".lstrip(".")
+        if isinstance(a.get(k), dict) and isinstance(b.get(k), dict):
+            yield from _changes(a[k], b[k], path)
+        elif path in ("sites", "bulk.sites"):
+            yield from _changes(dict(enumerate(a[k])), dict(enumerate(b[k])), path)
+        elif k not in a or k not in b or p._canonical(a[k]) != p._canonical(b[k]):
+            yield path
 
 
-def _sites(left, right, prefix):
-    if len(left) != len(right):
-        yield prefix + " count"
-    # Match groups by their unique file names across a reorder. A change
-    # confined to file assignments should still appear as a file change.
-    files = [group["file"] for group in left]
-    other = {group["file"]: group for group in right}
-    fields = ("atom", "positions", "radius")
-    if (
-        files != list(other)
-        and set(files) == other.keys()
-        and any(change for a, b in zip(left, right) for change in _fields(a, b, fields))
-    ):
-        yield prefix + " order"
-        right = [other[name] for name in files]
-    for i, (a, b) in enumerate(zip(left, right)):
-        path = f"{prefix}[{i}]."
-        yield from _fields(a, b, ("atom", "radius", "file"), path)
-        if provenance._canonical(a["positions"]) != provenance._canonical(b["positions"]):
-            before, after = (sorted(map(provenance._digest, group["positions"])) for group in (a, b))
-            yield path + ("positions order" if before == after else "positions")
-
-
-def _changes(left, right):
-    a, b = left["inputs"], right["inputs"]
-    yield from _fields(a, b, _SETTINGS)
-    yield from _fields(a["provider"], b["provider"], ("name", "version", "sha256"), "provider.")
-    yield from _fields(a["backend"], b["backend"], ("name", "version"), "backend.")
-    for i, name in enumerate(sorted(a["atoms"].keys() | b["atoms"].keys())):
-        if name not in a["atoms"]:
-            yield f"atoms[{i}] added"
-        elif name not in b["atoms"]:
-            yield f"atoms[{i}] removed"
-        else:
-            yield from _fields(a["atoms"][name], b["atoms"][name], _ATOM, f"atoms[{i}].")
-    yield from _sites(a["sites"], b["sites"], "sites")
-    if "bulk" in a and "bulk" in b:
-        yield from _fields(a["bulk"], b["bulk"], ("cell", "repeats"), "bulk.")
-        yield from _sites(a["bulk"]["sites"], b["bulk"]["sites"], "bulk.sites")
-    elif ("bulk" in a) != ("bulk" in b):
-        yield "bulk"
-    if left["warnings"] != right["warnings"]:
-        yield "warnings"
-
-
-def compare_records(left: Union[str, Path], right: Union[str, Path]) -> list[str]:
-    """
-    List changed inputs and warnings in two verified phase folders.
-
-    Compare saved values in their recorded units, without conversion or
-    recalculation. The result contains field names and digest changes only.
-    Site indices start at zero in the first set. Atom indices refer to the
-    sorted union of atom names. An invalid set raises ValueError.
-    """
-    first = _verified(left, "first")
-    second = _verified(right, "second")
-    return list(_changes(first, second))
+def compare_records(left: p._Path, right: p._Path) -> list[str]:
+    """List changed field names in verified records, preserving written units."""
+    return list(_changes(_verified(left, "first"), _verified(right, "second")))
