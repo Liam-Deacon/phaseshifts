@@ -135,8 +135,10 @@ the browser may need the network to reload the calculator.
 
 The two JSON files describe the run. In the inputs, each site lists its position,
 the element index starting at zero and the radius (zero for automatic).
-For a difference, the file includes both calculations. The receipt records
-the wave on screen, the time and the SHA-256 checksums.
+For a difference, the inputs include both calculations. The receipt records
+the energies shown, the wave, the time and the build commit when available.
+Its SHA-256 checksums cover the loaded WebAssembly file and the three downloads
+that go with the receipt.
 
 Where the cube edges come from
 ------------------------------

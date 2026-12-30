@@ -208,7 +208,7 @@ async function downloads(now, old, grid, shifts, csv) {
     if (inputs.onclick !== save) return;
     const summary = run => run && ({
       label: run.label, model: run.model, exchange: run.exchange, highest: run.highest,
-      site: run.site, radius: run.sites[run.site][2], energies: run.energies
+      site: run.site, radius: run.sites[run.site][2]
     });
     receipt.onclick = () => download("receipt.json", jsonFile({
       schema: "leed.run/1", program: "phaseshifts-core", version, commit: commit || null,

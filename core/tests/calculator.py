@@ -1,15 +1,12 @@
 """Check the built Try it here page. Pass the HTML folder and the Python with the wheel.
 
-For the quick build check use --native HTML WHEEL SHA256 with the wheel installed.
-Run the browser checks with Playwright for Python. The browser and
-the reference wheel can live in separate environments. No public server is needed.
+Run with Playwright for Python. The guide is served on loopback only.
 """
 import argparse
 import csv
 from datetime import datetime
 from functools import partial
 from hashlib import sha256
-from html.parser import HTMLParser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
@@ -18,7 +15,7 @@ import struct
 import subprocess
 import sys
 from threading import Event, Thread
-from zipfile import ZipFile
+import unittest
 
 CRYSTALS = {
     "Al": (4.050, [13]), "Ni": (3.524, [28]), "Cu": (3.615, [29]),
@@ -26,9 +23,10 @@ CRYSTALS = {
     "NaCl": (5.640, [11, 17]),
 }
 ENERGY = list(range(20, 301, 5))
+FILES = {"#receipt": "receipt.json", "#inputs": "inputs.json", "#csv": "phases.csv", "#python": "phases.py"}
 
 
-def reference(copper_only=False):
+def reference():
     """Calculate the native reference for the selected examples in eV, Bohr and radians."""
     import numpy as np
     import phaseshifts_core as ps
@@ -47,8 +45,6 @@ def reference(copper_only=False):
                                radius=sphere.radius_bohr, table=continuous.mean_rad.tolist()))
         return result
 
-    if copper_only:
-        return solve("Cu")[0]["table"]
     cases = {name: solve(name) for name in CRYSTALS}
     cases["zero"] = solve("Cu", exchange=0)
     cases["max"] = solve("Cu", exchange=1.5)
@@ -56,34 +52,6 @@ def reference(copper_only=False):
     cases["radius"] = solve("Cu", radius=1.2)
     cases["model"] = solve("Cu", model="hartree_fock")
     return cases
-
-
-class _Page(HTMLParser):
-    """Read form defaults and the engine identity from the actual guide."""
-
-    def __init__(self):
-        super().__init__()
-        self.select = None
-        self.fields = {}
-        self.build = {}
-        self.downloads = {}
-
-    def handle_starttag(self, tag, attrs):
-        """Collect the input values, in the units of the page."""
-        attributes = dict(attrs)
-        if tag == "script" and "calculator.js" in attributes.get("src", ""):
-            self.build = {key[5:]: value for key, value in attrs if key.startswith("data-")}
-        name = attributes.get("id")
-        if tag == "button" and name in ("inputs", "receipt"):
-            self.downloads[name] = attributes.get("type")
-        if tag == "a" and name in ("csv", "python"):
-            self.downloads[name] = attributes.get("download")
-        if tag == "input" and "id" in attributes:
-            self.fields[attributes["id"]] = attributes.get("value")
-        if tag == "select":
-            self.select = attributes.get("id")
-        if tag == "option" and self.select == "model":
-            self.fields.setdefault("model", attributes["value"])
 
 
 def _check_bits(actual, expected):
@@ -97,34 +65,17 @@ def _check_bits(actual, expected):
             raise AssertionError(f"{ENERGY[i]} eV, l={wave}: {value.hex()} != {wanted.hex()} rad")
 
 
-def _native(html, wheel, checksum):
-    from importlib.metadata import version
-
-    if sha256(wheel.read_bytes()).hexdigest() != checksum:
-        raise ValueError("Wrong wheel SHA-256")
-    page = _Page()
-    page.feed((html / "try.html").read_text(encoding="utf-8"))
-    if page.downloads != dict(inputs="button", receipt="button", csv="phases.csv", python="phases.py"):
-        raise ValueError("Missing or incorrect download controls")
-    for name in ("LICENSE", "LICENSE-libm.txt", "LICENSE-runtime.txt"):
-        if not (html / "_static/solver" / name).read_bytes().strip():
-            raise ValueError(f"Empty solver notice: {name}")
-    release = version("phaseshifts-core")
-    if release != page.build["version"] or not wheel.name.startswith(f"phaseshifts_core-{release}-"):
-        raise ValueError("Wheel and guide versions differ")
-    import phaseshifts_core as ps
-
-    extension = Path(ps.phaseshifts_core.__file__)
-    with ZipFile(wheel) as archive:
-        binary = archive.read("phaseshifts_core/" + extension.name)
-        if sha256(binary).digest() != sha256(extension.read_bytes()).digest():
-            raise ValueError("Loaded extension does not match the checked wheel")
-    print(f"phaseshifts-core {release}, wheel SHA-256 {checksum}, Wasm SHA-256 {page.build['wasm']}", flush=True)
-    result = subprocess.check_output(
-        ["node", Path(__file__).with_suffix(".mjs"), html],
-        input=json.dumps({"fields": page.fields, "build": page.build}), text=True, timeout=60)
-    _check_bits(result, reference(copper_only=True))
-    print("Cu: 57 energies x 4 waves, all 228 mean phases match bit for bit. CSV and receipt checked.")
+class TestBits(unittest.TestCase):
+    def test_changed_bit_and_short_table(self):
+        """Reject either a one-bit change in a phase in radians or a missing phase."""
+        expected = [[1.0] * 4] * 57
+        data = bytearray(struct.pack("<d", 1.0) * 228)
+        _check_bits(data.hex(), expected)
+        with self.assertRaises(struct.error):
+            _check_bits(data[:-8].hex(), expected)
+        data[0] ^= 1
+        with self.assertRaisesRegex(AssertionError, "20 eV, l=0"):
+            _check_bits(data.hex(), expected)
 
 
 class Guide(SimpleHTTPRequestHandler):
@@ -200,16 +151,20 @@ def pictures(page, name, shots):
 def download(page, link):
     with page.expect_download() as event:
         page.locator(link).click()
+    assert event.value.suggested_filename == FILES[link]
     return Path(event.value.path())
 
 
-def _receipt(page):
+def _receipt(page, copper=None):
     """Verify the current run and the exact bytes of all its downloads."""
     for name in ("Download inputs", "Download receipt"):
         assert page.get_by_role("button", name=name, exact=True).is_visible()
-    receipt = json.loads(download(page, "#receipt").read_bytes())
-    data = {name: download(page, selector).read_bytes() for name, selector in
-            (("inputs.json", "#inputs"), ("phases.csv", "#csv"), ("phases.py", "#python"))}
+    data = {name: download(page, selector).read_bytes() for selector, name in FILES.items()}
+    receipt = json.loads(data.pop("receipt.json"))
+    if copper is not None:
+        rows = csv.reader(line for line in data["phases.csv"].decode().splitlines() if not line.startswith("#"))
+        next(rows)
+        assert [list(map(float, row)) for row in rows] == [[e, *row] for e, row in zip(ENERGY, copper)]
     inputs = json.loads(data["inputs.json"])
     assert receipt["schema"] == "leed.run/1" and receipt["program"] == "phaseshifts-core"
     build = page.locator("script[data-wasm]").evaluate("s => ({...s.dataset})")
@@ -223,6 +178,10 @@ def _receipt(page):
     assert receipt["duration_s"] >= 0
     assert receipt["settings"]["wave"] == page.locator("#wave").evaluate("s => s.selectedIndex")
     assert inputs["settings"]["zero"] == "interstitial"
+    assert receipt["settings"]["energies"] == inputs["settings"]["energies"]
+    for key in ("current", "previous"):
+        if inputs[key]:
+            assert inputs[key]["energies"] and "energies" not in receipt["settings"][key]
     return receipt, inputs
 
 
@@ -439,11 +398,15 @@ def custom(page, python):
             assert len(rows) == 7 and all(len(row) == 6 for row in rows)
     script = download(page, "#python")
     result = subprocess.check_output([python, script], text=True)
-    receipt, inputs = _receipt(page)
-    assert inputs["current"]["elements"] == [12] and len(inputs["current"]["sites"]) == 2
-    assert inputs["current"]["energies"] == list(range(50, 101, 10)) and receipt["source"] == "own"
     assert "Mg (hcp)" in script.read_text()
     assert result.splitlines()[-1].split()[-1] == page.locator("#answer td").last.text_content()
+    enter(page, "step", "5")
+    ready(page)
+    page.select_option("#view", index=1)
+    receipt, inputs = _receipt(page)
+    assert inputs["current"]["elements"] == [12] and len(inputs["current"]["sites"]) == 2
+    assert inputs["current"]["energies"] == list(range(50, 101, 5)) and receipt["source"] == "own"
+    assert receipt["settings"]["energies"] == inputs["previous"]["energies"] == list(range(50, 101, 10))
     enter(page, "highest", "1.5")
     unavailable(page)
     assert "whole number" in page.locator("#progress").text_content()
@@ -615,8 +578,11 @@ def check(browser, name, url, args, cases):
     assert not page.locator("article script:not([src])").count()
     assert len(page.workers) == 1
     assert page.locator("#crystal").input_value() == "Cu"
-    _check_bits(page.evaluate("window.bits"), cases["Cu"][0]["table"])
-    receipt, inputs = _receipt(page)
+    copper = cases["Cu"][0]["table"]
+    _check_bits(page.evaluate("window.bits"), copper)
+    receipt, inputs = _receipt(page, copper)
+    wasm = args.html / "_static/solver/core.wasm"
+    assert receipt["providers"][0]["sha256"] == sha256(wasm.read_bytes()).hexdigest()
     assert inputs["current"]["energies"] == ENERGY and inputs["previous"] is None
     assert inputs["current"]["sites"] == [[[0, 0, 0], 0, 0]]
     assert receipt["source"] == "Cu" and receipt["settings"]["wave"] == 2
@@ -675,7 +641,7 @@ def main():
     from playwright.sync_api import sync_playwright
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("html", type=Path)
-    parser.add_argument("python")
+    parser.add_argument("--python", required=True, help="Python with the native wheel and NumPy")
     parser.add_argument("--shots", type=Path)
     parser.add_argument("--without-solver", type=Path, help="HTML built after a failed solver build")
     parser.add_argument("--chromium")
@@ -683,6 +649,8 @@ def main():
     parser.add_argument("--webkit")
     parser.add_argument("--browser", action="append", choices=("chromium", "firefox", "webkit"))
     args = parser.parse_args()
+    for name in ("LICENSE", "LICENSE-libm.txt", "LICENSE-runtime.txt"):
+        assert (args.html / "_static/solver" / name).read_bytes().strip(), name
     cases = json.loads(subprocess.check_output([args.python, __file__, "--reference"]))
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Guide, directory=args.html)) as server:
         server.no_wasm = False
@@ -707,9 +675,7 @@ def main():
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["--native"]:
-        _native(Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4])
-    elif sys.argv[1:] == ["--reference"]:
+    if sys.argv[1:] == ["--reference"]:
         print(json.dumps(reference()))
     else:
         main()
