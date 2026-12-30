@@ -98,7 +98,9 @@ accepts one block per element or one per site and element. After ``--expect``, l
 in the order your calculation expects, as shown in
 `Phaseshifts-plots.pdf <https://www.viperleed.org/0.14.1/content/calc/files/supp/phaseshiftplots.html>`_.
 Every block needs its own known source. Give the sources in any order.
-If you convert with ``phsh.py --format viperleed``, there is one file for each site beside ``PHASESHIFTS``.
+If you convert with ``phsh.py --format viperleed``, there is one file ``*.phs`` for each site beside ``PHASESHIFTS``.
+It can stop at a lower l than ``PHASESHIFTS``. Then give the table from which it was made (``*.ph``, in the
+folder of ``--tmpdir``).
 
 .. code-block:: text
 

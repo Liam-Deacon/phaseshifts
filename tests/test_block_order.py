@@ -115,7 +115,11 @@ def test_file_with_more_phases_than_source_does_not_match(check):
     _table("a.ph", -0.123449, highest=2)
     _write("a.ph", highest=2)
     _write("a.ph", output="short.phs", highest=1)
-    assert check("--expect top:Cu --source top:Cu=short.phs") == "1 top:Cu  missing\n"
+    assert check("--expect top:Cu --source top:Cu=short.phs") == (
+        "1 top:Cu  missing\ntop:Cu: the source stops at l = 1, the file goes to l = 2. "
+        "It cannot be compared. Give the table with all phases.\n"
+    )
+    assert check("--expect top:Cu --source top:Cu=a.ph", 0) == "1 top:Cu  in order\n"
 
 
 @pytest.mark.parametrize("first,second", [("27.21", "27.2115"), ("27.21135", "27.21137"), ("27.21135", "27.21334")])

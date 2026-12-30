@@ -104,6 +104,11 @@ def _sources(expected, sources, reference):
                 f"{key}: the source goes to l = {highest}, the file to l = {limit}. "
                 f"Compared up to l = {limit}, the rest cannot be checked."
             )
+        elif highest < limit:
+            notes.append(
+                f"{key}: the source stops at l = {highest}, the file goes to l = {limit}. "
+                "It cannot be compared. Give the table with all phases."
+            )
         same_grid = len(rows) == len(reference) and all(
             ref[0] - tolerance <= row[0] <= ref[0] + tolerance for row, ref in zip(rows, reference)
         )
