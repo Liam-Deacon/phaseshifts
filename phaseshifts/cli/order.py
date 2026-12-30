@@ -90,7 +90,7 @@ def _continuous(table):
 
 def _sources(expected, sources, reference):
     """Compare on the file's grid, allowing the writer's energy tolerance and half a printed step."""
-    records, tables, notes = {}, defaultdict(list), []
+    records, tables, notes, printed = {}, defaultdict(list), [], False
     limit = len(reference[0]) - 2
     tolerance = conphas._SAME_ENERGY / conphas.HARTREE + 0.00005
     for item in sources:
@@ -102,15 +102,20 @@ def _sources(expected, sources, reference):
         if highest > limit:
             notes.append(
                 f"{key}: the source goes to l = {highest}, the file to l = {limit}. "
-                f"Compared up to l = {limit}, as the writer does."
+                f"Compared up to l = {limit}, the rest cannot be checked."
             )
         same_grid = len(rows) == len(reference) and all(
             ref[0] - tolerance <= row[0] <= ref[0] + tolerance for row, ref in zip(rows, reference)
         )
+        printed = printed or [round(row[0], 4) for row in rows] == [ref[0] for ref in reference]
         phases = tuple(tuple(round(x, 4) for x in row[1 : limit + 2]) for row in rows) if same_grid else ()
         tables[key].append(phases)
     if any(not re.fullmatch(r"[^\s:=]+:[^\s:=]+", key) for key in expected + list(tables)):
         raise ValueError("Give each name as SITE:ELEMENT")
+    if tables and not printed:
+        # The writer copies the energies of its first source.
+        notes.append("None of the sources has exactly the energies of the file, so none can be its first source.")
+        tables = defaultdict(list, {key: [()] * len(entries) for key, entries in tables.items()})
     return tables, notes
 
 

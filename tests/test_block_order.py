@@ -94,7 +94,7 @@ def test_phsh_cuts_to_the_shorter_source(check, capsys, highest, limit):
     expected = (
         "1 top:Cu  in order\n2 bulk:Cu  in order\n"
         f"top:Cu: the source goes to l = {highest}, the file to l = {limit}. "
-        f"Compared up to l = {limit}, as the writer does.\n"
+        f"Compared up to l = {limit}, the rest cannot be checked.\n"
     )
     assert check(f"{ORDER} {SOURCES}", 0) == expected
     assert check(f"{ORDER} --source top:Cu=a.phs bulk:Cu=b.phs", 0) == expected
@@ -145,6 +145,19 @@ def test_inclusive_energy_limits(check, energy):
     source = Path("b.ph")
     source.write_text(source.read_text().replace("54.42", energy))
     assert check(f"{ORDER} {SOURCES}", 0).count("in order") == 2
+
+
+@pytest.mark.parametrize("options", [f"{ORDER} {SOURCES}", "--expect top:Cu --source top:Cu=a.ph"])
+def test_one_source_must_have_the_energies_of_the_file(check, options):
+    # 1.0001 Hartree is within the tolerance for each source, but the writer copies the energies of the first one.
+    if options.count(":Cu") == 2:
+        _write("a.ph")
+    text = TARGET.read_text()
+    assert "in order" in check(options, 0)
+    TARGET.write_text(text.replace("1.0000\n", "1.0001\n"))
+    assert TARGET.read_text() != text
+    out = check(options)
+    assert "missing" in out and "in order" not in out and "None of the sources has exactly the energies" in out
 
 
 def test_extra_energy_is_not_ignored(check):
