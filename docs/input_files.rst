@@ -118,7 +118,8 @@ Hartree or rad), so two different sources can print the same numbers. Their orde
 
 The command trusts your labels and numbers the blocks in ``--expect`` order.
 Two blocks in each other's place are ``exchanged``. Any other wrong place reads ``found in block n``.
-The exit code is 0 if each block agrees with its source in everything that the file contains, 1 for a discrepancy or uncertainty and 2 for bad input.
+The exit code is 0 if each block agrees with its source in everything that the file contains, 1 for a discrepancy or
+uncertainty and 2 for bad input.
 
 Intermediate outputs
 ~~~~~~~~~~~~~~~~~~~~
