@@ -22,6 +22,18 @@ def main():
     )
     phsh_parser.add_argument("phsh_args", nargs=argparse.REMAINDER)
 
+    order = subparsers.add_parser(
+        "check-order",
+        help="Check the order of ViPErLEED blocks without writing files",
+        description="Give the expected block order and the source for each site and element, in any source order.",
+        epilog="Exit 0 for a complete match, 1 for a discrepancy or uncertainty, 2 for invalid input.",
+    )
+    order.add_argument("file", help="Combined PHASESHIFTS file")
+    order.add_argument("--expect", nargs="+", action="extend", default=[], metavar="SITE:ELEMENT", help="Block order")
+    order.add_argument(
+        "--source", nargs="+", action="extend", default=[], metavar="SITE:ELEMENT=FILE", help="One file per occupant"
+    )
+
     # atorb subcommand
     atorb_parser = subparsers.add_parser("atorb", help="Generate atomic orbital input files for all known elements")
     atorb_parser.add_argument(
@@ -73,6 +85,14 @@ def main():
         return 0
 
     args = parser.parse_args()
+
+    if args.command == "check-order":
+        from phaseshifts.cli.order import check_order
+
+        try:
+            return check_order(args.file, args.expect, args.source)
+        except (OSError, ValueError, OverflowError) as error:
+            order.error(str(error))
 
     if args.command == "atorb":
         import os

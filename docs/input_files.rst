@@ -80,8 +80,37 @@ Primary outputs
   - ``cleed`` writes ``*.phs`` and copies to ``$CLEED_PHASE`` when set.
   - ``curve`` writes ``*.cur`` for plotting.
   - ``viperleed`` writes the file ``PHASESHIFTS`` for ViPErLEED with all atom types. The order is on the screen.
-    ViPErLEED expects the order of the elements in ``POSCAR``. There is also one file ``*.phs`` for each type.
+    There is also one file ``*.phs`` for each type.
   - ``none`` writes ``*.phs`` with only the numbers, without the first line which CLEED needs.
+
+Check the block order for ViPErLEED
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Before sharing a file, check which block belongs to each site. The ViPErLEED
+`PHASESHIFTS guide <https://www.viperleed.org/0.14.1/content/calc/files/input/phaseshifts.html#format>`_
+describes a block for each site and each element that can occupy it. It gives no general sorting rule.
+Use the order shown by
+`Phaseshifts-plots.pdf <https://www.viperleed.org/0.14.1/content/calc/files/supp/phaseshiftplots.html>`_
+for your structure. List each occupant of a mixed site separately.
+
+.. code-block:: text
+
+    phaseshifts check-order PHASESHIFTS --expect top:Cu top:Ni bulk:Cu \
+        --source top:Ni=Ni_top.phs bulk:Cu=Cu_bulk.phs top:Cu=Cu_top.phs
+
+Give the expected order first and the source files in any order. Use the individual
+ViPErLEED or CLEED files, the original ``Conphas`` tables, or recorded ``rad`` tables.
+If a source folder contains ``phases.json``, the command checks the record and file
+digests first. It trusts your labels and never changes a file.
+
+Each numbered line refers to the expected order. A match requires every energy and
+phase in the same sequence, including the same highest l. The writer prints four decimals.
+The check rounds the same way, at most 0.00005 Hartree or 0.00005 rad per value.
+Two blocks in each other's place are ``exchanged``. Any other wrong place reads ``found in block n``.
+A missing source or unmatched table is marked ``missing``. Repeated keys or blocks are
+marked ``twice``. Without labels, or when two sources round to the same numbers, the
+order cannot be decided. The exit code is 0 only for a complete match, 1 for a
+discrepancy or uncertainty, and 2 for bad input.
 
 Intermediate outputs
 ~~~~~~~~~~~~~~~~~~~~
