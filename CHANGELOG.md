@@ -17,7 +17,11 @@ Do you still use a version below 1? [The page for the upgrade][upgrade] has a re
 
 ### Added
 
-`phaseshifts check-order` checks the blocks of a ViPErLEED `PHASESHIFTS` file against named sources without changing it.
+`phaseshifts check-order` checks the blocks of a ViPErLEED `PHASESHIFTS` file against named
+sources without changing it.
+
+The [browser calculator][calculator] can save the inputs and a receipt with the
+library version and checksums of the calculation files.
 
 [Calculate phases for a crystal, an isolated slab or a surface on a substrate][phase-origin].
 Choose the same free-atom models as `phsh`. One record covers the set of files and gives the
@@ -25,6 +29,9 @@ largest phase difference for each group sharing a file. The optional cache reuse
 the whole set and repeats its warnings. The cache key contains all inputs, the package
 version and the library build. The dftatom adapter checks the radial density,
 electron count and near-nucleus slope without running the driver.
+
+`phaseshifts.record_diff.compare_records` lists the inputs and warnings which differ between two of these sets.
+A new page compares [the sources of atomic densities and potentials][density-sources], with units and limits.
 
 ## [2.0.0] - 2026-12-29
 
@@ -322,6 +329,7 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
 [phase-origin]: https://liam-deacon.github.io/phaseshifts/phase_origin.html
+[density-sources]: https://liam-deacon.github.io/phaseshifts/density_sources.html
 [upgrade]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html
 [faults]: https://liam-deacon.github.io/phaseshifts/corrected_faults.html
 [file-version]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#with-which-version-was-a-file-made

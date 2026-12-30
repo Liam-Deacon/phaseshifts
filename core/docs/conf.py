@@ -2,6 +2,7 @@
 
 import os
 import tomllib
+from hashlib import sha256
 from importlib.metadata import version as installed_version
 from pathlib import Path
 
@@ -54,12 +55,15 @@ def setup(app):
             if not doc[part]:
                 raise ExtensionError(f"{name} needs a {part} section")
 
-    if (root / "docs/_static/solver/core.wasm").is_file():
+    wasm = root / "docs/_static/solver/core.wasm"
+    if wasm.is_file():
         app.tags.add("solver")
 
     def calculator(app, pagename, templatename, context, doctree):
         if pagename == "try" and app.tags.has("solver"):
-            app.add_js_file("calculator.js", type="module")
+            identity = {"data-version": release, "data-wasm": sha256(wasm.read_bytes()).hexdigest(),
+                        "data-commit": os.environ.get("GITHUB_SHA", "")}
+            app.add_js_file("calculator.js", type="module", **identity)
 
     app.connect("html-page-context", calculator)
 

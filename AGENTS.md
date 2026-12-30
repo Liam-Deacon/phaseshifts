@@ -68,6 +68,8 @@
   texts, and `pip` installs it from PyPI. `phaseshifts/core.py` is the only module which imports it. It has the units, the files and the messages, but no physics of its own.
 - The tools of the Python package leave out `core/`. Do not format it with them. After a change there, run the checks of
   `core/docs/project.rst` and `.github/workflows/core-test.yml`. The results must have the same bits on all systems.
+- Before uploading the guide, run the Chrome check in `.github/workflows/docs-build.yml`. Pass the Python
+  with the wheel built in that job via `--python`. All 228 copper phases must match bit for bit.
 - Both have the same version. `core/packaging/release.py` compares it in all files.
 - `core/PROVENANCE.md` says what was not used for the library. Do not read the programs of other authors for a change in it.
 - No option and no missing library changes the backend without a word. An error names the backend which can do it.

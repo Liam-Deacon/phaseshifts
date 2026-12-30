@@ -74,7 +74,11 @@ body:has(#calc) .header-center { min-width: 0; overflow-wrap: anywhere; }
 #feedback { display: flex; align-items: center; gap: .5rem; min-height: 2.6rem; }
 #calc #feedback button { margin-top: 0; }
 #progress { color: var(--color-brand-content); }
-#calc[aria-busy="true"] #answer[hidden]:has(polyline) { display: block; visibility: hidden; }
+#calc #answer .fields { align-items: center; margin-top: .6rem; }
+#answer button { margin: 0; }
+#answer button:disabled { color: var(--color-foreground-muted); cursor: default; }
+#receipt-error:empty { display: none; }
+#answer[aria-busy="true"][hidden]:has(polyline) { display: block; visibility: hidden; }
 #calc #facts, #before { font-size: .92rem; }
 #calc details div[role] { max-height: 18rem; overflow: auto; }
 #calc :is(td, th) { padding: .2rem min(.6rem, 1vw); text-align: right; white-space: normal; }
