@@ -47,6 +47,7 @@ without a compiler::
    running
    new_library
    phase_origin
+   density_sources
    choosing
    how_it_works
    input_files
