@@ -13,6 +13,17 @@ All versions of phaseshifts, the newest first. The form is that of [Keep a Chang
 
 Do you still use a version below 1? [The page for the upgrade][upgrade] has a recipe to copy, and a table "I used this, now I type that".
 
+## [Unreleased]
+
+### Added
+
+[Calculate phases for a crystal, an isolated slab or a surface on a substrate][phase-origin].
+Choose the same free-atom models as `phsh`. One record covers the set of files and gives the
+largest phase difference for each group sharing a file. The optional cache reuses
+the whole set and repeats its warnings. The cache key contains all inputs, the package
+version and the library build. The dftatom adapter checks the radial density,
+electron count and near-nucleus slope without running the driver.
+
 ## [2.0.0] - 2026-12-29
 
 `phsh` calculates with a new library, [`phaseshifts-core`][library]. It was written from publications, and `pip` installs it together with this package. This needs no Fortran compiler and no download of other programs. The programs of Barbieri and Van Hove are still there with `--backend bvh`.
@@ -303,10 +314,12 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 | Original program: an electron of a partly filled shell repels itself | yes          | yes          | yes   | yes   | yes            | yes   | no              |
 | Original program: [a charge is put on the nucleus][charged]          | yes          | yes          | yes   | yes   | yes            | yes   | **yes**         |
 
+[Unreleased]: https://github.com/Liam-Deacon/phaseshifts/compare/v2.0.0...HEAD
 [2.0.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
+[phase-origin]: https://liam-deacon.github.io/phaseshifts/phase_origin.html
 [upgrade]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html
 [faults]: https://liam-deacon.github.io/phaseshifts/corrected_faults.html
 [file-version]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html#with-which-version-was-a-file-made

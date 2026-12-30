@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import ModuleType
 from typing import Any, NamedTuple
 
@@ -46,6 +47,7 @@ class Calculation(NamedTuple):
     exchange: float
     notes: list[str]
 
+def _wheel() -> tuple[str, Path, str] | None: ...
 def library() -> tuple[ModuleType, str]: ...
 def energy_grid(start: float, stop: float, step: float) -> np.ndarray: ...
 def calculate(

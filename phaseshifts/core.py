@@ -9,6 +9,7 @@ On a system for which there is no library, only the functions :func:`calculate` 
 All energies count from the constant potential between the spheres of the bulk, as in the files of version 1.
 """
 
+import base64
 import copy
 import functools
 import glob
@@ -16,11 +17,13 @@ import math
 import os
 import platform
 import shutil
+import sys
 import sysconfig
 import tempfile
 import warnings
 from collections import namedtuple
 from importlib import metadata
+from pathlib import Path
 
 import numpy as np
 
@@ -151,6 +154,24 @@ class Calculation(_Calculation):
     __slots__ = ()
 
 
+@functools.lru_cache(maxsize=1)
+def _wheel():
+    """Pin the installed extension's wheel metadata before the first calculation."""
+    if "phaseshifts_core.phaseshifts_core" in sys.modules:
+        return None  # An earlier load has no verifiable build identity.
+    try:
+        dist = metadata.distribution("phaseshifts-core")
+    except metadata.PackageNotFoundError:
+        return None
+    for item in dist.files or ():
+        if not item.name.startswith("phaseshifts_core.") or not item.name.endswith((".so", ".pyd")):
+            continue
+        if item.hash and item.hash.mode == "sha256":
+            digest = base64.urlsafe_b64decode(item.hash.value + "==").hex()
+            return dist.version, Path(dist.locate_file(item)).resolve(), digest
+    return None
+
+
 def library():
     """
     Import the library.
@@ -167,6 +188,7 @@ def library():
     WrongLibraryVersion
         If it does not have all functions which are necessary here.
     """
+    _wheel()  # Remember the build before loading it, even if provenance is imported later.
     try:
         import phaseshifts_core
     except ImportError as error:

@@ -54,6 +54,18 @@ phaseshifts.core
 .. automodule:: phaseshifts.core
     :members: calculate, run, energy_grid, library, LibraryNotInstalled, AtomPhases, Calculation
 
+phaseshifts.dftatom
++++++++++++++++++++
+
+.. automodule:: phaseshifts.dftatom
+    :members: read_dftatom, radial_density
+
+phaseshifts.provenance
+++++++++++++++++++++++
+
+.. automodule:: phaseshifts.provenance
+    :members: cached_phases, phase_key, verify_record, cache_entries
+
 phaseshifts.elements
 ++++++++++++++++++++
 

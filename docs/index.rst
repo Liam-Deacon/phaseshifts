@@ -46,6 +46,7 @@ without a compiler::
    installing_phaseshifts
    running
    new_library
+   phase_origin
    choosing
    how_it_works
    input_files

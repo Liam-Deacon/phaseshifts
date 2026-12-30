@@ -12,7 +12,7 @@ TABLE = os.path.join(ROOT, "ORIGIN.md")
 
 
 def test_every_file_has_an_origin():
-    if not os.path.isdir(os.path.join(ROOT, ".git")) or not os.path.isfile(TABLE):
+    if not os.path.exists(os.path.join(ROOT, ".git")) or not os.path.isfile(TABLE):
         pytest.skip("this test needs the repository")
     try:
         output = subprocess.check_output(["git", "-C", ROOT, "ls-files", "-z"], stderr=subprocess.PIPE)
@@ -31,7 +31,7 @@ def test_every_file_has_an_origin():
 
 def test_git_ignores_no_file_of_the_package():
     """The rule for atorb_C.txt, a file of a test, also left out the example with this name."""
-    if not os.path.isdir(os.path.join(ROOT, ".git")):
+    if not os.path.exists(os.path.join(ROOT, ".git")):
         pytest.skip("this test needs the repository")
     command = ["git", "-C", ROOT, "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "phaseshifts"]
     try:
