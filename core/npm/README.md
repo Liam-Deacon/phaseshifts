@@ -19,6 +19,7 @@ The package is not in the registry of npm. It will be a file of the release at G
 [not out yet](https://github.com/Liam-Deacon/phaseshifts/blob/master/core/README.md#not-out-yet).
 Today, build it from a checkout, see
 [Building and testing from source](#building-and-testing-from-source).
+
 <!-- /until-release -->
 
 This is the first version of a new library. It was compared with published values
