@@ -91,3 +91,9 @@ changes the phases by less than 0.001 rad.
 - A Hartree-Fock atom in a Watson sphere with a radius above 5 Bohr. The
   [reasons](docs/models.rst) are in the guide.
 - Self-consistent potentials of crystals. Give one from another program to `Potential`.
+
+## Tables for one surface
+
+The crate `phsh-job` in `core/job` is new, version 0.1.0, and is not published. From the positions of one surface it gives one
+table of phases for each atom row, or a refusal with a code. It changes nothing in the library, so no result of it changes.
+[Its documentation](job/src/lib.rs) has the units and the bytes of a request and of a response.
