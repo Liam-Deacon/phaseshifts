@@ -6,9 +6,10 @@ Rust library which calculates for it.
 
 ## Four rules which never bend
 
-1. **The library in `core/` is written from publications alone.** Whoever changes its numerical code must not read
-   programs of other authors, or notes about how they work. Read [core/AGENTS.md](core/AGENTS.md) before you open any other
-   file for such a change. It says which files of this repository are such notes.
+1. **Work on the library in `core/` uses only publications and the library itself.** Whoever changes its numerical code must
+   not read programs of other authors, or notes about how they work. This repository has such notes. So if the cause of a
+   wrong number can be in `core/`, read [core/AGENTS.md](core/AGENTS.md) first, and search only in `core/`, never in the whole
+   repository. A session which has read such notes may describe the fault. A new session makes the change.
 2. **The programs of Barbieri and Van Hove and EEASiSSS are not a part of this repository.** Never add their code, their
    comments, their guide, a translation of them or a program made from them. Do not quote them, also not in a test or a
    commit message.
@@ -35,13 +36,14 @@ Some agents load only the files between the root and the folder in which they st
 
 ## Commands
 
-Work in a virtual environment (`uv` or `venv`), one for each worktree. Never install into the Python of the system.
+Make a worktree of your own for a change (`git worktree add -b <type>/<name> <folder> origin/master`), with a virtual
+environment of its own (`uv` or `venv`). Never install into the Python of the system.
 
 ```bash
 pip install -e '.[dev,test,docs,input]'  # takes the library from PyPI. For the one in core: pip install ./core/python
 pre-commit run --all-files               # no hook says "Failed"
-pytest tests/                            # the last line has no "failed" and no "error"
-pytest tests/test_origin.py::test_every_file_has_an_origin      # one test
+pytest tests/                            # ends with code 0. Read how many were skipped, and why
+pytest tests/test_origin.py::test_every_file_has_an_origin      # one test: "1 passed", not "skipped"
 python -m sphinx -W --keep-going -b html docs docs/_build/html  # "build succeeded."
 make check-archives                      # builds the wheel and the source archive, last line "0 problems"
 python core/packaging/release.py         # all versions agree, last line "publish=no". Needs Python 3.11
@@ -101,5 +103,5 @@ What can surprise you:
 
 - One concern, small commits which can be reverted, a branch and not `master`. Update the texts which your change makes wrong,
   also this file.
-- Commit with the identity which the owner expects. Look at `git config user.email` before the first push.
+- Commit with the identity which the owner expects. Look at `git config user.name` and `user.email` before the first commit.
 - Say in the text what changed, which commands ran with which result, and what you could not run.

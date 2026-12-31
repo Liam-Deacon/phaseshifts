@@ -2,7 +2,7 @@
 
 Free atoms, potentials of crystals and phase shifts, in Rust with interfaces for C, WebAssembly, JavaScript and Python.
 The rules of [the root](../AGENTS.md) hold here too, read them: nothing gets public without a clear yes of the owner, and
-numbers come first. Its tools for Python do not hold, this folder has its own.
+numbers come first. Its commands for lint and tests do not cover this folder. The commands are below.
 
 ## Independence, before you open other files
 
@@ -13,7 +13,9 @@ numbers come first. Its tools for Python do not hold, this folder has its own.
   `../tests/`, `../notebooks/`, `../porting-phshift2007-notes.ipynb`, the parts of `../CHANGELOG.md` before 2.0.0, and in
   `../docs/` the pages `corrected_faults.rst`, `changes_in_version_1.rst`, `porting_phshift2007_notes.rst`,
   `fetching_the_programs.rst`, `bvh_package.rst` and `eeasisss_package.rst`.
-- Did this session read one of them, or such a program? Then do not change numerical code. Tell the owner.
+- Search only in this folder (`rg word .` here), because a search in the whole repository prints parts of these notes.
+- Did this session read a passage of them, or such a program? Then do not change numerical code. Tell the owner. The name of
+  a file or of a test in a list does not count.
 - The tables in `notebooks/original_programs/` are only for a comparison. Never choose a method or a parameter with them.
 - Write each new source and each new package into `PROVENANCE.md`: what you used it for, and if you read all of it, only the
   abstract or nothing. Never cite what you did not check.
@@ -45,9 +47,12 @@ python/check.sh python3                                         # the wheel. Nee
   `cargo` does not have the target. `rustup` adds it only to its own `cargo`, not to one of the system.
 - For each new test add a change to the list in `tests/can_fail.py` which makes it fail. Run only this one with
   `python3 tests/can_fail.py folder first last`, two numbers in the list. If you edit a line of the source which the list
-  names, correct the list too.
+  names, correct the list too. `folder` is a new empty folder outside the checkout: the script deletes
+  `phaseshifts-can-fail` and `phaseshifts-can-fail-build` in it.
 - `include/phaseshifts.h` is written by hand. A change of the interface also belongs into `npm/src`, `python/src/lib.rs` and
   `python/phaseshifts_core.pyi`.
-- After a change in `packaging/`, run `packaging/can_fail.py`, see [docs/release.md](docs/release.md).
-- [docs/project.rst](docs/project.rst) says how to build the guide. It runs all notebooks. For the browser calculator, also
-  run the Chrome check of `../.github/workflows/docs-build.yml`: all 228 copper phases must have the bits of the wheel.
+- After a change in `packaging/`, run `packaging/can_fail.py`. It needs all built packages, so take the whole list of commands
+  from [docs/release.md](docs/release.md).
+- [docs/project.rst](docs/project.rst) says how to build the guide. It runs all notebooks. After a change of the browser
+  calculator, and before the guide is uploaded, the Chrome check of `../.github/workflows/docs-build.yml` must pass with
+  `--python` of a wheel from the same checkout: all 228 copper phases have its bits. GitHub runs it in each build.
