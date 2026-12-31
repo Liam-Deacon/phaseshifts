@@ -7,7 +7,8 @@ license = "MIT"
 description = "Free atoms, muffin-tin potentials of crystals and surfaces, and phase shifts for low-energy electron diffraction"
 repository = "https://github.com/Liam-Deacon/phaseshifts"
 documentation = "https://liam-deacon.github.io/phaseshifts/library/"
-exclude = ["/docs/notebooks"] # a link to notebooks, cargo would pack each file twice
+# docs/notebooks is a link to notebooks, cargo would pack each file twice. The other two are only for work in the repository
+exclude = ["/docs/notebooks", "/AGENTS.md", "/CLAUDE.md"]
 
 [workspace]
 members = ["python"] # built only with `-p phaseshifts-python`, see python/README.md

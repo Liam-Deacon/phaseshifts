@@ -1,99 +1,107 @@
 # AGENTS.md
 
-## Build, Lint, and Test Commands
+phaseshifts calculates how electrons scatter from the atoms of crystals and surfaces, for low-energy electron diffraction
+(LEED). `phaseshifts/` is the Python package with the commands `phsh` and `phaseshifts`. `core/` is `phaseshifts-core`, the
+Rust library which calculates for it.
 
-- **Install dependencies:** `pip install -e '.[dev,test,input]'`
-- **Best practices:**
-  Always use a Python virtual environment (venv, conda, etc.) for development and installs.
-  Prefer `uv` for managing virtual environments & packages.
-- **Never:**
-  Use `--break-system-packages` or install packages into the system Python unless absolutely necessary and explicitly confirmed by user. This prevents system breakage and ensures reproducible builds.
-- **Run all tests:** `pytest tests/ --verbose`. The tests which need the programs of Barbieri and Van Hove are
-  skipped if the programs are not installed. With `PHASESHIFTS_REQUIRE_PROGRAMS=1` they are errors.
-- **Run a single test:** `pytest tests/test_phshift2007.py::test_e2e`
-- **Lint:** `pre-commit run --all-files`. It runs Ruff, Bandit, mypy and the formatters. The settings of Ruff and mypy are in
-  `pyproject.toml`, with a reason for each rule which is switched off. The CI runs the same checks.
-- **Build wheel:** `make wheel`
-- **Build all:** `make build`
-- **Check the archives:** `make check-archives`, see `tools/check_archives.py`
-- **Clean artifacts:** `make clean`
-- **Docker build:** `make docker`
-- **Test coverage:** `pytest --cov=phaseshifts`
+## Four rules which never bend
 
-## Documentation Build Notes
+1. **Work on the library in `core/` uses only publications and the library itself.** Whoever changes its numerical code must
+   not read programs of other authors, or notes about how they work. This repository has such notes. So if the cause of a
+   wrong number can be in `core/`, read [core/AGENTS.md](core/AGENTS.md) first, and search only in `core/src` and `core/tests`,
+   never in the whole repository. A session which has read such notes may describe the fault. A new session makes the change.
+2. **The programs of Barbieri and Van Hove and EEASiSSS are not a part of this repository.** Never add their code, their
+   comments, their guide, a translation of them or a program made from them. Do not quote them, also not in a test or a
+   commit message.
+3. **Correct numbers come first.** Never change a tolerance, a limit, a recorded result or a reference file to make a
+   test pass, and never change a calculation only to please a tool. If a limit is not met, report the number and keep the result.
+4. **Nothing gets public without a clear yes of the owner.** This means a release, a tag, an upload, a start of the
+   workflow `publish-to-pypi.yaml`, and a merge or push to `master`, because each push to `master` also deploys the website.
 
-- **Documentation is generated using Sphinx**. All source files are in the `docs/` directory.
-- **Build HTML docs:**
-  Run `make html` from the `docs/` directory. Output will be in `docs/_build/html`.
-- **Build PDF docs:**
-  Run `make latexpdf` from the `docs/` directory. Output will be in `docs/_build/latex`.
-- **Clean build artifacts:**
-  Run `make clean` in `docs/` to remove all generated files.
-- **Other formats:**
-  The `docs/Makefile` supports many targets (see `make help`), including `epub`, `man`, `text`, `json`, etc.
-- **Prerequisites:**
-  Sphinx must be installed (`pip install sphinx`). If `sphinx-build` is not found, follow the error message in the Makefile to install or set your PATH.
-- **Troubleshooting:**
-  If you see "The 'sphinx-build' command was not found", ensure Sphinx is installed and available in your PATH.
-- **Advanced usage:**
-  See `docs/Makefile` for all supported build targets and options.
+## If you change X, read Y first
 
-## Documentation Tests
+Some agents load only the files between the root and the folder in which they started. So open the file yourself.
 
-- **Test documentation build:**
-  Run `pytest tests/test_docs_build.py` to verify that documentation builds successfully.
-- The test will run `make html` in the `docs/` directory and check for the output in `docs/_build/html/index.html`.
-- If Sphinx is not installed, the test will be skipped.
-- If the build fails, the test will fail and print the error output.
-- This helps ensure documentation is always buildable and up-to-date.
+| You work on                                           | Read first                                                                                          |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| anything in `core/`, also its guide and its notebooks | [core/AGENTS.md](core/AGENTS.md)                                                                    |
+| a wrong phase shift, or a change of a result          | "Results" below, and only the table and "Unreleased" at the top of [CHANGELOG.md](CHANGELOG.md)     |
+| `phaseshifts/bvh/`, `phaseshifts/eeasisss/`           | "Programs of other authors" below, and [ORIGIN.md](ORIGIN.md)                                       |
+| other files in `phaseshifts/`                         | "Python package" below                                                                              |
+| `docs/`                                               | "Documentation" below                                                                               |
+| `tests/`                                              | the first lines of `tests/conftest.py` and `tests/stand_in.py`                                      |
+| a new file in any folder                              | [ORIGIN.md](ORIGIN.md). Each file needs a row with its origin and licence                           |
+| a workflow in `.github/workflows/`                    | the comment at the top of the file                                                                  |
+| a version or a release                                | "A New Release" in [CONTRIBUTING.md](CONTRIBUTING.md), [core/docs/release.md](core/docs/release.md) |
 
-## Code Style Guidelines
+## Commands
 
-- **Imports:** Use absolute imports; group stdlib, third-party, and local imports separately.
-- **Formatting:** Follow PEP8; max line length 120.
-- **Types:** Use type hints where possible, especially for public APIs.
-- **Naming:** Use snake_case for functions/variables, PascalCase for classes.
-- **Error Handling:** Prefer explicit exceptions; use custom exceptions for CLI errors.
-- **Tests:** Place in the `tests/` directory; use `pytest` or `unittest`.
-- **Docstrings:** Use the NumPy style. Everything on the page `docs/modules.rst` needs complete sections, because the
-  build of the documentation checks them with numpydoc and stops at a warning. Other functions need one line. The files
-  `*.pyi` have only types. mypy compares them with `tests/test_types.py`, which uses the package as a user does.
-- **Compatibility:** Support Python 3.9 and later with only NumPy. Every public name of the older versions is in
-  `tests/old_interface.txt`, and `tests/test_compatibility.py` checks it.
-- **Pre-commit:** Run `pre-commit` and `pytest` before commits.
+Make a worktree of your own for a change (`git worktree add -b <type>/<name> <folder> origin/master`), with a virtual
+environment of its own (`uv` or `venv`). Never install into the Python of the system.
 
-## The library phaseshifts-core
+```bash
+pip install -e '.[dev,test,docs,input]'  # takes the library from PyPI. For the one in core: pip install ./core/python
+pre-commit run --all-files               # no hook says "Failed"
+pytest tests/                            # ends with code 0. Read how many were skipped, and why
+pytest tests/test_origin.py::test_every_file_has_an_origin      # one test: "1 passed", not "skipped"
+python -m sphinx -W --keep-going -b html docs docs/_build/html  # "build succeeded."
+make check-archives                      # builds the wheel and the source archive, last line "0 problems"
+python core/packaging/release.py         # all versions agree, last line "publish=no". Needs Python 3.11
+```
 
-- `phsh` calculates with it since version 2.0. Its source is in `core/`, with its own tests, checks and
-  texts, and `pip` installs it from PyPI. `phaseshifts/core.py` is the only module which imports it. It has the units, the files and the messages, but no physics of its own.
-- The tools of the Python package leave out `core/`. Do not format it with them. After a change there, run the checks of
-  `core/docs/project.rst` and `.github/workflows/core-test.yml`. The results must have the same bits on all systems.
-- Before uploading the guide, run the Chrome check in `.github/workflows/docs-build.yml`. Pass the Python
-  with the wheel built in that job via `--python`. All 228 copper phases must match bit for bit.
-- Both have the same version. `core/packaging/release.py` compares it in all files.
-- `core/PROVENANCE.md` says what was not used for the library. Do not read the programs of other authors for a change in it.
+Run lint and tests after each change of code, and before each commit. `Makefile` has more targets, each with a comment.
+What can surprise you:
+
+- The tests check the installed package. If this is an editable install of another worktree, they check that one without a
+  word. `PHASESHIFTS_TEST_USE_SOURCE=1` takes the source of this folder.
+- Black formats Python, with 120 characters. Do not run `ruff format`, it formats some files in another way. mypy always
+  checks the whole package.
+- The hooks leave out `core/`, `notebooks/data/`, `phaseshifts/examples/`, `docs/extra/` and all files in `tests/` which are not
+  Python. Each character matters there, so do not format them.
+- `tests/test_origin.py` sees only files which git knows. Run it after `git add`.
+
+## Results
+
+- `phaseshifts/core.py` is the only module which imports the library. It has the units, the files and the messages, but no
+  physics. Correct wrong physics in `core/`.
+- First write a test which shows the fault, with a formula or a published value. Then correct the cause.
+- If a result changes, write into "Unreleased" of `CHANGELOG.md` how large the change is and who has to calculate again. Say
+  it in the pull request too. If no result changes, say that.
 - No option and no missing library changes the backend without a word. An error names the backend which can do it.
-- Tests which need the library are skipped without it. `tests/test_installation.py` installs both wheels into an empty
-  environment.
+- Tests without the old programs take the recorded results of `tests/stand_in.py`. They check files and messages, and
+  prove nothing about physics. Tests which need the library are skipped without it, so read the number of skipped tests.
 
-## The programs of Barbieri and Van Hove, and EEASiSSS
+## Python package
 
-- The backends `bvh` and `eeasisss` use programs of other authors. They are not a part of this repository, everybody gets them from the authors. Never
-  add their code, their comments, their guide, a translation of them or a program made from them, and do not quote them
-  in a commit message. `ORIGIN.md` says where each file is from.
-- The command `phaseshifts fetch-bvh` fetches the official package on the computer of the user. Nothing is fetched at
-  an installation or at an import, and never in the CI.
-- `phaseshifts.bvh` starts these programs. The rest of the package uses only the functions of this module.
-- `phaseshifts.eeasisss` does the same for EEASiSSS of 2021. The user saves its file by hand, because the publisher
-  does not allow programs to fetch it. The other version of EEASiSSS is used only through an installed ViPErLEED. Always
-  say which version made a result.
-- Tests without the programs take the recorded results of `tests/stand_in.py`.
-- Correct numbers come first. Write down each correction which changes a result in `CHANGELOG.md`,
-  with its size, and say there who has to calculate again.
+- Python 3.9 and later, with only NumPy and the library. All other packages are optional.
+- `tests/old_interface.txt` has each public name of the older versions. A name works, or it gives a clear warning or error.
+  `tests/test_compatibility.py` has the check sum of this list, so do not edit it.
+- The types are in the files `*.pyi`. Change them together with the code, and use a new name in `tests/test_types.py`.
+- Everything on the page `docs/modules.rst` needs a complete NumPy docstring with units. The build of the documentation
+  stops if a section is missing. Other functions need one line.
+- Errors are explicit exceptions, and the commands have their own ones. [CONTRIBUTING.md](CONTRIBUTING.md) has the style.
 
-## Agentic Coding Guidelines
+## Documentation
 
-- Always run lint and tests after code changes.
-- Prefer small, incremental commits with clear messages.
-- If modifying build/test infra, update this file.
-- If Cursor or Copilot rules are added, include them here.
+- `docs/` has the pages of the Python package. The guide of the library is in `core/docs/`, with its own rules.
+- Each Markdown file in `docs/` becomes a page of the website, without a warning. So put notes for developers somewhere
+  else.
+- `make html` in `docs/` does not stop at a warning, GitHub does. Take the command above. `make help` there shows other
+  formats.
+- `CHANGELOG.md`, `CONTRIBUTING.md` and `CODE_OF_CONDUCT.md` are pages of the website too.
+
+## Programs of other authors
+
+- `phaseshifts fetch-bvh` fetches the programs on the computer of the user. Run it only if the user asks for it. Nothing is
+  fetched at an installation, at an import or in the CI. With `PHASESHIFTS_REQUIRE_PROGRAMS=1` a test without them is an error.
+- `phaseshifts.bvh` starts these programs. Corrections have line numbers, check sums and new text of our own, never a line
+  of the programs.
+- `phaseshifts.eeasisss` starts EEASiSSS of 2021. The user saves its file by hand, because the publisher does not allow
+  programs to fetch it. The version of 2006 is used only through an installed ViPErLEED. Always say which one made a result.
+
+## Before a pull request
+
+- One concern, small commits which can be reverted, a branch and not `master`. Update the texts which your change makes wrong,
+  also this file.
+- Commit with the identity which the owner expects. Look at `git config user.name` and `user.email` before the first commit.
+- Say in the text what changed, which commands ran with which result, and what you could not run.
