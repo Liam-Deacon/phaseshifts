@@ -90,14 +90,15 @@ def table(value=0.0, column=2):
         ([1, 2], table(), 7, 0.1),
         ([1], np.zeros((1, 3)), 1, 0.1),
         ([1, 1], table(), 1, 0.1),  # one energy two times
+        ([1, 2, 2], [[0, 0.01], [0, 0.02], [0, 0.6]], 0, 0.1),  # which one is the last?
+        ([1, 2], table(1e16), 1, 0.1),  # its rounding error is larger than pi
+        ([1, 2], table(-1001.0), 1, 0.1),
         ([], np.empty((0, 3)), 1, 0.1),
         ([1, np.nan], table(), 1, 0.1),
         ([1, np.inf], table(), 1, 0.1),
         ([1, 2], table(np.nan), 1, 0.1),
         ([1, 2], table(-np.inf), 1, 0.1),
         ([1, 2], table(np.nan, column=0), 1, 0.1),  # also in an l which is not left out
-        ([1, 2], table(), 1, np.nan),
-        ([1, 2], table(), 1, np.inf),
     ],
 )
 def test_cannot_say(energies, phases, l, tolerance):
@@ -109,12 +110,19 @@ def test_cannot_say(energies, phases, l, tolerance):
 
 
 @pytest.mark.parametrize(
-    "energies, phases, l",
-    [([1, 2], np.zeros(3), 0), ([1, 2, 3], np.zeros((2, 3)), 0), ([1, 2], np.zeros((2, 3)), -1)],
+    "energies, phases, l, tolerance",
+    [
+        ([1, 2], np.zeros(3), 0, 0.1),
+        ([1, 2, 3], np.zeros((2, 3)), 0, 0.1),
+        ([1, 2], np.zeros((2, 3)), -1, 0.1),
+        ([1, 2], np.zeros((2, 3)), 0.5, 0.1),
+        ([1, 2], np.zeros((2, 3)), 2.5, 0.1),  # above the last l, so no slice refuses it
+        *(([1, 2], np.zeros((2, 3)), 0, wrong) for wrong in (np.nan, np.inf, -0.1, 0, 1e-13, 1.6)),
+    ],
 )
-def test_wrong_input(energies, phases, l):
-    with pytest.raises(ValueError):
-        audit(energies, phases, l, 0.1)
+def test_wrong_input(energies, phases, l, tolerance):
+    with pytest.raises((ValueError, TypeError)):
+        audit(energies, phases, l, tolerance)
 
 
 def test_a_file_which_the_reader_refuses_gives_no_answer(tmp_path):

@@ -34,7 +34,7 @@ electron count and near-nucleus slope without running the driver.
 A new page compares [the sources of atomic densities and potentials][density-sources], with units and limits.
 
 An example, [`channel_audit`][channel-audit], shows the largest phase above a highest l at all energies of a table.
-`-l auto` looks at the highest energy only.
+`-l auto` chooses with the highest energy.
 
 ## [2.0.0] - 2026-12-29
 

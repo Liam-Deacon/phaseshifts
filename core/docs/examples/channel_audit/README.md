@@ -1,8 +1,8 @@
 # Were enough angular momenta used, at every energy?
 
 You calculated phase shifts up to a highest `l`. This example says how large the ones above it are, at all energies of
-a table. The option `lmax="auto"` of `phsh` judges this at the highest energy only. High `l` usually grow with the
-energy, but a resonance at a lower energy does not show there.
+a table. `phsh -l auto` chooses the highest `l` with the highest energy of the range. More partial waves reach the atom
+there, so this is usually the right place to look. It can miss a resonance at a lower energy.
 
 ## The table
 
@@ -11,7 +11,7 @@ The table must be wider than the `l` in question. Calculate it with a larger hig
 
 The script reads these tables with the reader of the package (`phaseshifts.conphas.Conphas.load_data`). It does not
 read the files `*.phs`. For other sources call `audit(energies_ev, phases_rad, l, tolerance)` with arrays, for example
-with `mean_rad` of `phaseshifts_core.phases`.
+with `mean_rad` of `phaseshifts_core.phases`. The energies must be in eV.
 
 ## A worked example
 
@@ -32,10 +32,12 @@ largest left out phase, highest energy: 0.004000 rad at 100 eV, l = 3
 
 - `below the tolerance at all given energies`
 - `above the tolerance`, with the largest phase, its energy and its `l`
-- `cannot say`: the table has no `l` above the one in question, it has fewer than two energies, or a value is not finite
+- `cannot say`: the table has no `l` above the one in question, fewer than two energies or an energy twice, or a phase
+  is not finite or above 1000 rad
 
-The size of a phase is taken modulo pi. A size equal to the tolerance counts as above, also if it is less than
-1e-12 rad below it because of rounding. A file has rounded numbers, so near the tolerance their last digit matters.
+A file with a word instead of a number, also `nan`, gives an error. The size of a phase is taken modulo pi. A size which
+is equal to the tolerance, or less than 1e-12 rad below it, counts as above, because adding pi changes the last bits of
+a number. A file has rounded numbers, so near the tolerance their last digit matters.
 
 ## What the answer does not say
 

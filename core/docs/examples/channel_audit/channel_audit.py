@@ -6,6 +6,7 @@ The table must have more l than L. See README.md for what the answer does not sa
 """
 
 import argparse
+import operator
 from typing import NamedTuple, Optional
 
 import numpy as np
@@ -13,16 +14,11 @@ import numpy as np
 from phaseshifts.conphas import Conphas
 
 ROUNDING = 1e-12  # rad. Adding pi changes the last bits of a number, this must not change the answer
+LARGEST = 1000.0  # rad. In a larger phase the rounding error is above 1e-12 rad
 
 
 class Audit(NamedTuple):
-    """
-    The result of `audit`.
-
-    `answer` is one of three texts, and `reason` says why it is "cannot say". `largest` is (size in rad, energy in eV,
-    l) of the largest left out phase over all energies, `last` the one at the highest energy. Both are None for
-    "cannot say".
-    """
+    """The answer. `largest` and `last` are (size in rad, energy in eV, l), over all energies and at the highest one."""
 
     answer: str
     reason: str = ""
@@ -48,27 +44,29 @@ def audit(energies_ev, phases_rad, l, tolerance):
     Parameters
     ----------
     energies_ev : array_like
-        The energies. They are only reported, so another unit comes back as it is.
+        The energies in eV, each one once, in any order.
     phases_rad : array_like
         One row for each energy, one column for each l from 0, in rad. It has more columns than l + 1.
     l : int
         The highest l which was used.
     tolerance : float
-        In rad. A left out phase equal to it, modulo pi, counts as above.
-
-    Returns
-    -------
-    Audit
-        See there.
+        From 1e-9 rad to pi / 2. A left out phase equal to it, modulo pi, counts as above.
     """
+    l = operator.index(l)
     energies, phases = np.asarray(energies_ev, float), np.asarray(phases_rad, float)
     if l < 0 or energies.ndim != 1 or phases.ndim != 2 or len(phases) != len(energies):
         raise ValueError("Needed are l of 0 or more, a list of energies, and one row of phases for each energy")
+    if not 1e-9 <= tolerance <= np.pi / 2:  # no phase modulo pi is larger than pi / 2
+        raise ValueError("The tolerance must be from 1e-9 rad to pi / 2")
     reason = ""
-    if not (np.isfinite(energies).all() and np.isfinite(phases).all() and np.isfinite(tolerance)):
+    if not (np.isfinite(energies).all() and np.isfinite(phases).all()):
         reason = "a value is not finite"
-    elif len(np.unique(energies)) < 2:
+    elif len(energies) < 2:
         reason = "there are fewer than two energies"
+    elif len(np.unique(energies)) < len(energies):
+        reason = "an energy is there twice"
+    elif np.abs(phases).max(initial=0) > LARGEST:
+        reason = "a phase is above %g rad, too large to take it modulo pi" % LARGEST
     elif phases.shape[1] <= l + 1:
         reason = "the table has no l above %i" % l
     if reason:
