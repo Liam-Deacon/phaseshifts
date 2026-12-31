@@ -2,45 +2,58 @@
 
 All versions of phaseshifts, the newest first. The form is that of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-| You have a result from                                                   | Calculate again?                                                                                     | Read                                             |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| Any version, and you gave a charge to an atom (`O_-2`, `ox:`, `valence`) | **Yes, without the charge.** The original programs put it on the nucleus                             | [Charged atoms][charged]                         |
-| 1.0.1 or newer                                                           | No. But yes, if you gave it a density `at_*.i` or a potential from an older version                  | [Old densities][old-densities]                   |
-| 1.0.0                                                                    | Yes, if one atom of the structure has a partly filled shell. In two rare cases also with full shells | [1.0.1](#101---2026-12-28)                       |
-| 0.1.2-dev to 0.1.9                                                       | **Yes, always.** [Issue 1](https://github.com/Liam-Deacon/phaseshifts/issues/1) says why             | [1.0.0](#100---2026-12-27)                       |
-| 0.1.0-dev, 0.1.1-dev                                                     | Yes. The two largest faults came with 0.1.2-dev, but those of the original programs are in them      | [Before version 1](#versions-before-1)           |
-| You do not know with which                                               | The files can show it                                                                                | [How to see the version of a file][file-version] |
+**Version 2.0.0 of the package `phaseshifts` is not released.** PyPI refused it. State on 2026-12-31:
+
+| You type                       | You get from PyPI                                         |
+| ------------------------------ | --------------------------------------------------------- |
+| `pip install phaseshifts`      | Version 1.1.0, which does not use the new library         |
+| `pip install phaseshifts-core` | Version 2.0.0 of the library alone, without `phsh`        |
+| `pip install "phaseshifts>=2"` | An error, because PyPI has no such version of the package |
+
+The `phsh` of version 2.0 is only in the source of this repository. The README and the documentation say how to install
+it from there. Notebooks and older pages which still say `pip install "phaseshifts>=2.0"` do not work yet.
+
+| You have a result from                                                                                                                            | Calculate again?                                                                                     | Read                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| Any version with the original programs (the default before 2.0, now `--backend bvh`), and you gave a charge to an atom (`O_-2`, `ox:`, `valence`) | **Yes, without the charge.** The original programs put it on the nucleus                             | [Charged atoms][charged]                         |
+| 1.0.1 or newer                                                                                                                                    | No. But yes, if you gave it a density `at_*.i` or a potential from an older version                  | [Old densities][old-densities]                   |
+| 1.0.0                                                                                                                                             | Yes, if one atom of the structure has a partly filled shell. In two rare cases also with full shells | [1.0.1](#101---2026-12-28)                       |
+| 0.1.2-dev to 0.1.9                                                                                                                                | **Yes, always.** [Issue 1](https://github.com/Liam-Deacon/phaseshifts/issues/1) says why             | [1.0.0](#100---2026-12-27)                       |
+| 0.1.0-dev, 0.1.1-dev                                                                                                                              | Yes. The two largest faults came with 0.1.2-dev, but those of the original programs are in them      | [Before version 1](#versions-before-1)           |
+| You do not know with which                                                                                                                        | The files can show it                                                                                | [How to see the version of a file][file-version] |
 
 Do you still use a version below 1? [The page for the upgrade][upgrade] has a recipe to copy, and a table "I used this, now I type that".
 
 ## [Unreleased]
 
+None of this is in a release. Numbers in brackets are pull requests. No change of the calculation of phase shifts is
+among them.
+
 ### Added
 
-`phaseshifts check-density` names in one pass what a free atom from a DFT program does not yet say, and where to find it.
-Then the existing reader decides. It cannot detect a wrong name, such as another correlation model called VWN.
-[The sources page][density-sources] has the states.
+- `phaseshifts check-density` names in one pass what a free atom from a DFT program does not yet say, and where to find
+  it. Then the existing reader decides. It cannot detect a wrong name, such as another correlation model called VWN.
+  `renew_digests` renews the checksums of a completed record.
+  [The sources page][density-sources] has the states. ([#42])
+- `phaseshifts check-order` checks the blocks of a ViPErLEED `PHASESHIFTS` file against named sources without changing
+  it. ([#39])
+- The [browser calculator][calculator] can save the inputs and a receipt with the library version and checksums of the
+  calculation files. ([#38])
+- [Calculate phases for a crystal, an isolated slab or a surface on a substrate][phase-origin]. Choose the same
+  free-atom models as `phsh`. One record covers the set of files and gives the largest phase difference for each group
+  sharing a file. The optional cache reuses the whole set and repeats its warnings. The cache key contains all inputs,
+  the package version and the library build. The dftatom adapter checks the radial density, electron count and
+  near-nucleus slope without running the driver. ([#36])
+- `phaseshifts.record_diff.compare_records` lists the inputs and warnings which differ between two of these sets. A new
+  page compares [the sources of atomic densities and potentials][density-sources], with units and limits. ([#37])
+- An example, [`channel_audit`][channel-audit], shows the largest phase above a highest l at all energies of a table.
+  `phsh -l auto` chooses with the highest energy. ([#41])
 
-`phaseshifts check-order` checks the blocks of a ViPErLEED `PHASESHIFTS` file against named
-sources without changing it.
+## [2.0.0] - not released yet
 
-The [browser calculator][calculator] can save the inputs and a receipt with the
-library version and checksums of the calculation files.
-
-[Calculate phases for a crystal, an isolated slab or a surface on a substrate][phase-origin].
-Choose the same free-atom models as `phsh`. One record covers the set of files and gives the
-largest phase difference for each group sharing a file. The optional cache reuses
-the whole set and repeats its warnings. The cache key contains all inputs, the package
-version and the library build. The dftatom adapter checks the radial density,
-electron count and near-nucleus slope without running the driver.
-
-`phaseshifts.record_diff.compare_records` lists the inputs and warnings which differ between two of these sets.
-A new page compares [the sources of atomic densities and potentials][density-sources], with units and limits.
-
-An example, [`channel_audit`][channel-audit], shows the largest phase above a highest l at all energies of a table.
-`-l auto` chooses with the highest energy.
-
-## [2.0.0] - 2026-12-29
+**Only the library is public.** `phaseshifts-core` 2.0.0 is on PyPI since 2026-12-29. PyPI refused the package
+`phaseshifts` 2.0.0, so the newest `phaseshifts` there is 1.1.0. Everything below about `phsh` and the package is in the
+source of this repository (pull request [#34]) and in no release.
 
 `phsh` calculates with a new library, [`phaseshifts-core`][library]. It was written from publications, and `pip` installs it together with this package. This needs no Fortran compiler and no download of other programs. The programs of Barbieri and Van Hove are still there with `--backend bvh`.
 
@@ -78,7 +91,7 @@ These calculate with the programs of Barbieri and Van Hove as before: `phaseshif
 - Backend `core`: the tables `*.ph` in the folder of `--tmpdir` have the version of the library and the settings in their title. `Conphas` writes them into the header of the formats `cleed`, `curve` and `viperleed`.
 - Python interface: `PhaseshiftFactory("core")`.
 
-- The library can be used without this package too: `pip install phaseshifts-core`. For Rust, C, C++ and JavaScript it is in the files of the release at GitHub. It has [its own guide][guide] with six lessons, and [a calculator for the browser][calculator]. If you used version 1 from your own Python programs, see [the new names][new-names].
+- The library can be used without this package too: `pip install phaseshifts-core`. Its source for Rust, C, C++ and JavaScript is in the folder `core/`. No release at GitHub has files of it yet. It has [its own guide][guide] with six lessons, and [a calculator for the browser][calculator]. If you used version 1 from your own Python programs, see [the new names][new-names].
 - The source of the library is in the folder `core/` of this repository. Large parts of it, and of version 2.0 of this package, were made with AI tools. [Its sources][sources] say how the library was written.
 
 ### Changed
@@ -93,7 +106,7 @@ These calculate with the programs of Barbieri and Van Hove as before: `phaseshif
 
 ## [1.1.0] - 2026-12-29
 
-Phase shifts for atoms with a charge were always wrong, and now a warning says so. New pages explain how phase shifts are calculated. The other changes are for people who write programs with this package. No phase shift of version 1.0.1 changes.
+Phase shifts for atoms with a charge were always wrong, and now a warning says so. New pages explain how phase shifts are calculated. The other changes are for people who write programs with this package. No phase shift of version 1.0.1 changes. ([#29])
 
 > **Do I have to calculate again?**
 >
@@ -152,7 +165,7 @@ Phase shifts for atoms with a charge were always wrong, and now a warning says s
 
 ## [1.0.1] - 2026-12-28
 
-One more fault of the original program for atoms is corrected. It matters for everybody whose structure has an atom with a partly filled shell, and these are most elements.
+One more fault of the original program for atoms is corrected. It matters for everybody whose structure has an atom with a partly filled shell, and these are most elements. ([#28])
 
 > **Do I have to calculate again?** This is for all versions up to 1.0.0, and for the default exchange of Hartree and Fock in `phsh0` (`phsh`, `hartfock`). **Yes**, if
 >
@@ -330,11 +343,20 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 | Original program: an electron of a partly filled shell repels itself | yes          | yes          | yes   | yes   | yes            | yes   | no              |
 | Original program: [a charge is put on the nucleus][charged]          | yes          | yes          | yes   | yes   | yes            | yes   | **yes**         |
 
-[Unreleased]: https://github.com/Liam-Deacon/phaseshifts/compare/v2.0.0...HEAD
-[2.0.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.1.0...v2.0.0
+[Unreleased]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.1.0...HEAD
+[2.0.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.1.0...HEAD
 [1.1.0]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
+[#28]: https://github.com/Liam-Deacon/phaseshifts/pull/28
+[#29]: https://github.com/Liam-Deacon/phaseshifts/pull/29
+[#34]: https://github.com/Liam-Deacon/phaseshifts/pull/34
+[#36]: https://github.com/Liam-Deacon/phaseshifts/pull/36
+[#37]: https://github.com/Liam-Deacon/phaseshifts/pull/37
+[#38]: https://github.com/Liam-Deacon/phaseshifts/pull/38
+[#39]: https://github.com/Liam-Deacon/phaseshifts/pull/39
+[#41]: https://github.com/Liam-Deacon/phaseshifts/pull/41
+[#42]: https://github.com/Liam-Deacon/phaseshifts/pull/42
 [phase-origin]: https://liam-deacon.github.io/phaseshifts/phase_origin.html
 [channel-audit]: https://github.com/Liam-Deacon/phaseshifts/tree/master/core/docs/examples/channel_audit
 [density-sources]: https://liam-deacon.github.io/phaseshifts/density_sources.html

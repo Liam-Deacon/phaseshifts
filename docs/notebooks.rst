@@ -40,10 +40,23 @@ settings never downloads or builds the programs.
 .. _Phase shifts with EEASiSSS:
    https://github.com/Liam-Deacon/phaseshifts/blob/master/notebooks/eeasisss_with_viperleed.ipynb
 
+.. until-release
+   For local use keep the pictures in ``docs`` and the data in ``notebooks`` beside the tutorial.
+   In a virtual environment run::
+
+       git clone https://github.com/Liam-Deacon/phaseshifts
+       cd phaseshifts
+       pip install "phaseshifts>=2.0" notebook matplotlib
+       jupyter notebook
+
+.. now
+
 For local use keep the pictures in ``docs`` and the data in ``notebooks`` beside the tutorial.
-In a virtual environment run::
+In a virtual environment run (:ref:`version 2.0 is not out yet <not_out_yet>`)::
 
     git clone https://github.com/Liam-Deacon/phaseshifts
     cd phaseshifts
-    pip install "phaseshifts>=2.0" notebook matplotlib
+    pip install -e . notebook matplotlib
     jupyter notebook
+
+.. /until-release

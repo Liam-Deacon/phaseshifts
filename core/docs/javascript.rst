@@ -8,12 +8,20 @@ installing anything, open :doc:`the calculator <try>`.
 Install
 -------
 
-Use Node 22.12 or later. The package is not in the registry of npm.
-It is a file of the release at GitHub, and npm installs it from there:
+.. until-release
+   Use Node 22.12 or later. The package is not in the registry of npm.
+   It is a file of the release at GitHub, and npm installs it from there:
 
-.. code-block:: sh
+   .. code-block:: sh
 
-   npm install https://github.com/Liam-Deacon/phaseshifts/releases/download/v2.0.0/phaseshifts-2.0.0.tgz
+      npm install https://github.com/Liam-Deacon/phaseshifts/releases/download/v2.0.0/phaseshifts-2.0.0.tgz
+
+.. now
+
+Use Node 22.12 or later. The package is not in the registry of npm. It will be a file of the release at GitHub, which
+is `not out yet <https://github.com/Liam-Deacon/phaseshifts/blob/master/core/README.md#not-out-yet>`__. Today, build it from a checkout as below.
+
+.. /until-release
 
 Build and install locally
 -------------------------

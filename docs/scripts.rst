@@ -134,14 +134,33 @@ will produce a list of command line options::
     -V, --version         Show program's version number and exit
 
 .. note::
+   .. until-release
+      To install the optional dependencies for structured input and validation,
+      use: ``pip install "phaseshifts[input]>=2.0"``.
+
+   .. now
+
    To install the optional dependencies for structured input and validation,
-   use: ``pip install "phaseshifts[input]>=2.0"``.
+   use in a checkout: ``pip install -e ".[input]"`` (:ref:`not out yet <not_out_yet>`).
+
+   .. /until-release
 
 .. note::
-   To use EEASiSSS via ViPErLEED, install ``pip install "phaseshifts[viperleed]>=2.0"``
+   .. until-release
+      To use EEASiSSS via ViPErLEED, install ``pip install "phaseshifts[viperleed]>=2.0"``
+      and pass ``--backend viperleed`` with a POSCAR slab file and
+      ``--backend-params PARAMETERS``. For EEASiSSS of 2021 see
+      :doc:`eeasisss_package`.
+
+   .. now
+
+   To use EEASiSSS via ViPErLEED, install in a checkout ``pip install -e ".[viperleed]"``
+   (:ref:`not out yet <not_out_yet>`)
    and pass ``--backend viperleed`` with a POSCAR slab file and
    ``--backend-params PARAMETERS``. For EEASiSSS of 2021 see
    :doc:`eeasisss_package`.
+
+   .. /until-release
 
    Example::
 

@@ -7,11 +7,18 @@ no runtime dependencies. [Try it in the browser](https://liam-deacon.github.io/p
 
 ## Install
 
+<!-- until-release
 The package is not in the registry of npm. It is a file of the release at GitHub:
 
 ```sh
 npm install https://github.com/Liam-Deacon/phaseshifts/releases/download/v2.0.0/phaseshifts-2.0.0.tgz
 ```
+-->
+The package is not in the registry of npm. It will be a file of the release at GitHub, which is
+[not out yet](https://github.com/Liam-Deacon/phaseshifts/blob/master/core/README.md#not-out-yet).
+Today, build it from a checkout, see
+[Building and testing from source](#building-and-testing-from-source).
+<!-- /until-release -->
 
 This is the first version of a new library. It was compared with published values
 and with one other program for phase shifts, not with experiments. Large parts of
