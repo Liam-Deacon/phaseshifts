@@ -16,7 +16,7 @@ if Version(installed_version(project)) != Version(release):
     raise RuntimeError("Rebuild the Python wheel from this checkout.")
 
 extensions = ["sphinx.ext.autodoc", "sphinx.ext.doctest", "numpydoc", "myst_nb"]
-exclude_patterns = ["release.md"]  # for the owner of the repository
+exclude_patterns = ["release.md", "examples/channel_audit/README.md"]  # not pages of the guide
 html_theme = "furo"
 html_title = f"{project} {release}"
 html_static_path = ["_static"]

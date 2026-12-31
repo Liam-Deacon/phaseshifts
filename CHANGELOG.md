@@ -33,6 +33,9 @@ electron count and near-nucleus slope without running the driver.
 `phaseshifts.record_diff.compare_records` lists the inputs and warnings which differ between two of these sets.
 A new page compares [the sources of atomic densities and potentials][density-sources], with units and limits.
 
+An example, [`channel_audit`][channel-audit], shows the largest phase above a highest l at all energies of a table.
+`-l auto` chooses with the highest energy.
+
 ## [2.0.0] - 2026-12-29
 
 `phsh` calculates with a new library, [`phaseshifts-core`][library]. It was written from publications, and `pip` installs it together with this package. This needs no Fortran compiler and no download of other programs. The programs of Barbieri and Van Hove are still there with `--backend bvh`.
@@ -329,6 +332,7 @@ After 0.1.9 there was a development version at GitHub until 27th December 2026. 
 [1.0.1]: https://github.com/Liam-Deacon/phaseshifts/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Liam-Deacon/phaseshifts/releases/tag/v1.0.0
 [phase-origin]: https://liam-deacon.github.io/phaseshifts/phase_origin.html
+[channel-audit]: https://github.com/Liam-Deacon/phaseshifts/tree/master/core/docs/examples/channel_audit
 [density-sources]: https://liam-deacon.github.io/phaseshifts/density_sources.html
 [upgrade]: https://liam-deacon.github.io/phaseshifts/changes_in_version_1.html
 [faults]: https://liam-deacon.github.io/phaseshifts/corrected_faults.html

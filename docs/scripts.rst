@@ -197,6 +197,10 @@ not know them. When operating in this mode, the following assumptions are made:
         lmax:  <phase_shift> <lmax>
 
     for each phase shift you wish to have a different lmax to that of the default.
+
+    A phase above `<lmax>` can be larger at a lower energy. `This example
+    <https://github.com/Liam-Deacon/phaseshifts/tree/master/core/docs/examples/channel_audit>`__ checks a table at all
+    its energies.
  5. The element and oxidation of each atom in a model is guessed by reading the phase
     shift tag from the CLEED input file. For example::
 
