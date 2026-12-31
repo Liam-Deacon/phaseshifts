@@ -9,11 +9,12 @@ decided by :func:`phaseshifts.dftatom.read_dftatom` and
 import json
 import re
 from pathlib import Path
-from typing import NamedTuple
+from typing import Any, NamedTuple
 
 from phaseshifts.dftatom import _ATOM, _table, radial_density, read_dftatom
 from phaseshifts.provenance import _HEX, _digest
 
+_RELATIVITY: Any = _ATOM["relativity"]
 _GROUPS = (
     "files",
     "units and form",
@@ -44,7 +45,7 @@ _RECORD = (
     ("atom and electrons", "the input of the run", "origin.input.Z origin.input.occupations"),
     ("what the density contains", "the input of the run and the manual: what the samples hold", "spin parts core"),
     ("model", "the input and output of the run", "exchange correlation soc corrections origin.functional"),
-    ("model", "the input of the run", " ".join("relativity." + part for part in _ATOM["relativity"])),
+    ("model", "the input of the run", " ".join("relativity." + part for part in _RELATIVITY)),
     ("energy zero", "the RadialV1 record format", "zero"),
     ("grid", "the radial output of the run", "r values"),
     ("run and digests", "the run log or the installed program", "origin.program origin.version origin.revision"),
@@ -153,7 +154,7 @@ def check_handover(handover: dict, folder=".") -> Check:
     Check
         State, gaps and reason. No units.
     """
-    program, path = handover.get("program"), handover.get("path")
+    program = handover.get("program")
     if _said("program", program) and not _dftatom(program):
         return Check(
             "refused",
@@ -162,17 +163,17 @@ def check_handover(handover: dict, folder=".") -> Check:
             "For another program write a RadialV1 record and check that.",
         )
     gaps = _gaps(handover, _HANDOVER)
-    raw = None
-    if _said("path", path):
+    file, raw = Path(folder), None
+    if _said("path", handover.get("path")):
         try:
-            path = Path(folder) / path
-            raw = path.read_bytes()
+            file = file / handover["path"]
+            raw = file.read_bytes()
         except (OSError, TypeError, ValueError):
             gaps.append(Gap("files", "path", "no file can be read here", "the saved atoms table of the run"))
     if not gaps:
         names = {name.split(".")[0] for _, _, row in _HANDOVER for name in row.split()} - {"program", "path"}
         arguments = {name: handover[name] for name in names}
-        return _ask(lambda: read_dftatom(path, **arguments))
+        return _ask(lambda: read_dftatom(file, **arguments))
     if raw is not None:
         # The header's own atom and grid serve only to recognise the kind of file.
         lines = raw.decode("ascii", "replace").splitlines()[:5]
