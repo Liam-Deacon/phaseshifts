@@ -44,7 +44,7 @@ def table(folder, mode="lda"):
 def leaves(value, prefix=""):
     """Dotted names of all fields. Lists are one field each."""
     for name, item in value.items():
-        if isinstance(item, dict) and name != "relativity":
+        if isinstance(item, dict):
             yield from leaves(item, prefix + name + ".")
         else:
             yield prefix + name
@@ -75,7 +75,21 @@ def test_three_at_once(tmp_path):
     names = ["executable_sha256", "raw_sha256", "convergence.evidence"]
     result = dc.check_handover(without(table(tmp_path), *names), tmp_path)
     assert result.state == "incomplete" and items(result) == names
-    assert all(gap.where and gap.problem and gap.group for gap in result.gaps)
+    assert all(gap.problem == "not said" and gap.group for gap in result.gaps)
+    # A digest calculated from the file at hand would check nothing.
+    assert [gap.where for gap in result.gaps[:2]] == ["take it from the run log"] * 2
+
+
+@pytest.mark.parametrize("digest", ["oops", "A" * 64, "0" * 65, 98765])
+def test_malformed_digest_beside_another_gap(tmp_path, digest):
+    names = ["executable_sha256", "raw_sha256", "convergence.evidence"]
+    handover = dict(without(table(tmp_path), names[2]), executable_sha256=digest, raw_sha256=digest)
+    result = dc.check_handover(handover, tmp_path)
+    assert result.state == "incomplete" and items(result) == names
+    assert "64" in result.gaps[0].problem and str(digest) not in repr(result.gaps[0])
+    record = without(stored(), "origin.convergence.evidence")
+    record["origin"]["raw_sha256"] = digest
+    assert items(dc.check_record(record)) == ["origin.raw_sha256", "origin.convergence.evidence"]
 
 
 def test_each_handover_field(tmp_path):
@@ -195,7 +209,14 @@ def test_command(tmp_path, monkeypatch, capsys, change, code, state):
     monkeypatch.chdir(tmp_path.parent)
     found, output = run(monkeypatch, capsys, file)
     assert (found, output.splitlines()[0]) == (code, "state: " + state)
-    assert digest not in output and output.endswith(dc.LIMITS + "\n")
+    assert digest not in output
+    for sentence in (
+        "accepted means that the reader took the data, not that the density is right.",
+        "The reader cannot prove which program wrote the file or that it converged.",
+        "A potential in the file is not used.",
+        "The energy zero of the phase shifts comes from the crystal, not from the atom.",
+    ):
+        assert output.count(sentence) == 1
 
 
 def test_command_record(tmp_path, monkeypatch, capsys):
@@ -205,6 +226,10 @@ def test_command_record(tmp_path, monkeypatch, capsys):
     file = tmp_path / "record.json"
     file.write_text(json.dumps(record))
     assert run(monkeypatch, capsys, file)[0] == 0
+    # Without its schema it is still a record.
+    file.write_text(json.dumps(without(record, "schema")))
+    code, output = run(monkeypatch, capsys, file)
+    assert code == 1 and "schema: not said" in output and "intervals" not in output
 
 
 @pytest.mark.parametrize("text", [None, "[1]", '"a"', '{"z": NaN}', "{", "[" * 100000])

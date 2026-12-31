@@ -7,10 +7,12 @@ decided by :func:`phaseshifts.dftatom.read_dftatom` and
 """
 
 import json
+import re
 from pathlib import Path
 from typing import NamedTuple
 
 from phaseshifts.dftatom import _ATOM, _table, radial_density, read_dftatom
+from phaseshifts.provenance import _HEX
 
 _GROUPS = (
     "files",
@@ -41,7 +43,8 @@ _RECORD = (
     ("atom and electrons", "the input of the run", "scope Z element electrons net_charge occupations nucleus"),
     ("atom and electrons", "the input of the run", "origin.input.Z origin.input.occupations"),
     ("what the density contains", "the input of the run and the manual: what the samples hold", "spin parts core"),
-    ("model", "the input and output of the run", "exchange correlation relativity soc corrections origin.functional"),
+    ("model", "the input and output of the run", "exchange correlation soc corrections origin.functional"),
+    ("model", "the input of the run", " ".join("relativity." + part for part in _ATOM["relativity"])),
     ("energy zero", "the RadialV1 record format", "zero"),
     ("grid", "the radial output of the run", "r values"),
     ("run and digests", "the run log or the installed program", "origin.program origin.version origin.revision"),
@@ -62,6 +65,7 @@ _OTHER = (
 )
 
 LIMITS = """What no check here can tell you:
+The state accepted means that the reader took the data, not that the density is right.
 The reader cannot prove which program wrote the file or that it converged.
 A potential in the file is not used. A ground state potential is not the scattering potential of LEED.
 The energy zero of the phase shifts comes from the crystal, not from the atom."""
@@ -108,12 +112,17 @@ def _sorted(gaps):
 
 
 def _gaps(data, rows):
-    return _sorted(
-        Gap(group, item, "not said", where)
-        for group, where, names in rows
-        for item in names.split()
-        if not _said(item, _get(data, item))
-    )
+    gaps = []
+    for group, where, names in rows:
+        for item in names.split():
+            value, problem = _get(data, item), None
+            if not _said(item, value):
+                problem = "not said"
+            elif item.endswith("sha256") and not (isinstance(value, str) and re.fullmatch(_HEX, value)):
+                problem = "no SHA-256 of 64 small hex digits"
+            if problem:
+                gaps.append(Gap(group, item, problem, where))
+    return _sorted(gaps)
 
 
 def _ask(reader):
@@ -206,7 +215,7 @@ def _constant(name):
 
 def check_density(file) -> int:
     """
-    Print the checklist for a JSON file. A file with the key ``schema`` is a record.
+    Print the checklist for a JSON file. A file with ``schema``, ``origin`` or ``values`` is a record.
 
     Parameters
     ----------
@@ -222,7 +231,7 @@ def check_density(file) -> int:
     data = json.loads(file.read_text(encoding="utf-8"), parse_constant=_constant)
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object.")
-    result = check_record(data) if "schema" in data else check_handover(data, file.parent)
+    result = check_record(data) if data.keys() & {"schema", "origin", "values"} else check_handover(data, file.parent)
     print("state: " + result.state)
     group = None
     for gap in result.gaps:
