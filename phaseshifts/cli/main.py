@@ -34,6 +34,14 @@ def main():
         "--source", nargs="+", action="extend", default=[], metavar="SITE:ELEMENT=FILE", help="One file per occupant"
     )
 
+    density = subparsers.add_parser(
+        "check-density",
+        help="Name what is missing before a free-atom density can be used",
+        description="Check a RadialV1 record, or the arguments of read_dftatom, in a JSON file. Nothing is written.",
+        epilog="Exit 0 for accepted, 1 for incomplete or refused, 2 for a file which cannot be read.",
+    )
+    density.add_argument("file", help="JSON file")
+
     # atorb subcommand
     atorb_parser = subparsers.add_parser("atorb", help="Generate atomic orbital input files for all known elements")
     atorb_parser.add_argument(
@@ -93,6 +101,14 @@ def main():
             return check_order(args.file, args.expect, args.source)
         except (OSError, ValueError, OverflowError) as error:
             order.error(str(error))
+
+    if args.command == "check-density":
+        from phaseshifts.density_checklist import check_density
+
+        try:
+            return check_density(args.file)
+        except (OSError, ValueError, RecursionError) as error:
+            density.error(str(error))
 
     if args.command == "atorb":
         import os

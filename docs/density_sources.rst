@@ -53,6 +53,67 @@ For a radial potential, load the radius and potential columns into arrays.
 Pass both arrays to ``Potential``. It does not open the file. See the
 `finite well example <https://liam-deacon.github.io/phaseshifts/library/tables.html#start-from-a-potential>`_.
 
+Check what is still missing
+---------------------------
+
+``phaseshifts check-density FILE.json`` names in one pass everything which a
+free atom from a DFT program does not yet say. It writes nothing. The JSON
+file is one of two things. With the key ``schema`` it is a ``RadialV1`` record
+from any program (``tests/hydrogen-lda.json`` in the source is a complete one).
+Without it, it holds ``program``, ``path`` and the arguments of
+``read_dftatom``. A relative ``path`` starts at the folder of the JSON file.
+Only dftatom has a file reader here. From Python, use ``check_record`` or
+``check_handover`` of ``phaseshifts.density_checklist``.
+
+.. list-table:: States
+   :header-rows: 1
+   :widths: 20 40 40
+
+   * - State (exit code)
+     - Meaning
+     - What to do next
+   * - ``incomplete`` (1)
+     - Something is not said, or there is no file to read.
+     - Add what each line names, from the place it names. Run again.
+   * - ``refused`` (1)
+     - Everything asked for is there, and the reader does not take it.
+       Or the handover names another program.
+     - Read the reason. Do not change a label to make it pass.
+       For another program, write a record.
+   * - ``accepted`` (0)
+     - The reader took the data.
+     - Keep the record and the run log.
+
+Exit code 2 means that the JSON file cannot be read.
+
+This handover lacks both digests and the evidence of convergence. Its values
+are invented for the example.
+
+.. code-block:: json
+
+   {"program": "dftatom", "path": "atom.dat", "z": 1, "intervals": 2511,
+    "occupations": [[1, 0, 1.0]], "version": "1.0.4", "revision": "e49b3042",
+    "convergence": {"converged": true}}
+
+.. code-block:: console
+
+   $ phaseshifts check-density handover.json
+   state: incomplete
+   run and digests
+     executable_sha256: not said (where: take it from the run log)
+     raw_sha256: not said (where: take it from the run log)
+   convergence
+     convergence.evidence: not said (where: the run log)
+
+   What no check here can tell you:
+   The reader cannot prove which program wrote the file or that it converged.
+   A potential in the file is not used. A ground state potential is not the scattering potential of LEED.
+   The energy zero of the phase shifts comes from the crystal, not from the atom.
+
+No check here can detect a wrong *name*: another correlation model called VWN,
+another program, or a run which never converged. ``accepted`` does not show
+that these statements are true.
+
 Compare two saved sets
 ----------------------
 
