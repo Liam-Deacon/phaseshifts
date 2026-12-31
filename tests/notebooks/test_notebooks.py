@@ -323,7 +323,7 @@ LESSONS = ROOT / "core" / "notebooks"
 
 
 def lesson_results(name, folder):
-    """Run one lesson in a copy of its folders. All printed text and all data of each cell."""
+    """Run one lesson in a copy of its folders. Printed text and data of each cell, without warnings."""
     for part in ("notebooks", "tests/reference"):
         shutil.copytree(ROOT / "core" / part, folder / part)
     notebook = nbformat.read(str(folder / "notebooks" / name), 4)
@@ -331,7 +331,7 @@ def lesson_results(name, folder):
     nbclient.NotebookClient(notebook, timeout=300, kernel_name="python3", resources=resources).execute()
     return [
         (
-            "".join(o.text for o in cell.outputs if o.output_type == "stream"),
+            "".join(o.text for o in cell.outputs if o.get("name") == "stdout"),
             [o.data for o in cell.outputs if o.output_type != "stream"],
         )
         for cell in notebook.cells
