@@ -230,3 +230,17 @@ These files were written on 28 December 2026, after the calculation was finished
 `notebooks/original_programs`. Their author is the session which leads this work. It has read and corrected the older
 programs, and it wrote no part of the calculation. The files contain results of these programs (tables of numbers) and how to
 start them, but no code from them. No number of this comparison was used to choose a method or a parameter of this program.
+
+## The program phsh (crate phsh-cli, not released)
+
+`cli/` was written on 31st December 2026. It reads files of the LEED package CLEED and writes its phase shift tables. It has no
+numerical code: the calculation is the crate `phsh-job`.
+
+- Read: the pages of the CLEED manual on `.bul`, `.inp` and `.phs` files and on the keyword rules (CLEED is GPL-3.0), and
+  the lattice, energy and atom lines of its example files. The source code of CLEED was not opened.
+- Observed by running `cleed_nsym`: it reads 255 characters of a line of phase shifts and sets the missing ones to 0.
+  It starts, `csearch` and `crfac` are used by tests, with invented surfaces.
+- No text or code was copied from CLEED. Its example files are not part of this repository. One test reads them from the
+  folder `CLEED_EXAMPLES`.
+- New packages, only for this program: `serde_json` (MIT or Apache-2.0) for the JSON files and `sha2` (MIT or Apache-2.0)
+  for the hashes. The library `phaseshifts-core` does not depend on them.

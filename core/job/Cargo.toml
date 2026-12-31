@@ -1,0 +1,11 @@
+[package]
+name = "phsh-job"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+license = "MIT"
+description = "Phase shifts for one surface, from the positions of its atoms"
+publish = false
+
+[dependencies]
+phaseshifts = { package = "phaseshifts-core", path = ".." }

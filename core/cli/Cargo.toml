@@ -1,0 +1,19 @@
+[package]
+name = "phsh-cli"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.81"
+license = "MIT"
+description = "Phase shifts for each trial structure of a CLEED search"
+publish = false
+
+# Built only, never installed on a search path: the name phsh also belongs to phsh.py
+[[bin]]
+name = "phsh"
+path = "src/main.rs"
+
+[dependencies]
+phsh-job = { path = "../job" }
+# float_roundtrip: a number of the plan must come back with the same bits
+serde_json = { version = "1", features = ["float_roundtrip"] }
+sha2 = "0.10"

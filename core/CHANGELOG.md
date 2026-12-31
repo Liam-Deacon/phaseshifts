@@ -91,3 +91,12 @@ changes the phases by less than 0.001 rad.
 - A Hartree-Fock atom in a Watson sphere with a radius above 5 Bohr. The
   [reasons](docs/models.rst) are in the guide.
 - Self-consistent potentials of crystals. Give one from another program to `Potential`.
+
+## The program phsh (not released)
+
+A first Rust program `phsh` in `cli/`. It can be the LEED program of CLEED's `csearch` and calculates the phase shifts of each
+trial structure from its positions. It is only built, it is not installed. The command `phsh` of the Python package and
+`phsh.py` are unchanged, and a fit with fixed phase shifts is unchanged.
+
+**Note.** New phase shifts for each trial follow the geometry of frozen atomic densities. That can lower R without improving
+the structure, because it neither relaxes bonding charge nor measures the error of the potential model.
