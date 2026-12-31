@@ -18,6 +18,9 @@ HANDOVER = (
 ).split()
 
 
+OTHER_KIND = {"analytic": "only if the program is dftatom", "dftatom": "only if the program is not dftatom"}
+
+
 def table(folder, mode="lda"):
     """A table in the dftatom layout, filled from the stored record."""
     record = stored()
@@ -107,10 +110,13 @@ def test_each_record_field(record):
     names = [name for name in leaves(record) if name not in ("origin.total_hartree", "origin.input.state")]
     for name in names:
         result = dc.check_record(without(record, name))
+        if name == "origin.program":
+            result = result._replace(gaps=[gap for gap in result.gaps if "needed only" not in gap.problem])
         assert (result.state, items(result)) == ("incomplete", [name])
-    everything = items(dc.check_record({}))
-    assert set(everything) <= set(names) and len(everything) == len(set(everything))
-    # Without a program name nothing says which further fields are needed.
+    # Without a program name the fields of both kinds are listed, each with its condition.
+    everything = dc.check_record({}).gaps
+    asked = [gap.item for gap in everything if not gap.problem.endswith(OTHER_KIND[record["origin"]["program"]])]
+    assert sorted(asked) == sorted(names)
     program = record["origin"]["program"]
     named = items(dc.check_record({"origin": {"program": program}}))
     assert sorted(named + ["origin.program"]) == sorted(names)
@@ -230,6 +236,27 @@ def test_command_record(tmp_path, monkeypatch, capsys):
     file.write_text(json.dumps(without(record, "schema")))
     code, output = run(monkeypatch, capsys, file)
     assert code == 1 and "schema: not said" in output and "intervals" not in output
+
+
+def test_handover_with_notes_stays_a_handover(tmp_path, monkeypatch, capsys):
+    file = tmp_path / "handover.json"
+    file.write_text(json.dumps(dict(table(tmp_path), origin={"program": "dftatom"}, values="see the log")))
+    assert run(monkeypatch, capsys, file)[0] == 0
+
+
+def test_the_named_last_step_leads_to_acceptance():
+    record = hydrogen()
+    form = record["origin"]["input"].pop("form")
+    record["origin"]["input_sha256"] = _digest(record["origin"]["input"])
+    seal(record)
+    result = dc.check_record(record)
+    assert items(result) == ["origin.input.form"]
+    assert result.reason.index("input_sha256") < result.reason.index("output_sha256")
+    record["origin"]["input"]["form"] = form
+    assert dc.check_record(record).state == "refused"
+    record["origin"]["input_sha256"] = _digest(record["origin"]["input"])
+    seal(record)
+    assert dc.check_record(record).state == "accepted"
 
 
 @pytest.mark.parametrize("text", [None, "[1]", '"a"', '{"z": NaN}', "{", "[" * 100000])

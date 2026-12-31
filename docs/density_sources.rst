@@ -58,10 +58,9 @@ Check what is still missing
 
 ``phaseshifts check-density FILE.json`` names in one pass everything which a
 free atom from a DFT program does not yet say. It writes nothing. The JSON
-file is one of two things. With one of the keys ``schema``, ``origin`` and
-``values`` it is a ``RadialV1`` record from any program
-(``tests/hydrogen-lda.json`` in the source is a complete one).
-Without them, it holds ``program``, ``path`` and the arguments of
+file is one of two things. With the key ``schema`` it is a ``RadialV1`` record
+from any program (``tests/hydrogen-lda.json`` in the source is a complete one).
+Otherwise it is a handover, which holds ``program``, ``path`` and the arguments of
 ``read_dftatom``. A relative ``path`` starts at the folder of the JSON file.
 Only dftatom has a file reader here. From Python, use ``check_record`` or
 ``check_handover`` of ``phaseshifts.density_checklist``.

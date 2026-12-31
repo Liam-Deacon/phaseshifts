@@ -64,6 +64,8 @@ _OTHER = (
     ("model", "the input of the run", "origin.input.exchange origin.input.correlation"),
 )
 
+_RENEW = "After the last change make origin.input_sha256 again from origin.input, then output_sha256 from the record."
+
 LIMITS = """What no check here can tell you:
 The state accepted means that the reader took the data, not that the density is right.
 The reader cannot prove which program wrote the file or that it converged.
@@ -81,7 +83,7 @@ class Gap(NamedTuple):
 
 
 class Check(NamedTuple):
-    """State ``incomplete``, ``refused`` or ``accepted``, the gaps and the reason of a refusal. No units."""
+    """State ``incomplete``, ``refused`` or ``accepted``, the gaps, and the reason or the last step. No units."""
 
     state: str
     gaps: list
@@ -111,18 +113,18 @@ def _sorted(gaps):
     return sorted(gaps, key=lambda gap: _GROUPS.index(gap.group))
 
 
-def _gaps(data, rows):
+def _gaps(data, rows, condition=""):
     gaps = []
     for group, where, names in rows:
         for item in names.split():
             value, problem = _get(data, item), None
             if not _said(item, value):
-                problem = "not said"
+                problem = "not said" + condition
             elif item.endswith("sha256") and not (isinstance(value, str) and re.fullmatch(_HEX, value)):
                 problem = "no SHA-256 of 64 small hex digits"
             if problem:
                 gaps.append(Gap(group, item, problem, where))
-    return _sorted(gaps)
+    return gaps
 
 
 def _ask(reader):
@@ -200,12 +202,14 @@ def check_record(record: dict) -> Check:
         State, gaps and reason. No units.
     """
     program = _get(record, "origin.program")
-    rows = _RECORD
-    if _said("origin.program", program):
-        rows += _DFTATOM if _dftatom(program) else _OTHER
-    gaps = _gaps(record, rows)
+    gaps = _gaps(record, _RECORD)
+    if not _said("origin.program", program):
+        gaps += _gaps(record, _DFTATOM, ", needed only if the program is dftatom")
+        gaps += _gaps(record, _OTHER, ", needed only if the program is not dftatom")
+    else:
+        gaps += _gaps(record, _DFTATOM if _dftatom(program) else _OTHER)
     if gaps:
-        return Check("incomplete", gaps, "")
+        return Check("incomplete", _sorted(gaps), _RENEW)
     return _ask(lambda: radial_density(record))
 
 
@@ -215,7 +219,10 @@ def _constant(name):
 
 def check_density(file) -> int:
     """
-    Print the checklist for a JSON file. A file with ``schema``, ``origin`` or ``values`` is a record.
+    Print the checklist for a JSON file.
+
+    A file with ``schema`` is a record. Without it, ``origin`` or ``values`` mark a record,
+    unless ``program`` or ``path`` mark a handover.
 
     Parameters
     ----------
@@ -231,7 +238,8 @@ def check_density(file) -> int:
     data = json.loads(file.read_text(encoding="utf-8"), parse_constant=_constant)
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object.")
-    result = check_record(data) if data.keys() & {"schema", "origin", "values"} else check_handover(data, file.parent)
+    handover = data.keys() & {"program", "path"} or not data.keys() & {"origin", "values"}
+    result = check_handover(data, file.parent) if handover and "schema" not in data else check_record(data)
     print("state: " + result.state)
     group = None
     for gap in result.gaps:
@@ -240,7 +248,7 @@ def check_density(file) -> int:
             print(group)
         print(f"  {gap.item}: {gap.problem} (where: {gap.where})")
     if result.reason:
-        print("reason: " + result.reason)
+        print(("reason: " if result.state == "refused" else "last step: ") + result.reason)
     print()
     print(LIMITS)
     return 0 if result.state == "accepted" else 1
