@@ -13,8 +13,8 @@ import numpy as np
 
 from phaseshifts.conphas import Conphas
 
-ROUNDING = 1e-12  # rad. Adding pi changes the last bits of a number, this must not change the answer
-LARGEST = 1000.0  # rad. In a larger phase the rounding error is above 1e-12 rad
+ROUNDING = 1e-12  # rad. Adding pi changes the last bits of a number, so a size equal to the tolerance needs this
+LARGEST = 1000.0  # rad. The rounding error grows with the phase, up to here it stays below 1e-12 rad
 
 
 class Audit(NamedTuple):
@@ -91,8 +91,8 @@ def report(result, tolerance):
     return "\n".join(
         [
             "%s (tolerance %g rad)" % (result.answer, tolerance),
-            "largest left out phase, all energies: %.6f rad at %g eV, l = %i" % result.largest,
-            "largest left out phase, highest energy: %.6f rad at %g eV, l = %i" % result.last,
+            "largest left out phase, all energies: %.4g rad at %g eV, l = %i" % result.largest,
+            "largest left out phase, highest energy: %.4g rad at %g eV, l = %i" % result.last,
         ]
     )
 

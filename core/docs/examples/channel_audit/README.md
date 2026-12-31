@@ -24,16 +24,16 @@ python channel_audit.py invented.ph 2 0.01
 
 ```text
 above the tolerance (tolerance 0.01 rad)
-largest left out phase, all energies: 0.150000 rad at 60 eV, l = 3
-largest left out phase, highest energy: 0.004000 rad at 100 eV, l = 3
+largest left out phase, all energies: 0.15 rad at 60 eV, l = 3
+largest left out phase, highest energy: 0.004 rad at 100 eV, l = 3
 ```
 
 ## The three answers
 
 - `below the tolerance at all given energies`
 - `above the tolerance`, with the largest phase, its energy and its `l`
-- `cannot say`: the table has no `l` above the one in question, fewer than two energies or an energy twice, or a phase
-  is not finite or above 1000 rad
+- `cannot say`: the table has no `l` above the one in question, fewer than two energies or an energy twice, a value is
+  not finite, or a phase is above 1000 rad
 
 A file with a word instead of a number, also `nan`, gives an error. The size of a phase is taken modulo pi. A size which
 is equal to the tolerance, or less than 1e-12 rad below it, counts as above, because adding pi changes the last bits of

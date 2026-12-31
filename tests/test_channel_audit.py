@@ -77,6 +77,11 @@ def test_a_value_equal_to_the_tolerance_is_above(turns, sign):
         assert audit([1, 2], phases, 0, tolerance + 1e-9).answer == BELOW
 
 
+def test_a_small_size_is_not_shown_as_zero():
+    result = audit([1, 2], [[0, 1.1e-9], [0, 0]], 0, 1e-9)
+    assert result.answer == ABOVE and "1.1e-09 rad at 1 eV" in report(result, 1e-9)
+
+
 def table(value=0.0, column=2):
     phases = np.zeros((2, 3))
     phases[0, column] = value
