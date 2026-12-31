@@ -13,7 +13,8 @@ numbers come first. Its commands for lint and tests do not cover this folder. Th
   `../tests/`, `../notebooks/`, `../porting-phshift2007-notes.ipynb`, the parts of `../CHANGELOG.md` before 2.0.0, and in
   `../docs/` the pages `corrected_faults.rst`, `changes_in_version_1.rst`, `porting_phshift2007_notes.rst`,
   `fetching_the_programs.rst`, `bvh_package.rst` and `eeasisss_package.rst`.
-- Search only in this folder (`rg word .` here), because a search in the whole repository prints parts of these notes.
+- Search only in `src` and `tests` (`rg word src tests` here). A wider search prints parts of these notes. In this folder,
+  `notebooks/6_compare_with_the_original_programs.ipynb` is one of them too.
 - Did this session read a passage of them, or such a program? Then do not change numerical code. Tell the owner. The name of
   a file or of a test in a list does not count.
 - The tables in `notebooks/original_programs/` are only for a comparison. Never choose a method or a parameter with them.
@@ -53,6 +54,6 @@ python/check.sh python3                                         # the wheel. Nee
   `python/phaseshifts_core.pyi`.
 - After a change in `packaging/`, run `packaging/can_fail.py`. It needs all built packages, so take the whole list of commands
   from [docs/release.md](docs/release.md).
-- [docs/project.rst](docs/project.rst) says how to build the guide. It runs all notebooks. After a change of the browser
-  calculator, and before the guide is uploaded, the Chrome check of `../.github/workflows/docs-build.yml` must pass with
+- [docs/project.rst](docs/project.rst) says how to build the guide. It runs all notebooks.
+- Before any upload of the guide, whatever changed, the Chrome check of `../.github/workflows/docs-build.yml` must pass with
   `--python` of a wheel from the same checkout: all 228 copper phases have its bits. GitHub runs it in each build.

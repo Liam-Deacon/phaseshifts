@@ -8,8 +8,8 @@ Rust library which calculates for it.
 
 1. **Work on the library in `core/` uses only publications and the library itself.** Whoever changes its numerical code must
    not read programs of other authors, or notes about how they work. This repository has such notes. So if the cause of a
-   wrong number can be in `core/`, read [core/AGENTS.md](core/AGENTS.md) first, and search only in `core/`, never in the whole
-   repository. A session which has read such notes may describe the fault. A new session makes the change.
+   wrong number can be in `core/`, read [core/AGENTS.md](core/AGENTS.md) first, and search only in `core/src` and `core/tests`,
+   never in the whole repository. A session which has read such notes may describe the fault. A new session makes the change.
 2. **The programs of Barbieri and Van Hove and EEASiSSS are not a part of this repository.** Never add their code, their
    comments, their guide, a translation of them or a program made from them. Do not quote them, also not in a test or a
    commit message.
