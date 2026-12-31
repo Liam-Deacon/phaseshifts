@@ -18,13 +18,35 @@
 [![Star on GitHub](https://img.shields.io/github/stars/Liam-Deacon/phaseshifts.svg?style=social)](https://github.com/Liam-Deacon/phaseshifts/stargazers)
 [![Watch on GitHub](https://img.shields.io/github/watchers/Liam-Deacon/phaseshifts.svg?style=social)](https://github.com/Liam-Deacon/phaseshifts/watchers)
 
+<!-- until-release
+-->
+
+<a name="not-out-yet"></a>
+
+> [!IMPORTANT]
+> **Version 2.0 is not out yet.** `pip install phaseshifts` gives version 1.1.0, which calculates with the programs of
+> Barbieri and Van Hove (`phaseshifts fetch-bvh`). `pip install phaseshifts-core` gives the new library 2.0.0. There is no
+> GitHub release `v2.0.0`. For everything else of 2.0, which this page describes, use a checkout of this repository.
+
+<!-- /until-release -->
+
 This package calculates the phase shifts of atoms in crystals and at surfaces. LEED programs such as CLEED need them,
 and also certain XPD programs. It reads the input files of CLEED, cluster files, JSON and YAML, and writes files for
 CLEED, ViPErLEED and plots.
 
+<!-- until-release
 ```bash
 pip install "phaseshifts>=2.0"
 ```
+-->
+
+```bash
+git clone https://github.com/Liam-Deacon/phaseshifts
+cd phaseshifts
+pip install -e .
+```
+
+<!-- /until-release -->
 
 This is all. `pip` also installs the library `phaseshifts-core`, which calculates. You need no compiler and no download of
 other programs. [First steps](#first-steps) has all commands up to the first phase shifts.
@@ -58,11 +80,23 @@ You need Python 3.9 or newer, on Linux, macOS or Windows with a 64 bit Intel or 
 
 Make a new environment for Python in the current folder, and install this package in it:
 
+<!-- until-release
 ```bash
 python3 -m venv phaseshifts-env
 source phaseshifts-env/bin/activate
 pip install "phaseshifts>=2.0"
 ```
+-->
+
+```bash
+python3 -m venv phaseshifts-env
+source phaseshifts-env/bin/activate
+git clone https://github.com/Liam-Deacon/phaseshifts
+cd phaseshifts
+pip install -e .
+```
+
+<!-- /until-release -->
 
 On Windows the second line is `phaseshifts-env\Scripts\activate`.
 
@@ -280,12 +314,18 @@ docker run -it -v phaseshifts-programs:/programs --entrypoint phaseshifts phases
 docker run -v phaseshifts-programs:/programs -v /path/to/host/input/data:/data phaseshifts --backend bvh [<phsh-args> ...]
 ```
 
+<!-- until-release
 Alternatively, if you have [uv](https://docs.astral.sh/uv/) installed, you can use the following commands:
 
 ```bash
 # run directly from uv
 uvx --from "phaseshifts>=2.0" phsh.py --help
 ```
+-->
+
+With [uv](https://docs.astral.sh/uv/), `uvx` can run version 2.0 only after its release, see
+[what is out today](#not-out-yet).
+<!-- /until-release -->
 
 <!--lint disable no-unused-definitions-->
 
@@ -303,14 +343,27 @@ uvx --from "phaseshifts>=2.0" phsh.py --help
 
 <!--lint enable MD026 -->
 
+<!-- until-release
 For Python 3.9 or newer:
 
 ```bash
 pip install "phaseshifts>=2.0"
 ```
+-->
+
+For Python 3.9 or newer, from a checkout ([version 2.0 is not out yet](#not-out-yet)):
+
+```bash
+git clone https://github.com/Liam-Deacon/phaseshifts
+cd phaseshifts
+pip install -e .
+```
+
+<!-- /until-release -->
 
 This is best in a new environment, as in the [first steps](#first-steps). Optional parts:
 
+<!-- until-release
 | Command                                     | For                                                   |
 | ------------------------------------------- | ----------------------------------------------------- |
 | `pip install "phaseshifts[viperleed]>=2.0"` | EEASiSSS of 2006 through ViPErLEED                    |
@@ -320,6 +373,21 @@ This is best in a new environment, as in the [first steps](#first-steps). Option
 | `pip install "phaseshifts[docs]>=2.0"`      | to build the documentation                            |
 | `pip install "phaseshifts[test]>=2.0"`      | to run the tests                                      |
 | `pip install "phaseshifts[dev]>=2.0"`       | tools for development                                 |
+-->
+
+In the folder of the checkout:
+
+| Command                         | For                                                   |
+| ------------------------------- | ----------------------------------------------------- |
+| `pip install -e ".[viperleed]"` | EEASiSSS of 2006 through ViPErLEED                    |
+| `pip install -e ".[input]"`     | structured input files (YAML or JSON) and their check |
+| `pip install -e ".[atorb]"`     | more helpers for elements in `atorb`                  |
+| `pip install -e ".[gui]"`       | the graphical program (Qt)                            |
+| `pip install -e ".[docs]"`      | to build the documentation                            |
+| `pip install -e ".[test]"`      | to run the tests                                      |
+| `pip install -e ".[dev]"`       | tools for development                                 |
+
+<!-- /until-release -->
 
 For development, get the repository and install it in its own environment (here with `uv`, on Linux and macOS):
 
@@ -346,11 +414,23 @@ pre-commit run --all-files
 
 2. Make an environment and activate it, in Command Prompt or PowerShell. Then install the package:
 
+   <!-- until-release
    ```cmd
    python -m venv phaseshifts-env
    phaseshifts-env\Scripts\activate
    pip install "phaseshifts>=2.0"
    ```
+   -->
+
+   ```cmd
+   python -m venv phaseshifts-env
+   phaseshifts-env\Scripts\activate
+   git clone https://github.com/Liam-Deacon/phaseshifts
+   cd phaseshifts
+   pip install -e .
+   ```
+
+   <!-- /until-release -->
 
 3. Look if it works. The first calculation is the same as in the [first steps](#first-steps):
 

@@ -6,11 +6,36 @@
 Welcome to phaseshifts's documentation!
 =======================================
 
-This package calculates the phase shifts of atoms in crystals and at surfaces, for LEED and XPD. Two commands are enough,
-without a compiler::
+.. until-release
 
-  pip install "phaseshifts>=2.0"
+.. now
+
+.. _not_out_yet:
+
+.. important:: **Version 2.0 is not out yet.** ``pip install phaseshifts`` gives version 1.1.0, which calculates with the
+   programs of Barbieri and Van Hove (``phaseshifts fetch-bvh``). ``pip install phaseshifts-core`` gives the new library
+   2.0.0. There is no GitHub release ``v2.0.0``. For everything else of 2.0, which these pages describe, use a checkout of
+   the repository.
+
+.. /until-release
+.. until-release
+   This package calculates the phase shifts of atoms in crystals and at surfaces, for LEED and XPD. Two commands are enough,
+   without a compiler::
+
+     pip install "phaseshifts>=2.0"
+     phsh -b model.bul -s model.inp -f cleed
+
+.. now
+
+This package calculates the phase shifts of atoms in crystals and at surfaces, for LEED and XPD. No compiler is needed.
+From a checkout (:ref:`version 2.0 is not out yet <not_out_yet>`)::
+
+  git clone https://github.com/Liam-Deacon/phaseshifts
+  cd phaseshifts
+  pip install -e .
   phsh -b model.bul -s model.inp -f cleed
+
+.. /until-release
 
 .. list-table::
    :header-rows: 1

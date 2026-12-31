@@ -24,9 +24,15 @@ Arm processor.
 pip install phaseshifts-core
 ```
 
+<!-- until-release
 For the command `phsh`, which reads and writes the files of LEED programs,
 install the [Python package phaseshifts](https://liam-deacon.github.io/phaseshifts/).
 It installs this library too.
+-->
+The command `phsh`, which reads and writes the files of LEED programs, is in the
+[Python package phaseshifts](https://liam-deacon.github.io/phaseshifts/). Its version 2.0, which uses this library, is
+[not out yet](https://github.com/Liam-Deacon/phaseshifts/blob/master/core/README.md#not-out-yet).
+<!-- /until-release -->
 The library is also there for [Rust](rust.rst), [C and C++](use_from_c.md)
 and [JavaScript](javascript.rst).
 

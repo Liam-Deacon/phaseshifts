@@ -7,6 +7,7 @@ copper to its phases. It is also valid C++.
 
 ## Get the library
 
+<!-- until-release
 **From the archive of [a release](https://github.com/Liam-Deacon/phaseshifts/releases)**, without Rust. Take the one for your system and unpack it where you like. It has
 the header, the static and the shared library, files for CMake and pkg-config, this page, the example and the
 licences. The folder can be moved.
@@ -18,6 +19,9 @@ licences. The folder can be moved.
 | `windows-x86_64` | Windows 10 or newer, for Visual Studio (not MinGW) |
 
 If macOS refuses a downloaded library: `xattr -dr com.apple.quarantine folder`. The files are not signed by Apple.
+-->
+**From an archive of the release**, without Rust: [not out yet](https://github.com/Liam-Deacon/phaseshifts/blob/master/core/README.md#not-out-yet). Build it from the source.
+<!-- /until-release -->
 
 **From the source.** Needs Rust 1.81 or newer and [cargo-c](https://github.com/lu-zero/cargo-c) 0.10
 (`cargo install cargo-c --version 0.10.28 --locked`, which itself needs Rust 1.98):

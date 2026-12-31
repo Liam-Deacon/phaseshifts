@@ -7,19 +7,39 @@ Installing the phaseshifts package
 TLDR;
 -----
 
-For Python 3.9 or newer. The first two commands make a new environment for Python in the current folder::
+.. until-release
+   For Python 3.9 or newer. The first two commands make a new environment for Python in the current folder::
+
+     python3 -m venv phaseshifts-env
+     source phaseshifts-env/bin/activate
+     pip install "phaseshifts>=2.0"
+     phsh --version
+
+   On Windows they are ``python -m venv phaseshifts-env`` and ``phaseshifts-env\Scripts\activate``. Without an environment many
+   systems refuse ``pip install``.
+
+   This is all. You need no compiler and no other program. The first calculation is on the page :doc:`running`.
+
+   Please type the number too. Then ``pip`` does not take or keep an old version.
+
+.. now
+
+For Python 3.9 or newer. :ref:`Version 2.0 is not out yet <not_out_yet>`, so it comes from a checkout. The first two
+commands make a new environment for Python in the current folder::
 
   python3 -m venv phaseshifts-env
   source phaseshifts-env/bin/activate
-  pip install "phaseshifts>=2.0"
+  git clone https://github.com/Liam-Deacon/phaseshifts
+  cd phaseshifts
+  pip install -e .
   phsh --version
 
-On Windows they are ``python -m venv phaseshifts-env`` and ``phaseshifts-env\Scripts\activate``. Without an environment many
-systems refuse ``pip install``.
+On Windows the first two are ``python -m venv phaseshifts-env`` and ``phaseshifts-env\Scripts\activate``. Without an
+environment many systems refuse ``pip install``.
 
 This is all. You need no compiler and no other program. The first calculation is on the page :doc:`running`.
 
-Please type the number too. Then ``pip`` does not take or keep an old version.
+.. /until-release
 
 Details
 -------
@@ -30,15 +50,32 @@ file for your system. In Python its name is ``phaseshifts_core``.
 
 There are optional parts:
 
-===============================================  =========================================================
-``pip install "phaseshifts[input]>=2.0"``        structured input files (YAML or JSON) and their check
-``pip install "phaseshifts[viperleed]>=2.0"``    EEASiSSS of 2006 through ViPErLEED
-``pip install "phaseshifts[atorb]>=2.0"``        more helpers for elements in ``atorb``
-``pip install "phaseshifts[gui]>=2.0"``          the graphical program (Qt)
-``pip install "phaseshifts[docs]>=2.0"``         to build the documentation
-``pip install "phaseshifts[test]>=2.0"``         to run the tests
-``pip install "phaseshifts[dev]>=2.0"``          tools for development
-===============================================  =========================================================
+.. until-release
+   ===============================================  =========================================================
+   ``pip install "phaseshifts[input]>=2.0"``        structured input files (YAML or JSON) and their check
+   ``pip install "phaseshifts[viperleed]>=2.0"``    EEASiSSS of 2006 through ViPErLEED
+   ``pip install "phaseshifts[atorb]>=2.0"``        more helpers for elements in ``atorb``
+   ``pip install "phaseshifts[gui]>=2.0"``          the graphical program (Qt)
+   ``pip install "phaseshifts[docs]>=2.0"``         to build the documentation
+   ``pip install "phaseshifts[test]>=2.0"``         to run the tests
+   ``pip install "phaseshifts[dev]>=2.0"``          tools for development
+   ===============================================  =========================================================
+
+.. now
+
+In the folder of the checkout:
+
+=================================  =========================================================
+``pip install -e ".[viperleed]"``  EEASiSSS of 2006 through ViPErLEED
+``pip install -e ".[input]"``      structured input files (YAML or JSON) and their check
+``pip install -e ".[atorb]"``      more helpers for elements in ``atorb``
+``pip install -e ".[gui]"``        the graphical program (Qt)
+``pip install -e ".[docs]"``       to build the documentation
+``pip install -e ".[test]"``       to run the tests
+``pip install -e ".[dev]"``        tools for development
+=================================  =========================================================
+
+.. /until-release
 
 To look if the library is there, use an interactive session of the python interpreter:
 
@@ -75,12 +112,24 @@ read and write all files, and use the programs of other authors. ``phsh`` needs 
 
   pip install "phaseshifts-core>=2.0,<3"
 
+.. until-release
+   **In two cases** ``pip`` **does not see the difference**: a Python for 32 bit on a system with 64 bit, and a Python without
+   the global lock (``python3.13t``, ``python3.14t``). There it tries to compile the library, and without Rust it stops with an
+   error. These commands leave the library out::
+
+     pip install numpy
+     pip install --no-deps "phaseshifts>=2.0"
+
+.. now
+
 **In two cases** ``pip`` **does not see the difference**: a Python for 32 bit on a system with 64 bit, and a Python without
 the global lock (``python3.13t``, ``python3.14t``). There it tries to compile the library, and without Rust it stops with an
-error. These commands leave the library out::
+error. These commands, in the folder of the checkout, leave the library out::
 
   pip install numpy
-  pip install --no-deps "phaseshifts>=2.0"
+  pip install --no-deps -e .
+
+.. /until-release
 
 The programs of other authors
 -----------------------------
