@@ -17,6 +17,10 @@ Do you still use a version below 1? [The page for the upgrade][upgrade] has a re
 
 ### Added
 
+`phaseshifts check-density` names in one pass what a free atom from a DFT program does not yet say, and where to find it.
+Then the existing reader decides. It cannot detect a wrong name, such as another correlation model called VWN.
+[The sources page][density-sources] has the states.
+
 `phaseshifts check-order` checks the blocks of a ViPErLEED `PHASESHIFTS` file against named
 sources without changing it.
 
