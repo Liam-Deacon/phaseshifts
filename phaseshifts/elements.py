@@ -4785,8 +4785,7 @@ def sqlite_script():
     'Carbon'
     >>> con.close()
     """
-    sql = [
-        """
+    sql = ["""
         CREATE TABLE "period" (
             "number" TINYINT NOT NULL PRIMARY KEY,
             "label" CHAR NOT NULL UNIQUE,
@@ -4856,8 +4855,7 @@ def sqlite_script():
             "energy" REAL NOT NULL,
             PRIMARY KEY ("element", "number")
         );
-    """
-    ]
+    """]
 
     # B608 (SQL from text) is allowed here: all values are the constant tables of this file
     for key, label in PERIODS.items():

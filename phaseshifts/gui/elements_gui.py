@@ -43,7 +43,6 @@ Requirements
 
 """
 
-
 import sys
 import math
 import io
