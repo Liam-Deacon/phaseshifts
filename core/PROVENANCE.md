@@ -231,6 +231,15 @@ These files were written on 28 December 2026, after the calculation was finished
 programs, and it wrote no part of the calculation. The files contain results of these programs (tables of numbers) and how to
 start them, but no code from them. No number of this comparison was used to choose a method or a parameter of this program.
 
+## Tables for one surface (phsh-job)
+
+Written on 31st December 2026 in `job`, from a written description of the interface and from the public functions of this
+library. No other program, no publication and no new package was used for it. It calls the library and contains no new
+physics. The values of one Hartree in eV and one Bohr in A are the ones which the description names as those of CLEED. CLEED
+was not opened to check them. The refusal limits (coherence 0.99, step pi/4, 600 atoms, the smallest cell) are screening
+rules of this crate, not results from a publication. Read for it: `AGENTS.md`, `docs/rust.rst`, `CHANGELOG.md` and the files
+`src/{lib,crystal,error,potential,cell}.rs` in full or in part, and parts of `src/{atom,free_atom,setup,configuration}.rs`.
+
 ## The program phsh (crate phsh-cli, not released)
 
 `cli/` was written on 31st December 2026. It reads files of the LEED package CLEED and writes its phase shift tables. It has no

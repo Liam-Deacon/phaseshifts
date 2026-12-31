@@ -5,6 +5,7 @@ import os, shutil, subprocess, sys
 RUST, CHECK = 'cargo test --release --quiet --test ', 'tests/interfaces/check.sh'
 LIB, HARD = 'cargo test --release --quiet --lib', RUST + 'hard_cases '
 ATOM = RUST + 'free_atom '
+JOB, PHSH = 'cargo test --release --quiet -p phsh-job --test ', 'job/src/lib.rs'
 FOCK, EXACT = RUST + 'hartree_fock ', 'src/free_atom/hartree_fock.rs'
 GAMMA = '((kappa.abs() * c - z.abs()) * (kappa.abs() * c + z.abs())).sqrt() / c'
 CHANGES = [  # test, file, old text, new text
@@ -270,6 +271,33 @@ CHANGES = [  # test, file, old text, new text
     (FOCK + 'several', 'src/free_atom.rs', 'radius > WIDE', 'radius > 9.0'),
     (FOCK + 'several', EXACT, 'libm::log(factor)', 'libm::log(factor.max(1.0))'),
     (FOCK + 'several', EXACT, 'let last = self.levels.iter().max_by(', 'let last = self.levels.iter().min_by('),
+    # phsh-job: a trial gets the tables of its own positions, radii, elements and cell
+    (JOB + 'aba', PHSH, 'CLEED', 'CLEED'),  # nothing changed: must pass
+    (JOB + 'aba', PHSH, 'zip(overlayer) {', 'zip({ static F: std::sync::OnceLock<Vec<[f64; 3]>> = std::sync::OnceLock::new(); F.get_or_init(|| overlayer.to_vec()) }) {'),
+    (JOB + 'aba', PHSH, 'site.position = position.map(|x| x + 0.0);', 'let _ = (site, position);'),
+    (JOB + 'rows', PHSH, 'table(&slab, i,', 'table(&slab, (i + 1) % po,'),
+    (JOB + 'aba', PHSH, 'tables.push(table(&slab, i, &self.energies, request.l_max, format!("O{i}"))?);',
+     'let was: Vec<[f64; 3]> = self.request.overlayer.iter().map(|s| s.position).collect(); tables.push(if overlayer[i] == was[i] && overlayer != was.as_slice() '
+     '{ self.evaluate(&was)?.sites[request.bulk.len() + i].clone() } else { table(&slab, i, &self.energies, request.l_max, format!("O{i}"))? });'),
+    (JOB + 'aba', PHSH, 'muffin_tin(&self.z, s, s.position)).collect();', 'Site { radius: request.bulk[0].radius / BOHR_ANGSTROM, ..muffin_tin(&self.z, s, s.position) }).collect();'),
+    (JOB + 'aba', PHSH, 'muffin_tin(&self.z, s, s.position)).collect();', 'Site { kind: 0, ..muffin_tin(&self.z, s, s.position) }).collect();'),
+    (JOB + 'aba', PHSH, 'k as f64 * a3[x]', 'k as f64 * [0.0, 0.0, -a1[0]][x]'),
+    (JOB + 'aba', PHSH, 'position.map(|x| x + 0.0);', 'position.map(|x| (x * 100.0).round() / 100.0);'),
+    (JOB + 'surface', PHSH, 'k as f64 * a3[x]', 'k as f64 * [0.0, 0.0, a3[2]][x]'),
+    (JOB + 'surface', PHSH, 'in &self.copies {', 'in &self.copies[..1] {'),
+    (JOB + 'surface', PHSH, 'same_constant(&request, &crystal)?;\n    let energies', 'same_constant(&request, &crystal)?;\n    let [[a, b], [c, d]] = request.superstructure;\n    let request = RequestV1 { superstructure: [[a, c], [b, d]], ..request };\n    let energies'),
+    (JOB + 'surface', PHSH, 'table(&crystal, i,', 'table(&crystal, 0,'),
+    (JOB + 'aba', PHSH, 'Some(&self.bulk))', 'Some(&self.bulk)).and_then(|_| crystal(&self.atoms, &cell, &sites, &CrystalOptions { slab: phaseshifts::SlabConstant::Planes, ..CrystalOptions::default() }, None))'),
+    (JOB + 'aba', PHSH, 'list.push(energy - vr);', 'list.push(energy + vr);'),
+    (JOB + 'aba', PHSH, 'let mut list = vec![energy - step - vr];\n    for _ in 0..=energies.count {', 'let mut list = vec![];\n    for _ in 0..energies.count {'),
+    (JOB + 'bytes', PHSH, 'c.to_bits() != crystal.summary.constant.to_bits()', '(c - crystal.summary.constant).abs() > 1e-6'),
+    (JOB + 'bytes', PHSH, '*x += 0.0);', '*x += -0.0);'),
+    (JOB + 'bytes', PHSH, 'floats(out, &[x + 0.0])', 'floats(out, &[*x])'),
+    (JOB + 'refuse', PHSH, 'Error::Overlap | Error::SamePlace', 'Error::Overlap'),
+    (JOB + 'refuse', PHSH, '== ("overlap", "slab")', '== ("overlap", "bulk")'),
+    (JOB + 'refuse', PHSH, 'coherence >= 0.99', 'coherence >= 0.9'),
+    (JOB + 'refuse', PHSH, 'FRAC_PI_4', 'PI'),
+    (JOB + 'refuse', PHSH, 'x.abs() > 100.0), "position", "a cell', 'x.abs() > 1e13), "position", "a cell'),
 ]
 
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
