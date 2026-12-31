@@ -13,6 +13,7 @@ Nothing is fetched from the internet.
 
 import hashlib
 import http.server
+import importlib.util
 import json
 import os
 import pathlib
@@ -315,3 +316,38 @@ def test_nothing_of_the_archive_is_in_the_notebooks():
             if part in theirs and sum(word.isalpha() and len(word) > 2 for word in part) >= 3
         }
         assert not same, "%s: %s" % (path.name, sorted(same)[:3])
+
+
+# The lessons of the library, core/notebooks. The build of its guide runs each of them once.
+LESSONS = ROOT / "core" / "notebooks"
+
+
+def lesson_results(name, folder):
+    """Run one lesson in a copy of its folders. All printed text and all data of each cell."""
+    for part in ("notebooks", "tests/reference"):
+        shutil.copytree(ROOT / "core" / part, folder / part)
+    notebook = nbformat.read(str(folder / "notebooks" / name), 4)
+    resources = {"metadata": {"path": str(folder / "notebooks")}}
+    nbclient.NotebookClient(notebook, timeout=300, kernel_name="python3", resources=resources).execute()
+    return [
+        (
+            "".join(o.text for o in cell.outputs if o.output_type == "stream"),
+            [o.data for o in cell.outputs if o.output_type != "stream"],
+        )
+        for cell in notebook.cells
+        if cell.cell_type == "code"
+    ]
+
+
+@pytest.mark.parametrize("name", ["4_surface_with_adsorbed_atom.ipynb", "5_can_I_trust_it.ipynb"])
+def test_a_lesson_of_the_library_gives_the_same_twice(name, tmp_path, monkeypatch):
+    if not LESSONS.is_dir():
+        pytest.skip("core/notebooks is not in the source archive of this package")
+    if nbclient is None or importlib.util.find_spec("phaseshifts_core") is None:
+        missing("the lessons need nbclient, ipykernel and phaseshifts-core")
+    monkeypatch.setenv("PHASESHIFTS_STATIC", "1")  # all choices of every menu are in the output
+    for variable in ("IPYTHONDIR", "JUPYTER_CONFIG_DIR"):
+        monkeypatch.setenv(variable, str(tmp_path / "settings"))
+    monkeypatch.setenv("PYTHONDONTWRITEBYTECODE", "1")
+    first, second = (lesson_results(name, tmp_path / run) for run in ("first", "second"))
+    assert first == second
