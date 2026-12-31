@@ -260,8 +260,18 @@ def test_the_guide_leads_from_a_gap_to_acceptance(tmp_path, monkeypatch, capsys)
     guide = (Path(__file__).parents[1] / "docs" / "density_sources.rst").read_text(encoding="utf-8")
     code = guide.split("make both again", 1)[1].split(".. code-block:: python", 1)[1].split("No check here", 1)[0]
     monkeypatch.chdir(tmp_path)
-    exec(textwrap.dedent(code), {})
-    assert run(monkeypatch, capsys, tmp_path / "record-new.json")[0] == 0
+    code, new = textwrap.dedent(code), tmp_path / "record-new.json"
+    exec(code, {})
+    assert run(monkeypatch, capsys, new)[0] == 0
+    kept = new.read_bytes()
+    with pytest.raises(FileExistsError):
+        exec(code, {})
+    assert new.read_bytes() == kept
+    new.unlink()
+    file.write_text('{"origin": {}}')
+    with pytest.raises(KeyError):
+        exec(code, {})
+    assert not new.exists()
 
 
 def test_renewed_digests_change_nothing_else():

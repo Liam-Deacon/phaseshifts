@@ -116,6 +116,10 @@ A record holds two digests about itself. They no longer fit after you add a
 field, so make both again as the last step. This does not touch the digests of
 the program and of its output file, which come from the run log.
 
+New digests do not check the old ones. If a record was already refused for a
+wrong digest, first find out what changed it. Keep the original file. The
+block below stops if ``record-new.json`` exists.
+
 .. code-block:: python
 
    import json
@@ -123,8 +127,9 @@ the program and of its output file, which come from the run log.
 
    with open("record.json", encoding="utf-8") as file:
        record = json.load(file)
-   with open("record-new.json", "w", encoding="utf-8") as file:
-       json.dump(renew_digests(record), file, allow_nan=False)
+   text = json.dumps(renew_digests(record), allow_nan=False)
+   with open("record-new.json", "x", encoding="utf-8") as file:
+       file.write(text)
 
 No check here can detect a wrong *name*: another correlation model called VWN,
 another program, or a run which never converged. ``accepted`` does not show

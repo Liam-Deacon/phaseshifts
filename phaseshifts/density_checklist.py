@@ -217,8 +217,9 @@ def renew_digests(record: dict) -> dict:
     """
     Make the two digests which a ``RadialV1`` record holds about itself.
 
-    They only show later changes of the record. The digests of the program and of
-    its output file come from the run log and are not touched.
+    They only show later changes of the record. The old ones are not checked, so
+    keep the original file. The digests of the program and of its output file come
+    from the run log and are not touched.
 
     Parameters
     ----------
@@ -229,6 +230,7 @@ def renew_digests(record: dict) -> dict:
     -------
     dict
         Copy with new ``origin.input_sha256`` and ``output_sha256``. Same units.
+        The other entries are shared with ``record``.
     """
     origin = dict(record["origin"], input_sha256=_digest(record["origin"]["input"]))
     renewed = {name: value for name, value in record.items() if name != "output_sha256"}
