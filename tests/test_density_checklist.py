@@ -294,7 +294,12 @@ def test_conditions_and_kind_are_kept_for_odd_records(tmp_path, monkeypatch, cap
     assert run(monkeypatch, capsys, file)[0] == 0
 
 
-@pytest.mark.parametrize("text", [None, "[1]", '"a"', '{"z": NaN}', "{", "[" * 100000])
+# Short names: pytest keeps the name of a test in an environment variable, and Windows limits its length.
+@pytest.mark.parametrize(
+    "text",
+    [None, "[1]", '"a"', '{"z": NaN}', "{", "[" * 100000],
+    ids=["missing", "list", "text", "nan", "cut", "deep"],
+)
 def test_command_unreadable(tmp_path, monkeypatch, capsys, text):
     file = tmp_path / "input.json"
     if text is not None:
