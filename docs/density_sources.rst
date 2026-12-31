@@ -60,8 +60,9 @@ Check what is still missing
 free atom from a DFT program does not yet say. It writes nothing. The JSON
 file is one of two things. With the key ``schema`` it is a ``RadialV1`` record
 from any program (``tests/hydrogen-lda.json`` in the source is a complete one).
-Otherwise it is a handover, which holds ``program``, ``path`` and the arguments of
-``read_dftatom``. A relative ``path`` starts at the folder of the JSON file.
+So is a file with ``origin`` or ``values`` but neither ``program`` nor ``path``.
+Every other file is a handover, which holds ``program``, ``path`` and the
+arguments of ``read_dftatom``. A relative ``path`` starts at the folder of the JSON file.
 Only dftatom has a file reader here. From Python, use ``check_record`` or
 ``check_handover`` of ``phaseshifts.density_checklist``.
 
@@ -110,6 +111,20 @@ and the table ``atom.dat`` beside it are invented for the example.
    The reader cannot prove which program wrote the file or that it converged.
    A potential in the file is not used. A ground state potential is not the scattering potential of LEED.
    The energy zero of the phase shifts comes from the crystal, not from the atom.
+
+A record holds two digests about itself. They no longer fit after you add a
+field, so make both again as the last step. This does not touch the digests of
+the program and of its output file, which come from the run log.
+
+.. code-block:: python
+
+   import json
+   from phaseshifts.density_checklist import renew_digests
+
+   with open("record.json", encoding="utf-8") as file:
+       record = json.load(file)
+   with open("record-new.json", "w", encoding="utf-8") as file:
+       json.dump(renew_digests(record), file, allow_nan=False)
 
 No check here can detect a wrong *name*: another correlation model called VWN,
 another program, or a run which never converged. ``accepted`` does not show

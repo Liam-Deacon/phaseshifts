@@ -4,6 +4,8 @@ import copy
 import hashlib
 import json
 import sys
+import textwrap
+from pathlib import Path
 
 import pytest
 
@@ -244,19 +246,42 @@ def test_handover_with_notes_stays_a_handover(tmp_path, monkeypatch, capsys):
     assert run(monkeypatch, capsys, file)[0] == 0
 
 
-def test_the_named_last_step_leads_to_acceptance():
+def test_the_guide_leads_from_a_gap_to_acceptance(tmp_path, monkeypatch, capsys):
     record = hydrogen()
     form = record["origin"]["input"].pop("form")
-    record["origin"]["input_sha256"] = _digest(record["origin"]["input"])
-    seal(record)
-    result = dc.check_record(record)
-    assert items(result) == ["origin.input.form"]
-    assert result.reason.index("input_sha256") < result.reason.index("output_sha256")
+    file = tmp_path / "record.json"
+    file.write_text(json.dumps(record))
+    code, output = run(monkeypatch, capsys, file)
+    assert code == 1 and "origin.input.form: not said" in output and "renew_digests" in output
     record["origin"]["input"]["form"] = form
-    assert dc.check_record(record).state == "refused"
-    record["origin"]["input_sha256"] = _digest(record["origin"]["input"])
-    seal(record)
-    assert dc.check_record(record).state == "accepted"
+    record["origin"]["input"]["note"] = "added later"
+    file.write_text(json.dumps(record))
+    assert run(monkeypatch, capsys, file)[0] == 1
+    guide = (Path(__file__).parents[1] / "docs" / "density_sources.rst").read_text(encoding="utf-8")
+    code = guide.split("make both again", 1)[1].split(".. code-block:: python", 1)[1].split("No check here", 1)[0]
+    monkeypatch.chdir(tmp_path)
+    exec(textwrap.dedent(code), {})
+    assert run(monkeypatch, capsys, tmp_path / "record-new.json")[0] == 0
+
+
+def test_renewed_digests_change_nothing_else():
+    record = hydrogen()
+    kept = copy.deepcopy(record)
+    assert dc.renew_digests(record) == record == kept
+    record["origin"].update(raw_sha256="1" * 64, input_sha256="0" * 64)
+    renewed = dc.renew_digests(record)
+    assert renewed["origin"]["raw_sha256"] == "1" * 64 and record["origin"]["input_sha256"] == "0" * 64
+    assert renewed["origin"]["input_sha256"] == kept["origin"]["input_sha256"]
+
+
+def test_conditions_and_kind_are_kept_for_odd_records(tmp_path, monkeypatch, capsys):
+    record = without(hydrogen(), "origin.program")
+    record["origin"]["raw_sha256"] = "bad"
+    gap = next(gap for gap in dc.check_record(record).gaps if gap.item == "origin.raw_sha256")
+    assert gap.problem.startswith("no SHA-256") and gap.problem.endswith("only if the program is dftatom")
+    file = tmp_path / "record.json"
+    file.write_text(json.dumps(dc.renew_digests(dict(hydrogen(), path="notes.txt"))))
+    assert run(monkeypatch, capsys, file)[0] == 0
 
 
 @pytest.mark.parametrize("text", [None, "[1]", '"a"', '{"z": NaN}', "{", "[" * 100000])

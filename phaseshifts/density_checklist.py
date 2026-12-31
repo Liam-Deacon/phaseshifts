@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from phaseshifts.dftatom import _ATOM, _table, radial_density, read_dftatom
-from phaseshifts.provenance import _HEX
+from phaseshifts.provenance import _HEX, _digest
 
 _GROUPS = (
     "files",
@@ -48,7 +48,7 @@ _RECORD = (
     ("energy zero", "the RadialV1 record format", "zero"),
     ("grid", "the radial output of the run", "r values"),
     ("run and digests", "the run log or the installed program", "origin.program origin.version origin.revision"),
-    ("run and digests", "made from the record when it is written", "origin.input_sha256 output_sha256"),
+    ("run and digests", "renew_digests makes it, see the guide", "origin.input_sha256 output_sha256"),
     ("convergence", "the run log", "origin.convergence.converged origin.convergence.evidence"),
 )
 # The reader asks for more fields after dftatom than after another program.
@@ -64,7 +64,7 @@ _OTHER = (
     ("model", "the input of the run", "origin.input.exchange origin.input.correlation"),
 )
 
-_RENEW = "After the last change make origin.input_sha256 again from origin.input, then output_sha256 from the record."
+_RENEW = "After the last change call renew_digests of phaseshifts.density_checklist and save what it returns."
 
 LIMITS = """What no check here can tell you:
 The state accepted means that the reader took the data, not that the density is right.
@@ -121,7 +121,7 @@ def _gaps(data, rows, condition=""):
             if not _said(item, value):
                 problem = "not said" + condition
             elif item.endswith("sha256") and not (isinstance(value, str) and re.fullmatch(_HEX, value)):
-                problem = "no SHA-256 of 64 small hex digits"
+                problem = "no SHA-256 of 64 small hex digits" + condition
             if problem:
                 gaps.append(Gap(group, item, problem, where))
     return gaps
@@ -211,6 +211,29 @@ def check_record(record: dict) -> Check:
     if gaps:
         return Check("incomplete", _sorted(gaps), _RENEW)
     return _ask(lambda: radial_density(record))
+
+
+def renew_digests(record: dict) -> dict:
+    """
+    Make the two digests which a ``RadialV1`` record holds about itself.
+
+    They only show later changes of the record. The digests of the program and of
+    its output file come from the run log and are not touched.
+
+    Parameters
+    ----------
+    record : dict
+        Record with ``origin.input``, in the units which it names. It is not changed.
+
+    Returns
+    -------
+    dict
+        Copy with new ``origin.input_sha256`` and ``output_sha256``. Same units.
+    """
+    origin = dict(record["origin"], input_sha256=_digest(record["origin"]["input"]))
+    renewed = {name: value for name, value in record.items() if name != "output_sha256"}
+    renewed["origin"] = origin
+    return dict(renewed, output_sha256=_digest(renewed))
 
 
 def _constant(name):
