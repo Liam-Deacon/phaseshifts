@@ -22,7 +22,8 @@ class Phaseshifts(ConanFile):
     options = {"shared": [True, False]}
     default_options = {"shared": False}
     exports_sources = ("Cargo.toml", "Cargo.lock", "LICENSE", "src/*", "include/*", "packaging/*", "python/Cargo.toml",
-                       "python/src/*")  # cargo wants to see the crate for Python, but does not build it
+                       "python/src/*", "job/Cargo.toml", "job/src/*", "cli/Cargo.toml", "cli/src/*")
+    # cargo wants to see all members of the workspace, but builds only the library
     no_copy_source = True
 
     def set_version(self):
