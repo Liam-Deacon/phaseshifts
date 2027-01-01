@@ -88,6 +88,12 @@ pre-commit run --all-files
 pytest tests/ --verbose
 ```
 
+`make lint` runs the hooks which only report: YAML, debug statements, Ruff, Bandit, mypy and markdownlint. The hooks for
+trailing whitespace, ends of files, requirements, Black and Prettier correct files, so they are not part of it. CI runs all
+hooks with `pre-commit run --all-files --show-diff-on-failure`, with Python 3.13 and pre-commit 4.7.0. For `core/`,
+`make lint-core` checks the format and the versions, and `make clippy-core` runs Clippy. `make lint-core` needs Python
+3.11 or newer, for example `make lint-core PYTHON=python3.11`.
+
 - `pre-commit` runs Ruff, Bandit, mypy and the formatters with fixed versions.
   The same checks run for each pull request. For one of them, type for example
   `pre-commit run ruff-check --all-files`.

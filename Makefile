@@ -4,7 +4,7 @@ SHELL = /bin/sh
 PYTHON ?= $(shell command -v python3 2>/dev/null || echo python)
 DOCKER ?= docker
 
-.PHONY: build check check-archives check-types clean docker docs fetch-bvh phshift2007 pip-install sdist test venv wheel
+.PHONY: build check check-archives check-types clean clippy-core docker docs fetch-bvh lint lint-core phshift2007 pip-install sdist test venv wheel
 
 #: Create the pure Python wheel
 wheel:
@@ -35,6 +35,20 @@ test: check
 #: Check the types
 check-types:
 	$(PYTHON) -m mypy phaseshifts
+
+#: Fast checks which change no file: the hooks of .pre-commit-config.yaml which only report
+lint:
+	status=0; for hook in check-yaml debug-statements ruff-check bandit mypy markdownlint; do \
+		pre-commit run $$hook --all-files || status=1; done; exit $$status
+
+#: Format and versions of the library in core, as in .github/workflows/core-test.yml
+lint-core:
+	cd core && cargo fmt --all --check
+	cd core && $(PYTHON) packaging/release.py
+
+#: Clippy for the library in core, slower because it compiles
+clippy-core:
+	cd core && cargo clippy --locked --workspace --all-targets -- -D warnings
 
 #: Build the documentation in docs/_build/html
 docs:
