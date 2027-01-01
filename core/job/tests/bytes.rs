@@ -50,7 +50,8 @@ fn request_and_response_by_hand() {
 
     let phase = Phase { up: 1.0, down: 2.0, mean: 3.0, coherence: 4.0, error: 5.0, mesh_error: -0.0 };
     let site = SiteResultV1 { step: 0.25, coherence: 0.999, error: 1e-7, phases: vec![phase] };
-    let response = ResponseV1 { request: r, constant: -0.5, energies: vec![1.5, 2.5], sites: vec![site] };
+    let (energies, sites) = (vec![1.5, 2.5], vec![site]);
+    let response = ResponseV1 { request: r, constant: -0.5, energies, sites, bulk_warnings: 24, slab_warnings: 0x102 };
     let mut b = b"PSR1".to_vec();
     let request = by_hand(Some(-0.5));
     b.extend((request.len() as u32).to_be_bytes());
@@ -63,6 +64,7 @@ fn request_and_response_by_hand() {
     b.extend(1_u32.to_be_bytes()); // phases
                                    // the bits of the solver stay, also -0.0
     [1.0_f64, 2.0, 3.0, 4.0, 5.0, -0.0].iter().for_each(|x| b.extend(x.to_be_bytes()));
+    b.extend([0, 0, 0, 24, 0, 0, 1, 2]); // warnings of the bulk, then of the slab
     assert_eq!(encode_response(&response), b);
 }
 

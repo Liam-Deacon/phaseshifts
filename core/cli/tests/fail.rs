@@ -7,11 +7,7 @@ mod common;
 use std::os::unix::fs::PermissionsExt;
 use std::process::Output;
 
-use common::{ok, text, Folder, FCC, PHSH};
-
-/// Writes a copy of the file of `-i` as the result, with what it saw.
-const GOOD: &str =
-    "cp \"$4\" \"$6\"; cat \"$2\" >> \"$6\"; LC_ALL=C ls \"$CLEED_PHASE\" >> \"$6\"; cat \"$CLEED_PHASE/O0.phs\" >> \"$6\"";
+use common::{ok, seen, text, Folder, FCC, GOOD, PHSH};
 
 fn program(folder: &Folder, name: &str, body: &str) {
     let path = folder.write(name, &format!("#!/bin/sh\n{body}\n"));
@@ -40,14 +36,14 @@ fn fails(folder: &Folder, out: Output, code: i32, message: &str) {
     assert_eq!(out.status.code(), Some(code), "{error}");
     assert!(error.contains(message), "{error}");
     assert!(!folder.path("p.res").exists(), "a file at -o");
-    assert_eq!(folder.names().iter().filter(|n| n.starts_with(".phsh")).count(), 0, "a folder is left");
+    assert_eq!(folder.names().iter().filter(|n| n.ends_with(".phsh")).count(), 0, "a folder is left");
 }
 
 #[test]
 fn success() {
     let folder = setup("success");
     ok(&run(&folder, "good", &[]));
-    let result = folder.read("p.res");
+    let result = seen(&folder.read("p.res"));
     // only the names are changed, positions as printed
     let over = FCC.over_at(2.083).replace("Cu_TOP", "O0");
     let bulk = FCC.names[..3].iter().fold(FCC.bulk.to_string(), |t, (from, to)| t.replace(from, to));
@@ -55,7 +51,7 @@ fn success() {
     assert!(result.contains("B0.phs\nB1.phs\nB2.phs\nO0.phs\nbulk\nresult\nsurface\n"), "{result}");
     ok(&folder.phsh(&["run", "plan.json", "-o", "run", "-i", "p.par"]));
     assert!(result.ends_with(&folder.read("run/O0.phs")));
-    assert_eq!(folder.names().iter().filter(|n| n.starts_with(".phsh")).count(), 0);
+    assert_eq!(folder.names().iter().filter(|n| n.ends_with(".phsh")).count(), 0);
     // csearch may write another angle of incidence into its copy, and "cleed" may stand first
     folder.write("p.bsr", &FCC.bulk.replace("it: 0.", "it: 0.000000"));
     let mut command = folder.command(PHSH);
@@ -100,7 +96,7 @@ fn not_the_plan() {
     let other = format!("{:016x}", u64::from_str_radix(hex, 16).unwrap() ^ 1);
     folder.write("plan.json", &plan.replace(hex, &other));
     fails(&folder, run(&folder, "good", &[]), 3, "changed after phsh seal");
-    // also with a new hash of the request the job refuses the constant
+    // also in a plan with a new hash the job refuses the constant
     let mut sealed = phsh_cli::plan::read(&plan).unwrap();
     sealed.constant = sealed.constant.map(|c| f64::from_bits(c.to_bits() ^ 1));
     folder.write("plan.json", &phsh_cli::plan::write(&sealed, 20.0));
@@ -149,7 +145,12 @@ fn not_supported() {
         (vec!["--atoms", "atoms.json"], "phsh.py"),
         (vec!["more"], "phsh.py"),
     ] {
-        fails(&folder, run(&folder, "good", &args), 3, message);
+        // wrong arguments: nothing shows that the file at -o is ours, it stays and is not current
+        let out = run(&folder, "good", &args);
+        let error = text(&out.stderr);
+        assert_eq!(out.status.code(), Some(3), "{error}");
+        assert!(error.contains(message) && error.contains("NOT CURRENT"), "{error}");
+        assert_eq!(folder.read("p.res"), "old result", "{args:?}");
     }
     folder.write("p.bul", "cluster input of phsh.py\n");
     fails(&folder, run(&folder, "good", &[]), 3, "not supported");
@@ -207,7 +208,7 @@ fn record_and_two_at_the_same_time() {
     assert!(first.wait().unwrap().success() && second.wait().unwrap().success());
     assert!(folder.read("p.res").contains(" 2.0830 "));
     assert!(folder.read("q.res").contains(" 2.0330 "));
-    assert_eq!(folder.names().iter().filter(|n| n.starts_with(".phsh")).count(), 0);
+    assert_eq!(folder.names().iter().filter(|n| n.ends_with(".phsh")).count(), 0);
 
     let record = folder.read("record.jsonl");
     let lines: Vec<serde_json::Value> = record.lines().map(|l| serde_json::from_str(l).unwrap()).collect();
@@ -216,7 +217,7 @@ fn record_and_two_at_the_same_time() {
         let height = line["positions"][0][2].as_f64().unwrap();
         let result = if height == 2.083 { "p.res" } else { "q.res" };
         assert_eq!(line["result_sha256"], phsh_cli::sha256(folder.read(result).as_bytes()));
-        let table = folder.read(result);
+        let table = seen(&folder.read(result));
         let table = &table[table.find("Hartree").map(|i| table[..i].rfind('\n').unwrap() + 1).unwrap()..];
         assert_eq!(line["tables_sha256"]["O0"], phsh_cli::sha256(table.as_bytes()));
         // the start of the plan is 0.05 or 0.1 A higher than the trial

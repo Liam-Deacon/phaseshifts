@@ -1,6 +1,6 @@
 //! `atoms.json`, the plan of `phsh seal` and the request made from them and from CLEED's files.
 
-use phsh_job::{encode_request, EnergiesV1, RequestV1, SiteV1};
+use phsh_job::{EnergiesV1, RequestV1, SiteV1};
 use serde_json::{json, Value};
 
 use crate::cleed::{Atom, Bulk};
@@ -75,9 +75,13 @@ pub fn request(atoms: &str, bulk: &Bulk, overlayer: &[Atom]) -> Result<(RequestV
     Ok((request, depth))
 }
 
-/// The first field of the plan which the files of a trial contradict. The positions of the
-/// overlayer atoms are what a trial may change.
-pub fn differs(plan: &RequestV1, bulk: &Bulk, overlayer: &[Atom]) -> Option<String> {
+/// `b1:` and `b2:` in Å.
+pub type Vectors = [[f64; 2]; 2];
+
+/// The first field of the plan which the files of a trial contradict. `given` are the [`vectors`] of
+/// the plan, which a trial must have bit for bit. The positions of the overlayer atoms are what a
+/// trial may change.
+pub fn differs(plan: &RequestV1, given: Option<Vectors>, bulk: &Bulk, overlayer: &[Atom]) -> Option<String> {
     for (i, name) in ["a1", "a2", "a3"].iter().enumerate() {
         if plan.a[i] != bulk.a[i] {
             return Some(name.to_string());
@@ -85,6 +89,10 @@ pub fn differs(plan: &RequestV1, bulk: &Bulk, overlayer: &[Atom]) -> Option<Stri
     }
     if plan.superstructure != bulk.superstructure {
         return Some("superstructure".into());
+    }
+    let bits = |b: Option<Vectors>| b.map(|b| b.map(|v| v.map(f64::to_bits)));
+    if bits(given) != bits(bulk.vectors) {
+        return Some("b1, b2".into());
     }
     let e = &plan.energies;
     for (same, name) in [
@@ -114,11 +122,18 @@ fn sites(sites: &[SiteV1]) -> Value {
     sites.iter().map(|s| json!({"label": s.label, "z": s.z, "position": s.position, "radius_A": s.radius})).collect()
 }
 
-/// The text of the plan file for a sealed request. `depth` is in Å.
+/// The text of the plan file for a sealed request. `depth` is in Å. `plan_sha256` is the SHA-256 of all
+/// other fields as compact JSON, so it also has the depth and the sign of a zero.
 pub fn write(r: &RequestV1, depth: f64) -> String {
+    write_with(r, depth, None)
+}
+
+/// [`write`] for a file of `-b` which gives `b1:` and `b2:` (`given`, in Å). The plan then holds them
+/// as `b1_b2_A`.
+pub fn write_with(r: &RequestV1, depth: f64, given: Option<Vectors>) -> String {
     let e = &r.energies;
     let constant = r.constant.unwrap_or(f64::NAN);
-    let plan = json!({
+    let mut plan = json!({
         "format": "phsh-plan-1",
         "program": VERSION,
         "core": CORE_VERSION,
@@ -132,13 +147,25 @@ pub fn write(r: &RequestV1, depth: f64) -> String {
         "l_max": r.l_max,
         "constant_hartree": constant,
         "constant_hex": format!("{:016x}", constant.to_bits()),
-        "request_sha256": sha256(&encode_request(r)),
     });
+    if let Some(given) = given {
+        plan["b1_b2_A"] = json!(given);
+    }
+    plan["plan_sha256"] = sha256(plan.to_string().as_bytes()).into();
     format!("{plan:#}\n")
 }
 
-fn whole(value: &Value) -> Result<i64, Error> {
-    value.as_i64().ok_or_else(|| unsupported("a number of the plan is not whole"))
+/// The `b1:` and `b2:` in Å which the plan holds. Call [`read`] first, which checks the whole plan.
+pub fn vectors(plan: &str) -> Result<Option<Vectors>, Error> {
+    let p: Value = serde_json::from_str(plan).map_err(|e| Error::new(2, format!("plan: {e}")))?;
+    let given = p.get("b1_b2_A").map(|b| serde_json::from_value(b.clone()));
+    given.transpose().map_err(|_| unsupported("b1, b2 of the plan are not two times two numbers"))
+}
+
+/// A whole number of the plan which fits the type `T`, never cut to it.
+fn whole<T: TryFrom<i64>>(value: &Value) -> Result<T, Error> {
+    let number = value.as_i64().and_then(|n| T::try_from(n).ok());
+    number.ok_or_else(|| unsupported("a number of the plan is not whole or out of range"))
 }
 
 fn triple(value: &Value) -> Result<[f64; 3], Error> {
@@ -152,7 +179,7 @@ fn read_sites(value: &Value) -> Result<Vec<SiteV1>, Error> {
         .map(|s| {
             Ok(SiteV1 {
                 label: text(s, "label")?.to_string(),
-                z: whole(get(s, "z")?)? as u32,
+                z: whole(get(s, "z")?)?,
                 position: triple(get(s, "position")?)?,
                 radius: number(s, "radius_A")?,
             })
@@ -160,8 +187,12 @@ fn read_sites(value: &Value) -> Result<Vec<SiteV1>, Error> {
         .collect()
 }
 
-/// Reads a plan. It is refused if it was made by another version, or if the SHA-256 of the request
-/// which it describes is not the one which was sealed.
+/// Reads a plan. It is refused if it was made by another version, or if it is not, byte for byte, the
+/// text which [`write`] gives for its numbers. So a field which is added, doubled or changed, also a
+/// decimal constant which is not the hexadecimal one, is not silently ignored.
+///
+/// The hash has no key. It finds a plan which was damaged or edited by mistake. It does not protect
+/// against a person who changes a plan on purpose and writes a new hash.
 pub fn read(plan: &str) -> Result<RequestV1, Error> {
     let p: Value = serde_json::from_str(plan).map_err(|e| Error::new(2, format!("plan: {e}")))?;
     let made_by = (text(&p, "format")?, text(&p, "program")?, text(&p, "core")?);
@@ -170,25 +201,25 @@ pub fn read(plan: &str) -> Result<RequestV1, Error> {
     }
     let e = get(&p, "energies")?;
     let at = |key: &str, i: usize| get(&p, key).map(|v| &v[i]);
-    let m = |i: usize, j: usize| whole(&at("superstructure", i)?[j]).map(|x| x as i32);
+    let m = |i: usize, j: usize| whole::<i32>(&at("superstructure", i)?[j]);
     let hex = u64::from_str_radix(text(&p, "constant_hex")?, 16);
     let request = RequestV1 {
         a: [triple(at("a", 0)?)?, triple(at("a", 1)?)?, triple(at("a", 2)?)?],
         superstructure: [[m(0, 0)?, m(0, 1)?], [m(1, 0)?, m(1, 1)?]],
-        repeats: whole(get(&p, "repeats")?)? as u32,
+        repeats: whole(get(&p, "repeats")?)?,
         bulk: read_sites(get(&p, "bulk")?)?,
         overlayer: read_sites(get(&p, "overlayer")?)?,
         energies: EnergiesV1 {
             start: number(e, "start_eV")?,
             step: number(e, "step_eV")?,
-            count: whole(get(e, "count")?)? as u32,
+            count: whole(get(e, "count")?)?,
             vr: number(e, "vr_eV")?,
         },
-        l_max: whole(get(&p, "l_max")?)? as u32,
+        l_max: whole(get(&p, "l_max")?)?,
         constant: Some(f64::from_bits(hex.map_err(|_| unsupported("constant_hex of the plan"))?)),
     };
-    if sha256(&encode_request(&request)) != text(&p, "request_sha256")? {
-        return Err(unsupported("the plan was changed after phsh seal (request_sha256)"));
+    if write_with(&request, number(&p, "depth_A")?, vectors(plan)?) != plan {
+        return Err(unsupported("the plan was changed after phsh seal or is damaged, run phsh seal again"));
     }
     Ok(request)
 }

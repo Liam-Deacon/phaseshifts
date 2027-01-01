@@ -58,6 +58,26 @@ pub const BCC: Surface = Surface {
     beams: &[(1, 0), (1, 1), (2, 0)],
 };
 
+/// A stand-in for the LEED program: a complete result for [`FCC`] (31 energies, one beam), and as comment
+/// lines the file of `-i`, the one of `-b`, the names of the tables and the table of the overlayer atom.
+pub const GOOD: &str = "echo '#bn 1' > \"$6\"; echo '#bi 0 0 0 0' >> \"$6\"; i=0; while [ $i -lt 31 ]; do \
+    echo \"$((70+4*i)).00 1.000000e-03\" >> \"$6\"; i=$((i+1)); done; \
+    (cat \"$4\" \"$2\"; LC_ALL=C ls \"$CLEED_PHASE\"; cat \"$CLEED_PHASE/O0.phs\") | sed 's/^/#/' >> \"$6\"";
+
+/// What [`GOOD`] saw: the comment lines behind its header and data.
+pub fn seen(result: &str) -> String {
+    let comments = result.lines().filter_map(|l| l.strip_prefix('#'));
+    comments.skip(2).map(|l| format!("{l}\n")).collect()
+}
+
+/// Writes an executable shell script.
+#[cfg(unix)]
+pub fn program(folder: &Folder, name: &str, body: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let path = folder.write(name, &format!("#!/bin/sh\n{body}\n"));
+    std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)).unwrap();
+}
+
 /// An empty folder which is removed at the end, also after a failed test.
 pub struct Folder(pub PathBuf);
 

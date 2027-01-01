@@ -3,7 +3,15 @@
 //! [`seal`] fixes the constant between the spheres of the bulk crystal, [`prepare`] makes what all
 //! trials share, and [`PreparedV1::evaluate`] gives one table for each atom row of one trial. The
 //! rows are the ones of `bulk`, then the ones of `overlayer`. A trial gets all its tables or a
-//! [`FailureV1`]. The warnings of the potential calculation of the core are not passed on.
+//! [`FailureV1`].
+//!
+//! # Warnings of the core
+//!
+//! Three numbers of [`Warning`] stop the calculation, with the stage `bulk` or `slab`: `SlabNotBulk` with the
+//! code `slab_not_bulk`, `ThinSlab` with `thin_slab` and `InnerError` with `inner_error`. With several of them
+//! the code is the first one in this order, and the message has all. They are failures, never
+//! [`FailureV1::forbidden`]. All other numbers are in [`ResponseV1::bulk_warnings`] and
+//! [`ResponseV1::slab_warnings`], and nothing is printed.
 //!
 //! # Units and calculation
 //!
@@ -41,6 +49,12 @@
 //! | list of floats | energies inside |
 //! | list of rows | A row is step, coherence, error (floats) and a list of phases |
 //! | 6 floats for each phase | up, down, mean, coherence, error, mesh_error |
+//! | 2 u32 | sums of the numbers of [`Warning`] for the bulk and for the slab |
+//!
+//! Responses from before 1st January 2027 have the same `PSR1` and end before the last two numbers. All
+//! other bytes are at the same places. A reader knows the old form by its end behind the rows, then the
+//! warnings are not known, which is not the same as 0. An old reader which wants the end there refuses the
+//! new form.
 
 #![warn(missing_docs)]
 #![allow(clippy::neg_cmp_op_on_partial_ord)] // written so that NaN is an error
@@ -49,7 +63,7 @@ use phaseshifts::{crystal, free_atom, make_continuous, phases, Atom, AtomOptions
 use phaseshifts::{Error, Fault, Options, Site, L_LIMIT};
 use std::collections::BTreeSet;
 
-pub use phaseshifts::Phase;
+pub use phaseshifts::{Phase, Warning};
 
 /// eV in one Hartree, as in CLEED.
 pub const HARTREE_EV: f64 = 27.2113962;
@@ -117,6 +131,10 @@ pub struct ResponseV1 {
     pub energies: Vec<f64>,
     /// The rows of `bulk`, then the ones of `overlayer`.
     pub sites: Vec<SiteResultV1>,
+    /// Sum of the numbers of [`Warning`] for the bulk crystal, 0 without a warning. Without unit.
+    pub bulk_warnings: u32,
+    /// The same sum for the slab of this trial. Without unit.
+    pub slab_warnings: u32,
 }
 
 /// The table of one atom row.
@@ -174,6 +192,18 @@ fn crystal_fault(stage: &'static str, fault: Fault, id: impl Fn(usize) -> String
     }
     let code = if overlap { "overlap" } else { "core" };
     FailureV1 { code, stage, ids, core: Some(fault.error as i32), message: fault.to_string() }
+}
+
+/// The warnings which stop a calculation, and their codes.
+const STOP: [(Warning, &str); 3] =
+    [(Warning::SlabNotBulk, "slab_not_bulk"), (Warning::ThinSlab, "thin_slab"), (Warning::InnerError, "inner_error")];
+
+/// The sum of the warnings of a crystal, if none of [`STOP`] is in it.
+fn warnings(stage: &'static str, sum: i32) -> Result<u32, FailureV1> {
+    let stop: Vec<_> = STOP.iter().filter(|(warning, _)| sum & *warning as i32 != 0).collect();
+    let Some((_, code)) = stop.first() else { return Ok(sum as u32) };
+    let message = stop.iter().map(|(warning, _)| warning.to_string()).collect::<Vec<_>>().join("; ");
+    Err(FailureV1 { code, stage, ids: vec![], core: None, message })
 }
 
 /// All rows with their names.
@@ -252,6 +282,7 @@ struct Bulk {
     z: Vec<u32>,
     atoms: Vec<Atom>,
     crystal: Crystal,
+    warnings: u32,
 }
 
 fn bulk(request: &RequestV1) -> Result<Bulk, FailureV1> {
@@ -275,7 +306,8 @@ fn bulk(request: &RequestV1) -> Result<Bulk, FailureV1> {
     let sites: Vec<Site> = request.bulk.iter().map(|s| muffin_tin(&z, s, s.position)).collect();
     let crystal = crystal(&atoms, &request.a.map(bohr), &sites, &CrystalOptions::default(), None)
         .map_err(|fault| crystal_fault("bulk", fault, |i| format!("B{i}")))?;
-    Ok(Bulk { request, z, atoms, crystal })
+    let warnings = warnings("bulk", crystal.summary.warnings)?;
+    Ok(Bulk { request, z, atoms, crystal, warnings })
 }
 
 /// A sealed constant must have the bits of the calculated one.
@@ -302,6 +334,7 @@ pub fn seal(request: &RequestV1) -> Result<RequestV1, FailureV1> {
 #[derive(Debug)]
 pub struct PreparedV1 {
     bulk: Crystal,
+    bulk_warnings: u32,
     request: RequestV1,
     z: Vec<u32>,
     atoms: Vec<Atom>,
@@ -338,14 +371,14 @@ pub fn prepare(request: &RequestV1) -> Result<PreparedV1, FailureV1> {
     if request.constant.is_none() {
         return Err(refuse("not_sealed", vec![], "the request has no constant, seal it first"));
     }
-    let Bulk { request, z, atoms, crystal } = bulk(request)?;
+    let Bulk { request, z, atoms, crystal, warnings } = bulk(request)?;
     same_constant(&request, &crystal)?;
     let energies = inside(&request.energies);
     let rows = (0..request.bulk.len())
         .map(|i| table(&crystal, i, &energies, request.l_max, format!("B{i}")))
         .collect::<Result<_, _>>()?;
     let copies = copies(request.superstructure);
-    Ok(PreparedV1 { bulk: crystal, request, z, atoms, copies, energies, rows })
+    Ok(PreparedV1 { bulk: crystal, bulk_warnings: warnings, request, z, atoms, copies, energies, rows })
 }
 
 /// Phases of one sphere.
@@ -408,12 +441,14 @@ impl PreparedV1 {
         };
         let slab = crystal(&self.atoms, &cell, &sites, &CrystalOptions::default(), Some(&self.bulk))
             .map_err(|fault| crystal_fault("slab", fault, name))?;
+        let slab_warnings = warnings("slab", slab.summary.warnings)?;
         let mut tables = self.rows.clone();
         for i in 0..po {
             tables.push(table(&slab, i, &self.energies, request.l_max, format!("O{i}"))?);
         }
         let constant = self.bulk.summary.constant;
-        Ok(ResponseV1 { request, constant, energies: self.energies.clone(), sites: tables })
+        let (energies, bulk_warnings) = (self.energies.clone(), self.bulk_warnings);
+        Ok(ResponseV1 { request, constant, energies, sites: tables, bulk_warnings, slab_warnings })
     }
 }
 
@@ -470,5 +505,23 @@ pub fn encode_response(r: &ResponseV1) -> Vec<u8> {
             floats(&mut out, &[p.up, p.down, p.mean, p.coherence, p.error, p.mesh_error]);
         }
     }
+    int(&mut out, r.bulk_warnings);
+    int(&mut out, r.slab_warnings);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{warnings, Warning};
+
+    /// Only the way from the number to the code. No input is known for which the core gives `InnerError`
+    /// here, so this does not show that it can happen.
+    #[test]
+    fn inner_error_has_its_own_code() {
+        for stage in ["bulk", "slab"] {
+            let failure = warnings(stage, Warning::InnerError as i32 | Warning::EmptySpace as i32).unwrap_err();
+            assert_eq!((failure.code, failure.stage, failure.core), ("inner_error", stage, None));
+            assert!(!failure.forbidden() && failure.message == Warning::InnerError.to_string());
+        }
+    }
 }

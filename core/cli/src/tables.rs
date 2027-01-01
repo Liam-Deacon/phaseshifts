@@ -2,7 +2,7 @@
 
 use phsh_job::ResponseV1;
 
-use crate::{unsupported, Error};
+use crate::{sha256, unsupported, Error};
 
 /// CLEED reads so many characters of a line. It sets the phases of the rest to 0 with a warning
 /// and goes on, so no line may be longer.
@@ -45,4 +45,14 @@ pub fn text(energies: &[f64], phases: &[f64]) -> Result<String, Error> {
 pub fn of(response: &ResponseV1, site: usize) -> Result<String, Error> {
     let means: Vec<f64> = response.sites[site].phases.iter().map(|p| p.mean).collect();
     text(&response.energies, &means)
+}
+
+/// The name and the table of each site, in the order of [`names`].
+pub fn all(response: &ResponseV1) -> Result<Vec<(String, String)>, Error> {
+    names(response).into_iter().enumerate().map(|(site, name)| Ok((name, of(response, site)?))).collect()
+}
+
+/// The names of tables with their SHA-256.
+pub fn hashes(tables: &[(String, String)]) -> serde_json::Map<String, serde_json::Value> {
+    tables.iter().map(|(name, table)| (name.clone(), sha256(table.as_bytes()).into())).collect()
 }

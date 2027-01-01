@@ -20,6 +20,7 @@ fn rules_of_the_manual() {
         a: [[4.0, 0.0, 0.0], [-2.0, 3.5, 0.0], [1.0, 2.0, -6.0]],
         // b1 = 2 a1, b2 = a1 + a2, and they come before m1 and m2
         superstructure: [[2, 0], [1, 1]],
+        vectors: Some([[8.0, 0.0], [2.0, 3.5]]),
         atoms: vec![atom("X", 0.5, 1.5, -0.25), atom("Y", 1.0, 2.0, -3.0)],
         vr: -9.5,
         start: 50.0,
@@ -31,7 +32,7 @@ fn rules_of_the_manual() {
     let over = "PO:\tO_1 1.0 2.0 3.0 dr3 0.1 0.1 0.1\n# po: no 0 0 0\nrm: O_1 1.0\n po: O_2 -1 -2 4.5\n";
     let atoms = read_overlayer(over).unwrap();
     assert_eq!(atoms, [atom("O_1", 1.0, 2.0, 3.0), atom("O_2", -1.0, -2.0, 4.5)]);
-    assert_eq!(rename("po:  Ab 1 2 3\n# po: c\n\tPO:d 1 2 3", "po", 'O'), "po:  O0 1 2 3\n# po: c\n\tPO:O1 1 2 3");
+    assert_eq!(rename(b"po:  Ab 1 2 3\n# po: c\n\tPO:d 1 2 3", "po", 'O'), b"po:  O0 1 2 3\n# po: c\n\tPO:O1 1 2 3");
 }
 
 #[test]
@@ -51,7 +52,7 @@ fn refused() {
         ("ei: 7O", 2),
         ("vr: inf", 2),
     ] {
-        let error = read_bulk(&format!("{base}{line}\n")).unwrap_err();
+        let error = read_bulk(format!("{base}{line}\n")).unwrap_err();
         assert_eq!(error.code, code, "{line}: {}", error.message);
     }
     assert_eq!(read_overlayer("po: A*1 0 0 1\n").unwrap_err().code, 3);
@@ -65,7 +66,7 @@ fn examples_of_cleed() {
         return;
     };
     let read = |name: &str| std::fs::read_to_string(folder.join(name)).unwrap();
-    let bulk = |name: &str| read_bulk(&read(name)).unwrap();
+    let bulk = |name: &str| read_bulk(read(name)).unwrap();
 
     let nicu = bulk("models/nicu/Ni111_Cu.bul");
     assert_eq!(nicu.a, [[1.245, -2.1564, 0.0], [1.245, 2.1564, 0.0], [0.0, 0.0, -6.099]]);
@@ -75,7 +76,7 @@ fn examples_of_cleed() {
     );
     assert_eq!(nicu.atoms.len(), 3);
     assert_eq!(nicu.atoms[2], atom("Ni_BVH", 1.245, 0.7188, -4.066));
-    let over = read_overlayer(&read("models/nicu/Ni111_Cu.inp")).unwrap();
+    let over = read_overlayer(read("models/nicu/Ni111_Cu.inp")).unwrap();
     assert_eq!(over[0], atom("Cu_BVH", 0.0, 0.0, 6.09));
     assert_eq!(over.len(), 3);
 

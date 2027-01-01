@@ -1,15 +1,11 @@
 //! One evaluation of a search: tables for the positions of the trial, then the LEED program.
 
 use std::ffi::OsString;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::Instant;
 
-use phsh_job::{encode_request, encode_response, prepare, ResponseV1, HARTREE_EV};
-use serde_json::json;
-
-use crate::{cleed, plan, read_file, sha256, tables, write_bytes, write_file, Error};
+use crate::{read_file, read_text, record, result, sha256, trial, write_file, Error};
 
 /// The environment of one evaluation.
 pub struct Settings {
@@ -21,73 +17,53 @@ pub struct Settings {
     pub record: Option<PathBuf>,
 }
 
-/// A new folder which only the owner can read. It is removed with all files when it is dropped.
-struct Folder(PathBuf);
+/// The private folder `<out>.phsh` of one evaluation, which only the owner can read. Only one run can
+/// make it, so it is also the claim on the result. Dropping it removes it with all files.
+pub struct Claim(PathBuf);
 
-impl Folder {
-    fn new(beside: &Path) -> Result<Self, Error> {
-        let parent = beside.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
-        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
-        let cannot = |e| Error::new(5, format!("cannot make a folder in {}: {e}", parent.display()));
-        let path = parent.canonicalize().map_err(cannot)?.join(format!(".phsh-{}-{nanos}", std::process::id()));
+impl Claim {
+    /// Makes the folder beside the result `out`. Call it before the old result is removed. Code 5 if
+    /// the folder exists or cannot be made.
+    pub fn new(out: &Path) -> Result<Self, Error> {
+        let cannot = |e| Error::new(5, format!("cannot make a folder for {}: {e}", out.display()));
+        let mut path = std::path::absolute(out).map_err(cannot)?.into_os_string();
+        path.push(".phsh");
+        let path = PathBuf::from(path);
         let mut builder = std::fs::DirBuilder::new();
         #[cfg(unix)]
         std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-        builder.create(&path).map_err(cannot)?;
-        Ok(Folder(path))
+        builder.create(&path).map_err(|e| match e.kind() {
+            std::io::ErrorKind::AlreadyExists => Error::new(
+                5,
+                format!(
+                    "another run works on this result, or one was stopped. When no phsh and no LEED program of it \
+                     runs, move the folder {} to another name, do not just delete it: it can hold the result of a \
+                     line in the record",
+                    path.display()
+                ),
+            ),
+            _ => cannot(e),
+        })?;
+        Ok(Claim(path))
     }
 }
 
-impl Drop for Folder {
+impl Drop for Claim {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.0);
     }
 }
 
-/// The largest change of a phase from `start` to `trial`, without steps of π: rad, atom, l and the
-/// energy against the vacuum in eV.
-fn largest_change(start: &ResponseV1, trial: &ResponseV1) -> serde_json::Value {
-    let columns = trial.request.l_max as usize + 1;
-    let (mut largest, mut at) = (0.0, (0, 0));
-    for (site, (a, b)) in start.sites.iter().zip(&trial.sites).enumerate() {
-        for (i, (p, q)) in a.phases.iter().zip(&b.phases).enumerate() {
-            let d = q.mean - p.mean;
-            let d = (d - std::f64::consts::PI * (d / std::f64::consts::PI).round()).abs();
-            if d > largest {
-                (largest, at) = (d, (site, i));
-            }
-        }
-    }
-    let energy = trial.energies[at.1 / columns] * HARTREE_EV + trial.request.energies.vr;
-    json!({"rad": largest, "atom": tables::names(trial)[at.0], "l": at.1 % columns, "energy_eV": energy})
-}
-
-/// Writes all tables of a response into a folder and returns their names and SHA-256.
-pub fn write_tables(response: &ResponseV1, folder: &Path) -> Result<serde_json::Map<String, serde_json::Value>, Error> {
-    let mut hashes = serde_json::Map::new();
-    for (site, name) in tables::names(response).iter().enumerate() {
-        let table = tables::of(response, site)?;
-        write_file(&folder.join(format!("{name}.phs")), table.as_bytes())?;
-        hashes.insert(name.clone(), sha256(table.as_bytes()).into());
-    }
-    Ok(hashes)
-}
-
-fn add_line(record: &Path, mut line: serde_json::Value) -> Result<(), Error> {
-    let cannot = |e| Error::new(5, format!("cannot write {}: {e}", record.display()));
-    let old = std::fs::read_to_string(record).unwrap_or_default();
-    line["number"] = (old.lines().count() + 1).into();
-    let mut file = std::fs::OpenOptions::new().create(true).append(true).open(record).map_err(cannot)?;
-    // one write, so that lines of two processes do not mix
-    file.write_all(format!("{line}\n").as_bytes()).map_err(cannot)
+/// Writes each table into a folder as `<name>.phs`.
+pub fn write_tables(tables: &[(String, String)], folder: &Path) -> Result<(), Error> {
+    tables.iter().try_for_each(|(name, table)| write_file(&folder.join(format!("{name}.phs")), table.as_bytes()))
 }
 
 /// Removes the old result. After an error there must be no file which a search could take for the
-/// result of this trial. A file which is also an input is not touched.
+/// result of this trial. A file which is also an input, the plan or the LEED program is not touched.
 pub fn remove_old(out: &Path, inputs: &[&Path]) -> Result<(), Error> {
-    let real = |p: &Path| p.canonicalize().ok();
-    if inputs.iter().any(|p| *p == out || (real(p).is_some() && real(p) == real(out))) {
-        return Err(Error::new(2, "the file of -o is also an input"));
+    if inputs.iter().any(|p| *p == out || record::same_file(p, out)) {
+        return Err(Error::new(2, "the file of -o is also an input, the plan or the LEED program"));
     }
     match std::fs::remove_file(out) {
         Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
@@ -98,25 +74,27 @@ pub fn remove_old(out: &Path, inputs: &[&Path]) -> Result<(), Error> {
 }
 
 /// One evaluation: the files of `-b` and `-i`, the result of the LEED program at `-o`. The caller
-/// calls [`remove_old`] first.
-pub fn evaluate(bulk_file: &Path, over_file: &Path, out: &Path, settings: &Settings) -> Result<(), Error> {
+/// makes the `claim` on `out`, then calls [`remove_old`], and holds the claim until this returns.
+pub fn evaluate(
+    bulk_file: &Path,
+    over_file: &Path,
+    out: &Path,
+    settings: &Settings,
+    claim: &Claim,
+) -> Result<(), Error> {
     let time = Instant::now();
-    let (bulk_text, over_text) = (read_file(bulk_file)?, read_file(over_file)?);
-    let sealed = plan::read(&read_file(&settings.plan)?)?;
-    let bulk = cleed::read_bulk(&bulk_text)?;
-    let overlayer = cleed::read_overlayer(&over_text)?;
-    if let Some(field) = plan::differs(&sealed, &bulk, &overlayer) {
-        return Err(Error::new(3, format!("other input than the plan: {field}")));
+    // a record which cannot be used is refused before the LEED program runs
+    if let Some(record) = &settings.record {
+        record::apart(record, &[bulk_file, over_file, &settings.plan], &claim.0)?;
+        record::add(record, &[bulk_file, over_file, &settings.plan], None)?;
     }
-    let positions: Vec<[f64; 3]> = overlayer.iter().map(|a| a.position).collect();
-    let prepared = prepare(&sealed)?;
-    let response = prepared.evaluate(&positions)?;
+    let (bulk, over) = (read_file(bulk_file)?, read_file(over_file)?);
+    let trial = trial::trial(&read_text(&settings.plan)?, &bulk, &over)?;
 
-    let folder = Folder::new(out)?;
-    let dir = &folder.0;
-    let hashes = write_tables(&response, dir)?;
-    write_file(&dir.join("bulk"), &write_bytes(&cleed::rename(&bulk_text, "pb", 'B')))?;
-    write_file(&dir.join("surface"), &write_bytes(&cleed::rename(&over_text, "po", 'O')))?;
+    let dir = &claim.0;
+    write_tables(&trial.tables, dir)?;
+    write_file(&dir.join("bulk"), &trial.bulk)?;
+    write_file(&dir.join("surface"), &trial.surface)?;
     let result = dir.join("result");
     // a relative program is meant from the folder of the caller, not from the private one
     let mut leed = PathBuf::from(&settings.leed);
@@ -143,28 +121,31 @@ pub fn evaluate(bulk_file: &Path, over_file: &Path, out: &Path, settings: &Setti
     }
     let bytes = std::fs::read(&result).ok().filter(|b| !b.is_empty());
     let bytes = bytes.ok_or_else(|| Error::new(1, "the LEED program ended with 0 but wrote no result"))?;
-    // the change against the start needs one more evaluation, only for the record
+    result::complete(&bytes, trial.energies()).map_err(|why| {
+        Error::new(1, format!("the result of the LEED program is not complete or not as planned: {why}"))
+    })?;
+    // the numbers need one more evaluation, only for the record
     let line = match &settings.record {
         Some(_) => {
-            let start: Vec<[f64; 3]> = sealed.overlayer.iter().map(|s| s.position).collect();
-            Some(json!({
-                "positions": positions,
-                "request_sha256": sha256(&encode_request(&response.request)),
-                "response_sha256": sha256(&encode_response(&response)),
-                "tables_sha256": hashes,
-                "result_sha256": sha256(&bytes),
-                "largest_change": largest_change(&prepared.evaluate(&start)?, &response),
-            }))
+            let mut line = trial.numbers()?;
+            line["result_sha256"] = sha256(&bytes).into();
+            Some(line)
         }
         None => None,
     };
-    std::fs::rename(&result, out).map_err(|e| Error::new(5, format!("cannot write {}: {e}", out.display())))?;
-    drop(folder);
+    // the line first: a record which cannot be written leaves no result
+    let mut number = None;
     if let (Some(record), Some(mut line)) = (&settings.record, line) {
         line["seconds"] = time.elapsed().as_secs_f64().into();
-        add_line(record, line).inspect_err(|_| {
-            let _ = std::fs::remove_file(out);
-        })?;
+        number = Some(record::add(record, &[bulk_file, over_file, &settings.plan], Some(line))?);
+        // a new record can be the file of -o in another spelling
+        if record::same_file(record, out) {
+            return Err(record::alias());
+        }
     }
+    std::fs::rename(&result, out).map_err(|e| {
+        let left = number.map(|n| format!(", so line {n} of the record has no result")).unwrap_or_default();
+        Error::new(5, format!("cannot write {}: {e}{left}", out.display()))
+    })?;
     Ok(())
 }

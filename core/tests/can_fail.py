@@ -298,6 +298,14 @@ CHANGES = [  # test, file, old text, new text
     (JOB + 'refuse', PHSH, 'coherence >= 0.99', 'coherence >= 0.9'),
     (JOB + 'refuse', PHSH, 'FRAC_PI_4', 'PI'),
     (JOB + 'refuse', PHSH, 'x.abs() > 100.0), "position", "a cell', 'x.abs() > 1e13), "position", "a cell'),
+    # phsh-job: the warnings of the core stop a calculation or are handed on
+    (JOB + 'warnings', PHSH, 'const STOP', 'const STOP'),  # nothing changed: must pass
+    (JOB + 'warnings', PHSH, 'sum & *warning as i32 != 0).collect()', 'sum & *warning as i32 == -1).collect()'),
+    (JOB + 'warnings', PHSH, 'warnings("slab", slab.summary.warnings)?', '0'),
+    (JOB + 'warnings', PHSH, 'warnings("bulk", crystal.summary.warnings)?', '0'),
+    (JOB + 'warnings', PHSH, '(Warning::ThinSlab, "thin_slab")', '(Warning::ThinSlab, "slab_not_bulk")'),
+    (JOB + 'warnings', PHSH, 'int(&mut out, r.slab_warnings);', 'int(&mut out, r.bulk_warnings);'),
+    ('cargo test --release --quiet -p phsh-job --lib', PHSH, '(Warning::InnerError, "inner_error")', '(Warning::Dipole, "inner_error")'),
 ]
 
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

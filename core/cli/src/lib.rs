@@ -5,7 +5,10 @@ pub mod check;
 pub mod cleed;
 pub mod eval;
 pub mod plan;
+pub mod record;
+pub mod result;
 pub mod tables;
+pub mod trial;
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -65,18 +68,18 @@ pub fn sha256(bytes: &[u8]) -> String {
     out
 }
 
-/// The text of a file. Each byte becomes one character, so that [`write_bytes`] gives it back.
-pub fn read_file(path: &Path) -> Result<String, Error> {
-    let bytes = std::fs::read(path).map_err(|e| Error::new(2, format!("cannot read {}: {e}", path.display())))?;
-    Ok(bytes.into_iter().map(char::from).collect())
+/// The bytes of a file.
+pub fn read_file(path: &Path) -> Result<Vec<u8>, Error> {
+    std::fs::read(path).map_err(|e| Error::new(2, format!("cannot read {}: {e}", path.display())))
+}
+
+/// The text of a file which must be UTF-8, such as the plan.
+pub fn read_text(path: &Path) -> Result<String, Error> {
+    let cannot = |_| Error::new(2, format!("cannot read {}: it is not UTF-8", path.display()));
+    String::from_utf8(read_file(path)?).map_err(cannot)
 }
 
 /// Writes a new file.
 pub fn write_file(path: &Path, bytes: &[u8]) -> Result<(), Error> {
     std::fs::write(path, bytes).map_err(|e| Error::new(5, format!("cannot write {}: {e}", path.display())))
-}
-
-/// The bytes of a text from [`read_file`].
-pub fn write_bytes(text: &str) -> Vec<u8> {
-    text.chars().map(|c| c as u8).collect()
 }

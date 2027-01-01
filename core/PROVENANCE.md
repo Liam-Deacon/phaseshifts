@@ -253,3 +253,8 @@ numerical code: the calculation is the crate `phsh-job`.
   folder `CLEED_EXAMPLES`.
 - New packages, only for this program: `serde_json` (MIT or Apache-2.0) for the JSON files and `sha2` (MIT or Apache-2.0)
   for the hashes. The library `phaseshifts-core` does not depend on them.
+
+Added on 1st January 2027: the result check (`result.rs`), the record (`record.rs`), the function without files
+(`trial.rs`), the reader of bytes (`cleed.rs`) and the warnings in `job`. The inputs were the briefs, the review
+findings, the manual of CLEED, runs of built CLEED programs on invented input and on its examples, and the public
+functions of this repository. The rule for this work was to read no source of CLEED.

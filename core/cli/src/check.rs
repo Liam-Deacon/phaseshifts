@@ -2,11 +2,21 @@
 
 use std::path::Path;
 
-use phsh_job::{encode_request, encode_response, prepare, seal as seal_request, RequestV1};
+use phsh_job::{encode_request, encode_response, prepare, seal as seal_request, RequestV1, ResponseV1, Warning};
 use serde_json::{json, Value};
 
 use crate::eval::write_tables;
-use crate::{cleed, plan, read_file, sha256, tables, write_file, Error, CORE_VERSION, VERSION};
+use crate::{cleed, plan, read_file, read_text, sha256, tables, write_file, Error, CORE_VERSION, VERSION};
+
+/// The warnings of the core for people, one line for each. A search does not print them, its record has the
+/// numbers.
+fn print_warnings(response: &ResponseV1) {
+    for (part, sum) in [("bulk", response.bulk_warnings), ("slab", response.slab_warnings)] {
+        for warning in Warning::ALL.iter().filter(|w| sum & **w as u32 != 0) {
+            eprintln!("phsh: warning: {part}: {warning}");
+        }
+    }
+}
 
 /// Reads `atoms.json` and CLEED's files and writes the plan. The start structure is evaluated once,
 /// so that a structure which no trial could calculate is refused here.
@@ -19,9 +29,10 @@ pub fn seal(atoms: &Path, bulk_file: &Path, over_file: &Path, out: &Path) -> Res
     let sealed = seal_request(&request)?;
     let start: Vec<[f64; 3]> = sealed.overlayer.iter().map(|s| s.position).collect();
     let response = prepare(&sealed)?.evaluate(&start)?;
+    print_warnings(&response);
     // an lm: which no table could have is refused here too
     tables::of(&response, 0)?;
-    write_file(out, plan::write(&sealed, depth).as_bytes())
+    write_file(out, plan::write_with(&sealed, depth, bulk.vectors).as_bytes())
 }
 
 /// The positions of a trial: those of the file of `-i`, or the start positions of the plan.
@@ -39,19 +50,22 @@ fn positions(sealed: &RequestV1, over_file: Option<&Path>) -> Result<Vec<[f64; 3
 
 /// Writes the tables, `request.bin`, `response.bin` and `record.json` into a new folder.
 pub fn run(plan_file: &Path, over_file: Option<&Path>, out: &Path) -> Result<(), Error> {
-    let sealed = plan::read(&read_file(plan_file)?)?;
+    let sealed = plan::read(&read_text(plan_file)?)?;
     let response = prepare(&sealed)?.evaluate(&positions(&sealed, over_file)?)?;
+    print_warnings(&response);
     std::fs::create_dir(out).map_err(|e| Error::new(5, format!("cannot make {}: {e}", out.display())))?;
     let write = || {
         let (request, answer) = (encode_request(&response.request), encode_response(&response));
         write_file(&out.join("request.bin"), &request)?;
         write_file(&out.join("response.bin"), &answer)?;
+        let tables = tables::all(&response)?;
+        write_tables(&tables, out)?;
         let record = json!({
             "program": VERSION,
             "core": CORE_VERSION,
             "request_sha256": sha256(&request),
             "response_sha256": sha256(&answer),
-            "tables_sha256": write_tables(&response, out)?,
+            "tables_sha256": tables::hashes(&tables),
         });
         write_file(&out.join("record.json"), format!("{record:#}\n").as_bytes())
     };
@@ -98,7 +112,8 @@ fn decode(mut b: &[u8]) -> Option<Decoded<'_>> {
         // up, down, mean, coherence, error, mesh_error
         rows.push(floats(b, count.checked_mul(6)?)?.chunks(6).map(|p| p[2]).collect());
     }
-    b.is_empty().then_some((request, energies, rows))
+    // the warnings of the bulk and the slab, which a file from before them does not have
+    matches!(b.len(), 0 | 8).then_some((request, energies, rows))
 }
 
 /// Reads the tables of a folder of [`run`] again and compares them with `response.bin`, and all
