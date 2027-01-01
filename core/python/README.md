@@ -83,6 +83,23 @@ one runs to its end (minutes for a cell with a thousand atoms), and then its res
 energies call `phases` in parts. The objects cannot be pickled, so use threads and not processes, or make
 the objects in each process.
 
+## Tables for one surface (experimental)
+
+Not in version 2.0.0, only in a build of this source. `Surface` takes the bytes of a request, and
+`evaluate(positions)` gives the tables of one structure from the positions of its overlayer rows, in Angstrom.
+The bytes are described in
+[phsh_job.h](https://github.com/Liam-Deacon/phaseshifts/blob/master/core/job-c/include/phsh_job.h).
+
+A refusal is a `SurfaceError`, a `ValueError` with `code`, `stage`, `ids`, `core_code` and `forbidden`. A wrong type is a
+`TypeError`, and a value which cannot be converted is a plain `ValueError`. Check `bulk_warnings` and `slab_warnings`
+of each result, `Surface` does not raise `PhaseShiftWarning` for them. The warnings `slab_not_bulk`, `thin_slab` and
+`inner_error` stop the calculation. A deeper slab may not clear `slab_not_bulk`.
+
+Rust, C, WebAssembly and Python were compared byte for byte on seven invented surfaces on one Mac. Four of them give
+tables and three stop, as expected. The program `phsh` was compared with the Rust tables only for the four which
+succeed, and for the three stops only by its exit code and message. WebAssembly was run in Node, not in a browser and not
+from a packed package. This says nothing about accuracy or convergence.
+
 ## Build
 
 In the folder `core` of the [repository](https://github.com/Liam-Deacon/phaseshifts):

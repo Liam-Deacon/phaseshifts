@@ -262,3 +262,16 @@ Added on 1st January 2027: the result check (`result.rs`), the record (`record.r
 (`trial.rs`), the reader of bytes (`cleed.rs`) and the warnings in `job`. The inputs were the briefs, the review
 findings, the manual of CLEED, runs of built CLEED programs on invented input and on its examples, and the public
 functions of this repository. The rule for this work was to read no source of CLEED.
+
+## The library for C and WebAssembly (phsh-job-c), the class Surface and the comparison of the ways
+
+`job-c/` and the class `Surface` in `python/` hand the tables of `phsh-job` to other languages. They have no numerical code
+and no new physics.
+
+`job-c/` and the first version of `Surface` with its tests came from earlier work on the job. Which program wrote them is not
+recorded here. Written on 1st January 2027 by Claude (Anthropic, model claude-sonnet-5-6) in Claude Code: the two warning
+numbers of `Surface` and what its documentation says of errors, tests added for it, `job-c/tests/drivers/{python.py,cli.py}`
+and their ways in `job-c/tests/parity.sh`, `python/tests/surface_wheel.sh`, and the entries of `tests/can_fail.py` for wrong
+output mappings. Read for it: `AGENTS.md`, `ORIGIN.md`, this file, parts of `src/{crystal,error}.rs` (the warnings) and of
+`python/`, `job/src/lib.rs`, `cli/src/*.rs` and files of `job-c/tests` and `cli/tests`. No program of another author and no
+publication was opened, and no package was added.

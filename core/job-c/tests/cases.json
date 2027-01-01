@@ -1,0 +1,132 @@
+[
+  {
+    "name": "column",
+    "request": {
+      "a": [[2.9, 0, 0], [0, 2.7, 0], [0, 0, -2.54]],
+      "superstructure": [[1, 0], [0, 1]],
+      "repeats": 3,
+      "bulk": [{ "label": "Al", "z": 13, "position": [0, 0, 0], "radius": 1.15 }],
+      "overlayer": [
+        { "label": "Al", "z": 13, "position": [0, 0, 2.54], "radius": 1.16 },
+        { "label": "Ni", "z": 28, "position": [0, 0, 4.95], "radius": 1.1 },
+        { "label": "O", "z": 8, "position": [0, 0, 6.95], "radius": 0.8 }
+      ],
+      "energies": { "start": 40, "step": 10, "count": 4, "vr": -9 },
+      "lMax": 4
+    },
+    "A": [[0, 0, 2.54], [0, 0, 4.95], [0, 0, 6.97]],
+    "B": [[0, 0, 2.54], [0, 0, 4.95], [0, 0, 6.99]],
+    "overlap": [[0, 0, 2.54], [0, 0, 4.95], [0, 0, 6.0]],
+    "bad": { "lMax": 0, "vr": -9 }
+  },
+  {
+    "name": "surface",
+    "request": {
+      "a": [[2.9, 0, 0], [0.9, 2.7, 0], [0.7, 0.5, -2.4]],
+      "superstructure": [[2, 1], [-1, 1]],
+      "repeats": 4,
+      "bulk": [
+        { "label": "Al", "z": 13, "position": [0, 0, 0], "radius": 1.05 },
+        { "label": "Ni", "z": 28, "position": [2.25, 1.6, -1.2], "radius": 1.0 }
+      ],
+      "overlayer": [
+        { "label": "O", "z": 8, "position": [0.5, 0.3, 2.2], "radius": 0.8 },
+        { "label": "Al2", "z": 13, "position": [3.0, 1.9, 2.4], "radius": 1.1 }
+      ],
+      "energies": { "start": 40, "step": 10, "count": 4, "vr": -9 },
+      "lMax": 4
+    },
+    "A": [[0.5, 0.3, 2.21], [3.0, 1.9, 2.4]],
+    "stops": "slab_not_bulk"
+  },
+  {
+    "name": "surface_deep",
+    "request": {
+      "a": [[2.9, 0, 0], [0.9, 2.7, 0], [0.7, 0.5, -2.4]],
+      "superstructure": [[2, 1], [-1, 1]],
+      "repeats": 6,
+      "bulk": [
+        { "label": "Al", "z": 13, "position": [0, 0, 0], "radius": 1.05 },
+        { "label": "Ni", "z": 28, "position": [2.25, 1.6, -1.2], "radius": 1.0 }
+      ],
+      "overlayer": [
+        { "label": "O", "z": 8, "position": [0.5, 0.3, 2.2], "radius": 0.8 },
+        { "label": "Al2", "z": 13, "position": [3.0, 1.9, 2.4], "radius": 1.1 }
+      ],
+      "energies": { "start": 40, "step": 10, "count": 4, "vr": -9 },
+      "lMax": 4
+    },
+    "A": [[0.5, 0.3, 2.2], [3.0, 1.9, 2.4]],
+    "B": [[0.55, 0.3, 2.25], [3.0, 1.9, 2.4]],
+    "overlap": [[0.5, 0.3, 1.0], [3.0, 1.9, 2.4]],
+    "bad": { "lMax": 4, "vr": 100 }
+  },
+  {
+    "name": "fcc111",
+    "request": {
+      "a": [[2.4919, 0, 0], [1.24595, 2.15805, 0], [1.24595, 0.71935, -2.0346]],
+      "superstructure": [[1, 0], [0, 1]],
+      "repeats": 4,
+      "bulk": [{ "label": "Ni", "z": 28, "position": [0, 0, 0], "radius": 1.24 }],
+      "overlayer": [{ "label": "Cu", "z": 29, "position": [2.4919, 1.4387, 2.1], "radius": 1.24 }],
+      "energies": { "start": 40, "step": 8, "count": 6, "vr": -10 },
+      "lMax": 6
+    },
+    "A": [[2.4919, 1.4387, 2.08]],
+    "B": [[2.4919, 1.4387, 2.15]],
+    "overlap": [[2.4919, 1.4387, 1.5]],
+    "bad": { "lMax": 101, "vr": -10 }
+  },
+  {
+    "name": "thin",
+    "request": {
+      "a": [[3.2, 0, 0], [0, 3.2, 0], [0, 0, -3.2]],
+      "superstructure": [[1, 0], [0, 1]],
+      "repeats": 3,
+      "bulk": [{ "label": "A", "z": 13, "position": [0, 0, 0], "radius": 1.1 }],
+      "overlayer": [{ "label": "O", "z": 8, "position": [0, 0, 2.2], "radius": 0.8 }],
+      "energies": { "start": 40, "step": 10, "count": 2, "vr": -9 },
+      "lMax": 1
+    },
+    "A": [[0, 0, 2.2]],
+    "stops": "thin_slab"
+  },
+  {
+    "name": "one_repeat",
+    "request": {
+      "a": [[2.545584412271571, 0, 0], [0, 2.545584412271571, 0], [0, 0, -3.6]],
+      "superstructure": [[1, 0], [0, 1]],
+      "repeats": 1,
+      "bulk": [
+        { "label": "A", "z": 29, "position": [0, 0, 0], "radius": 1.2 },
+        { "label": "A", "z": 29, "position": [1.2727922061357855, 1.2727922061357855, -1.8], "radius": 1.2 }
+      ],
+      "overlayer": [
+        { "label": "T", "z": 29, "position": [1.2727922061357855, 1.2727922061357855, 1.8], "radius": 1.2 }
+      ],
+      "energies": { "start": 40, "step": 10, "count": 2, "vr": -9 },
+      "lMax": 1
+    },
+    "A": [[1.2727922061357855, 1.2727922061357855, 1.8]],
+    "stops": "slab_not_bulk"
+  },
+  {
+    "name": "several",
+    "request": {
+      "a": [[3.5355339059327373, 0, 0], [0, 3.5355339059327373, 0], [0, 0, -5.0]],
+      "superstructure": [[1, 0], [0, 1]],
+      "repeats": 4,
+      "bulk": [
+        { "label": "A", "z": 1, "position": [0, 0, 0], "radius": 0.2 },
+        { "label": "A", "z": 1, "position": [1.7677669529663687, 1.7677669529663687, -2.5], "radius": 0.2 }
+      ],
+      "overlayer": [
+        { "label": "T", "z": 1, "position": [1.7677669529663687, 1.7677669529663687, 2.5], "radius": 0.2 }
+      ],
+      "energies": { "start": 40, "step": 10, "count": 2, "vr": -9 },
+      "lMax": 1
+    },
+    "A": [[1.7677669529663687, 1.7677669529663687, 2.5]],
+    "warnings": [24, 16]
+  }
+]

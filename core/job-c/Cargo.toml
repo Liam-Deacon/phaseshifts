@@ -1,0 +1,18 @@
+[package]
+name = "phsh-job-c"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "phsh-job as a library for C and as a WebAssembly module"
+publish = false
+
+[lib]
+crate-type = ["rlib", "staticlib", "cdylib"]
+
+[dependencies]
+phsh-job = { path = "../job" }
+
+# the direct Rust way of tests/parity.sh
+[[example]]
+name = "direct"
+path = "tests/drivers/direct.rs"

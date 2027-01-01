@@ -1,6 +1,7 @@
 """Proves that each test can fail: makes one change in a copy of the program and expects that the
 test fails. Exit status 0 if all do.   python3 tests/can_fail.py folder-for-the-copy [first last]"""
-import os, shutil, subprocess, sys
+import os, re, shutil, subprocess, sys
+from collections import Counter
 
 RUST, CHECK = 'cargo test --release --quiet --test ', 'tests/interfaces/check.sh'
 LIB, HARD = 'cargo test --release --quiet --lib', RUST + 'hard_cases '
@@ -8,6 +9,50 @@ ATOM = RUST + 'free_atom '
 JOB, PHSH = 'cargo test --release --quiet -p phsh-job --test ', 'job/src/lib.rs'
 FOCK, EXACT = RUST + 'hartree_fock ', 'src/free_atom/hartree_fock.rs'
 GAMMA = '((kappa.abs() * c - z.abs()) * (kappa.abs() * c + z.abs())).sqrt() / c'
+JOB_C = 'cargo test --release --quiet -p phsh-job-c'
+PARITY = 'sh job-c/tests/parity.sh "$(mktemp -d "${TMPDIR:-/tmp}/parity.XXXXXX")"'
+INPUT = '"${NODE:-node}" --experimental-strip-types --no-warnings --test job-c/tests/input.test.mjs'
+SURFACE = 'sh python/tests/surface_wheel.sh '  # a real wheel of the copy, only the named tests
+WARNED, ARRAYS = 'test_warnings_which_do_not_stop', 'test_arrays_are_the_numbers_of_the_response'
+MEAN = 'mean_rad: part(|p| p.mean)?,'
+LABELS = '("bulk", response.bulk_warnings), ("slab", response.slab_warnings)'
+# what job-c/tests/drivers/cli.py prints as it goes, each line once
+PROGRESS = [f'left out: {way}' for way in ('c', 'node', 'python')] + [
+    f'cli {name}: ' for name in ('column', 'surface', 'surface_deep', 'fcc111', 'thin', 'one_repeat', 'several')]
+# wrong warning labels: the bulk of the surface "several" then has warning 16, its slab 8 and 16 (core/src/error.rs)
+SPACE = ('there is much empty space, more than 3 Bohr from the nearest sphere, or equal layers with one larger distance: '
+         'a mean value over a vacuum is not the constant of a crystal, and an atom alone in the vacuum is not described')
+SIZE = ('the electrons of an atom are much nearer to the nucleus, or much farther away, than in a real atom: '
+        'are the radii of its table in Bohr?')
+WRONG = repr(f'phsh: warning: bulk: {SIZE}\nphsh: warning: slab: {SPACE}\nphsh: warning: slab: {SIZE}\n')
+SWAPPED = ([f'cli DIFFERENT: several: warning lines of seal are {WRONG}'] * 2  # phsh seal runs twice
+           + [f'cli DIFFERENT: several: {trial}: warning lines are {WRONG}' for trial in ('A', 'start')]
+           + ['cli: 235 checks, 4 not passed'])
+# wrong tables: each table of each trial, then phsh check which stops at the first one
+TABLED = (('column', 'start A B A2', 'B0 O0 O1 O2'), ('surface_deep', 'start A B A2', 'B0 B1 O0 O1'),
+          ('fcc111', 'start A B A2', 'B0 O0'), ('several', 'A start', 'B0 B1 O0'))
+FOUND = 'exit 4, not 0: phsh: check failed: B0.phs'
+TABLES = ([f'cli DIFFERENT: {s}: {t}: {row}.phs has other bits'
+           for s, trials, rows in TABLED for t in trials.split() for row in rows.split()]
+          + [f'cli DIFFERENT: {s}: phsh check {t}: {FOUND}' for s, trials, _ in TABLED for t in trials.split()]
+          # the driver also changes a table of column: another message than it expects, and one more failure after it
+          + ["cli DIFFERENT: column: phsh check A: says 'phsh: check failed: B0.phs\\n', without 'check failed: O0.phs'",
+             f'cli DIFFERENT: column: phsh check A: {FOUND}', 'cli: 235 checks, 62 not passed'])
+CLI = 'PARITY_WITHOUT="c node python" ' + PARITY  # only the program phsh against the Rust calls
+# what parity.sh prints after the driver when all passed: its report of the direct Rust calls, no diagnostic
+FILES = 'failures.txt request.bin response-A.bin response-A2.bin response-B.bin warnings.txt '
+REFUSALS = ['overlap code=overlap stage=slab ids=O0,B0 core=22 forbidden=1',
+            'constant code=constant stage=input ids= core=- forbidden=0']
+STOPPED = 'A code=slab_not_bulk stage=slab ids= core=- forbidden=0'
+REPORT = ['parity: all bytes equal: rust =',
+          f'column: {FILES}', 'bulk=0 slab=0', REFUSALS[0].replace('O0,B0', 'O1,O2'), REFUSALS[1],
+          'bad code=l_max stage=input ids= core=- forbidden=0',
+          f'fcc111: {FILES}', 'bulk=0 slab=0', *REFUSALS, 'bad code=l_max stage=input ids= core=- forbidden=0',
+          'one_repeat: failures.txt request.bin ', STOPPED,
+          'several: request.bin response-A.bin warnings.txt ', 'bulk=24 slab=16',
+          'surface: failures.txt request.bin ', STOPPED,
+          f'surface_deep: {FILES}', 'bulk=0 slab=0', *REFUSALS, 'bad code=energies stage=input ids= core=- forbidden=0',
+          'thin: failures.txt request.bin ', STOPPED.replace('slab_not_bulk', 'thin_slab')]
 CHANGES = [  # test, file, old text, new text
     (RUST + 'phases', 'README.md', 'Dirac', 'Dirac'),  # nothing changed: must pass
     (CHECK, 'README.md', 'Dirac', 'Dirac'),
@@ -306,19 +351,123 @@ CHANGES = [  # test, file, old text, new text
     (JOB + 'warnings', PHSH, '(Warning::ThinSlab, "thin_slab")', '(Warning::ThinSlab, "slab_not_bulk")'),
     (JOB + 'warnings', PHSH, 'int(&mut out, r.slab_warnings);', 'int(&mut out, r.bulk_warnings);'),
     ('cargo test --release --quiet -p phsh-job --lib', PHSH, '(Warning::InnerError, "inner_error")', '(Warning::Dipole, "inner_error")'),
+    # phsh-job-c and the ways of job-c/tests/parity.sh.
+    (JOB_C, 'job-c/src/lib.rs', 'PSF1', 'PSF1'),  # nothing changed: must pass
+    (JOB_C, 'job-c/src/lib.rs', 'r.0.is_empty().then_some(request)', 'Some(request)'),
+    (JOB_C, 'job-c/src/lib.rs', '_ => return None,', '_ => None,'),
+    (JOB_C, 'job-c/src/lib.rs', 'out.push(failure.forbidden() as u8);', 'out.push(0);'),
+    (JOB_C, 'job-c/src/lib.rs', 'core.to_be_bytes()', 'core.to_le_bytes()'),
+    (JOB_C, 'job-c/src/lib.rs', 'let bytes = std::slice::from_raw_parts(request, length);\n    status(failure',
+     'let bytes = std::slice::from_raw_parts(request, length - 1);\n    status(failure'),
+    (JOB_C, 'job-c/src/lib.rs', 'if !(usable(prepared, 1) && usable(positions, atoms)) {',
+     'if !(usable(prepared, 1) && !positions.is_null()) {'),
+    (PARITY, 'job-c/tests/drivers/direct.rs', 'phsh_job', 'phsh_job') ,  # nothing changed: must pass
+    (PARITY, 'job-c/tests/drivers/c.c', 'size_t vr_at = length;\n        put_float(number());',
+     'size_t vr_at = length;\n        put_float(-number());'),  # vr with the other sign
+    (PARITY, 'job-c/tests/drivers/direct.rs', 'radius: next(words) }',
+     'radius: f64::from_bits(next::<f64>(words).to_bits() + 1) }'),  # one ulp in a radius
+    (PARITY, 'job-c/tests/drivers/node.mjs', 'surface.evaluate(c.B).bytes', 'a'),  # the trial before
+    (PARITY, 'job-c/web/job.ts', 'return this.wasm.memory.buffer;',
+     'return ((this as any).seen ??= this.wasm.memory.buffer);'),  # a view from before the memory grew
+    (PARITY, 'job-c/tests/drivers/c.c', 'if (phsh_job_interface() != PHSH_JOB_INTERFACE) {',
+     'if (0) {'),  # another interface is not refused
+    (PARITY, 'job-c/tests/drivers/c.c', 'line(stop, "A", result);', 'line(stop, "a", result);'),
+    (PARITY, 'job-c/tests/drivers/node.mjs', 'bulk=${t.bulkWarnings} slab=${t.slabWarnings}',
+     'bulk=${t.slabWarnings} slab=${t.bulkWarnings}'),
+    (PARITY, 'job-c/tests/drivers/direct.rs', 'response.bulk_warnings, response.slab_warnings',
+     'response.slab_warnings, response.bulk_warnings'),  # not the expected numbers
+    (PARITY, 'job-c/tests/cases.json', '"stops": "thin_slab"', '"stops": "slab_not_bulk"'),  # another stop
+    # job.ts with a stand-in for the module, no cargo
+    (INPUT, 'job-c/web/job.ts', 'export function encodeRequest', 'export function encodeRequest'),  # must pass
+    (INPUT, 'job-c/web/job.ts', ' && value.length === 3 ?', ' ?'),
+    (INPUT, 'job-c/web/job.ts', 'if (typeof value !== "number")', 'if (value === null)'),
+    # without the array check, but no read of a missing a: only the object like an array passes
+    (INPUT, 'job-c/web/job.ts', '!Array.isArray(a) || a.length !== 3', '(a as any)?.length !== 3'),
+    (INPUT, 'job-c/web/job.ts', 'vector(`${list}[${String(i)}].position`, site.position)', 'site.position'),
+    (INPUT, 'job-c/web/job.ts', 'view.setFloat64(0, x + 0);', 'view.setFloat64(0, x || 0);'),  # NaN lost
+    (INPUT, 'job-c/web/job.ts', 'view.setFloat64(0, x + 0);', 'view.setFloat64(0, x);'),  # -0 kept
+    (INPUT, 'job-c/web/job.ts', 'view.setFloat64(8 * i, x, true);', 'view.setFloat64(8 * i, x || 0, true);'),
+    (INPUT, 'job-c/web/job.ts', 'Array.from(positions, (row, i) =>', 'positions.map((row, i) =>'),
+    (INPUT, 'job-c/web/job.ts', 'if (pointer === 0) {', 'if (pointer === 0 && held) {'),
+    (INPUT, 'job-c/web/job.ts', 'this.cleanup(() => this.wasm.phsh_job_free(...held), true);', ''),
+    (INPUT, 'job-c/web/job.ts', 'this.stopped = true;', ''),
+    (INPUT, 'job-c/web/job.ts', 'if (this.stopped) return;', ''),
+    (INPUT, 'job-c/web/job.ts', 'if (!failed) throw error;', 'throw error;'),
+    (INPUT, 'job-c/web/job.ts', 'const length = this.enter(() => this.wasm.phsh_job_length(result));',
+     'const length = this.wasm.phsh_job_length(result);'),
+    (INPUT, 'job-c/web/job.ts', 'this.cleanup(() => this.wasm.phsh_job_free_prepared(prepared), false);',
+     'this.wasm.phsh_job_free_prepared(prepared);'),
+    (INPUT, 'job-c/web/job.ts', 'x.length !== 2', 'x.length < 2'),  # long rows pass
+    (INPUT, 'job-c/web/job.ts', '!Array.isArray(x) || x.length !== 2', '(x as any)?.length !== 2'),
+    (INPUT, 'job-c/web/job.ts', 'number("each entry of superstructure", x)', '(x as number)'),
+    (INPUT, 'job-c/web/job.ts', 'request.superstructure === undefined', '!request.superstructure'),  # null passes
+    (INPUT, 'job-c/web/job.ts', 'pair(value)\n    .flatMap(pair)', 'pair(value)\n    .reverse()\n    .flatMap(pair)'),
+    (INPUT, 'job-c/web/job.ts', 'if (typeof label !== "string")', 'if (label === undefined)'),
+    # the number 2 of the interface and the two warning numbers behind the rows
+    (INPUT, 'job-c/web/job.ts', 'phsh_job_interface() !== 2)', 'phsh_job_interface() < 1)'),
+    (INPUT, 'job-c/web/job.ts', 'if (r.left() !== 8)', 'if (r.left() < 0)'),
+    (INPUT, 'job-c/web/job.ts', 'bulkWarnings: r.int(), slabWarnings: r.int()',
+     'slabWarnings: r.int(), bulkWarnings: r.int()'),
+    (INPUT, 'job-c/include/phsh_job.h', '#define PHSH_JOB_INTERFACE 2', '#define PHSH_JOB_INTERFACE 1'),
+    (JOB_C, 'job-c/src/lib.rs', 'const INTERFACE: i32 = 2;', 'const INTERFACE: i32 = 1;'),
+    # Wrong output mappings of the class Surface and of the program phsh. Only the intended failure counts: a fifth
+    # value has the lines which the output must have and the only form of a line with FAIL:, ERROR: or cli DIFFERENT,
+    # or, for phsh, all of its lines
+    (SURFACE + f'{WARNED} {ARRAYS}', 'python/src/lib.rs', MEAN, MEAN,  # must pass
+     ([rf'{WARNED} \(.*\) \.\.\. ok', rf'{ARRAYS} \(.*\) \.\.\. ok', r'Ran 2 tests in .*', r'OK'], None)),
+    (SURFACE + WARNED, 'python/src/lib.rs',
+     'bulk_warnings: tables.bulk_warnings,\n            slab_warnings: tables.slab_warnings,',
+     'bulk_warnings: tables.slab_warnings,\n            slab_warnings: tables.bulk_warnings,',
+     ([rf'{WARNED} \(.*\) \.\.\. FAIL', rf'FAIL: {WARNED} .*', r'Ran 1 test in .*', r'FAILED \(failures=1\)',
+       r'AssertionError: Tuples differ: \(16, 24\) != \(24, 16\)'], rf'FAIL: {WARNED} .*')),
+    (SURFACE + ARRAYS, 'python/src/lib.rs', MEAN, 'mean_rad: part(|p| p.up)?,',
+     ([rf'{ARRAYS} \(.*\) \.\.\. FAIL', rf'FAIL: {ARRAYS} .*', r'Ran 1 test in .*', r'FAILED \(failures=1\)',
+       r'Arrays are not equal', r'mean_rad'], rf'FAIL: {ARRAYS} .*')),
+    (CLI, 'cli/src/check.rs', LABELS, LABELS,  # must pass
+     ([], None, ['cli: 235 checks, 0 not passed', *REPORT])),
+    (CLI, 'cli/src/check.rs', LABELS, '("bulk", response.slab_warnings), ("slab", response.bulk_warnings)',
+     ([], None, SWAPPED)),
+    (CLI, 'cli/src/tables.rs', '.map(|p| p.mean).collect();', '.map(|p| p.up).collect();', ([], None, TABLES)),
 ]
+
+
+def unintended(run, passes, needed, allowed, whole=None):
+    """Why the run of a test is not the intended one, or None. Each pattern is for a whole line. `whole`: all lines
+    of the output besides PROGRESS, each as often as it is there, in any order."""
+    lines = (run.stdout + run.stderr).splitlines()
+    if any('could not compile' in line for line in lines):
+        return 'nothing was built'
+    if run.returncode != (0 if passes else 1):
+        return f'exit {run.returncode}'
+    for pattern in needed:
+        if not any(re.fullmatch(pattern, line) for line in lines):
+            return f'no line {pattern}'
+    if whole is not None:
+        for start in PROGRESS:
+            first = next((line for line in lines if line.startswith(start)), None)
+            if first is None:
+                return f'no line {start}'
+            lines.remove(first)
+        more, less = Counter(lines) - Counter(whole), Counter(whole) - Counter(lines)
+        if more or less:
+            return f'{sum(more.values())} lines too many, {sum(less.values())} missing: {next(iter(more or less))}'
+        return None
+    other = [line for line in lines if re.match('FAIL:|ERROR:|cli DIFFERENT', line)]
+    other = [line for line in other if not (allowed and re.fullmatch(allowed, line))]
+    return f'another failure: {other[0]}' if other else None
+
 
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 copy = os.path.join(os.path.abspath(sys.argv[1]), 'phaseshifts-can-fail')
 os.environ['CARGO_TARGET_DIR'] = build = copy + '-build'  # never mixed with the normal build
-texts = {file: open(os.path.join(here, file)).read() for _, file, _, _ in CHANGES}
+texts = {file: open(os.path.join(here, file)).read() for _, file, *_ in CHANGES}
 wrong = [f'change {number}: {texts[file].count(old)} times in {file}: {old}'
-         for number, (_, file, old, new) in enumerate(CHANGES, 1) if old != new and texts[file].count(old) != 1]
+         for number, (_, file, old, new, *_) in enumerate(CHANGES, 1) if old != new and texts[file].count(old) != 1]
 if wrong:
     sys.exit('Each old text must be there exactly once, otherwise the change proves nothing:\n' + '\n'.join(wrong))
 first, last = (int(x) for x in sys.argv[2:4]) if len(sys.argv) > 3 else (1, len(CHANGES))
 bad = 0
-for number, (test, file, old, new) in list(enumerate(CHANGES, 1))[first - 1:last]:
+for number, (test, file, old, new, *intended) in list(enumerate(CHANGES, 1))[first - 1:last]:
     shutil.rmtree(copy, ignore_errors=True)
     # copy() gives new times to all files, otherwise cargo keeps the build of the change before
     shutil.copytree(here, copy, ignore=shutil.ignore_patterns('.git', 'target'), copy_function=shutil.copy)
@@ -327,9 +476,12 @@ for number, (test, file, old, new) in list(enumerate(CHANGES, 1))[first - 1:last
     run = subprocess.run(test, shell=True, cwd=copy, capture_output=True, text=True)
     output = run.stdout + run.stderr
     found = run.returncode != 0 and 'could not compile' not in output
-    bad += found == (old == new)
+    why = unintended(run, old == new, *intended[0]) if intended else None
+    bad += why is not None if intended else found == (old == new)
     reason = [x.strip() for x in output.splitlines() if 'panicked' in x or 'different' in x or 'status' in x or 'rror:' in x]
     print(f'{number:2} {"fails" if found else "passes"}: {file}: {old} -> {new}\n     {test}: {" | ".join(reason)[:170]}')
+    if intended:
+        print(f'     {"as intended" if why is None else "NOT AS INTENDED: " + why}')
 shutil.rmtree(copy, ignore_errors=True)
 shutil.rmtree(build, ignore_errors=True)
 print('as expected' if bad == 0 else f'{bad} NOT AS EXPECTED')

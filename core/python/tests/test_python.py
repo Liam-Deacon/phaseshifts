@@ -730,6 +730,129 @@ class Threads(Test):
         self.assertEqual((run.stdout, run.stderr), ("True True\n8\n", ""))
 
 
+class SurfaceTables(Test):
+    """`Surface`. Its bytes are compared with the ones of Rust, C and WebAssembly by job-c/tests/parity.sh."""
+
+    # the surface "column" of job-c/tests/cases.json, with fewer energies and a lower l_max, and its trial A
+    A = [[0, 0, 2.54], [0, 0, 4.95], [0, 0, 6.97]]
+
+    def surface(self, **changes):
+        given = dict(a_angstrom=[[2.9, 0, 0], [0, 2.7, 0], [0, 0, -2.54]], bulk=[("Al", 13, (0, 0, 0), 1.15)],
+                     overlayer=[("Al", 13, (0, 0, 2.54), 1.16), ("Ni", 28, (0, 0, 4.95), 1.1),
+                                ("O", 8, (0, 0, 6.95), 0.8)],
+                     repeats=3, start_ev=40, step_ev=10, count=2, vr_ev=-9, l_max=2)
+        return phaseshifts_core.Surface(**{**given, **changes})
+
+    def test_arrays_are_the_numbers_of_the_response(self):
+        surface = self.surface()
+        tables = surface.evaluate(np.array(self.A))
+        data = tables.response
+        length = int.from_bytes(data[4:8], "big")
+        self.assertEqual(data[:4], b"PSR1")
+        self.assertEqual(data[8:8 + length], tables.request)
+        self.assertNotEqual(tables.request, surface.request)
+
+        def floats(at, n):
+            return np.frombuffer(data, ">f8", n, at)
+
+        at = 8 + length
+        self.assertEqual(floats(at, 1)[0], tables.constant_hartree)
+        self.assertEqual(tables.constant_hartree, surface.constant_hartree)
+        n = int.from_bytes(data[at + 8:at + 12], "big")
+        np.testing.assert_array_equal(floats(at + 12, n), tables.energies_hartree)
+        at += 12 + 8 * n
+        self.assertEqual(len(tables.sites), int.from_bytes(data[at:at + 4], "big"))
+        at += 4
+        for site in tables.sites:
+            np.testing.assert_array_equal(site.energies_hartree, tables.energies_hartree)
+            self.assertEqual((site.l_max, site.up_rad.shape), (2, (n, 3)))
+            self.assertFalse(site.up_rad.flags.writeable)
+            values = floats(at + 28, 6 * n * 3).reshape(n, 3, 6)
+            names = ["up_rad", "down_rad", "mean_rad", "coherence", "error_rad", "mesh_error_rad"]
+            for i, name in enumerate(names):
+                np.testing.assert_array_equal(getattr(site, name), values[..., i], name)
+            at += 28 + 48 * n * 3
+        self.assertEqual(at + 8, len(data))
+        self.assertEqual((int.from_bytes(data[at:at + 4], "big"), int.from_bytes(data[at + 4:], "big")),
+                         (tables.bulk_warnings, tables.slab_warnings))
+
+    def test_deeper_gives_tables_and_shallow_stops(self):
+        """The pair of the tests of the job: one crystal with 6 and with 4 repeats."""
+        crystal = dict(a_angstrom=[[2.9, 0, 0], [0.9, 2.7, 0], [0.7, 0.5, -2.4]], superstructure=[[2, 1], [-1, 1]],
+                       bulk=[("Al", 13, (0, 0, 0), 1.05), ("Ni", 28, (2.25, 1.6, -1.2), 1.0)],
+                       overlayer=[("O", 8, (0.5, 0.3, 2.2), 0.8), ("Al2", 13, (3.0, 1.9, 2.4), 1.1)],
+                       count=4, l_max=4)
+        tables = self.surface(**crystal, repeats=6).evaluate([[0.5, 0.3, 2.2], [3.0, 1.9, 2.4]])
+        self.assertEqual((tables.bulk_warnings, tables.slab_warnings), (0, 0))
+        shallow = self.surface(**crystal, repeats=4)
+        error = self.raises(phaseshifts_core.SurfaceError, "",
+                            lambda: shallow.evaluate([[0.5, 0.3, 2.21], [3.0, 1.9, 2.4]]))
+        self.assertEqual((error.code, error.stage, error.ids, error.core, error.forbidden),
+                         ("slab_not_bulk", "slab", (), None, False))
+
+    def test_three_repeats_of_a_small_surface_stop(self):
+        """thin_slab is reported because slab_not_bulk, which comes before it, is not set here. The code follows
+        from calculated values too, it is no rule for a number of repeats."""
+        surface = self.surface(a_angstrom=[[2.9, 0, 0], [0, 2.7, 0], [0, 0, -2.5]],
+                               bulk=[("Al", 13, (0, 0, 0), 1.1)], overlayer=[("Ni", 28, (0, 0, 2.5), 1.1)])
+        error = self.raises(phaseshifts_core.SurfaceError, "fewer than two layers",
+                            lambda: surface.evaluate([[0, 0, 2.6]]))
+        self.assertEqual((error.code, error.stage, error.ids, error.core, error.forbidden),
+                         ("thin_slab", "slab", (), None, False))
+
+    def test_warnings_which_do_not_stop(self):
+        half = 1.7677669529663687
+        surface = self.surface(a_angstrom=[[2 * half, 0, 0], [0, 2 * half, 0], [0, 0, -5.0]],
+                               bulk=[("A", 1, (0, 0, 0), 0.2), ("A", 1, (half, half, -2.5), 0.2)],
+                               overlayer=[("T", 1, (half, half, 2.5), 0.2)], repeats=4, l_max=1)
+        tables = surface.evaluate([[half, half, 2.5]])
+        self.assertEqual((tables.bulk_warnings, tables.slab_warnings), (24, 16))
+
+    def test_a_given_constant_and_a_failure(self):
+        sealed = self.surface()
+        self.assertEqual(self.surface(constant_hartree=sealed.constant_hartree).request, sealed.request)
+        other = math.nextafter(sealed.constant_hartree, 0)
+        error = self.raises(phaseshifts_core.SurfaceError, "constant", lambda: self.surface(constant_hartree=other))
+        self.assertEqual((error.code, error.stage, error.ids, error.core, error.forbidden),
+                         ("constant", "input", (), None, False))
+        error = self.raises(phaseshifts_core.SurfaceError, "", lambda: sealed.evaluate([*self.A[:2], [0, 0, 6.0]]))
+        self.assertEqual((error.code, error.stage, error.forbidden), ("overlap", "slab", True))
+        self.assertIsInstance(error.core, int)
+        self.assertEqual(error.ids, ("O1", "O2"))
+        self.assertIsInstance(error, ValueError)
+
+    def test_wrong_arguments(self):
+        surface = self.surface()
+        for kind, text, call in [
+            (ValueError, "shape", lambda: surface.evaluate([0.0, 0.0, 2.5])),
+            (TypeError, "positions_angstrom", lambda: surface.evaluate([[0, 0, 2.5 + 1j]])),
+            (TypeError, "a_angstrom", lambda: self.surface(a_angstrom=np.eye(3) * 1j)),
+            (TypeError, "radius", lambda: self.surface(bulk=[("Al", 13, (0, 0, 0), 1.1 + 1j)])),
+            (ValueError, "repeats", lambda: self.surface(repeats=-1)),
+            (ValueError, "l_max", lambda: self.surface(l_max=2**32 + 2)),
+            (ValueError, "protons", lambda: self.surface(bulk=[("Al", -13, (0, 0, 0), 1.1)])),
+        ]:
+            self.raises(kind, text, call)
+
+    def test_other_threads_run(self):
+        def long():
+            return self.surface(count=200, step_ev=1, l_max=8)
+
+        surface = long()
+        for name, call in {"prepare": long, "evaluate": lambda: surface.evaluate(self.A)}.items():
+            times = []
+            thread = threading.Thread(target=lambda: (times.append(time.perf_counter()), call(),
+                                                      times.append(time.perf_counter())))
+            ticks = []
+            thread.start()
+            while thread.is_alive():
+                ticks.append(time.perf_counter())
+                time.sleep(0.001)
+            during = [t for t in ticks if times[0] < t < times[1]]
+            longest = max(np.diff([times[0], *during, times[1]]))
+            self.assertLess(longest, 0.5 * (times[1] - times[0]), name)
+
+
 class Memory(Test):
     def test_many_calls(self):
         """10000 calls of all functions, also with errors and warnings, without growth."""
