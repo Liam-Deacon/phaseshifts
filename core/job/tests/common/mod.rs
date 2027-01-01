@@ -2,7 +2,7 @@
 #![allow(dead_code)] // each test file uses a part
 
 use phaseshifts::{crystal, free_atom, make_continuous, phases, AtomOptions, CrystalOptions, Options, Phase, Site};
-use phsh_job::{EnergiesV1, RequestV1, ResponseV1, SiteV1, BOHR_ANGSTROM, HARTREE_EV};
+use phsh_job::{prepare, seal, EnergiesV1, RequestV1, ResponseV1, SiteV1, BOHR_ANGSTROM, HARTREE_EV};
 
 pub const ONE: [[i32; 2]; 2] = [[1, 0], [0, 1]];
 /// Z, position in Å, radius in Å
@@ -19,6 +19,14 @@ pub fn request(a: [[f64; 3]; 3], bulk: Vec<SiteV1>, overlayer: Vec<SiteV1>) -> R
 
 pub fn positions(request: &RequestV1) -> Vec<[f64; 3]> {
     request.overlayer.iter().map(|s| s.position).collect()
+}
+
+/// The job prepares the request and then stops, because the interior of the slab is not the bulk.
+pub fn stops_as_slab_not_bulk(what: &str, r: &RequestV1) {
+    let job = prepare(&seal(r).unwrap()).unwrap();
+    let failure = job.evaluate(&positions(r)).expect_err(what);
+    assert_eq!((failure.code, failure.stage, failure.core), ("slab_not_bulk", "slab", None), "{what}: {failure:?}");
+    assert!(failure.ids.is_empty() && !failure.forbidden(), "{what}: {failure:?}");
 }
 
 /// Constant, and the tables of the first `rows` of `bulk` and of `slab`, cold and without the job.

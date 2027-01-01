@@ -12,6 +12,7 @@ fn surface() -> RequestV1 {
     let overlayer = vec![site("O", 8, [0.5, 0.3, 2.2], 0.8), site("Al2", 13, [3.0, 1.9, 2.4], 1.1)];
     let mut r = request(A, bulk, overlayer);
     r.superstructure = [[2, 1], [-1, 1]];
+    r.repeats = 6;
     r
 }
 
@@ -51,7 +52,14 @@ fn equals_direct_calls() {
     let start = Instant::now();
     let response = job.evaluate(&positions(&r)).unwrap();
     println!("evaluate {:?}", start.elapsed());
-    same_bits(&response, &expected(&r, 4));
+    same_bits(&response, &expected(&r, 6));
+}
+
+#[test]
+fn four_repeats_stop() {
+    let mut r = surface();
+    r.repeats = 4;
+    stops_as_slab_not_bulk("4 repeats", &r);
 }
 
 /// A measurement without a limit: run with `-- --ignored --nocapture`.

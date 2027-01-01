@@ -240,6 +240,10 @@ was not opened to check them. The refusal limits (coherence 0.99, step pi/4, 600
 rules of this crate, not results from a publication. Read for it: `AGENTS.md`, `docs/rust.rst`, `CHANGELOG.md` and the files
 `src/{lib,crystal,error,potential,cell}.rs` in full or in part, and parts of `src/{atom,free_atom,setup,configuration}.rs`.
 
+Changed on 1st January 2027: the tests in `job/tests/{rows,surface,symmetry}.rs` compare with deeper slabs, 5 or 6 repeats
+of the bulk instead of 3 or 4. Other tests there expect the stop `slab_not_bulk` with 3 or 4 repeats. The tests show that
+two ways through this library agree on invented surfaces. They say nothing about accuracy or convergence.
+
 ## The program phsh (crate phsh-cli, not released)
 
 `cli/` was written on 31st December 2026. It reads files of the LEED package CLEED and writes its phase shift tables. It has no
