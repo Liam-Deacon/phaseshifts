@@ -294,7 +294,8 @@ Models from CLEED files
        ``m2`` which are not integers (within 0.0001)
      - ``r7hcp.inp`` was a (1x1) cell with one Ru and one C atom
      - superstructures
-   * - Names in capital letters or without a colon (``M1:``, ``m1 2 0``) were ignored. CLEED reads them
+   * - Names in capital letters or without a colon (``M1:``, ``m1 2 0``) were ignored. CLEED reads capital
+       letters. Without a colon it stops with an error since CLEED pull request 113
      - another structure
      - such files
    * - The distance of the repeated slabs depended on the height of the slab and on the lattice constant. Now the empty

@@ -174,6 +174,35 @@ def values(dialog):
     return {name: getattr(dialog.settings, name) for name in dialog.settings.members_dict}
 
 
+def test_the_dialog_is_the_form_and_closes_as_one(qt):
+    from qtpy import QtCore
+
+    from phaseshifts.gui.SettingsDialog import SettingsDialog
+
+    parent = qt.QWidget()
+    dialog = SettingsDialog(parent=parent)
+    qt.QApplication.sendPostedEvents(None, QtCore.QEvent.Type.DeferredDelete)
+    assert dialog.ui is dialog and dialog.parent() is parent
+    assert dialog.windowTitle() == "Settings"
+    assert dialog.ui.spinGrid.window() is dialog
+    dialog.ui.spinGrid.setValue(1500)
+    assert dialog.grid == 1500 and values(dialog)["grid"] == 1500
+    finished = []
+    dialog.finished.connect(finished.append)
+    watchdog = QtCore.QTimer(dialog)
+    watchdog.setSingleShot(True)
+    timed_out = []
+    watchdog.timeout.connect(lambda: timed_out.append(True))
+    watchdog.timeout.connect(dialog.reject)
+    watchdog.start(2000)
+    QtCore.QTimer.singleShot(0, dialog.ui.close)
+    try:
+        result = dialog.exec_()
+    finally:
+        watchdog.stop()
+    assert not timed_out and finished == [result]
+
+
 def test_open_and_save_a_settings_file(qt, dialog, tmp_path, monkeypatch, capsys):
     """The dialog of Qt returns the name and the filter."""
     (tmp_path / "old.ini").write_text(FILE)

@@ -1,5 +1,15 @@
 # phaseshifts-core
 
+<!-- until-release
+-->
+<a name="not-out-yet"></a>
+
+> [!IMPORTANT]
+> **Only the Python library is out.** `pip install phaseshifts-core` gives 2.0.0. There is no GitHub release `v2.0.0`, so
+> for Rust, JavaScript, C and C++ use a checkout of this repository. The package `phaseshifts` at PyPI is still 1.1.0, which
+> does not use this library.
+
+<!-- /until-release -->
 Calculate how electrons scatter from atoms in metals, compounds and surfaces.
 For researchers using low-energy electron diffraction (LEED). Start with an
 element, an electron density or a radial potential. The result is a table of
@@ -28,6 +38,7 @@ The command `phsh`, which reads and writes the files of LEED programs, is in the
 
 Version 2.0.0.
 
+<!-- until-release
 | For | |
 | --- | --- |
 | Python 3.9 or newer | `pip install phaseshifts-core`. Linux, macOS and Windows with a 64 bit Intel or Arm processor |
@@ -37,6 +48,16 @@ Version 2.0.0.
 
 The library is not at crates.io and not in the registry of npm. The crate and the package for JavaScript are files of the
 release at GitHub.
+-->
+| For | |
+| --- | --- |
+| Python 3.9 or newer | `pip install phaseshifts-core`. Linux, macOS and Windows with a 64 bit Intel or Arm processor |
+| Rust | [Not out yet](#not-out-yet). In the folder `core` of a checkout: `cargo build --release` |
+| JavaScript and TypeScript | [Not out yet](#not-out-yet). Build it from a checkout, see [the guide](docs/javascript.rst) |
+| C and C++ | [Not out yet](#not-out-yet). Build it from a checkout, see [the guide](docs/use_from_c.md) |
+
+The library is not at crates.io and not in the registry of npm.
+<!-- /until-release -->
 
 From the source, in this folder: use Rust 1.85 or later for the
 Python bindings. For just the Rust or C library, run `cargo build --release`.

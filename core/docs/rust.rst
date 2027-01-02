@@ -20,13 +20,24 @@ copper calculation. Rust inputs use Bohr and Hartree.
    * - Understand the calculation
      - :doc:`Equations <method>`
 
-To use the library in your program, run
+.. until-release
+   To use the library in your program, run
 
-.. code-block:: sh
+   .. code-block:: sh
 
-   cargo add phaseshifts-core --git https://github.com/Liam-Deacon/phaseshifts --tag v2.0.0
+      cargo add phaseshifts-core --git https://github.com/Liam-Deacon/phaseshifts --tag v2.0.0
 
-It is not at crates.io. The release at GitHub also has the crate as a file.
+   It is not at crates.io. The release at GitHub also has the crate as a file.
+
+.. now
+
+The library is not at crates.io, and the release at GitHub is
+`not out yet <https://github.com/Liam-Deacon/phaseshifts/blob/master/core/README.md#not-out-yet>`__.
+In the folder ``core`` of a checkout of the repository, this builds it::
+
+   cargo build --release
+
+.. /until-release
 
 To build this reference separately, run in the folder ``core`` of the repository
 

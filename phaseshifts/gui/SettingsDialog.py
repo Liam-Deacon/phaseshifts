@@ -38,7 +38,7 @@ import os
 import sys
 from time import gmtime, strftime
 
-from qtpy import QtCore, QtWidgets, uic
+from qtpy import PYSIDE6, QtCore, QtWidgets, uic
 
 from ..utils import write_text
 from .settings import (
@@ -53,6 +53,54 @@ ERROR_TITLE = "Error!"
 UNABLE_CREATE_DIR = "Unable to create directory '%s'"
 
 
+def _load_pyside6_ui(dialog, path):
+    """Transfer the loaded form to its real dialog without an unsafe base instance."""
+    source = uic.loadUi(path)
+    if source is None:
+        raise RuntimeError("Unable to load SettingsDialog.ui")
+    try:
+        if not isinstance(source, QtWidgets.QDialog) or source.layout() is None:
+            raise RuntimeError("SettingsDialog.ui needs a dialog with a root layout")
+        dialog.setObjectName(source.objectName())
+        dialog.setWindowTitle(source.windowTitle())
+        dialog.setWindowIcon(source.windowIcon())
+        dialog.resize(source.size())
+        dialog.setLayout(source.layout())
+        for name in (
+            "buttonBoxApply",
+            "buttonBoxSave",
+            "checkDelete",
+            "checkLog",
+            "checkRelativistic",
+            "checkWriteFiles",
+            "comboFormat",
+            "comboMethod",
+            "comboPath",
+            "lineLogFile",
+            "lineWritePath",
+            "radioCavendish",
+            "radioRelativistic",
+            "radioWilliams",
+            "spinAlpha",
+            "spinEch",
+            "spinExchange",
+            "spinGrid",
+            "spinMixing",
+            "spinMuffinTinZero",
+            "spinRelic",
+            "spinTolerence",
+            "toolLogFile",
+            "toolWritePath",
+        ):
+            child = dialog.findChild(QtWidgets.QWidget, name)
+            if child is None or hasattr(dialog, name):
+                raise RuntimeError(f"Missing or conflicting widget {name} in SettingsDialog.ui")
+            setattr(dialog, name, child)
+    finally:
+        source.deleteLater()
+    return dialog
+
+
 class SettingsDialog(QtWidgets.QDialog):
     """Dialog class for updating sequences."""
 
@@ -60,7 +108,8 @@ class SettingsDialog(QtWidgets.QDialog):
         super().__init__(parent)
 
         # dynamically load ui
-        self.ui = uic.loadUi(os.path.join(os.path.dirname(__file__), "SettingsDialog.ui"), self)
+        path = os.path.join(os.path.dirname(__file__), "SettingsDialog.ui")
+        self.ui = _load_pyside6_ui(self, path) if PYSIDE6 else uic.loadUi(path, self)
 
         # settings default
         self.settings = Settings()

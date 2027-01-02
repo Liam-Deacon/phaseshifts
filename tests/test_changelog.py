@@ -34,9 +34,11 @@ def check_versions(text):
     assert versions[-1] == "1.0.0", "an old version is missing"
 
     released = True
+    # only a released version has a tag
+    tagged = next(v for v, s in sections if v != "Unreleased" and s.split("\n")[0] != " - not released yet")
     for version, section in sections:
         if version == "Unreleased":
-            assert version == sections[0][0] and links[version] == "%s/compare/v%s...HEAD" % (REPOSITORY, versions[0])
+            assert version == sections[0][0] and links[version] == "%s/compare/v%s...HEAD" % (REPOSITORY, tagged)
             continue
         heading = section.split("\n")[0]
         if heading == " - not released yet":
@@ -119,6 +121,8 @@ def test_links(text):
         (r"#old-densities-and-potentials$", "#no-section"),
         (r"^\[faults\]: .*\n", ""),
         (r"library/try\.html$", "library/no_page.html"),
+        # 2.0.0 is not released, so it has no tag to compare with
+        (r"(?<=^\[Unreleased\]: )\S+$", REPOSITORY + "/compare/v2.0.0...HEAD"),
     ],
 )
 def test_the_checks_find_a_fault(text, pattern, new):
