@@ -6,6 +6,7 @@ use phaseshifts::{
     AtomModel, AtomOptions, Constant, CrystalOptions, Error, Fault, Options, Phase, Shell, SlabConstant, Warning,
     L_LIMIT,
 };
+use phsh_job::{encode_request, encode_response, prepare, seal, EnergiesV1, FailureV1, PreparedV1, RequestV1, SiteV1};
 use pyo3::exceptions::{PyIndexError, PyMemoryError, PyTypeError, PyUserWarning, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyTuple};
@@ -1273,6 +1274,226 @@ fn make_continuous(py: Python, phases: &Phases) -> PyResult<(Phases, f64)> {
     Ok((Phases::new(py, energies, phases.l_max, &table)?, change))
 }
 
+pyo3::create_exception!(
+    phaseshifts_core,
+    SurfaceError,
+    PyValueError,
+    "There are no tables. `code`: the reason as a word. `stage`: input, bulk, slab, atom or phase. `ids`: the rows \
+    which it is about, B0 is the first bulk row and O0 the first overlayer row. `core`: number of the error of the \
+    core, or None. `forbidden`: the spheres overlap, the structure is not allowed and nothing went wrong."
+);
+
+/// Makes the Python exception from a failure of the job.
+fn refused(py: Python, failure: FailureV1) -> PyErr {
+    let error = SurfaceError::new_err(failure.message.clone());
+    let set = |object: &Bound<PyAny>| {
+        object.setattr("code", failure.code)?;
+        object.setattr("stage", failure.stage)?;
+        object.setattr("ids", PyTuple::new(py, &failure.ids)?)?;
+        object.setattr("core", failure.core)?;
+        object.setattr("forbidden", failure.forbidden())
+    };
+    set(error.value(py)).err().unwrap_or(error)
+}
+
+fn unsigned(name: &str, given: i64) -> PyResult<u32> {
+    u32::try_from(given).map_err(|_| PyValueError::new_err(format!("{name} must not be negative or above 2**32 - 1")))
+}
+
+/// Rows of (label, z, position in Å, radius in Å).
+fn surface_sites(name: &str, given: &Bound<PyAny>) -> PyResult<Vec<SiteV1>> {
+    let (py, mut sites) = (given.py(), vec![]);
+    reserve(&mut sites, named(py, name, given.len())?)?;
+    for row in named(py, name, given.try_iter())? {
+        type Row<'py> = (String, Bound<'py, PyAny>, Bound<'py, PyAny>, Bound<'py, PyAny>);
+        let (label, z, position, radius): Row = named(py, name, row?.extract())?;
+        let position = numbers("position", &position, &[Some(3)], 1.0)?;
+        reserve(&mut sites, 1)?;
+        sites.push(SiteV1 {
+            label,
+            z: unsigned("protons", whole::protons(&z)?)?,
+            position: [position[0], position[1], position[2]],
+            radius: number::radius(&radius)?,
+        });
+    }
+    Ok(sites)
+}
+
+/// The tables of one trial of a `Surface`.
+#[pyclass(frozen, get_all, module = "phaseshifts_core")]
+struct SurfaceTables {
+    /// The request with the positions of this trial, the canonical bytes `PSQ1` (Å, eV, Hartree).
+    request: Py<PyBytes>,
+    /// The canonical bytes `PSR1`, the same as from Rust, C and WebAssembly (Å, eV, Hartree, radian).
+    response: Py<PyBytes>,
+    /// Constant between the spheres of the bulk in Hartree.
+    constant_hartree: f64,
+    /// Energies inside in Hartree, one more below and one above the requested ones.
+    energies_hartree: Py<PyAny>,
+    /// A `Phases` for each row, phases in radian: the bulk rows, then the overlayer rows.
+    sites: Py<PyTuple>,
+    /// Sum of the warning numbers of the core for the bulk crystal, 0 without a warning.
+    bulk_warnings: u32,
+    /// The same sum for the slab of this trial.
+    slab_warnings: u32,
+}
+
+/// One surface, ready for trials: phase shifts from the positions of its atoms.
+///
+/// Parameters
+/// ----------
+/// a_angstrom : array_like
+///     Three rows: a1 and a2 in the surface plane (z = 0) and a3 into the bulk
+///     (z < 0, x and y are free), in Å.
+/// bulk, overlayer : sequence of (label, protons, position, radius)
+///     The atoms of one bulk cell and of one cell of the superstructure above
+///     it. Positions are cartesian in Å, radius is the muffin-tin radius in Å.
+/// repeats : int
+///     Number of copies of the bulk atoms along a3 below the overlayer.
+/// start_ev, step_ev : float
+///     First energy and difference of two energies in eV against the vacuum.
+/// count : int
+///     Number of energies, 2 to 1000.
+/// vr_ev : float
+///     Real part of the inner potential in eV. The energy inside is E - vr.
+/// l_max : int
+///     Highest orbital angular momentum of the tables.
+/// superstructure : ((int, int), (int, int)), optional
+///     b1 = m11 a1 + m12 a2 and b2 = m21 a1 + m22 a2 of the overlayer.
+/// constant_hartree : float, optional
+///     Constant between the spheres of the bulk in Hartree. Without it, it is
+///     calculated. A given one must have the bits of the calculated one.
+///
+/// Raises
+/// ------
+/// TypeError
+///     If an argument has the wrong type.
+/// ValueError
+///     If an argument cannot be converted, such as a wrong shape or a negative
+///     number of repeats.
+/// SurfaceError
+///     If the input is refused or a calculation fails. It is a subclass of
+///     ValueError. Three warnings of the core stop a calculation, with the code
+///     "slab_not_bulk", "thin_slab" or "inner_error". With several of them the
+///     code is the first one in this order and the message has all of them, so
+///     the code alone does not say all that is wrong. All other warnings are
+///     numbers in the tables.
+///
+/// Notes
+/// -----
+/// The constants are those of CLEED: 27.2113962 eV in one Hartree and
+/// 0.529177249 Å in one Bohr. They differ a little from those of the other
+/// functions of this package. Recomputing phases follows the geometry of frozen
+/// atomic densities and can lower R without improving the true structure,
+/// because it neither relaxes bonding charge nor measures the error of the
+/// potential model.
+///
+/// Examples
+/// --------
+/// >>> import phaseshifts_core as ps
+/// >>> surface = ps.Surface(
+/// ...     a_angstrom=[[2.9, 0, 0], [0, 2.7, 0], [0, 0, -2.54]],
+/// ...     bulk=[("Al", 13, (0, 0, 0), 1.15)],
+/// ...     overlayer=[("Al", 13, (0, 0, 2.54), 1.16), ("Ni", 28, (0, 0, 4.95), 1.1),
+/// ...                ("O", 8, (0, 0, 6.95), 0.8)],
+/// ...     repeats=3, start_ev=40, step_ev=10, count=2, vr_ev=-9, l_max=2)
+/// >>> surface.evaluate([[0, 0, 2.54], [0, 0, 4.95], [0, 0, 6.97]]).sites[1].up_rad.shape
+/// (4, 3)
+#[pyclass(frozen, module = "phaseshifts_core")]
+struct Surface(PreparedV1);
+
+#[pymethods]
+impl Surface {
+    #[new]
+    #[pyo3(signature = (
+        *, a_angstrom, bulk, overlayer, repeats, start_ev, step_ev, count, vr_ev, l_max,
+        superstructure=[[1, 0], [0, 1]], constant_hartree=None
+    ), text_signature = "(*, a_angstrom, bulk, overlayer, repeats, start_ev, step_ev, count, vr_ev, l_max, \
+        superstructure=((1, 0), (0, 1)), constant_hartree=None)"
+    )]
+    #[allow(clippy::too_many_arguments)]
+    fn new(
+        py: Python,
+        a_angstrom: &Bound<PyAny>,
+        bulk: &Bound<PyAny>,
+        overlayer: &Bound<PyAny>,
+        repeats: i64,
+        start_ev: f64,
+        step_ev: f64,
+        count: i64,
+        vr_ev: f64,
+        l_max: i64,
+        superstructure: [[i32; 2]; 2],
+        constant_hartree: Option<f64>,
+    ) -> PyResult<Self> {
+        let a = numbers("a_angstrom", a_angstrom, &[Some(3), Some(3)], 1.0)?;
+        let request = RequestV1 {
+            a: std::array::from_fn(|i| std::array::from_fn(|x| a[3 * i + x])),
+            superstructure,
+            repeats: unsigned("repeats", repeats)?,
+            bulk: surface_sites("bulk", bulk)?,
+            overlayer: surface_sites("overlayer", overlayer)?,
+            energies: EnergiesV1 { start: start_ev, step: step_ev, count: unsigned("count", count)?, vr: vr_ev },
+            l_max: unsigned("l_max", l_max)?,
+            constant: constant_hartree,
+        };
+        let prepared = py.detach(|| match request.constant {
+            Some(_) => prepare(&request),
+            None => prepare(&seal(&request)?),
+        });
+        prepared.map(Surface).map_err(|failure| refused(py, failure))
+    }
+
+    /// The sealed request with the start positions, the canonical bytes `PSQ1` (Å, eV, Hartree).
+    #[getter]
+    fn request<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+        PyBytes::new(py, &encode_request(self.0.request()))
+    }
+
+    /// Constant between the spheres of the bulk in Hartree.
+    #[getter]
+    fn constant_hartree(&self) -> Option<f64> {
+        self.0.request().constant
+    }
+
+    /// The tables of one trial. Nothing is kept from one call to the next one.
+    ///
+    /// Parameters
+    /// ----------
+    /// positions_angstrom : array_like
+    ///     Cartesian position of each overlayer row in Å, shape (rows, 3).
+    ///
+    /// Raises
+    /// ------
+    /// SurfaceError
+    ///     With `forbidden` set if the spheres of this trial overlap. With the
+    ///     code of a warning which stops, see the class, without `forbidden`.
+    fn evaluate(&self, py: Python, positions_angstrom: &Bound<PyAny>) -> PyResult<SurfaceTables> {
+        let flat = numbers("positions_angstrom", positions_angstrom, &[None, Some(3)], 1.0)?;
+        let positions: Vec<[f64; 3]> = flat.chunks_exact(3).map(|p| [p[0], p[1], p[2]]).collect();
+        let done = py.detach(|| {
+            let tables = self.0.evaluate(&positions)?;
+            Ok((encode_response(&tables), tables))
+        });
+        let (bytes, tables) = done.map_err(|failure| refused(py, failure))?;
+        let l_max = tables.request.l_max as usize;
+        let sites: Vec<Phases> = tables
+            .sites
+            .iter()
+            .map(|site| Phases::new(py, tables.energies.clone(), l_max, &site.phases))
+            .collect::<PyResult<_>>()?;
+        Ok(SurfaceTables {
+            request: PyBytes::new(py, &encode_request(&tables.request)).unbind(),
+            response: PyBytes::new(py, &bytes).unbind(),
+            constant_hartree: tables.constant,
+            energies_hartree: array(py, tables.energies.clone(), &[tables.energies.len()])?,
+            sites: PyTuple::new(py, sites)?.unbind(),
+            bulk_warnings: tables.bulk_warnings,
+            slab_warnings: tables.slab_warnings,
+        })
+    }
+}
+
 /// Calculate single-site scattering for low-energy electron diffraction.
 ///
 /// Use ``free_atom`` for the electron density, ``crystal`` for the spherical
@@ -1283,7 +1504,8 @@ mod phaseshifts_core {
     #[pymodule_export]
     use super::{
         configuration, crystal, free_atom, make_continuous, phases, Atom, AtomSummary, Crystal, Curves, FreeAtom,
-        Level, PhaseShiftError, PhaseShiftWarning, Phases, Potential, Site, Sphere, Summary,
+        Level, PhaseShiftError, PhaseShiftWarning, Phases, Potential, Site, Sphere, Summary, Surface, SurfaceError,
+        SurfaceTables,
     };
 }
 

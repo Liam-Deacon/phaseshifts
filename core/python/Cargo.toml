@@ -14,5 +14,6 @@ doc = false
 
 [dependencies]
 phaseshifts = { package = "phaseshifts-core", path = ".." }
+phsh-job = { path = "../job" }
 # abi3: one wheel for all Python versions from 3.9, the lowest one of this version of PyO3
 pyo3 = { version = "0.30", features = ["abi3-py39"] }

@@ -11,7 +11,7 @@ documentation = "https://liam-deacon.github.io/phaseshifts/library/"
 exclude = ["/docs/notebooks", "/AGENTS.md", "/CLAUDE.md"]
 
 [workspace]
-members = ["python"] # built only with `-p phaseshifts-python`, see python/README.md
+members = ["python", "job", "job-c", "cli"] # built only with `-p`, see python/README.md, job/src/lib.rs and cli/src/main.rs
 
 [lib]
 name = "phaseshifts_core"

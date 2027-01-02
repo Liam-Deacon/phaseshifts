@@ -230,3 +230,48 @@ These files were written on 28 December 2026, after the calculation was finished
 `notebooks/original_programs`. Their author is the session which leads this work. It has read and corrected the older
 programs, and it wrote no part of the calculation. The files contain results of these programs (tables of numbers) and how to
 start them, but no code from them. No number of this comparison was used to choose a method or a parameter of this program.
+
+## Tables for one surface (phsh-job)
+
+Written on 31st December 2026 in `job`, from a written description of the interface and from the public functions of this
+library. No other program, no publication and no new package was used for it. It calls the library and contains no new
+physics. The values of one Hartree in eV and one Bohr in A are the ones which the description names as those of CLEED. CLEED
+was not opened to check them. The refusal limits (coherence 0.99, step pi/4, 600 atoms, the smallest cell) are screening
+rules of this crate, not results from a publication. Read for it: `AGENTS.md`, `docs/rust.rst`, `CHANGELOG.md` and the files
+`src/{lib,crystal,error,potential,cell}.rs` in full or in part, and parts of `src/{atom,free_atom,setup,configuration}.rs`.
+
+Changed on 1st January 2027: the tests in `job/tests/{rows,surface,symmetry}.rs` compare with deeper slabs, 5 or 6 repeats
+of the bulk instead of 3 or 4. Other tests there expect the stop `slab_not_bulk` with 3 or 4 repeats. The tests show that
+two ways through this library agree on invented surfaces. They say nothing about accuracy or convergence.
+
+## The program phsh (crate phsh-cli, not released)
+
+`cli/` was written on 31st December 2026. It reads files of the LEED package CLEED and writes its phase shift tables. It has no
+numerical code: the calculation is the crate `phsh-job`.
+
+- Read: the pages of the CLEED manual on `.bul`, `.inp` and `.phs` files and on the keyword rules (CLEED is GPL-3.0), and
+  the lattice, energy and atom lines of its example files. The source code of CLEED was not opened.
+- Observed by running `cleed_nsym`: it reads 255 characters of a line of phase shifts and sets the missing ones to 0.
+  It starts, `csearch` and `crfac` are used by tests, with invented surfaces.
+- No text or code was copied from CLEED. Its example files are not part of this repository. One test reads them from the
+  folder `CLEED_EXAMPLES`.
+- New packages, only for this program: `serde_json` (MIT or Apache-2.0) for the JSON files and `sha2` (MIT or Apache-2.0)
+  for the hashes. The library `phaseshifts-core` does not depend on them.
+
+Added on 1st January 2027: the result check (`result.rs`), the record (`record.rs`), the function without files
+(`trial.rs`), the reader of bytes (`cleed.rs`) and the warnings in `job`. The inputs were the briefs, the review
+findings, the manual of CLEED, runs of built CLEED programs on invented input and on its examples, and the public
+functions of this repository. The rule for this work was to read no source of CLEED.
+
+## The library for C and WebAssembly (phsh-job-c), the class Surface and the comparison of the ways
+
+`job-c/` and the class `Surface` in `python/` hand the tables of `phsh-job` to other languages. They have no numerical code
+and no new physics.
+
+`job-c/` and the first version of `Surface` with its tests came from earlier work on the job. Which program wrote them is not
+recorded here. Written on 1st January 2027 by Claude (Anthropic, model claude-sonnet-5-6) in Claude Code: the two warning
+numbers of `Surface` and what its documentation says of errors, tests added for it, `job-c/tests/drivers/{python.py,cli.py}`
+and their ways in `job-c/tests/parity.sh`, `python/tests/surface_wheel.sh`, and the entries of `tests/can_fail.py` for wrong
+output mappings. Read for it: `AGENTS.md`, `ORIGIN.md`, this file, parts of `src/{crystal,error}.rs` (the warnings) and of
+`python/`, `job/src/lib.rs`, `cli/src/*.rs` and files of `job-c/tests` and `cli/tests`. No program of another author and no
+publication was opened, and no package was added.
