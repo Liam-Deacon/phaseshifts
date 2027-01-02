@@ -116,8 +116,12 @@ pub fn evaluate(
             Error::new(code, format!("cannot start {}: {e}", leed.display()))
         })?;
     if !status.success() {
-        // no code: stopped by a signal
-        return Err(Error::new(status.code().unwrap_or(4), format!("the LEED program failed ({status})")));
+        // Exit 6 is reserved for a geometry forbidden by phsh, not a failed LEED calculation.
+        let code = match status.code() {
+            Some(6) | None => 4,
+            Some(code) => code,
+        };
+        return Err(Error::new(code, format!("the LEED program failed ({status})")));
     }
     let bytes = std::fs::read(&result).ok().filter(|b| !b.is_empty());
     let bytes = bytes.ok_or_else(|| Error::new(1, "the LEED program ended with 0 but wrote no result"))?;

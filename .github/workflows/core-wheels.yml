@@ -131,6 +131,27 @@ jobs:
           unset PARITY_WITHOUT # all ways, also if the runner has set it
           echo "commit $(git rev-parse HEAD)"
           PYTHON="$PWD/target/python/python3/bin/python" sh job-c/tests/parity.sh "$RUNNER_TEMP/parity"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - name: Browser parity in Chrome
+        working-directory: core
+        timeout-minutes: 5
+        env:
+          PARITY_OUT: ${{ runner.temp }}/parity # must be the folder the parity step gives to parity.sh
+        run: |
+          set -euo pipefail
+          (cd npm && npm ci --ignore-scripts)
+          npm/node_modules/.bin/tsc job-c/web/job.ts \
+            --target ES2022 --module ES2022 --lib ES2022,DOM --strict --noEmitOnError \
+            --rootDir job-c/web --outDir "$RUNNER_TEMP/browser-js"
+          python -m venv "$RUNNER_TEMP/browser-venv"
+          "$RUNNER_TEMP/browser-venv/bin/pip" install playwright==1.62.0
+          /usr/bin/google-chrome --version
+          timeout --kill-after=10s 180s "$RUNNER_TEMP/browser-venv/bin/python" job-c/tests/drivers/browser.py \
+            "$RUNNER_TEMP/browser-js/job.js" \
+            "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/phsh_job_c.wasm" \
+            job-c/tests/cases.json "$PARITY_OUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-source

@@ -63,6 +63,8 @@ fn success() {
 #[test]
 fn leed_program() {
     let folder = setup("leed");
+    program(&folder, "six", "echo half > \"$6\"; exit 6");
+    fails(&folder, run(&folder, "six", &[]), 4, "the LEED program failed (exit status: 6)");
     program(&folder, "seven", "echo half > \"$6\"; echo from-the-program >&2; exit 7");
     fails(&folder, run(&folder, "seven", &[]), 7, "from-the-program");
     program(&folder, "nothing", "exit 0");
